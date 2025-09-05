@@ -31,6 +31,12 @@ MODULE sms_planktom
 #if defined key_planktom && defined key_top
 
    !!----------------------------------------------------------------------
+   !! Allocate trn variable
+   !!----------------------------------------------------------------------
+
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:) :: trn 
+
+   !!----------------------------------------------------------------------
    !! Variables for chemistry of the CO2 cycle
    !!----------------------------------------------------------------------
 
@@ -82,17 +88,15 @@ MODULE sms_planktom
 
       REAL, PUBLIC, SAVE                                :: qcumul(jp_planktom)
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: kgwanin
-# if defined key_trc_atmco2
 
    !!----------------------------------------------------------------------
    !! Atmospheric CO2 data variables
    !!----------------------------------------------------------------------
 
       INTEGER, PUBLIC, PARAMETER        :: nmaxrec=5000
-      INTEGER, PUBLIC, PARAMETER        :: nutatm
+      INTEGER, PUBLIC, SAVE             :: nutatm
       REAL, PUBLIC, SAVE                :: yrco2(nmaxrec), sipco2(nmaxrec), pco2at, pn2oat, pch4at
       REAL, PUBLIC                      :: yrcfc(336), sipcfc(336,3,2)
-# endif
 
    !!----------------------------------------------------------------------
    !! Biogeochemical parameters (defined in namelist.trc.sms)
@@ -331,23 +335,26 @@ CONTAINS
       !! ** Purpose  :
       !!-------------------------------------------------------------------
       USE lib_mpp, ONLY : ctl_stop
-      INTEGER :: ierr(10)          !  local variables
+      INTEGER :: ierr(11)          !  local variables
 
       ierr(:) = 0
+
+      ! trn variable
+      ALLOCATE( trn(jpi,jpj,jpk,jp_planktom),                                      STAT=ierr(1)  )
 
       ! chemistry of the CO2 cycle
       ALLOCATE( akb3(jpi,jpj,jpk)  , ak13(jpi,jpj,jpk), ak23(jpi,jpj,jpk)   ,                    &
              &  aksara(jpi,jpj,jpk), aksp(jpi,jpj,jpk), co3(jpi,jpj,jpk)    ,                    &
              &  hi(jpi,jpj,jpk)    ,                                                             &
              &  borat(jpi,jpj,jpk) , hco3(jpi,jpj,jpk), h2co3(jpi,jpj)      ,                    &
-             &  akw3(jpi,jpj,jpk)  , chemc(jpi,jpj,6) , discarb(jpi,jpj,jpk),      STAT=ierr(1)  )
+             &  akw3(jpi,jpj,jpk)  , chemc(jpi,jpj,6) , discarb(jpi,jpj,jpk),      STAT=ierr(2)  )
 
 # if defined key_trc_piic
       ! pre-industrial inorganic carbon variables
-      ALLOCATE( pihi(jpi,jpj,jpk), pih2co3(jpi,jpj),                               STAT=ierr(2)  )
+      ALLOCATE( pihi(jpi,jpj,jpk), pih2co3(jpi,jpj),                               STAT=ierr(3)  )
 # endif
       ! gas exchange
-      ALLOCATE( kgwanin(jpi,jpj),                                                  STAT=ierr(3)  )
+      ALLOCATE( kgwanin(jpi,jpj),                                                  STAT=ierr(4)  )
 
       ! biological parameters inherited from HAMOCC3
       ALLOCATE( fld(jpi,jpj)        , flu(jpi,jpj)       , flu16(jpi,jpj)     ,                  &
@@ -360,7 +367,7 @@ CONTAINS
              &  mdept(jpi,jpj)      , tgfunc(jpi,jpj,jpk,jpbac:jpdia+jppft-1) ,                  &
              &  depdic(jpi,jpj,jpk) , depdoc(jpi,jpj,jpk), deppoc(jpi,jpj,jpk),                  &
              &  depnit(jpi,jpj,jpk) , deppo4(jpi,jpj,jpk), depsil(jpi,jpj,jpk),                  &
-             &  depfer(jpi,jpj,jpk) , atmdin(jpi,jpj,jpk),                         STAT=ierr(4)  )
+             &  depfer(jpi,jpj,jpk) , atmdin(jpi,jpj,jpk),                         STAT=ierr(5)  )
 
       ! biological parameters inherited from PISCES
       ALLOCATE( snkgoc(jpi,jpj,jpk) , snkcal(jpi,jpj,jpk)  , delo2(jpi,jpj,jpk) ,                &
@@ -373,7 +380,7 @@ CONTAINS
              &  rempoc(jpi,jpj,jpk) , remgoc(jpi,jpj,jpk)  , remgon(jpi,jpj,jpk),                &
              &  remhoc(jpi,jpj,jpk) , remufe(jpi,jpj,jpk)  ,                                     &
              &  remsfe(jpi,jpj,jpk) , rembfe(jpi,jpj,jpk)  ,                                     &
-             &  remdsi(jpi,jpj,jpk) , xaggdoc2(jpi,jpj,jpk),                       STAT=ierr(5)  )
+             &  remdsi(jpi,jpj,jpk) , xaggdoc2(jpi,jpj,jpk),                       STAT=ierr(6)  )
 
       ! biological parameters specific to PlankTOM
       ALLOCATE( snkmax(jpk)                 , grafer(jpi,jpj,jpk,jpzft)  ,                       &
@@ -408,7 +415,7 @@ CONTAINS
              &  resphy(jpi,jpj,jpk,jpdia:jpdia+jppft-1,3)    ,                                   &
              &  stofoo(jpi,jpj,jpk,jppoc:jpdia+jppft-1,3)    ,                                   &
              &  dinpft(jpi,jpj,jpk,jpdia:jpdia+jppft-1)      ,                                   &
-             &  xlimpft(jpi,jpj,jpk,jpdia:jpdia+jppft-1)     ,                     STAT=ierr(6)  )
+             &  xlimpft(jpi,jpj,jpk,jpdia:jpdia+jppft-1)     ,                     STAT=ierr(7)  )
 
 # if defined key_trc_dms
       ! variables for the DMS model
@@ -416,11 +423,11 @@ CONTAINS
              &  prodms(jpi,jpj,jpk), prodmd(jpi,jpj,jpk),                                        &
              &  degdms(jpi,jpj,jpk), degdmd(jpi,jpj,jpk),                                        &
              &  dmddms(jpi,jpj,jpk), dmspp(jpi,jpj,jpk) ,                                        &
-             &  rphdmd(jpi,jpj,jpk,jpdia:jpdia+jppft-1) ,                          STAT=ierr(7)  )
+             &  rphdmd(jpi,jpj,jpk,jpdia:jpdia+jppft-1) ,                          STAT=ierr(8)  )
 # endif
 # if defined key_trc_n20
       ! variables for the N2O model
-      ALLOCATE( zkgn2o(jpi,jpj)     , flun2s(jpi,jpj)     , dpn2s(jpi,jpj)      ,  STAT=ierr(8)  )
+      ALLOCATE( zkgn2o(jpi,jpj)     , flun2s(jpi,jpj)     , dpn2s(jpi,jpj)      ,  STAT=ierr(9)  )
 # endif
 # if defined key_trc_ch4
       ! variables for the CH4 model
@@ -439,11 +446,11 @@ CONTAINS
              &  proch5(jpi,jpj,jpk) , proch6(jpi,jpj,jpk) , proch7(jpi,jpj,jpk) ,                &
              &  proch8(jpi,jpj,jpk) , proch9(jpi,jpj,jpk) ,                                      &
              &  proch10(jpi,jpj,jpk), proch11(jpi,jpj,jpk), proch12(jpi,jpj,jpk),                &
-             &  proch13(jpi,jpj,jpk), proch14(jpi,jpj,jpk),                        STAT=ierr(9)  )
+             &  proch13(jpi,jpj,jpk), proch14(jpi,jpj,jpk),                        STAT=ierr(10) )
 # endif
 # if defined key_c14b
       ! variables for the C14 model
-      ALLOCATE( d14pro(jpi,jpj,jpk), d14res(jpi,jpj,jpk),                          STAT=ierr(10) )
+      ALLOCATE( d14pro(jpi,jpj,jpk), d14res(jpi,jpj,jpk),                          STAT=ierr(11) )
 # endif
       sms_planktom_alloc = MAXVAL( ierr )
 
