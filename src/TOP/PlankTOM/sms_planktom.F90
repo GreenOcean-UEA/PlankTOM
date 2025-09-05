@@ -34,7 +34,7 @@ MODULE sms_planktom
    !! Allocate trn variable
    !!----------------------------------------------------------------------
 
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:) :: trn 
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:) :: trn
 
    !!----------------------------------------------------------------------
    !! Variables for chemistry of the CO2 cycle
