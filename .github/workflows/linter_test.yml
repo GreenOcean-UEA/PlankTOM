@@ -1,0 +1,22 @@
+name: Fortran Linter
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - "main"
+
+jobs:
+  fortitude:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+    steps:
+       - name: Checkout code
+         uses: actions/checkout@v4
+       - name: Install Fortitude (Linter)
+         run: pip3 install fortitude-lint
+       - name: Linting with Fortitude
+         run: fortitude check --ignore C092,C121 src/TOP/PlankTOM/*.F90
