@@ -1,0 +1,1208 @@
+diff ~/scratch/modelTest/KAR12/NEMO/OFF_SRC/nemogcm.F90 OFF/nemogcm.F90
+
+PINK - NEMO v3.6
+BLUE - NEMO v5
+
+7c7,9
+<    !!            4.0  ! 2011-01  (C. Ethe, A. R. Porter, STFC Daresbury) dynamical allocation
+---
+>    !!            3.4  ! 2011-01  (C. Ethe, A. R. Porter, STFC Daresbury) dynamical allocation
+>    !!            4.0  ! 2016-10  (C. Ethe, G. Madec, S. Flavoni)  domain configuration / user defined interface
+>    !!            4.1  ! 2019-08  (A. Coward, D. Storkey) rewrite in preparation for new timestepping scheme
+11,14c13,20
+<    !!   nemo_gcm        : off-line: solve ocean tracer only
+<    !!   nemo_init       : initialization of the nemo model
+<    !!   nemo_ctl        : initialisation of algorithm flag 
+<    !!   nemo_closefile  : close remaining files
+---
+>    !!   nemo_gcm      : off-line: solve ocean tracer only
+>    !!   nemo_gcm      : solve ocean dynamics, tracer, biogeochemistry and/or sea-ice
+>    !!   nemo_init     : initialization of the NEMO system
+>    !!   nemo_ctl      : initialisation of the contol print
+>    !!   nemo_closefile: close remaining open files
+>    !!   nemo_alloc    : dynamical allocation
+>    !!   istate_init   : simple initialization to zero of ocean fields
+>    !!   stp_ctl       : reduced step control (no dynamics in off-line)
+16,22c22,31
+<    USE dom_oce         ! ocean space domain variables
+<    USE oce             ! dynamics and tracers variables
+<    USE c1d             ! 1D configuration
+<    USE domcfg          ! domain configuration               (dom_cfg routine)
+<    USE domain          ! domain initialization from coordinate & bathymetry (dom_init routine)
+<    USE domrea          ! domain initialization from mesh_mask            (dom_init routine)
+<    USE eosbn2          ! equation of state            (eos bn2 routine)
+---
+>    USE dom_oce        ! ocean space domain variables
+>    USE oce            ! dynamics and tracers variables
+>    USE trc_oce        ! Shared ocean/passive tracers variables
+>    USE c1d            ! 1D configuration
+>    USE domain         ! domain initialization from coordinate & bathymetry (dom_init routine)
+>    USE closea         ! treatment of closed seas (for ln_closea)
+>    USE usrdef_nam     ! user defined configuration
+>    USE eosbn2         ! equation of state            (eos bn2 routine)
+>    USE domqco         ! tools for scale factor         (dom_qco_r3c  routine)
+>    USE bdyini         ! open boundary cond. setting        (bdy_init routine)
+24,35c33,57
+<    USE ldftra          ! lateral diffusivity setting    (ldf_tra_init routine)
+<    USE ldfslp          ! slopes of neutral surfaces     (ldf_slp_init routine)
+<    USE traqsr          ! solar radiation penetration    (tra_qsr_init routine)
+<    USE trabbl          ! bottom boundary layer          (tra_bbl_init routine)
+<    USE zdfini          ! vertical physics: initialization
+<    USE sbcmod          ! surface boundary condition       (sbc_init     routine)
+<    USE phycst          ! physical constant                  (par_cst routine)
+<    USE dtadyn          ! Lecture and Interpolation of the dynamical fields
+<    USE trcini          ! Initilization of the passive tracers
+<    USE daymod          ! calendar                         (day     routine)
+<    USE trcstp          ! passive tracer time-stepping      (trc_stp routine)
+<    USE dtadyn          ! Lecture and interpolation of the dynamical fields
+---
+>    USE ldftra         ! lateral diffusivity setting    (ldf_tra_init routine)
+>    USE ldfslp         ! slopes of neutral surfaces     (ldf_slp_init routine)
+>    USE ldfeke         ! GEOMETRIC parameterisation     (ldf_eke_init routine)
+>    USE traqsr         ! solar radiation penetration    (tra_qsr_init routine)
+>    USE trabbl         ! bottom boundary layer          (tra_bbl_init routine)
+>    USE traldf         ! lateral physics                (tra_ldf_init routine)
+>    USE sbcmod         ! surface boundary condition     (sbc_init     routine)
+>    USE phycst         ! physical constant                   (par_cst routine)
+>    USE zdfphy         ! vertical physics manager       (zdf_phy_init routine)
+>    USE dtadyn         ! Lecture and Interpolation of the dynamical fields
+>    USE trcini         ! Initilization of the passive tracers
+>    USE daymod         ! calendar                            (day     routine)
+>    USE trcstp         ! passive tracer time-stepping        (trc_stp routine)
+>    USE dtadyn         ! Lecture and interpolation of the dynamical fields
+>    !              ! Passive tracers needs
+>    USE trc            ! passive tracer : variables
+>    USE trcnam         ! passive tracer : namelist
+>    USE trcrst         ! passive tracer restart
+>    USE sbc_oce , ONLY : ln_rnf
+>    USE sbcrnf         ! surface boundary condition : runoffs
+> #if defined key_qco   ||   defined key_linssh
+> #if  defined key_RK3
+>    USE trcstp_rk3
+> #endif
+> #endif
+37,42c59,64
+<    USE iom             ! I/O library
+<    USE in_out_manager  ! I/O manager
+<    USE mppini          ! shared/distributed memory setting (mpp_init routine)
+<    USE lib_mpp         ! distributed memory computing
+< #if defined key_iomput
+<    USE xios
+---
+>    USE iom            ! I/O library
+>    USE in_out_manager ! I/O manager
+>    USE mppini         ! shared/distributed memory setting (mpp_init routine)
+>    USE lib_mpp        ! distributed memory computing
+> #if defined key_xios
+>    USE xios           ! xIOserver
+44,52c66,73
+<    USE prtctl          ! Print control                    (prt_ctl_init routine)
+<    USE timing          ! Timing
+<    USE lib_fortran     ! Fortran utilities (allows no signed zero when 'key_nosignedzero' defined)
+<    USE lbcnfd, ONLY: isendto, nsndto, nfsloop, nfeloop ! Setup of north fold exchanges
+< 
+<    USE trc
+<    USE trcnam
+<    USE trcrst
+<    USE diaptr         ! Need to initialise this as some variables are used in if statements later
+---
+>    USE prtctl         ! Print control                    (prt_ctl_init routine)
+>    USE timing         ! Timing
+>    USE lib_fortran    ! Fortran utilities (allows no signed zero when 'key_nosignedzero' defined)
+>    USE halo_mng
+> #if ! defined key_mpi_off
+>    ! need MPI_Wtime
+>    USE MPI
+> #endif
+55a77,85
+> 
+> #if defined key_RK3
+>    REAL(wp) ::   r1_2 = 1._wp / 2._wp
+>    REAL(wp) ::   r1_3 = 1._wp / 3._wp
+>    REAL(wp) ::   r2_3 = 2._wp / 3._wp
+> 
+>    REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:) :: ssha         ! sea-surface height  at N+1
+>    REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:) :: r3ta, r3ua, r3va   ! ssh/h_0 ratio at t,u,v-column at N+1
+> #endif   
+60a91,92
+>    !! * Substitutions
+> #  include "read_nml_substitute.h90"
+62,64c94,95
+<    !! NEMO/OFF 3.3 , NEMO Consortium (2010)
+<    !! $Id: nemogcm.F90 5504 2015-06-29 12:37:35Z cetlod $
+<    !! Software governed by the CeCILL licence     (NEMOGCM/NEMO_CeCILL.txt)
+---
+>    !! NEMO/OFF 5.0, NEMO Consortium (2024)
+>    !! Software governed by the CeCILL license (see ./LICENSE)
+72,73c103,104
+<       !! ** Purpose :   nemo solves the primitive equations on an orthogonal
+<       !!      curvilinear mesh on the sphere.
+---
+>       !! ** Purpose :   NEMO solves the primitive equations on an orthogonal
+>       !!              curvilinear mesh on the sphere.
+82c113
+<       INTEGER :: istp, indic       ! time step index
+---
+>       INTEGER :: istp       ! time step index
+83a115,117
+>       !
+>       CALL timing_start( 'full code' )     ! do it as soon as possible, no need to test ln_timing (that is not yet defined)
+>       CALL timing_start( 'before step' )
+89c123
+<       IF( lk_mpp )   CALL mpp_max( nstop )
+---
+>       CALL mpp_max( 'nemogcm', nstop )
+94a129,130
+>       !
+>       IF( ln_rnf )   CALL sbc_rnf(istp)   ! runoffs initialization 
+96c132,134
+<       CALL iom_init( cxios_context )            ! iom_put initialization (must be done after nemo_init for AGRIF+XIOS+OASIS)
+---
+>       CALL iom_init( cxios_context )      ! iom_put initialization (must be done after nemo_init for AGRIF+XIOS+OASIS)
+>       !
+>       CALL timing_stop( 'before step' )
+98c136,138
+<       DO WHILE ( istp <= nitend .AND. nstop == 0 )    ! time stepping
+---
+>       DO WHILE ( istp <= nitend .AND. nstop == 0 )    !==  OFF time-stepping  ==!
+>          ncom_stp = istp
+>          CALL timing_start( 'step', istp, nit000, nitend, 1, 1000 )
+100,104c140,156
+<          IF( istp /= nit000 )   CALL day      ( istp )         ! Calendar (day was already called at nit000 in day_init)
+<                                 CALL iom_setkt( istp - nit000 + 1, "nemo" )   ! say to iom that we are at time step kstp
+<                                 CALL dta_dyn  ( istp )         ! Interpolation of the dynamical fields
+<                                 CALL trc_stp  ( istp )         ! time-stepping
+<                                 CALL stp_ctl  ( istp, indic )  ! Time loop: control and print
+---
+>          IF( ( istp == nitrst ) .AND. lwxios ) THEN
+>             CALL iom_swap(      cw_toprst_cxt          )
+>             CALL iom_init_closedef(cw_toprst_cxt)
+>             CALL iom_setkt( istp - nit000 + 1,      cw_toprst_cxt          )
+>          ENDIF
+> 
+>          IF( istp /= nit000 )   CALL day        ( istp )         ! Calendar (day was already called at nit000 in day_init)
+>                                 CALL iom_setkt  ( istp - nit000 + 1, cxios_context )   ! say to iom that we are at time step kstp
+> 
+> #   if defined key_RK3
+>          CALL stp_RK3( istp )
+> #   else
+>          CALL stp_MLF( istp )
+> #   endif
+> 
+>          CALL stp_ctl    ( istp )             ! Time loop: control and print
+>          CALL timing_stop( 'step', istp )
+106c158
+<          IF( lk_mpp )   CALL mpp_max( nstop )
+---
+> 
+108c160,161
+< #if defined key_iomput
+---
+>       !
+> #if defined key_xios
+118,119c171,173
+<          WRITE(numout,cform_err)
+<          WRITE(numout,*) nstop, ' error have been found'
+---
+>          WRITE(ctmp1,*) '   ==>>>   nemo_gcm: a total of ', nstop, ' errors have been found'
+>          WRITE(ctmp2,*) '           Look for "E R R O R" messages in all existing ocean_output* files'
+>          CALL ctl_stop( ' ', ctmp1, ' ', ctmp2 )
+122c176,178
+<       IF( nn_timing == 1 )   CALL timing_finalize
+---
+>       CALL nemo_dealloc()   ! free memory as soon as possible as the timing finalization can use large arrays if jpnij is big...
+>       !
+>       CALL timing_stop( 'full code', ld_finalize = .TRUE. )
+126,130c182,192
+< # if defined key_iomput
+<       CALL xios_finalize             ! end mpp communications
+< # else
+<       IF( lk_mpp )   CALL mppstop       ! end mpp communications
+< # endif
+---
+> #if defined key_xios
+>                      CALL xios_finalize   ! end mpp communications with xios
+> #else
+>       IF( lk_mpp )   CALL mppstop         ! end mpp communications
+> #endif
+>       !
+>       IF(lwm) THEN
+>          IF( nstop == 0 ) THEN   ;   STOP 0
+>          ELSE                    ;   STOP 123
+>          ENDIF
+>       ENDIF
+133a196
+> #if ! defined key_RK3
+135c198
+<    SUBROUTINE nemo_init
+---
+>    SUBROUTINE stp_MLF( kstp )
+137c200
+<       !!                     ***  ROUTINE nemo_init ***
+---
+>       !!                     ***  ROUTINE stp_MLF  ***
+139c202
+<       !! ** Purpose :   initialization of the nemo model in off-line mode
+---
+>       !!              - Time stepping of TRC  (passive tracer eqs.)
+141,151c204,205
+<       INTEGER ::   ji            ! dummy loop indices
+<       INTEGER ::   ilocal_comm   ! local integer
+<       INTEGER ::   ios
+<       LOGICAL ::   llexist
+<       CHARACTER(len=80), DIMENSION(16) ::   cltxt
+<       !!
+<       NAMELIST/namctl/ ln_ctl  , nn_print, nn_ictls, nn_ictle,   &
+<          &             nn_isplt, nn_jsplt, nn_jctls, nn_jctle,   &
+<          &             nn_bench, nn_timing
+<       NAMELIST/namcfg/ cp_cfg, cp_cfz, jp_cfg, jpidta, jpjdta, jpkdta, jpiglo, jpjglo, &
+<          &             jpizoom, jpjzoom, jperio, ln_use_jattr
+---
+> 
+>       INTEGER, INTENT(in) ::   kstp   ! ocean time-step index
+153,154c207
+<       cltxt = ''
+<       cxios_context = 'nemo'
+---
+> 
+156,189c209,212
+<       !                             ! Open reference namelist and configuration namelist files
+<       CALL ctl_opn( numnam_ref, 'namelist_ref', 'OLD', 'FORMATTED', 'SEQUENTIAL', -1, 6, .FALSE. )
+<       CALL ctl_opn( numnam_cfg, 'namelist_cfg', 'OLD', 'FORMATTED', 'SEQUENTIAL', -1, 6, .FALSE. )
+<       !
+<       REWIND( numnam_ref )              ! Namelist namctl in reference namelist : Control prints & Benchmark
+<       READ  ( numnam_ref, namctl, IOSTAT = ios, ERR = 901 )
+< 901   IF( ios /= 0 ) CALL ctl_nam ( ios , 'namctl in reference namelist', .TRUE. )
+< 
+<       REWIND( numnam_cfg )              ! Namelist namctl in confguration namelist : Control prints & Benchmark
+<       READ  ( numnam_cfg, namctl, IOSTAT = ios, ERR = 902 )
+< 902   IF( ios /= 0 ) CALL ctl_nam ( ios , 'namctl in configuration namelist', .TRUE. )
+< 
+<       !
+<       REWIND( numnam_ref )              ! Namelist namcfg in reference namelist : Control prints & Benchmark
+<       READ  ( numnam_ref, namcfg, IOSTAT = ios, ERR = 903 )
+< 903   IF( ios /= 0 ) CALL ctl_nam ( ios , 'namcfg in reference namelist', .TRUE. )
+< 
+<       REWIND( numnam_cfg )              ! Namelist namcfg in confguration namelist : Control prints & Benchmark
+<       READ  ( numnam_cfg, namcfg, IOSTAT = ios, ERR = 904 )
+< 904   IF( ios /= 0 ) CALL ctl_nam ( ios , 'namcfg in configuration namelist', .TRUE. )   
+< 
+<       !
+<       !                             !--------------------------------------------!
+<       !                             !  set communicator & select the local node  !
+<       !                             !  NB: mynode also opens output.namelist.dyn !
+<       !                             !      on unit number numond on first proc   !
+<       !                             !--------------------------------------------!
+< #if defined key_iomput
+<       CALL  xios_initialize( "for_xios_mpi_id",return_comm=ilocal_comm )
+<       narea = mynode( cltxt, 'output.namelist.dyn', numnam_ref, numnam_cfg, numond , nstop, ilocal_comm )   ! Nodes selection
+< #else
+<       ilocal_comm = 0
+<       narea = mynode( cltxt, 'output.namelist.dyn', numnam_ref, numnam_cfg, numond , nstop )                ! Nodes selection (control print return in cltxt)
+< #endif
+---
+>       IF( ln_timing )   CALL timing_start('stp_MLF')
+>       !
+> 
+>       CALL dta_dyn( kstp, Nbb, Nnn, Naa )       ! Interpolation of the dynamical fields
+191c214,217
+<       narea = narea + 1                       ! mynode return the rank of proc (0 --> jpnij -1 )
+---
+>       IF( .NOT.lk_linssh ) THEN
+>          CALL dta_dyn_atf( kstp, Nbb, Nnn, Naa )       ! time filter of sea  surface height and vertical scale factors
+>          IF( .NOT.lk_linssh )  CALL dom_qco_r3c( ssh(:,:,Nnn), r3t_f, r3u_f, r3v_f )
+>       ENDIF
+193,194c219,220
+<       lwm = (narea == 1)                      ! control of output namelists
+<       lwp = (narea == 1) .OR. ln_ctl          ! control of all listing output print
+---
+>       IF( l_ldftra_time .OR. l_ldfeiv_time )  &
+>          &  CALL ldf_tra( kstp, Nbb, Nnn )  ! eddy diffusivity coeff. and/or eiv coeff.
+196,201c222,273
+<       IF(lwm) THEN
+<          ! write merged namelists from earlier to output namelist now that the
+<          ! file has been opened in call to mynode. nammpp has already been
+<          ! written in mynode (if lk_mpp_mpi)
+<          WRITE( numond, namctl )
+<          WRITE( numond, namcfg )
+---
+>       CALL trc_stp( kstp, Nbb, Nnn, Nrhs, Naa )    ! time-stepping
+> 
+>       ! Swap time levels
+>       Nrhs = Nbb
+>       Nbb  = Nnn
+>       Nnn  = Naa
+>       Naa  = Nrhs
+>       !
+>       IF( ln_timing )   CALL timing_stop('stp_MLF')
+>    
+>    END SUBROUTINE stp_MLF
+> 
+> # else
+> 
+>    SUBROUTINE stp_RK3( kstp )
+>       !!----------------------------------------------------------------------
+>       !!                     ***  ROUTINE stp_RK3  ***
+>       !!
+>       !!              - Time stepping of TRC  (passive tracer eqs.)
+>       !!----------------------------------------------------------------------
+>       INTEGER, INTENT(in) ::   kstp   ! ocean time-step index
+> 
+>       !!----------------------------------------------------------------------
+>       !
+>       IF( ln_timing )   CALL timing_start('stp_RK3')
+>       !
+> 
+>       CALL dta_dyn( kstp, Nbb, Nnn, Naa )       ! Interpolation of the dynamical fields
+> 
+>       IF( l_ldftra_time .OR. l_ldfeiv_time )  &
+>         &  CALL ldf_tra( kstp, Nbb, Nnn )  ! eddy diffusivity coeff. and/or eiv coeff.
+> 
+>         ! Stage 1 :
+>       CALL stp_RK3_stg( 1, kstp, Nbb, Nbb, Nrhs, Naa )
+>       !
+>       Nrhs = Nnn   ;   Nnn  = Naa   ;   Naa  = Nrhs    ! Swap: Nbb unchanged, Nnn <==> Naa
+>       !
+>       ! Stage 2 :
+>       CALL stp_RK3_stg( 2, kstp, Nbb, Nnn, Nrhs, Naa )
+>       !
+>       Nrhs = Nnn   ;   Nnn  = Naa   ;   Naa  = Nrhs    ! Swap: Nbb unchanged, Nnn <==> Naa
+>       !
+>       ! Stage 3 :
+>       !
+>       CALL stp_RK3_stg( 3, kstp, Nbb, Nnn, Nrhs, Naa )
+>       !
+>       Nrhs = Nbb   ;   Nbb  = Naa   ;   Naa  = Nrhs    ! Swap: Nnn unchanged, Nbb <==> Naa
+> 
+>       IF( .NOT. lk_linssh ) THEN
+>          ! linear extrapolation of ssh to compute ww at the beginning of the next time-step
+>          ! ssh(n+1) = 2*ssh(n) - ssh(n-1)    
+>          ssh(:,:,Naa) = 2 * ssh(:,:,Nbb) - ssh(:,:,Naa) 
+204,214c276,279
+<       ! If dimensions of processor grid weren't specified in the namelist file 
+<       ! then we calculate them here now that we have our communicator size
+<       IF( (jpni < 1) .OR. (jpnj < 1) )THEN
+< #if   defined key_mpp_mpi
+<          CALL nemo_partition(mppsize)
+< #else
+<          jpni = 1
+<          jpnj = 1
+<          jpnij = jpni*jpnj
+< #endif
+<       END IF
+---
+>       IF( ln_timing )   CALL timing_stop('stp_RK3')
+>       !
+>    
+>    END SUBROUTINE stp_RK3
+216,225c281,394
+<       ! Calculate domain dimensions given calculated jpni and jpnj
+<       ! This used to be done in par_oce.F90 when they were parameters rather
+<       ! than variables
+<       jpi = ( jpiglo-2*jpreci + (jpni-1) ) / jpni + 2*jpreci   ! first  dim.
+<       jpj = ( jpjglo-2*jprecj + (jpnj-1) ) / jpnj + 2*jprecj   ! second dim.
+<       jpk = jpkdta                                             ! third dim
+<       jpim1 = jpi-1                                            ! inner domain indices
+<       jpjm1 = jpj-1                                            !   "           "
+<       jpkm1 = jpk-1                                            !   "           "
+<       jpij  = jpi*jpj                                          !  jpi x j
+---
+>    SUBROUTINE stp_RK3_stg( kstg, kstp, Kbb, Kmm, Krhs, Kaa )
+>       !!----------------------------------------------------------------------
+>       !!                     ***  ROUTINE stp_RK3_stg  ***
+>       !!
+>       !! ** Purpose : - stage of RK3 time stepping of OCE and TOP
+>       !!
+>       !! ** Method  :   input: computed in dynspg_ts
+>       !!              ssh             shea surface height at N+1           (oce.F90)
+>       !!              (uu_b,vv_b)     barotropic velocity at N, N+1        (oce.F90)
+>       !!              (un_adv,vn_adv) barotropic transport from N to N+1   (dynspg_ts.F90)
+>       !!              ,
+>       !!              -1- set ssh(Naa) (Naa=N+1/3, N+1/2, or N)
+>       !!              -2- set the advective velocity (zadU,zaV)
+>       !!              -4- Compute the after (Naa) T-S
+>       !!              -5- Update now
+>       !!              -6- Update the horizontal velocity
+>       !!----------------------------------------------------------------------
+>       INTEGER, INTENT(in) ::   kstg                        ! RK3 stage
+>       INTEGER, INTENT(in) ::   kstp, Kbb, Kmm, Krhs, Kaa   ! ocean time-step and time-level indices
+>       !
+>       !! ---------------------------------------------------------------------
+>       !
+>       IF( ln_timing )   CALL timing_start('stp_RK3_stg')
+>       !
+>       IF( kstp == nit000 ) THEN
+>          IF(lwp) WRITE(numout,*)
+>          IF(lwp) WRITE(numout,*) 'stp_RK3_stg : Runge Kutta 3rd order at stage ', kstg
+>          IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
+>       ENDIF
+>       !
+>       !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+>       !  ssh, uu_b, vv_b, and  ssh/h0 at Kaa
+>       !  3D advective velocity at Kmm
+>       !<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+>       !
+>       SELECT CASE( kstg )
+>       !                    !---------------!
+>       CASE ( 1 )           !==  Stage 1  ==!   Kbb = Kmm = N  ;  Kaa = N+1/3
+>          !                 !---------------!
+>          !
+>          !
+>          rDt = r1_3 * rn_Dt            ! set time-step : rn_Dt/3
+>          r1_Dt = 1._wp / rDt
+>          !
+>          IF( .NOT.lk_linssh ) THEN
+>             ALLOCATE( ssha(jpi,jpj) )
+>             ssha(:,:) = ssh(:,:,Kaa)     ! save ssh, at N+1  (computed in dtadyn)
+>             !                             ! interpolated ssh and (uu_b,vv_b) at Kaa (N+1/3)
+>             ssh(:,:,Kaa) = r2_3 * ssh(:,:,Kbb) + r1_3 * ssha(:,:)
+>             !
+>             !
+>             !                     !==  ssh/h0 ratio at Kaa  ==!
+>             !
+>             IF( .NOT.lk_linssh ) THEN     ! "after" ssh/h_0 ratio at t,u,v-column computed at N+1 stored in r3.a
+>               !
+>               ALLOCATE( r3ta(jpi,jpj) , r3ua(jpi,jpj) , r3va(jpi,jpj) )
+>               !
+>               CALL dom_qco_r3c( ssha, r3ta, r3ua, r3va )
+>               !
+>               CALL lbc_lnk( 'stprk3_stg', r3ua, 'U', 1._wp, r3va, 'V', 1._wp )
+>               !                          !
+>               r3t(:,:,Kaa) = r2_3 * r3t(:,:,Kbb) + r1_3 * r3ta(:,:)   ! at N+1/3 (Kaa)
+>               r3u(:,:,Kaa) = r2_3 * r3u(:,:,Kbb) + r1_3 * r3ua(:,:)
+>               r3v(:,:,Kaa) = r2_3 * r3v(:,:,Kbb) + r1_3 * r3va(:,:)
+>            ENDIF
+>            !
+>          ENDIF
+>          !                 !---------------!
+>       CASE ( 2 )           !==  Stage 2  ==!   Kbb = N   ;   Kmm = N+1/3   ;   Kaa = N+1/2
+>          !                 !---------------!
+>          !
+>          rDt = r1_2 * rn_Dt            ! set time-step : rn_Dt/2
+>          r1_Dt = 1._wp / rDt
+>          !
+>          IF( .NOT.lk_linssh ) THEN
+>             !                             ! set ssh  at N+1/2  (Kaa)
+>             ssh (:,:,Kaa) = r1_2 * ( ssh (:,:,Kbb) + ssha(:,:) )
+>             !
+>             IF( .NOT.lk_linssh ) THEN
+>                r3t(:,:,Kaa) = r1_2 * ( r3t(:,:,Kbb) + r3ta(:,:) )   ! at N+1/2 (Kaa)
+>                r3u(:,:,Kaa) = r1_2 * ( r3u(:,:,Kbb) + r3ua(:,:) )
+>                r3v(:,:,Kaa) = r1_2 * ( r3v(:,:,Kbb) + r3va(:,:) )
+>             ENDIF
+>             !
+>          ENDIF
+>          !                 !---------------!
+>       CASE ( 3 )           !==  Stage 3  ==!   Kbb = N   ;   Kmm = N+1/2   ;   Kaa = N+1
+>          !                 !---------------!
+>          !
+>          rDt = rn_Dt                   ! set time-step : rn_Dt
+>          r1_Dt = 1._wp / rDt
+>          !
+>          IF( .NOT.lk_linssh ) THEN
+>             ssh (:,:,Kaa) = ssha(:,:)     ! recover ssh at N + 1
+>             !
+>             DEALLOCATE( ssha )
+>             !
+>             IF( .NOT.lk_linssh ) THEN
+>                r3t(:,:,Kaa) = r3ta(:,:)                          ! at N+1   (Kaa)
+>                r3u(:,:,Kaa) = r3ua(:,:)
+>                r3v(:,:,Kaa) = r3va(:,:)
+>                DEALLOCATE( r3ta, r3ua, r3va )              ! deallocate all r3. 
+>                !
+>             ENDIF
+>          !
+>          ENDIF
+>          !
+>       END SELECT
+>       !
+>       CALL trc_stp_rk3( kstg,  kstp, Kbb, Kmm, Krhs, Kaa )
+>       !
+>       IF( ln_timing )   CALL timing_stop('stp_RK3_stg')
+>       !
+>    END SUBROUTINE stp_RK3_stg
+226a396
+> #endif
+227a398,460
+>    SUBROUTINE nemo_init
+>       !!----------------------------------------------------------------------
+>       !!                     ***  ROUTINE nemo_init  ***
+>       !!
+>       !! ** Purpose :   initialization of the nemo model in off-line mode
+>       !!----------------------------------------------------------------------
+>       INTEGER ::   ios, ilocal_comm   ! local integers
+>       !!
+>       NAMELIST/namctl/ sn_cfctl, ln_timing, ln_diacfl,                                &
+>          &             nn_isplt,  nn_jsplt,  nn_ictls, nn_ictle, nn_jctls, nn_jctle
+>       NAMELIST/namcfg/ ln_read_cfg, cn_domcfg, ln_closea, ln_write_cfg, cn_domcfg_out
+>       !!----------------------------------------------------------------------
+>       !
+>       cxios_context = 'nemo'
+>       nn_hls = 1
+>       !
+>       !                             !-------------------------------------------------!
+>       !                             !     set communicator & select the local rank    !
+>       !                             !  must be done as soon as possible to get narea  !
+>       !                             !-------------------------------------------------!
+>       !
+> #if defined key_xios
+>       CALL xios_initialize( "for_xios_mpi_id", return_comm=ilocal_comm )   ! nemo local communicator given by xios
+>       CALL mpp_start( ilocal_comm )
+> #else
+>       CALL mpp_start( )
+> #endif
+>       !
+>       narea = mpprank + 1               ! mpprank: the rank of proc (0 --> mppsize -1 )
+>       lwm = (narea == 1)                ! control of output namelists
+>       !
+>       !                             !---------------------------------------------------------------!
+>       !                             ! Open output files, reference and configuration namelist files !
+>       !                             !---------------------------------------------------------------!
+>       !
+>       ! open ocean.output as soon as possible to get all output prints (including errors messages)
+>       IF( lwm )   CALL ctl_opn(     numout,        'ocean.output', 'REPLACE', 'FORMATTED', 'SEQUENTIAL', -1, -1, .FALSE. )
+>       ! open reference and configuration namelist files
+>                   CALL load_nml( numnam_ref,        'namelist_ref',                                           -1, lwm )
+>                   CALL load_nml( numnam_cfg,        'namelist_cfg',                                           -1, lwm )
+>       IF( lwm )   CALL ctl_opn(     numond, 'output.namelist.dyn', 'REPLACE', 'FORMATTED', 'SEQUENTIAL', -1, -1, .FALSE. )
+>       ! open /dev/null file to be able to supress output write easily
+>       IF( Agrif_Root() ) THEN
+>                   CALL ctl_opn(     numnul,           '/dev/null', 'UNKNOWN', 'FORMATTED', 'SEQUENTIAL', -1, -1, .FALSE. )
+> #ifdef key_agrif
+>       ELSE
+>                   numnul = Agrif_Parent(numnul)   
+> #endif
+>       ENDIF
+>       !
+>       !                             !--------------------!
+>       !                             ! Open listing units !  -> need sn_cfctl from namctl to define lwp
+>       !                             !--------------------!
+>       !
+>       READ_NML_REF(numnam,namctl)
+>       READ_NML_CFG(numnam,namctl)
+>       !
+>       ! finalize the definition of namctl variables
+>       IF( narea < sn_cfctl%procmin .OR. narea > sn_cfctl%procmax .OR. MOD( narea - sn_cfctl%procmin, sn_cfctl%procincr ) /= 0 )   &
+>          &   CALL nemo_set_cfctl( sn_cfctl, .FALSE. )
+>       !
+>       lwp = (narea == 1) .OR. sn_cfctl%l_oceout    ! control of all listing output print
+>       !
+230c463,464
+<          CALL ctl_opn( numout, 'ocean.output', 'REPLACE', 'FORMATTED', 'SEQUENTIAL', -1, 6, .FALSE., narea )
+---
+>          IF( .NOT. lwm )   &           ! alreay opened for narea == 1
+>             &     CALL ctl_opn(     numout,        'ocean.output', 'REPLACE', 'FORMATTED', 'SEQUENTIAL', -1, -1, .FALSE., narea )
+233c467
+<          WRITE(numout,*) '   CNRS - NERC - Met OFFICE - MERCATOR-ocean - INGV - CMCC'
+---
+>          WRITE(numout,*) '   CNRS - NERC - Met OFFICE - MERCATOR-ocean - CMCC'
+235,236c469,473
+<          WRITE(numout,*) '            Ocean General Circulation Model'
+<          WRITE(numout,*) '                  version 3.6  (2015) '
+---
+>          WRITE(numout,*) '                   Off-line TOP Model'
+>          WRITE(numout,*) '                NEMO version 5.0  (2024) '
+>          WRITE(numout,*)
+>          WRITE(numout,*) "           ._      ._      ._      ._      ._    "
+>          WRITE(numout,*) "       _.-._)`\_.-._)`\_.-._)`\_.-._)`\_.-._)`\_ "
+237a475,484
+>          WRITE(numout,*) "           o         _,           _,             "
+>          WRITE(numout,*) "            o      .' (        .-' /             "
+>          WRITE(numout,*) "           o     _/..._'.    .'   /              "
+>          WRITE(numout,*) "      (    o .-'`      ` '-./  _.'               "
+>          WRITE(numout,*) "       )    ( o)           ;= <_         (       "
+>          WRITE(numout,*) "      (      '-.,\\__ __.-;`\   '.        )      "
+>          WRITE(numout,*) "       )  )       \) |`\ \)  '.   \      (   (   "
+>          WRITE(numout,*) "      (  (           \_/       '-._\      )   )  "
+>          WRITE(numout,*) "       )  )                        `     (   (   "
+>          WRITE(numout,*) "     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ "
+239,242d485
+<          DO ji = 1, SIZE(cltxt) 
+<             IF( TRIM(cltxt(ji)) /= '' )   WRITE(numout,*) cltxt(ji)      ! control print of mynode
+<          END DO
+<          WRITE(numout,cform_aaa)                                         ! Flag AAAAAAA
+244,258c487,488
+<       ENDIF
+< 
+<       ! Now we know the dimensions of the grid and numout has been set we can 
+<       ! allocate arrays
+<       CALL nemo_alloc()
+< 
+<       !                             !--------------------------------!
+<       !                             !  Model general initialization  !
+<       !                             !--------------------------------!
+< 
+<       CALL nemo_ctl                           ! Control prints & Benchmark
+< 
+<       !                                      ! Domain decomposition
+<       IF( jpni*jpnj == jpnij ) THEN   ;   CALL mpp_init      ! standard cutting out
+<       ELSE                            ;   CALL mpp_init2     ! eliminate land processors
+---
+>          WRITE(numout,cform_aaa)                                        ! Flag AAAAAAA
+>          !
+261c491
+<       IF( nn_timing == 1 )  CALL timing_init
+---
+>       IF(lwm) WRITE( numond, namctl )
+263,265c493,504
+< 
+<       !                                      ! General initialization
+<       IF( nn_timing == 1 )  CALL timing_start( 'nemo_init')
+---
+>       !                             !------------------------------------!
+>       !                             !  Set global domain size parameters !
+>       !                             !------------------------------------!
+>       !     
+>       READ_NML_REF(numnam,namcfg)
+>       READ_NML_CFG(numnam,namcfg)
+>       !
+>       IF( ln_read_cfg ) THEN              ! Read sizes in domain configuration file
+>          CALL domain_cfg ( cn_cfg, nn_cfg, Ni0glo, Nj0glo, jpkglo, l_Iperio, l_Jperio, l_NFold, c_NFtype )
+>       ELSE                                ! user-defined namelist
+>          CALL usr_def_nam( cn_cfg, nn_cfg, Ni0glo, Nj0glo, jpkglo, l_Iperio, l_Jperio, l_NFold, c_NFtype )
+>       ENDIF
+267,270c506,507
+<                             CALL     phy_cst    ! Physical constants
+<                             CALL     eos_init   ! Equation of state
+<       IF( lk_c1d        )   CALL     c1d_init   ! 1D column configuration
+<                             CALL     dom_cfg    ! Domain configuration
+---
+>       IF(lwm)   WRITE( numond, namcfg )
+>       l_offline = .true.                  ! passive tracers are run offline
+272c509,511
+<       INQUIRE( FILE='coordinates.nc', EXIST = llexist )   ! Check if coordinate file exist
+---
+>       !                             !-----------------------------------------!
+>       !                             ! mpp parameters and domain decomposition !
+>       !                             !-----------------------------------------!
+274,277c513
+<       IF( llexist )  THEN  ;  CALL  dom_init   !  compute the grid from coordinates and bathymetry
+<       ELSE                 ;  CALL  dom_rea    !  read grid from the meskmask
+<       ENDIF
+<                             CALL  istate_init   ! ocean initial state (Dynamics and tracers)
+---
+>       CALL mpp_init
+279c515,516
+<       IF( ln_nnogather )    CALL nemo_northcomms   ! Initialise the northfold neighbour lists (must be done after the masks are defined)
+---
+>       ! Now we know the dimensions of the grid and numout has been set: we can allocate arrays
+>       CALL nemo_alloc()
+281c518,519
+<       IF( ln_ctl        )   CALL prt_ctl_init   ! Print control
+---
+>       ! Initialise time level indices
+>       Nbb = 1; Nnn = 2; Naa = 3; Nrhs = Naa
+283c521,523
+<                             CALL     sbc_init   ! Forcings : surface module
+---
+>       !                             !-------------------------------!
+>       !                             !  NEMO general initialization  !
+>       !                             !-------------------------------!
+285,286c525,551
+< #if ! defined key_degrad
+<                             CALL ldf_tra_init   ! Lateral ocean tracer physics
+---
+>       CALL nemo_ctl                          ! Control prints
+>       !
+>       !                                      ! General initialization
+>                            CALL timing_open( lwp, mpi_comm_oce )   ! open timing report file
+>       IF( ln_timing    )   CALL timing_start( 'nemo_init' )
+>       !
+>                            CALL     phy_cst         ! Physical constants
+>                            CALL     eos_init        ! Equation of state
+>       IF( ln_c1d       )   CALL     c1d_init        ! 1D column configuration
+>                            CALL     dom_init( Nbb, Nnn, Naa ) ! Domain
+>       IF( sn_cfctl%l_prtctl )   &
+>          &                 CALL prt_ctl_init        ! Print control
+> 
+>                            CALL  istate_init( Nnn, Naa )    ! ocean initial state (Dynamics and tracers)
+> 
+>                            CALL     sbc_init( Nbb, Nnn, Naa )    ! Forcings : surface module
+>                            CALL     bdy_init    ! Open boundaries initialisation
+>                            
+>                            CALL zdf_phy_init( Nnn )  ! Vertical physics
+> 
+>       !                                      ! Tracer physics
+>                            CALL ldf_tra_init              ! Lateral ocean tracer physics
+>                            CALL ldf_eiv_init              ! Eddy induced velocity param. must be done after ldf_tra_init
+> #if defined key_RK3
+>       IF( l_ldfeke     )   CALL ldf_eke_init( Nbb )      ! GEOMETRIC param. RK3
+> #else
+>       IF( l_ldfeke     )   CALL ldf_eke_init( Nbb, Nnn ) ! GEOMETRIC param. MLF
+288,299c553,565
+<       IF( lk_ldfslp )       CALL ldf_slp_init   ! slope of lateral mixing
+< 
+<                             CALL tra_qsr_init   ! penetrative solar radiation qsr
+<       IF( lk_trabbl     )   CALL tra_bbl_init   ! advective (and/or diffusive) bottom boundary layer scheme
+< 
+<                             CALL trc_nam_run    ! Needed to get restart parameters for passive tracers
+<                             CALL trc_rst_cal( nit000, 'READ' )   ! calendar
+<                             CALL dta_dyn_init   ! Initialization for the dynamics
+< 
+<                             CALL     trc_init   ! Passive tracers initialization
+<                             CALL dia_ptr_init   ! Initialise diaptr as some variables are used 
+<       !                                         ! in various advection and diffusion routines
+---
+>                            CALL tra_ldf_init              ! lateral mixing
+>       IF( l_ldfslp     )   CALL ldf_slp_init              ! slope of lateral mixing
+>       IF( ln_traqsr    )   CALL tra_qsr_init              ! penetrative solar radiation
+>       IF( ln_trabbl    )   CALL tra_bbl_init              ! advective (and/or diffusive) bottom boundary layer scheme
+> 
+>       !                                      ! Passive tracers
+>                            CALL trc_nam_run    ! Needed to get restart parameters for passive tracers
+>                            CALL trc_rst_cal( nit000, 'READ' )   ! calendar
+> 
+>                            CALL dta_dyn_init( Nbb, Nnn, Naa )        ! Initialization for the dynamics
+>                            CALL     trc_init( Nbb, Nnn, Naa )
+>                            
+>                            
+302c568
+<       IF( nn_timing == 1 )  CALL timing_stop( 'nemo_init')
+---
+>       IF( ln_timing    )   CALL timing_stop( 'nemo_init' )
+311c577
+<       !! ** Purpose :   control print setting 
+---
+>       !! ** Purpose :   control print setting
+313c579
+<       !! ** Method  : - print namctl information and check some consistencies
+---
+>       !! ** Method  : - print namctl and namcfg information and check some consistencies
+316c582
+<       IF(lwp) THEN                  ! Parameter print
+---
+>       IF(lwp) THEN                  ! control print
+318,319c584,585
+<          WRITE(numout,*) 'nemo_flg: Control prints & Benchmark'
+<          WRITE(numout,*) '~~~~~~~ '
+---
+>          WRITE(numout,*) 'nemo_ctl: Control prints'
+>          WRITE(numout,*) '~~~~~~~~'
+321,340c587,603
+<          WRITE(numout,*) '      run control (for debugging)     ln_ctl     = ', ln_ctl
+<          WRITE(numout,*) '      level of print                  nn_print   = ', nn_print
+<          WRITE(numout,*) '      Start i indice for SUM control  nn_ictls   = ', nn_ictls
+<          WRITE(numout,*) '      End i indice for SUM control    nn_ictle   = ', nn_ictle
+<          WRITE(numout,*) '      Start j indice for SUM control  nn_jctls   = ', nn_jctls
+<          WRITE(numout,*) '      End j indice for SUM control    nn_jctle   = ', nn_jctle
+<          WRITE(numout,*) '      number of proc. following i     nn_isplt   = ', nn_isplt
+<          WRITE(numout,*) '      number of proc. following j     nn_jsplt   = ', nn_jsplt
+<          WRITE(numout,*) '      benchmark parameter (0/1)       nn_bench   = ', nn_bench
+<       ENDIF
+<       !
+<       nprint    = nn_print          ! convert DOCTOR namelist names into OLD names
+<       nictls    = nn_ictls
+<       nictle    = nn_ictle
+<       njctls    = nn_jctls
+<       njctle    = nn_jctle
+<       isplt     = nn_isplt
+<       jsplt     = nn_jsplt
+<       nbench    = nn_bench
+<      IF(lwp) THEN                  ! control print
+---
+>          WRITE(numout,*) '                              sn_cfctl%l_runstat = ', sn_cfctl%l_runstat
+>          WRITE(numout,*) '                              sn_cfctl%l_trcstat = ', sn_cfctl%l_trcstat
+>          WRITE(numout,*) '                              sn_cfctl%l_oceout  = ', sn_cfctl%l_oceout
+>          WRITE(numout,*) '                              sn_cfctl%l_layout  = ', sn_cfctl%l_layout
+>          WRITE(numout,*) '                              sn_cfctl%l_prtctl  = ', sn_cfctl%l_prtctl
+>          WRITE(numout,*) '                              sn_cfctl%l_prttrc  = ', sn_cfctl%l_prttrc
+>          WRITE(numout,*) '                              sn_cfctl%l_oasout  = ', sn_cfctl%l_oasout
+>          WRITE(numout,*) '                              sn_cfctl%procmin   = ', sn_cfctl%procmin  
+>          WRITE(numout,*) '                              sn_cfctl%procmax   = ', sn_cfctl%procmax  
+>          WRITE(numout,*) '                              sn_cfctl%procincr  = ', sn_cfctl%procincr 
+>          WRITE(numout,*) '                              sn_cfctl%ptimincr  = ', sn_cfctl%ptimincr 
+>          WRITE(numout,*) '      timing by routine               ln_timing  = ', ln_timing
+>          WRITE(numout,*) '      CFL diagnostics                 ln_diacfl  = ', ln_diacfl
+>       ENDIF
+> 
+>       IF( .NOT.ln_read_cfg )   ln_closea = .false.   ! dealing possible only with a domcfg file
+>       IF(lwp) THEN                  ! control print
+342,343d604
+<          WRITE(numout,*) 'namcfg  : configuration initialization through namelist read'
+<          WRITE(numout,*) '~~~~~~~ '
+345,401c606,610
+<          WRITE(numout,*) '      configuration name              cp_cfg      = ', TRIM(cp_cfg)
+<          WRITE(numout,*) '      configuration resolution        jp_cfg      = ', jp_cfg
+<          WRITE(numout,*) '      1st lateral dimension ( >= jpi ) jpidta     = ', jpidta
+<          WRITE(numout,*) '      2nd    "         "    ( >= jpj ) jpjdta     = ', jpjdta
+<          WRITE(numout,*) '      3nd    "         "               jpkdta     = ', jpkdta
+<          WRITE(numout,*) '      1st dimension of global domain in i jpiglo  = ', jpiglo
+<          WRITE(numout,*) '      2nd    -                  -    in j jpjglo  = ', jpjglo
+<          WRITE(numout,*) '      left bottom i index of the zoom (in data domain) jpizoom = ', jpizoom
+<          WRITE(numout,*) '      left bottom j index of the zoom (in data domain) jpizoom = ', jpjzoom
+<          WRITE(numout,*) '      lateral cond. type (between 0 and 6) jperio = ', jperio   
+<          WRITE(numout,*) '      use file attribute if exists as i/p j-start ln_use_jattr = ', ln_use_jattr
+<       ENDIF
+<       !                             ! Parameter control
+<       !
+<       IF( ln_ctl ) THEN                 ! sub-domain area indices for the control prints
+<          IF( lk_mpp ) THEN
+<             isplt = jpni   ;   jsplt = jpnj   ;   ijsplt = jpni*jpnj   ! the domain is forced to the real splitted domain
+<          ELSE
+<             IF( isplt == 1 .AND. jsplt == 1  ) THEN
+<                CALL ctl_warn( ' - isplt & jsplt are equal to 1',   &
+<                   &           ' - the print control will be done over the whole domain' )
+<             ENDIF
+<             ijsplt = isplt * jsplt            ! total number of processors ijsplt
+<          ENDIF
+<          IF(lwp) WRITE(numout,*)'          - The total number of processors over which the'
+<          IF(lwp) WRITE(numout,*)'            print control will be done is ijsplt : ', ijsplt
+<          !
+<          !                              ! indices used for the SUM control
+<          IF( nictls+nictle+njctls+njctle == 0 )   THEN    ! print control done over the default area
+<             lsp_area = .FALSE.
+<          ELSE                                             ! print control done over a specific  area
+<             lsp_area = .TRUE.
+<             IF( nictls < 1 .OR. nictls > jpiglo )   THEN
+<                CALL ctl_warn( '          - nictls must be 1<=nictls>=jpiglo, it is forced to 1' )
+<                nictls = 1
+<             ENDIF
+<             IF( nictle < 1 .OR. nictle > jpiglo )   THEN
+<                CALL ctl_warn( '          - nictle must be 1<=nictle>=jpiglo, it is forced to jpiglo' )
+<                nictle = jpiglo
+<             ENDIF
+<             IF( njctls < 1 .OR. njctls > jpjglo )   THEN
+<                CALL ctl_warn( '          - njctls must be 1<=njctls>=jpjglo, it is forced to 1' )
+<                njctls = 1
+<             ENDIF
+<             IF( njctle < 1 .OR. njctle > jpjglo )   THEN
+<                CALL ctl_warn( '          - njctle must be 1<=njctle>=jpjglo, it is forced to jpjglo' )
+<                njctle = jpjglo
+<             ENDIF
+<          ENDIF
+<       ENDIF
+<       !
+<       IF( nbench == 1 )   THEN            ! Benchmark 
+<          SELECT CASE ( cp_cfg )
+<          CASE ( 'gyre' )   ;   CALL ctl_warn( ' The Benchmark is activated ' )
+<          CASE DEFAULT      ;   CALL ctl_stop( ' The Benchmark is based on the GYRE configuration:',   &
+<             &                                 ' cp_cfg="gyre" in namelsit &namcfg or set nbench = 0' )
+<          END SELECT
+---
+>          WRITE(numout,*) '      read domain configuration file              ln_read_cfg      = ', ln_read_cfg
+>          WRITE(numout,*) '         filename to be read                         cn_domcfg     = ', TRIM(cn_domcfg)
+>          WRITE(numout,*) '         keep closed seas in the domain (if exist)   ln_closea     = ', ln_closea
+>          WRITE(numout,*) '      create a configuration definition file      ln_write_cfg     = ', ln_write_cfg
+>          WRITE(numout,*) '         filename to be written                      cn_domcfg_out = ', TRIM(cn_domcfg_out)
+404,410c613,614
+<       IF( lk_c1d .AND. .NOT.lk_iomput )   CALL ctl_stop( 'nemo_ctl: The 1D configuration must be used ',   &
+<          &                                               'with the IOM Input/Output manager. '        ,   &
+<          &                                               'Compile with key_iomput enabled' )
+<       !
+<       IF( 1_wp /= SIGN(1._wp,-0._wp)  )   CALL ctl_stop( 'nemo_ctl: The intrinsec SIGN function follows ',  &
+<          &                                               'f2003 standard. '                              ,  &
+<          &                                               'Compile with key_nosignedzero enabled' )
+---
+>       IF( 1._wp /= SIGN(1._wp,-0._wp)  )   CALL ctl_stop( 'nemo_ctl: The intrinsec SIGN function follows f2003 standard.',  &
+>          &                                                'Compile with key_nosignedzero enabled' )
+422c626
+<       IF ( lk_mpp ) CALL mppsync
+---
+>       IF( lk_mpp )   CALL mppsync
+427,429c631,632
+<       IF( numnam_ref /= -1 )   CLOSE( numnam_ref )   ! oce reference namelist
+<       IF( numnam_cfg /= -1 )   CLOSE( numnam_cfg )   ! oce configuration namelist
+<       IF( numout     /=  6 )   CLOSE( numout     )   ! standard model output file
+---
+>       IF( lwm.AND.numond  /= -1 )   CLOSE( numond          )   ! oce output namelist
+>       !
+439c642
+<       !! ** Purpose :   Allocate all the dynamic arrays of the OPA modules
+---
+>       !! ** Purpose :   Allocate all the dynamic arrays of the OCE modules
+443,447c646,649
+<       USE diawri,       ONLY: dia_wri_alloc
+<       USE dom_oce,      ONLY: dom_oce_alloc
+<       USE zdf_oce,      ONLY: zdf_oce_alloc
+<       USE ldftra_oce,   ONLY: ldftra_oce_alloc
+<       USE trc_oce,      ONLY: trc_oce_alloc
+---
+>       USE dom_oce,   ONLY : dom_oce_alloc
+>       USE zdf_oce,   ONLY : zdf_oce_alloc
+>       USE trc_oce,   ONLY : trc_oce_alloc
+>       USE bdy_oce,   ONLY : bdy_oce_alloc
+452,458c654,658
+<       ierr =        oce_alloc       ()          ! ocean 
+<       ierr = ierr + dia_wri_alloc   ()
+<       ierr = ierr + dom_oce_alloc   ()          ! ocean domain
+<       ierr = ierr + ldftra_oce_alloc()          ! ocean lateral  physics : tracers
+<       ierr = ierr + zdf_oce_alloc   ()          ! ocean vertical physics
+<       !
+<       ierr = ierr + trc_oce_alloc   ()          ! shared TRC / TRA arrays
+---
+>       ierr =        oce_alloc    ()          ! ocean 
+>       ierr = ierr + dom_oce_alloc()          ! ocean domain
+>       ierr = ierr + zdf_oce_alloc()          ! ocean vertical physics
+>       ierr = ierr + trc_oce_alloc()          ! shared TRC / TRA arrays
+>       ierr = ierr + bdy_oce_alloc()    ! bdy masks (incl. initialization)      
+460c660
+<       IF( lk_mpp    )   CALL mpp_sum( ierr )
+---
+>       CALL mpp_sum( 'nemogcm', ierr )
+465,466c665
+< 
+<    SUBROUTINE nemo_partition( num_pes )
+---
+>    SUBROUTINE nemo_dealloc
+468c667
+<       !!                 ***  ROUTINE nemo_partition  ***
+---
+>       !!                     ***  ROUTINE nemo_dealloc  ***
+470c669
+<       !! ** Purpose :   
+---
+>       !! ** Purpose :   Deallocate all the dynamic arrays of the OCE modules
+474,481c673,676
+<       INTEGER, INTENT(in) :: num_pes ! The number of MPI processes we have
+<       !
+<       INTEGER, PARAMETER :: nfactmax = 20
+<       INTEGER :: nfact ! The no. of factors returned
+<       INTEGER :: ierr  ! Error flag
+<       INTEGER :: ji
+<       INTEGER :: idiff, mindiff, imin ! For choosing pair of factors that are closest in value
+<       INTEGER, DIMENSION(nfactmax) :: ifact ! Array of factors
+---
+>       USE dom_oce,   ONLY : dom_oce_dealloc
+>       USE zdf_oce,   ONLY : zdf_oce_dealloc
+>       USE trc_oce,   ONLY : trc_oce_dealloc
+>       USE bdy_oce,   ONLY : bdy_oce_dealloc
+483,506d677
+< 
+<       ierr = 0
+< 
+<       CALL factorise( ifact, nfactmax, nfact, num_pes, ierr )
+< 
+<       IF( nfact <= 1 ) THEN
+<          WRITE (numout, *) 'WARNING: factorisation of number of PEs failed'
+<          WRITE (numout, *) '       : using grid of ',num_pes,' x 1'
+<          jpnj = 1
+<          jpni = num_pes
+<       ELSE
+<          ! Search through factors for the pair that are closest in value
+<          mindiff = 1000000
+<          imin    = 1
+<          DO ji = 1, nfact-1, 2
+<             idiff = ABS( ifact(ji) - ifact(ji+1) )
+<             IF( idiff < mindiff ) THEN
+<                mindiff = idiff
+<                imin = ji
+<             ENDIF
+<          END DO
+<          jpnj = ifact(imin)
+<          jpni = ifact(imin + 1)
+<       ENDIF
+508c679,686
+<       jpnij = jpni*jpnj
+---
+>       CALL     oce_dealloc()          ! ocean 
+>       CALL dom_oce_dealloc()          ! ocean domain
+>       CALL zdf_oce_dealloc()          ! ocean vertical physics
+>       CALL trc_oce_dealloc()          ! shared TRC / TRA arrays
+>       CALL bdy_oce_dealloc()          ! bdy masks (incl. initialization)      
+> #if defined key_top
+>       CALL top_dealloc()
+> #endif
+510c688
+<    END SUBROUTINE nemo_partition
+---
+>    END SUBROUTINE nemo_dealloc
+512,513c690
+< 
+<    SUBROUTINE factorise( kfax, kmaxfax, knfax, kn, kerr )
+---
+>    SUBROUTINE nemo_set_cfctl(sn_cfctl, setto )
+515c692
+<       !!                     ***  ROUTINE factorise  ***
+---
+>       !!                     ***  ROUTINE nemo_set_cfctl  ***
+517,556c694,709
+<       !! ** Purpose :   return the prime factors of n.
+<       !!                knfax factors are returned in array kfax which is of 
+<       !!                maximum dimension kmaxfax.
+<       !! ** Method  :
+<       !!----------------------------------------------------------------------
+<       INTEGER                    , INTENT(in   ) ::   kn, kmaxfax
+<       INTEGER                    , INTENT(  out) ::   kerr, knfax
+<       INTEGER, DIMENSION(kmaxfax), INTENT(  out) ::   kfax
+<       !
+<       INTEGER :: ifac, jl, inu
+<       INTEGER, PARAMETER :: ntest = 14
+<       INTEGER :: ilfax(ntest)
+<       !
+<       ! lfax contains the set of allowed factors.
+<       data (ilfax(jl),jl=1,ntest) / 16384, 8192, 4096, 2048, 1024, 512, 256,  &
+<          &                            128,   64,   32,   16,    8,   4,   2  /
+<       !!----------------------------------------------------------------------
+< 
+<       ! Clear the error flag and initialise output vars
+<       kerr = 0
+<       kfax = 1
+<       knfax = 0
+< 
+<       ! Find the factors of n.
+<       IF( kn == 1 )   GOTO 20
+< 
+<       ! nu holds the unfactorised part of the number.
+<       ! knfax holds the number of factors found.
+<       ! l points to the allowed factor list.
+<       ! ifac holds the current factor.
+< 
+<       inu   = kn
+<       knfax = 0
+< 
+<       DO jl = ntest, 1, -1
+<          !
+<          ifac = ilfax(jl)
+<          IF( ifac > inu )   CYCLE
+< 
+<          ! Test whether the factor will divide.
+---
+>       !! ** Purpose :   Set elements of the output control structure to setto.
+>      !!
+>       !! ** Method  :   Note this routine can be used to switch on/off some
+>       !!                types of output for selected areas.
+>       !!----------------------------------------------------------------------
+>       TYPE(sn_ctl), INTENT(inout) :: sn_cfctl
+>       LOGICAL     , INTENT(in   ) :: setto
+>       !!----------------------------------------------------------------------
+>       sn_cfctl%l_runstat = setto
+>       sn_cfctl%l_trcstat = setto
+>       sn_cfctl%l_oceout  = setto
+>       sn_cfctl%l_layout  = setto
+>       sn_cfctl%l_prtctl  = setto
+>       sn_cfctl%l_prttrc  = setto
+>       sn_cfctl%l_oasout  = setto
+>    END SUBROUTINE nemo_set_cfctl
+558,656c711
+<          IF( MOD(inu,ifac) == 0 ) THEN
+<             !
+<             knfax = knfax + 1            ! Add the factor to the list
+<             IF( knfax > kmaxfax ) THEN
+<                kerr = 6
+<                write (*,*) 'FACTOR: insufficient space in factor array ', knfax
+<                return
+<             ENDIF
+<             kfax(knfax) = ifac
+<             ! Store the other factor that goes with this one
+<             knfax = knfax + 1
+<             kfax(knfax) = inu / ifac
+<             !WRITE (*,*) 'ARPDBG, factors ',knfax-1,' & ',knfax,' are ', kfax(knfax-1),' and ',kfax(knfax)
+<          ENDIF
+<          !
+<       END DO
+< 
+<    20 CONTINUE      ! Label 20 is the exit point from the factor search loop.
+<       !
+<    END SUBROUTINE factorise
+< 
+< #if defined key_mpp_mpi
+<    SUBROUTINE nemo_northcomms
+<       !!======================================================================
+<       !!                     ***  ROUTINE  nemo_northcomms  ***
+<       !! nemo_northcomms    :  Setup for north fold exchanges with explicit 
+<       !!                       point-to-point messaging
+<       !!=====================================================================
+<       !!----------------------------------------------------------------------
+<       !!
+<       !! ** Purpose :   Initialization of the northern neighbours lists.
+<       !!----------------------------------------------------------------------
+<       !!    1.0  ! 2011-10  (A. C. Coward, NOCS & J. Donners, PRACE)
+<       !!    2.0  ! 2013-06 Setup avoiding MPI communication (I. Epicoco, S.
+<       !Mocavero, CMCC) 
+<       !!----------------------------------------------------------------------
+< 
+<       INTEGER  ::   sxM, dxM, sxT, dxT, jn
+<       INTEGER  ::   njmppmax
+< 
+<       njmppmax = MAXVAL( njmppt )
+< 
+<       !initializes the north-fold communication variables
+<       isendto(:) = 0
+<       nsndto = 0
+< 
+<       !if I am a process in the north
+<       IF ( njmpp == njmppmax ) THEN
+<           !sxM is the first point (in the global domain) needed to compute the
+<           !north-fold for the current process
+<           sxM = jpiglo - nimppt(narea) - nlcit(narea) + 1
+<           !dxM is the last point (in the global domain) needed to compute the
+<           !north-fold for the current process
+<           dxM = jpiglo - nimppt(narea) + 2
+< 
+<           !loop over the other north-fold processes to find the processes
+<           !managing the points belonging to the sxT-dxT range
+< 
+<           DO jn = 1, jpni
+<                 !sxT is the first point (in the global domain) of the jn
+<                 !process
+<                 sxT = nfiimpp(jn, jpnj)
+<                 !dxT is the last point (in the global domain) of the jn
+<                 !process
+<                 dxT = nfiimpp(jn, jpnj) + nfilcit(jn, jpnj) - 1
+<                 IF ((sxM .gt. sxT) .AND. (sxM .lt. dxT)) THEN
+<                    nsndto = nsndto + 1
+<                      isendto(nsndto) = jn
+<                 ELSEIF ((sxM .le. sxT) .AND. (dxM .ge. dxT)) THEN
+<                    nsndto = nsndto + 1
+<                      isendto(nsndto) = jn
+<                 ELSEIF ((dxM .lt. dxT) .AND. (sxT .lt. dxM)) THEN
+<                    nsndto = nsndto + 1
+<                      isendto(nsndto) = jn
+<                 END IF
+<           END DO
+<           nfsloop = 1
+<           nfeloop = nlci
+<           DO jn = 2,jpni-1
+<            IF(nfipproc(jn,jpnj) .eq. (narea - 1)) THEN
+<               IF (nfipproc(jn - 1 ,jpnj) .eq. -1) THEN
+<                  nfsloop = nldi
+<               ENDIF
+<               IF (nfipproc(jn + 1,jpnj) .eq. -1) THEN
+<                  nfeloop = nlei
+<               ENDIF
+<            ENDIF
+<         END DO
+< 
+<       ENDIF
+<       l_north_nogather = .TRUE.
+<    END SUBROUTINE nemo_northcomms
+< #else
+<    SUBROUTINE nemo_northcomms      ! Dummy routine
+<       WRITE(*,*) 'nemo_northcomms: You should not have seen this print! error?'
+<    END SUBROUTINE nemo_northcomms
+< #endif
+< 
+<    SUBROUTINE istate_init
+---
+>    SUBROUTINE istate_init( Kmm, Kaa )
+661a717
+>       INTEGER, INTENT(in) ::   Kmm, Kaa  ! ocean time level indices
+664,668c720,724
+<       un   (:,:,:)   = 0._wp   ;   ua(:,:,:) = 0._wp   !
+<       vn   (:,:,:)   = 0._wp   ;   va(:,:,:) = 0._wp   !
+<       wn   (:,:,:)   = 0._wp   !                       !
+<       hdivn(:,:,:)   = 0._wp   !                       !
+<       tsn  (:,:,:,:) = 0._wp   !                       !
+---
+>       uu   (:,:,:,Kmm)   = 0._wp   ;   uu(:,:,:,Kaa) = 0._wp   !
+>       vv   (:,:,:,Kmm)   = 0._wp   ;   vv(:,:,:,Kaa) = 0._wp   !
+>       ww   (:,:,:)   = 0._wp   !                       !
+>       hdiv (:,:,:)   = 0._wp   !                       !
+>       ts  (:,:,:,:,Kmm) = 0._wp   !                       !
+676c732,733
+<    SUBROUTINE stp_ctl( kt, kindic )
+---
+> 
+>    SUBROUTINE stp_ctl( kt )
+687d743
+<       INTEGER, INTENT(inout) ::   kindic  ! indicator of solver convergence
+690c746
+<       IF( kt == nit000 .AND. lwp ) THEN
+---
+>       IF( kt == nit000 .AND. lwm ) THEN
+698,699c754,755
+<       IF(lwp) WRITE ( numstp, '(1x, i8)' )   kt      !* save the current time step in numstp
+<       IF(lwp) REWIND( numstp )                       ! --------------------------
+---
+>       IF(lwm) WRITE ( numstp, '(1x, i8)' )   kt      !* save the current time step in numstp
+>       IF(lwm) REWIND( numstp )                       ! --------------------------

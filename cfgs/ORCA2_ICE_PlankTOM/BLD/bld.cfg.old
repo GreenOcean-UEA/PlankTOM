@@ -1,0 +1,74 @@
+# ----------------------- FCM extract configuration file -----------------------
+cfg::type                           bld
+cfg::version                        1.0
+
+
+# ------------------------------------------------------------------------------
+# Build information
+# ------------------------------------------------------------------------------
+
+# Configuration defaults:
+#   silent operation of make tool
+%MKFLAGS -s
+
+inc /gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/BLD/arch_nemo.fcm
+inc /gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/BLD/cpp.fcm
+
+search_src           1
+
+src::ioipsl               /gpfs/home/avd22gnu/scratch/nemo/KAR12/ext/IOIPSL/src
+src::ppr_1d               /gpfs/home/avd22gnu/scratch/nemo/KAR12/ext/PPR/src
+src::nemo                 /gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/WORK
+
+bld::target nemo.exe
+bld::exe_dep
+
+
+dir::root            /gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/BLD
+
+
+bld::tool::cpp       %CPP
+bld::tool::fpp       %CPP
+bld::tool::fc        %FC 
+bld::tool::fflags    %FCFLAGS %USER_INC
+bld::tool::ld        %LD
+bld::tool::ldflags   %LDFLAGS %USER_LIB
+bld::tool::ar        %AR
+bld::tool::arflags   %ARFLAGS
+bld::tool::make      %MK
+bld::tool::makeflags %MKFLAGS
+
+# Pre-process code before analysing dependencies
+bld::pp::ioipsl   1
+bld::pp::ppr_1d   1
+bld::pp::nemo     1
+bld::tool::fppflags::ioipsl   %FPPFLAGS
+bld::tool::fppflags::ppr_1d   %FPPFLAGS
+bld::tool::fppflags::nemo     %FPPFLAGS -I/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/WORK
+
+# Ignore the following dependencies
+bld::excl_dep        inc::netcdf.inc
+bld::excl_dep        inc::VT.inc
+bld::excl_dep        use::netcdf
+bld::excl_dep        use::xios
+bld::excl_dep        h::netcdf.inc
+bld::excl_dep        h::mpif.h
+bld::excl_dep        inc::mpif.h
+bld::excl_dep        inc::mpe_logf.h
+bld::excl_dep        use::mpi
+bld::excl_dep        use::mod_oasis
+bld::excl_dep        use::mkl_dfti
+bld::excl_dep        use::cudafor
+bld::excl_dep        use::openacc
+
+# Don't generate interface files
+bld::tool::geninterface none
+
+# Allow ".h90" as an extension for CPP include files
+bld::infile_ext::h90  CPP::INCLUDE
+
+# extension for module output
+bld::outfile_ext::mod .mod
+
+# Rename executable
+bld::exe_name::model  nemo.exe
