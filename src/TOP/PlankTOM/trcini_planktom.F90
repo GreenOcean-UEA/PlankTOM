@@ -751,7 +751,7 @@ CONTAINS
       ncf_fill = -1e35
       IF(lwp) WRITE(numout,*) ' Initialisation of PlankTOM done', jpi, jpj, jpk, numatm
 
-     RETURN
+      RETURN
    END SUBROUTINE trc_ini_planktom
 #endif
    !!======================================================================

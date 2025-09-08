@@ -158,6 +158,7 @@ CONTAINS
       IF(lwp) WRITE(numout,*)
       IF(lwp) WRITE(numout,*) 'trc_nam_trc : read the passive tracer namelists'
       IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
+      IF(lwp) CALL FLUSH(numout)
 
       READ_NML_REF(numnat,namtrc)
       READ_NML_CFG(numnat,namtrc)

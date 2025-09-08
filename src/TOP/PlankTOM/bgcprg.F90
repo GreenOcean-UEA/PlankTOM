@@ -1,6 +1,6 @@
 SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    !!======================================================================
-   !!                       ***  ROUTINE bgcprg  ***
+   !!                     ***  ROUTINE bgcprg  ***
    !!
    !! TOP : call bio. sources and sinks routines for the PlankTOM model
    !!
@@ -37,6 +37,6 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 
 #endif
 !
-RETURN
+   RETURN
    !!======================================================================
 END SUBROUTINE bgcprg
