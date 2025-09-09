@@ -277,6 +277,7 @@ CONTAINS
                CASE ( 2 )   ;   WRITE(numout,*) ' nn_rsttr = 2 : calendar parameters read in restart'
                END SELECT
                WRITE(numout,*)
+               CALL FLUSH(numout)
             ENDIF
             ! Control of date 
             IF( nittrc000  - NINT( zkt ) /= 1 .AND.  nn_rsttr /= 0 )                                  &

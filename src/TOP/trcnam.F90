@@ -265,6 +265,7 @@ CONTAINS
       IF(lwp) THEN
          WRITE(numout,*) '   Namelist : namtrc_dcy                    '
          WRITE(numout,*) '      Diurnal cycle for TOP ln_trcdc2dm    = ', ln_trcdc2dm
+         CALL FLUSH(numout)
       ENDIF
       !      ! Define logical parameter ton control dirunal cycle in TOP
       l_trcdm2dc = ( ln_trcdc2dm .AND. .NOT. ln_dm2dc  ) 
