@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<!-- $id$ -->
+
+<!--
+============================================================================================================
+=                                  definition of all existing variables                                    =
+=                                            DO NOT CHANGE                                                 =
+============================================================================================================
+-->
+<field_definition level="1" prec="4" operation="average" enabled=".TRUE." default_value="1.e20" > <!-- time step automaticaly defined -->
+
+  <!--
+      ============================================================================================================
+      Biogeochemistry model variables
+      ============================================================================================================
+  -->
+
+  <!-- PlankTOM ptrc on T grid -->
+  <field_group id="ptrc_T" grid_ref="grid_T_3D">
+    <field id="Alkalini" long_name="Total Alkalinity Concentration"           unit="eq/L" />
+    <field id="O2"       long_name="Oxygen Concentration"                     unit="mol/L" />
+    <field id="DIC"      long_name="Dissolved inorganic Concentration"        unit="mol/L" />
+    <field id="PIIC"     long_name="Preindustrial dissolved inorganic Carbon" unit="mol/L" />
+    <field id="NO3"      long_name="Nitrate Concentration"                    unit="mol/L" />
+    <field id="Si"       long_name="Silicate Concentration"                   unit="mol/L" />
+    <field id="PO4"      long_name="Phosphate Concentration"                  unit="mol/L" />
+    <field id="Fer"      long_name="Dissolved Iron Concentration"             unit="mol/L" />
+    <field id="DOC"      long_name="Dissolved organic Concentration"          unit="mol/L" />
+    <field id="DSi"      long_name="Detrital SiO2"                            unit="mol/L" />
+    <field id="CaCO3"    long_name="Calcite Concentration"                    unit="mol/L" />
+    <field id="ARA"      long_name="Aragonite Concentration"                  unit="mol/L" />
+    <field id="SFe"      long_name="small Particulate organic iron"           unit="mol/L" />
+    <field id="BFe"      long_name="big Particulate organic iron"             unit="mol/L" />
+    <field id="UFe"      long_name="huge particulate organic iron"            unit="mol/L" />
+    <field id="POC"      long_name="small Particulate organic carbon Concent" unit="mol/L" />
+    <field id="GOC"      long_name="big Particulate organic carbon Concentr." unit="mol/L" />
+    <field id="HOC"      long_name="huge particulate organic carbon Concent." unit="mol/L" />
+    <field id="BAC"      long_name="Bacteria Concentration"                   unit="mol/L" />
+    <field id="PRO"      long_name="MicroZooplankton Concentration"           unit="mol/L" />
+    <field id="FOR"      long_name="Foraminifer Concentration"                unit="mol/L" />
+    <field id="PTE"      long_name="Pteropod Concentration"                   unit="mol/L" />
+    <field id="MES"      long_name="MesoZooplankton Concentration"            unit="mol/L" />
+    <field id="GEL"      long_name="Jellyfish Concentration"                  unit="mol/L" />
+    <field id="CRU"      long_name="MacroZooplankton Concentration"           unit="mol/L" />
+    <field id="DIA"      long_name="Diatom Concentration"                     unit="mol/L" />
+    <field id="MIX"      long_name="Mixed Phytoplankton  Concentration"       unit="mol/L" />
+    <field id="COC"      long_name="Coccolithophore Concentration"            unit="mol/L" />
+    <field id="PIC"      long_name="Picophytoplankton Concentration"          unit="mol/L" />
+    <field id="PHA"      long_name="Phaeocystis Concentration"                unit="mol/L" />
+    <field id="FIX"      long_name="N2-fixers Concentration"                  unit="mol/L" />
+    <field id="DFe"      long_name="Diatom iron Concentr"                     unit="mol/L" />
+    <field id="NFe"      long_name="Mixed Phytoplankton iron  Concentr"       unit="mol/L" />
+    <field id="CFe"      long_name="Coccolithophore iron Concentr"            unit="mol/L" />
+    <field id="PFe"      long_name="Picophytoplankton iron Concentr"          unit="mol/L" />
+    <field id="HFe"      long_name="Phaeocystis iron Concentr"                unit="mol/L" />
+    <field id="FFe"      long_name="N2-fixers iron Concentr"                  unit="mol/L" />
+    <field id="DCHL"     long_name="Diatom Chlorophyll Conc"                  unit="mol/L" />
+    <field id="NCHL"     long_name="Mixed Phytoplankton Chlorophyll Conc"     unit="mol/L" />
+    <field id="CCHL"     long_name="Coccolithophore Chlorophyll Conc"         unit="mol/L" />
+    <field id="PCHL"     long_name="Picophytoplankton Chlorophyll Conc"       unit="mol/L" />
+    <field id="HCHL"     long_name="Phaeocystis Chlorophyll Conc"             unit="mol/L" />
+    <field id="FCHL"     long_name="N2-fixers Chlorophyll Conc"               unit="mol/L" />
+    <field id="BSi"      long_name="Diatom SiO2 Concentr"                     unit="mol/L" />
+    <field id="GON"      long_name="Particulate organic nitrogen"             unit="mol/L" />
+    <field id="C11"      long_name="CFC11 Concentration"                      unit="mol/L" />
+    <field id="N2S"      long_name="diagn. N2O Concentration"                 unit="mol/L" />
+    <!-- CHX concentration variables excluded for now -->
+    <field id="B14B"     long_name="Bomb C14 Concentration"                   unit="ration" />
+    <field id="C14B"     long_name="C14 Concentration"                        unit="ration" />
+    <field id="D14B"     long_name="Bomb + Biology C14 Concentration"         unit="ration" />
+  </field_group>
+
+  <!-- PlankTOM additional diagnostics on T grid  -->
+  <field_group id="dia3d_T" grid_ref="grid_T_3D" >
+  </field_group>     <!-- End of field group for grid_T_3D_inner -->
+
+  <field_group id="dia2d_T" grid_ref="grid_T_2D" >  <!-- Start of field group for grid_T_2D_inner -->
+  </field_group>
+
+</field_definition>

@@ -105,13 +105,9 @@ domain_def_nemo.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankT
 grid_def_nemo.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/grid_def_nemo.xml
 
 field_def_nemo-ice.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/field_def_nemo-ice.xml
-field_def_nemo-innerttrc.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/field_def_nemo-innerttrc.xml
 field_def_nemo-oce.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/field_def_nemo-oce.xml
-field_def_nemo-pisces.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/field_def_nemo-pisces.xml
+field_def_nemo-planktom.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/field_def_nemo-planktom.xml
 
 # Output xml files
 file_def_nemo.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/file_def_nemo.xml
-#file_def_nemo-ice.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/file_def_nemo-ice.xml
-#file_def_nemo-oce.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/file_def_nemo-oce.xml
-#file_def_nemo-pisces.xml:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/file_def_nemo-pisces.xml
 
