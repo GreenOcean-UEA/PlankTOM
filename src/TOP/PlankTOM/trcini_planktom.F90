@@ -96,27 +96,23 @@ CONTAINS
 !! Initialisation
 !!---------------------------------------------------------------------
 !!
+      IF(lwp) WRITE(numout,*)
+      IF(lwp) WRITE(numout,*) 'initialisation'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~'
+!
 ! initialisation of local variables
       ferat3 = 2.0e-6
       rfact  = rdt
       rfactr = 1./rfact
 !
-      IF(lwp) WRITE(numout,*) ' '
       IF(lwp) WRITE(numout,*) ' Tracer time step =', rfact, ' rdt =', rdt
       IF(lwp) WRITE(numout,*) ' ferat3           =', ferat3
-      IF(lwp) CALL FLUSH(numout)
 !
       rjjss = rjjhh * rhhmm * rmmss     !  number of seconds in a day
       raajj = REAL(nyear_len(1), wp)    !  number of days    in a year
       raass = raajj * rjjss             !  number of seconds in a year
       rmoss = raass/12.                 !  number of seconds in a month
 !
-! initialise dust input from the atmospherw
-      CALL iom_open('dust.orca.nc', numdust)
-      DO mo = 1, jpmois
-        CALL iom_get(numdust, jpdom_global, 'DEP', dustmo(:,:,mo), mo)
-      END DO
-      CALL iom_close(numdust)
       IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
@@ -140,6 +136,18 @@ CONTAINS
 !!
 !!---------------------------------------------------------------------
 !!
+      IF(lwp) WRITE(numout,*)
+      IF(lwp) WRITE(numout,*) 'dust input'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~'
+!
+! initialise dust input from the atmosphere
+      CALL iom_open('dust.orca.nc', numdust)
+      DO mo = 1, jpmois
+        CALL iom_get(numdust, jpdom_global, 'DEP', dustmo(:,:,mo), mo)
+      END DO
+      CALL iom_close(numdust)
+      IF(lwp) CALL FLUSH(numout)
+!
 ! iron and Si deposition at the surface
       DO jk = 1, jpk
         DO jj = 2, jpj-1
@@ -171,8 +179,12 @@ CONTAINS
         DO jk = 1, jpk-1
           DO jj = 2, jpj-1
             DO ji = 2, jpi-1
+!              sumdepfe = sumdepfe+dustmo(ji,jj,mo)*rn_fersol/55.85         &
+!      &         *(gdept_3d(ji,jj,jk)/gdept_3d(ji,jj,1))**(-0.858)*0.3314   &
+!      &         *e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
+!
               sumdepfe = sumdepfe+dustmo(ji,jj,mo)*rn_fersol/55.85         &
-      &         *(gdept_3d(ji,jj,jk)/gdept_3d(ji,jj,1))**(-0.858)*0.3314   &
+      &         *(gdept_1d(jk)/gdept_1d(1))**(-0.858)*0.3314               &
       &         *e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
             END DO
           END DO
@@ -189,6 +201,10 @@ CONTAINS
 !!
 !!---------------------------------------------------------------------
 !!
+      IF(lwp) WRITE(numout,*)
+      IF(lwp) WRITE(numout,*) 'compute coastal mask'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~'
+!
       CALL iom_open('bathy.orca.nc', numbath)
       CALL iom_get(numbath, jpdom_global, 'bathy', cmask(:,:,:), jpan)
       CALL iom_close(numbath)
@@ -196,9 +212,10 @@ CONTAINS
       DO jk = 1, jpk
         DO jj = 2, jpj-1
           DO ji = 2, jpi-1
-            expide   = min(8.,(gdept_3d(ji,jj,jk)/500.)**(-1.5))
+!           expide   = min(8.,(gdept_3d(ji,jj,jk)/500.)**(-1.5))
+            expide   = min(8.,(gdept_1d(jk)/500.)**(-1.5))
             denitide = -0.9543+0.7662*log(expide)-0.235*log(expide)**2
-
+!
             cmask(ji,jj,jk)  = cmask(ji,jj,jk)*exp(denitide)/0.6858
             volumt(ji,jj,jk) = e1t(ji,jj) * e2t(ji,jj) * e3t_0(ji,jj,jk) * tmask(ji,jj,jk) * 1000.
           END DO
@@ -210,6 +227,10 @@ CONTAINS
 !! Initialise the nutrient input by rivers
 !!---------------------------------------------------------------------
 !!
+      IF(lwp) WRITE(numout,*)
+      IF(lwp) WRITE(numout,*) 'river input'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
+!
       CALL iom_open('river.nc', numriv)
       CALL iom_get(numriv, jpdom_global, 'RIVERDIC',  riverdic(:,:), 1)
       CALL iom_get(numriv, jpdom_global, 'RIVERDOC',  riverdoc(:,:), 1)
@@ -253,6 +274,10 @@ CONTAINS
 !!
 !!---------------------------------------------------------------------
 !!
+      IF(lwp) WRITE(numout,*)
+      IF(lwp) WRITE(numout,*) 'NO3 deposition'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~'
+!
       CALL iom_open('ndeposition.nc', numatm)
       CALL iom_get(numatm, jpdom_global, 'ndep', atmosdin(:,:),1)
       CALL iom_close(numatm)
@@ -327,8 +352,8 @@ CONTAINS
       IF (lwp) THEN
         WRITE(numout,*) ' river inputs DIC, DOC, POC, NO3, PO4, Si, Fe [Tg/y]', &
       &                   sumdic, sumdoc, sumpoc, sumnit, sumpo4, sumsil, sumfer
-        WRITE(numout,*) ' dust inputs Si, Fe [kmol/s] ', sumdepsi, sumdepfe
-        WRITE(numout,*) ' sediment input Fe [mol/y]', sumfes, rn_sedfer
+        WRITE(numout,*) ' dust inputs Si, Fe  [kmol/s] ', sumdepsi, sumdepfe
+        WRITE(numout,*) ' sediment input Fe   [mol/y]  ', sumfes
         WRITE(numout,*) ' atmospheric input N [mol N/y]', sumani
         CALL FLUSH(numout)
       ENDIF
@@ -336,7 +361,7 @@ CONTAINS
       IF (lwp) WRITE(numout,*) ' corrections of Si, POC, Fe, DOC, CO3, PON, DIC [mol/timestep] ', &
       &                          extinp(1:7)
       IF (lwp) WRITE(numout,31) 'corrections in Gmol/timestep: ', (extinp(jl)*1.e-9, jl=1,7)
-31    FORMAT(a12,7f10.3)
+31    FORMAT(a30,7f10.3)
       sedcor = 0.
 !
 ! parameters for ballasting of sinking material
@@ -395,13 +420,16 @@ CONTAINS
       END DO
       CALL iom_close( numsal )
 !
-      IF(lwp) WRITE(numout,*)
       IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
 !! Initialize biological variables
 !!---------------------------------------------------------------------
 !!
+      IF(lwp) WRITE(numout,*)
+      IF(lwp) WRITE(numout,*) 'initialise biological variables'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+!
 ! Set biological ratios
 ! ---------------------
 !
@@ -479,6 +507,10 @@ CONTAINS
 !! Initialize chemical variables
 !!---------------------------------------------------------------------
 !!
+      IF(lwp) WRITE(numout,*)
+      IF(lwp) WRITE(numout,*) 'initialise chemical variables'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+!
 ! Set pre-industrial o2/n2 ratio
 ! ------------------------------
 !
@@ -668,6 +700,8 @@ CONTAINS
 ! Fix the sub-surface iron ligand concentration
 ! ---------------------------------------------
 !
+      IF (lwp) WRITE (numout,*) ' Fixing sub-surface iron ligand concentration '
+!
       DO jj = 2, jpj-1
 !
 ! between rn_liglat-10 degrees South and rn_liglat degrees South, the subsurface ligand
@@ -706,7 +740,8 @@ CONTAINS
       DO jj = 1, jpj
         DO ji = 1, jpi
           ik = mbkt(ji,jj)
-          IF( ik > 0 ) mdept(ji,jj) = gdept_3d(ji,jj,ik)
+!         IF( ik > 0 ) mdept(ji,jj) = gdept_3d(ji,jj,ik)
+          IF( ik > 0 ) mdept(ji,jj) = gdept_1d(ik)
         END DO
       END DO
       IF(lwp) CALL FLUSH(numout)
@@ -781,7 +816,10 @@ CONTAINS
       proch5 = 0.
 # endif
       ncf_fill = -1e35
-      IF(lwp) WRITE(numout,*) ' Initialisation of PlankTOM done', jpi, jpj, jpk, numatm
+      IF(lwp) WRITE(numout,*)
+      IF(lwp) WRITE(numout,*) 'Initialisation of PlankTOM done'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+      IF(lwp) WRITE(numout,*) ' jpi = ', jpi, ' jpj =', jpj, ' jpk =', jpk, ' numatm =', numatm
       IF(lwp) CALL FLUSH(numout)
 !
       RETURN
