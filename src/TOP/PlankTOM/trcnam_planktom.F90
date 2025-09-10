@@ -87,7 +87,7 @@ CONTAINS
       namelist/natzoo/nn_gonmin,nn_gonmax,nn_morsqu,nn_sizzoo,rn_ggebac,rn_ggtbac,rn_ggezoo,     &
       &               rn_sigzoo,rn_unazoo,rn_grabac,rn_gramin,rn_grazoo,rn_kmobac,rn_grkzoo,     &
       &               rn_kmfbac,rn_kmpbac,rn_denno3,rn_morcru,rn_motcru,rn_rembac,rn_resbac,     &
-      &               rn_retbac,rn_retzoo,rn_icecru
+      &               rn_reszoo,rn_retbac,rn_retzoo,rn_icecru
 # if ! defined key_trc_foram
       namelist/natzoo/rn_morgel,rn_motgel
 # endif
@@ -155,6 +155,7 @@ CONTAINS
 # endif
       READ(numnatpl, nat_biodts)
       REWIND(numnatpl)
+      IF(lwp) CALL FLUSH(numout)
 !!
 !!----------------------------------------------------------------------
 !! Printout the namelist variables in the ocean output file
@@ -247,7 +248,7 @@ CONTAINS
 ! loop over each phytoplankton
         DO jl = jpdia, jpdia+jppft-1
           WRITE(numout,*) ' '
-          WRITE(numout,*) ctrcnm(jl)
+          WRITE(numout,*) TRIM(ctrcnm(jl))
           WRITE(numout,*) ' nitrogen half saturation concentrat.      (rn_kmnphy) =', rn_kmnphy(jl)
           WRITE(numout,*) ' phosphate half saturation concentration   (rn_kmpphy) =', rn_kmpphy(jl)
           WRITE(numout,*) ' phyto respiration as a fraction of growth (rn_resphy) =', rn_resphy(jl)
@@ -269,14 +270,15 @@ CONTAINS
         WRITE(numout,*) ' '
         DO jl = jppoc,jpdia+jppft-1
           WRITE(numout,101) &
-            & ' total amount of carbon in food source ',ctrcnm(jl),'  (rn_bmspft) =  ',rn_bmspft(jl)
+            & ' total amount of carbon in food source ',TRIM(ctrcnm(jl)), &
+            & '  (rn_bmspft) =  ',rn_bmspft(jl)
           101 FORMAT(A40, A3, A17, F5.3)
         END DO
 
 ! loop over each zooplankton
         DO jm = 1, jpzft
           WRITE(numout,*) ' '
-          WRITE(numout,*) ctrcnm(jpbac+jm)
+          WRITE(numout,*) TRIM(ctrcnm(jpbac+jm))
           WRITE(numout,*) &
             & ' maximal grazing rate                       (rn_grazoo) =', rn_grazoo(jm)
           WRITE(numout,*) &
@@ -302,7 +304,8 @@ CONTAINS
 
 ! loop over each food source
           DO jl = jppoc,jpdia+jppft-1
-            WRITE(numout,*) ' preference for ',ctrcnm(jl),'        (rn_prfzoo) = ',rn_prfzoo(jm,jl)
+            WRITE(numout,*) ' preference for ',TRIM(ctrcnm(jl)), &
+              & '                         (rn_prfzoo) = ',rn_prfzoo(jm,jl)
           END DO
         END DO
 !
@@ -385,7 +388,7 @@ CONTAINS
 !
 ! loop over each phytoplankton
         DO jl = jpdia, jpdia+jppft-1
-          WRITE(numout,*) ctrcnm(jl)
+          WRITE(numout,*) TRIM(ctrcnm(jl))
           WRITE(numout,*)' iron half saturation conc.              (rn_kmfphy) =', rn_kmfphy(jl)
           WRITE(numout,*)' threshold for nutrient uptake for Fe    (rn_rhfphy) =', rn_rhfphy(jl)
           WRITE(numout,*)' maximum quota for Fe                    (rn_qmaphy) =', rn_qmaphy(jl)
@@ -402,7 +405,7 @@ CONTAINS
         WRITE(numout,*) ' red light absorption coeff. of water   (rn_ekwred) =', rn_ekwred
         WRITE(numout,*) ' green light absorption coeff. of water (rn_ekwgrn) =', rn_ekwgrn
         DO jl = jpdia, jpdia+jppft-1
-          WRITE(numout,*) ctrcnm(jl)
+          WRITE(numout,*) TRIM(ctrcnm(jl))
           WRITE(numout,*) ' initial slope PI curve                 (rn_alpphy) =', rn_alpphy(jl)
           WRITE(numout,*) ' maximum chl:C ratio                    (rn_thmphy) =', rn_thmphy(jl)
           WRITE(numout,*) ' light absorption in the red            (rn_krdphy) =', rn_krdphy(jl)
@@ -431,7 +434,7 @@ CONTAINS
 !
 ! loop over each phytoplankton
         DO jl = jpdia, jpdia+jppft-1
-          WRITE(numout,*) ctrcnm(jl)
+          WRITE(numout,*) TRIM(ctrcnm(jl))
           WRITE(numout,*) ' mean DMSP/C cell ratio                     (rn_rphdmd) =', rn_rphdmd(jl)
           WRITE(numout,*) ' DMSP leakage coefficient                   (rn_xpldmd) =', rn_rphdmd(jl)
         END DO

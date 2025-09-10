@@ -1,5 +1,5 @@
 !!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-!! NEMO/TOP :   Reference namelist 
+!! NEMO/TOP :   Reference namelist
 !!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 !!               - tracer run information                (namtrc_run)
 !!               - tracer definition                     (namtrc    )
@@ -14,7 +14,7 @@
 &namtrc_run      !   run information
 !-----------------------------------------------------------------------
    ln_top_euler  = .true.    !  use Euler time-stepping for TOP
-   ln_rsttr      = .false.   !  start from a restart file (T) or not (F)
+   ln_rsttr      = .true.    !  start from a restart file (T) or not (F)
    nn_rsttr      =  0        !  restart control = 0 initial time step is not compared to the restart file value
                              !                  = 1 do not use the value in the restart file
                              !                  = 2 calendar parameters read in the restart file
@@ -27,56 +27,75 @@
 !-----------------------------------------------------------------------
 &namtrc          !   tracers definition
 !-----------------------------------------------------------------------
-   jp_bgc        =  24          !  Number of passive tracers of the BGC model
-   
-   ln_pisces     =  .true.      !  Run PISCES BGC model 
+   jp_bgc        =  43          !  Number of passive tracers of the BGC model
+
+   ln_pisces     =  .false.     !  Run PISCES BGC model
    ln_my_trc     =  .false.     !  Run MY_TRC BGC model
-   ln_planktom   =  .false.     !  Run PlankTOM mdoel
+   ln_planktom   =  .true.      !  Run PlankTOM mdoel
    ln_age        =  .false.     !  Run the sea water age tracer
    ln_cfc11      =  .false.     !  Run the CFC11 passive tracer
    ln_cfc12      =  .false.     !  Run the CFC12 passive tracer
    ln_sf6        =  .false.     !  Run the SF6 passive tracer
    ln_c14        =  .false.     !  Run the Radiocarbon passive tracer
-   
+
    ln_trcdta     =  .true.      !  Initialisation from data input file (T) or not (F)
    ln_trcdmp     =  .false.     !  add a damping termn (T) or not (F)
    ln_trcdmp_clo =  .false.     !  damping term (T) or not (F) on closed seas
-   ln_trcbc      =  .true.      !  Surface, Lateral or Open Boundaries conditions
+   ln_trcbc      =  .false.     !  Surface, Lateral or Open Boundaries conditions
    ln_trcais     =  .false.     !  Antarctic Ice Sheet nutrient supply
-   
+
    jp_dia3d      = 0            !  Number of 3D diagnostic variables
    jp_dia2d      = 0            !  Number of 2D diagnostic variables
 
    !_____________!____________!___________________________________________!____________!_________!_________!_________!_________!_________!
-   !             !    name    !           title of the field              !   units    !  init   !   sbc   !   cbc   !   obc   !   ais   ! 
-   !             !            !                                           !            !         !         !         !         !         ! 
-   sn_tracer(1)  = 'DIC     ' , 'Dissolved inorganic Concentration      ' ,  'mol-C/L' , .true.  , .false. , .true.  , .false. , .false.
-   sn_tracer(2)  = 'Alkalini' , 'Total Alkalinity Concentration         ' ,  'eq/L '   , .true.  , .false. , .true.  , .false. , .false.
-   sn_tracer(3)  = 'O2      ' , 'Dissolved Oxygen Concentration         ' ,  'mol-C/L' , .true.  , .false. , .false. , .false. , .false.
-   sn_tracer(4)  = 'CaCO3   ' , 'Calcite Concentration                  ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(5)  = 'PO4     ' , 'Phosphate Concentration                ' ,  'mol-C/L' , .true.  , .true.  , .true.  , .false. , .false.
-   sn_tracer(6)  = 'POC     ' , 'Small organic carbon Concentration     ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(7)  = 'Si      ' , 'Silicate Concentration                 ' ,  'mol-C/L' , .true.  , .true.  , .true.  , .false. , .false.
-   sn_tracer(8)  = 'PHY     ' , 'Nanophytoplankton Concentration        ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(9)  = 'ZOO     ' , 'Microzooplankton Concentration         ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(10) = 'DOC     ' , 'Dissolved organic Concentration        ' ,  'mol-C/L' , .true.  , .false. , .true.  , .false. , .false.
-   sn_tracer(11) = 'PHY2    ' , 'Diatoms Concentration                  ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(12) = 'ZOO2    ' , 'Mesozooplankton Concentration          ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(13) = 'DSi     ' , 'Diatoms Silicate Concentration         ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(14) = 'Fer     ' , 'Dissolved Iron Concentration           ' ,  'mol-C/L' , .true.  , .true.  , .true.  , .false. , .true.
-   sn_tracer(15) = 'BFe     ' , 'Big iron particles Concentration       ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(16) = 'GOC     ' , 'Big organic carbon Concentration       ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(17) = 'SFe     ' , 'Small iron particles Concentration     ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(18) = 'DFe     ' , 'Diatoms iron Concentration             ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(19) = 'GSi     ' , 'Sinking biogenic Silicate Concentration' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(20) = 'NFe     ' , 'Nano iron Concentration                ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(21) = 'NCHL    ' , 'Nano chlorophyl Concentration          ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(22) = 'DCHL    ' , 'Diatoms chlorophyl Concentration       ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
-   sn_tracer(23) = 'NO3     ' , 'Nitrates Concentration                 ' ,  'mol-C/L' , .true.  , .true.  , .true.  , .false. , .false.
-   sn_tracer(24) = 'NH4     ' , 'Ammonium Concentration                 ' ,  'mol-C/L' , .false. , .false. , .false. , .false. , .false.
+   !             !    name    !           title of the field              !   units    !  init   !   sbc   !   cbc   !   obc   !   ais   !
+   !             !            !                                           !            !         !         !         !         !         !
+   sn_tracer(1)  = 'Alkalini' , 'Total Alkalinity Concentration         ' ,  'eq/L'    , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(2)  = 'O2      ' , 'Dissolved Oxygen Concentration         ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(3)  = 'DIC     ' , 'Dissolved inorganic Concentration      ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(4)  = 'NO3     ' , 'DINConcentration                       ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(5)  = 'Si      ' , 'Silicate Concentration                 ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(6)  = 'PO4     ' , 'Phosphate Concentration                ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(7)  = 'Fer     ' , 'Dissolved Iron Concentration           ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(8)  = 'DOC     ' , 'Dissolved organic Concentration        ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(9)  = 'DSi     ' , 'Sinking biogenic Silicate Concentration' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(10) = 'CaCO3   ' , 'Calcite Concentration                  ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(11) = 'ARA     ' , 'Aragonite Concentration                ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(12) = 'GON     ' , 'Big organic nitrogen Concentration     ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(13) = 'SFe     ' , 'Small iron particles Concentration     ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(14) = 'BFe     ' , 'Big iron particles Concentration       ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(15) = 'UFe     ' , 'Huge iron particles Concentration      ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(16) = 'POC     ' , 'Small organic carbon Concentration     ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(17) = 'GOC     ' , 'Big organic carbon Concentration       ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(18) = 'HOC     ' , 'Huge organic carbon Concentration      ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(19) = 'BAC     ' , 'Bacteria Concentration                 ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(20) = 'PRO     ' , 'Microzooplankton Concentration         ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(21) = 'PTE     ' , 'Pteropod Concentration                 ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(22) = 'MES     ' , 'Mesozooplankton Concentration          ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(23) = 'GEL     ' , 'Jellyfish Concentration                ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(24) = 'CRU     ' , 'Crustacean Macrozooplankton Conc.      ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(25) = 'DIA     ' , 'Diatom Concentration                   ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(26) = 'MIX     ' , 'Mixed Phytoplankton Concentration      ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(27) = 'COC     ' , 'Coccolithophore Concentration          ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(28) = 'PIC     ' , 'Picophytoplankton Concentration        ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(29) = 'PHA     ' , 'Phaeocystis Concentration              ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(30) = 'FIX     ' , 'N2-fixers Concentration                ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(31) = 'DFe     ' , 'Diatom Fe Concentration                ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(32) = 'NFe     ' , 'Mixed phyto Fe Concentration           ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(33) = 'CFe     ' , 'Coccolithophore Fe Concentration       ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(34) = 'PFe     ' , 'Picophyto Fe Concentration             ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(35) = 'HFe     ' , 'Phaeocystis Fe Concentration           ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(36) = 'FFe     ' , 'N2-fixers Fe Concentration             ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(37) = 'DCHL    ' , 'Diatom Chl Concentration               ' ,  'gChl/L'  , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(38) = 'NCHL    ' , 'Mixed Phyto Chl Concentration          ' ,  'gChl/L'  , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(39) = 'CCHL    ' , 'Coccolithophore Chl Concentration      ' ,  'gChl/L'  , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(40) = 'PCHL    ' , 'Picophyto Chl Concentration            ' ,  'gChl/L'  , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(41) = 'HCHL    ' , 'Phaecystis Chl Concentration           ' ,  'gChl/L'  , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(42) = 'FCHL    ' , 'N2-fixers Chl Concentration            ' ,  'gChl/L'  , .false. , .false. , .false. , .false. , .false.
+   sn_tracer(43) = 'BSi     ' , 'Diatoms Si Concentration               ' ,  'mol/L'   , .false. , .false. , .false. , .false. , .false.
 /
 !-----------------------------------------------------------------------
-&namage          !   AGE 
+&namage          !   AGE
 !-----------------------------------------------------------------------
    rn_age_depth      = 10            ! depth over which age tracer reset to zero
    rn_age_kill_rate  = -0.000138888  !      = -1/7200 recip of relaxation timescale (s) for age tracer shallower than age_depth
@@ -85,7 +104,7 @@
 &namtrc_dta      !    Initialisation from data input file
 !-----------------------------------------------------------------------
 !                !      file name       ! frequency (hours) ! variable  ! time interp. !  clim  ! 'yearly'/ !        weights filename        ! rotation ! land/sea mask !
-!                !                      !  (if <0  months)  !   name    !   (logical)  !  (T/F) ! 'monthly' !                                ! pairing  !   filename    !   
+!                !                      !  (if <0  months)  !   name    !   (logical)  !  (T/F) ! 'monthly' !                                ! pairing  !   filename    !
    sn_trcdta(1)  = 'data_DIC_nomask.nc' ,        -12        ,  'PiDIC'  ,    .false.   , .true. , 'yearly'  , 'weights_3D_r360x180_bilin.nc' ,    ''    ,      ''
    sn_trcdta(2)  = 'data_ALK_nomask.nc' ,        -12        ,  'TALK'   ,    .false.   , .true. , 'yearly'  , 'weights_3D_r360x180_bilin.nc' ,    ''    ,      ''
    sn_trcdta(3)  = 'data_OXY_nomask.nc' ,        -1         ,  'O2'     ,    .true.    , .true. , 'yearly'  , 'weights_3D_r360x180_bilin.nc' ,    ''    ,      ''
@@ -98,13 +117,13 @@
    cn_dir        = '/gpfs/home/avd22gnu/scratch/nemo/resources/'        !  root directory for the location of the data files
 
    rn_trfac(1)   =   1.028e-06   !  multiplicative factor
-   rn_trfac(2)   =   1.028e-06   !  -      -      -     -   
-   rn_trfac(3)   =  44.6e-06     !  -      -      -     -   
-   rn_trfac(5)   = 117.0e-06     !  -      -      -     -   
-   rn_trfac(7)   =   1.0e-06     !  -      -      -     -   
-   rn_trfac(10)  =   1.0e-06     !  -      -      -     -   
-   rn_trfac(14)  =   1.0e-06     !  -      -      -     -   
-   rn_trfac(23)  =   7.3125e-06  !  -      -      -     -   
+   rn_trfac(2)   =   1.028e-06   !  -      -      -     -
+   rn_trfac(3)   =  44.6e-06     !  -      -      -     -
+   rn_trfac(5)   = 117.0e-06     !  -      -      -     -
+   rn_trfac(7)   =   1.0e-06     !  -      -      -     -
+   rn_trfac(10)  =   1.0e-06     !  -      -      -     -
+   rn_trfac(14)  =   1.0e-06     !  -      -      -     -
+   rn_trfac(23)  =   7.3125e-06  !  -      -      -     -
 /
 !-----------------------------------------------------------------------
 &namtrc_adv      !   advection scheme for passive tracer                (default: NO selection)
@@ -116,8 +135,8 @@
    nn_cen_v      =  4        !       = 2/4, vertical   2nd order CEN / 4th order COMPACT
 
    ln_trcadv_fct =  .false.  !  FCT scheme
-   nn_fct_h      =  2        !       = 2/4, horizontal 2nd / 4th order 
-   nn_fct_v      =  2        !       = 2/4, vertical   2nd / COMPACT 4th order 
+   nn_fct_h      =  2        !       = 2/4, horizontal 2nd / 4th order
+   nn_fct_v      =  2        !       = 2/4, vertical   2nd / COMPACT 4th order
    nn_fct_imp    =  1        !       = 1/2, optimized / accurate treatment of implicit part
 
    ln_trcadv_mus =  .true.   !  MUSCL scheme
@@ -139,7 +158,7 @@
    rn_fact_lap   =  1.       !       Equatorial enhanced zonal eddy diffusivity (lap only)
 /
 !-----------------------------------------------------------------------
-&namtrc_rad      !  treatment of negative concentrations 
+&namtrc_rad      !  treatment of negative concentrations
 !-----------------------------------------------------------------------
    ln_trcrad     =  .true.   !  artificially correct negative concentrations (T) or not (F)
 /
@@ -183,7 +202,7 @@
 !-----------------------------------------------------------------------
 &namtrc_ice      !    Representation of sea ice growth & melt effects
 !-----------------------------------------------------------------------
-   nn_ice_tr     =  -1       !  tracer concentration in sea ice 
+   nn_ice_tr     =  -1       !  tracer concentration in sea ice
                              !       = -1 (no vvl: identical cc in ice and ocean / vvl: cc_ice = 0)
                              !       =  0 (no vvl: cc_ice = zero / vvl: cc_ice = )
                              !       =  1 prescribed to a namelist value (implemented in pisces only)
@@ -211,13 +230,13 @@
 ! Surface and coastal input data must be specified individually for each tracer.
 ! Lateral open boundary inputs are specified for each BDY segment and related inputfiles
 !  must contain data for the variables with active open boundary (set through &namtrc).
-!  By default, variable names of BDY inputfiles are the same as in &namtrc, but using 
+!  By default, variable names of BDY inputfiles are the same as in &namtrc, but using
 !  cn_tronam it is possible to specify alternative variable names to match with inputfiles.
 !               !    file name             ! freq ! variable ! time interp. ! clim   !'yearly' ! weights  ! rotation | land/sea
 !  sn_trcobc(1) = 'bdy_dta_trc_North_y1980',  -1  , 'dummy'  ,  .false.     , .true. ,'yearly' ,  '',  '',  ''
 !-----------------------------------------------------------------------
 !                !  file name        ! frequency (hours) !   variable   ! time interp. !  clim  ! 'yearly'/ ! weights  ! rotation ! land/sea mask !
-!                !                   !  (if <0  months)  !     name     !   (logical)  !  (T/F) ! 'monthly' ! filename ! pairing  ! filename      !   
+!                !                   !  (if <0  months)  !     name     !   (logical)  !  (T/F) ! 'monthly' ! filename ! pairing  ! filename      !
    sn_trcsbc(5)  = 'dust.orca.new'   ,       -1          , 'dustpo4'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
    sn_trcsbc(7)  = 'dust.orca.new'   ,       -1          , 'dustsi'     ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
    sn_trcsbc(14) = 'dust.orca.new'   ,       -1          , 'dustfer'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
@@ -261,7 +280,7 @@
                              !       = 0 NO damping of tracers at open boudaries
                              !       = 1 Only for tracers forced with external data
                              !       = 2 Damping applied to all tracers
-   ln_zintobc    = .false.   !  T if a vertical interpolation is required. Variables gdep[t] and e3[t] must exist in the file 
+   ln_zintobc    = .false.   !  T if a vertical interpolation is required. Variables gdep[t] and e3[t] must exist in the file
                              !  automatically defined to T if the number of vertical levels in bdy dta /= jpk
 /
 !-----------------------------------------------------------------------
@@ -271,4 +290,9 @@
                              !       = 0 (null concentrations)
                              !       = 1 prescribed concentrations
    rn_icbdep     =  120.     !  Mean underwater depth of iceberg (m)
+/
+!-----------------------------------------------------------------------
+&namtrc_lop      !  Turn on/off limits of phytoplankton code
+!-----------------------------------------------------------------------
+   ln_lop        = .false.   !  calculate limits of phytoplankton code
 /

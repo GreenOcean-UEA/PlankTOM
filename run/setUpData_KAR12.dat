@@ -92,7 +92,7 @@ namelist_ice_cfg:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/
 namelist_ice_ref:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/namelist_ice_ref
 
 # Tracer parameter values
-#namelist.trc.sms:/gpfs/home/e031/nemo_v5.0/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/namelist.trc.sms_tom12
+namelist.trc.sms:/gpfs/home/avd22gnu/scratch/nemo/KAR12/cfgs/ORCA2_ICE_PlankTOM/EXP00/namelist.trc.sms_tom12
 
 # ----- XML -----
 # Context xml files

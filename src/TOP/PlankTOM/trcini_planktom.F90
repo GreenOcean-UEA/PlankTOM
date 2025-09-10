@@ -44,6 +44,7 @@ CONTAINS
       USE oce_trc          !  shared variables between ocean and passive tracers
       USE phycst
       USE sms_planktom     !  PlankTOM Source Minus Sink variables
+      USE trcnam_planktom  !  PlankTOM namelist variables
       USE trc              !  passive tracers common variables
       USE trp_trc
       USE trcrst
@@ -71,6 +72,10 @@ CONTAINS
       REAL                 ::  cmask(jpi,jpj,jpk)
 
       CHARACTER(len = 20)  ::  cltra
+!
+      IF(lwp) WRITE(numout,*) 'trcini_planktom start'
+      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~'
+      IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
 !! Allocate PlankTOM arrays
@@ -82,6 +87,12 @@ CONTAINS
       IF( ierr /= 0 )  CALL ctl_stop( 'STOP', 'planktom_alloc : unable to allocate PlankTOM arrays')
 !!
 !!---------------------------------------------------------------------
+!! Read namelist variables for the PlankTOM ecosystem model
+!!---------------------------------------------------------------------
+!!
+      CALL trc_nam_planktom
+!!
+!!---------------------------------------------------------------------
 !! Initialisation
 !!---------------------------------------------------------------------
 !!
@@ -90,8 +101,10 @@ CONTAINS
       rfact  = rdt
       rfactr = 1./rfact
 !
+      IF(lwp) WRITE(numout,*) ' '
       IF(lwp) WRITE(numout,*) ' Tracer time step =', rfact, ' rdt =', rdt
       IF(lwp) WRITE(numout,*) ' ferat3           =', ferat3
+      IF(lwp) CALL FLUSH(numout)
 !
       rjjss = rjjhh * rhhmm * rmmss     !  number of seconds in a day
       raajj = REAL(nyear_len(1), wp)    !  number of days    in a year
@@ -104,6 +117,7 @@ CONTAINS
         CALL iom_get(numdust, jpdom_global, 'DEP', dustmo(:,:,mo), mo)
       END DO
       CALL iom_close(numdust)
+      IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
 !! Computation of the total atmopsheric supply of Si
@@ -138,6 +152,7 @@ CONTAINS
 !
       sumdepfe = 0.
       sumdepsi = 0.
+      IF(lwp) CALL FLUSH(numout)
 !
 ! use this if dustmo is dust depostion
 !       DO mo = 1, 12
@@ -164,6 +179,7 @@ CONTAINS
         END DO
       END DO
       sumdepsi = sumdepfe*(0.308/0.035)*(rn_silsol/rn_fersol)*(55.85/28.01)
+      IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
 !! Computation of the coastal mask
@@ -188,6 +204,7 @@ CONTAINS
           END DO
         END DO
       END DO
+      IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
 !! Initialise the nutrient input by rivers
@@ -205,6 +222,7 @@ CONTAINS
 !
       IF(lwp) WRITE(numout,*) ' rn_rivdic =', rn_rivdic, ' rfact =', rfact
       IF(lwp) WRITE(numout,*) ' jpi = ', jpi, ' jpj =', jpj
+      IF(lwp) CALL FLUSH(numout)
 !
 ! convert river file [Tg/gridcell/y] to [mol/L/timestep]
       DO jj = 2, jpj-1
@@ -312,6 +330,7 @@ CONTAINS
         WRITE(numout,*) ' dust inputs Si, Fe [kmol/s] ', sumdepsi, sumdepfe
         WRITE(numout,*) ' sediment input Fe [mol/y]', sumfes, rn_sedfer
         WRITE(numout,*) ' atmospheric input N [mol N/y]', sumani
+        CALL FLUSH(numout)
       ENDIF
 !
       IF (lwp) WRITE(numout,*) ' corrections of Si, POC, Fe, DOC, CO3, PON, DIC [mol/timestep] ', &
@@ -361,6 +380,7 @@ CONTAINS
         END SELECT
 
         WRITE(numout,*)
+        CALL FLUSH(numout)
       ENDIF
 !
       CALL iom_open ( 'data_1m_potential_temperature_nomask.nc', numtemp )
@@ -376,6 +396,7 @@ CONTAINS
       CALL iom_close( numsal )
 !
       IF(lwp) WRITE(numout,*)
+      IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
 !! Initialize biological variables
@@ -403,6 +424,7 @@ CONTAINS
 !
       dnsmin = (rn_snkpoc/rn_sisgoc)**(1/rn_siegoc)
       IF(lwp) WRITE(numout,*) ' dnsmin =', dnsmin
+      IF(lwp) CALL FLUSH(numout)
 !
 ! Assign grazing preferences (prfzoo) based on namelist options
 ! -------------------------------------------------------------
@@ -436,6 +458,7 @@ CONTAINS
           prfzoo(jm,jl) = totbio/biowprf*rn_prfzoo(jm,jl)
         END DO
       END DO
+      IF(lwp) CALL FLUSH(numout)
 !
 ! Assign the preferences of bacteria remineralisation (gbaXXX) for each detrital pool
 ! -----------------------------------------------------------------------------------
@@ -585,10 +608,13 @@ CONTAINS
       ox4 = 0.015568
       ox5 = -0.0019387
 !
+      IF(lwp) CALL FLUSH(numout)
+!
 ! Calculate chemical tracers
 ! --------------------------
 !
 !      CALL bgcche
+!      IF(lwp) CALL FLUSH(numout)
 !
 ! Read atmospheric trace gas concentrations
 ! -----------------------------------------
@@ -615,6 +641,7 @@ CONTAINS
 !
 ! read atmospheric CFC concentration
 152   nutatm = 1173
+      IF(lwp) CALL FLUSH(numout)
 # if defined key_trc_cfc11
       IF (lwp) WRITE (numout,*) ' Reading atmospheric CFC '
       OPEN(nutatm, FILE='atmco2cfc.dat')
@@ -623,6 +650,7 @@ CONTAINS
       END DO
       yearrc = ndastp/10000-int(yrcfc(1))+1
       IF(lwp) WRITE(numout,*) ' atm CFC11',ndastp,yrcfc(yearrc),sipcfc(yearrc,1,:)
+      IF(lwp) CALL FLUSH(numout)
 # endif
 !
 ! Interpolate atmospheric CO2 concentrations
@@ -656,6 +684,7 @@ CONTAINS
           ligfer(jj,jk) = max(min(gdept_1d(jk)-ligz,ligz),0.)/ligz*maxlig
         END DO
       END DO
+      IF(lwp) CALL FLUSH(numout)
 !
 ! Initialise the fraction of phyto growth that is supported by NH4 to 1
 ! ---------------------------------------------------------------------
@@ -669,6 +698,7 @@ CONTAINS
           END DO
         END DO
       END DO
+      IF(lwp) CALL FLUSH(numout)
 !
 ! Identify the bottom depth
 ! -------------------------
@@ -679,6 +709,7 @@ CONTAINS
           IF( ik > 0 ) mdept(ji,jj) = gdept_3d(ji,jj,ik)
         END DO
       END DO
+      IF(lwp) CALL FLUSH(numout)
 !
 ! Assign the initial values for the carbonate variables
 ! -----------------------------------------------------
@@ -712,6 +743,7 @@ CONTAINS
             END DO
          END DO
       END DO
+      IF(lwp) CALL FLUSH(numout)
 !
 ! Initialise further ecosystem and output variables
 ! -------------------------------------------------
@@ -750,7 +782,8 @@ CONTAINS
 # endif
       ncf_fill = -1e35
       IF(lwp) WRITE(numout,*) ' Initialisation of PlankTOM done', jpi, jpj, jpk, numatm
-
+      IF(lwp) CALL FLUSH(numout)
+!
       RETURN
    END SUBROUTINE trc_ini_planktom
 #endif
