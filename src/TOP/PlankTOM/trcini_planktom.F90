@@ -24,8 +24,6 @@ MODULE trcini_planktom
    !!----------------------------------------------------------------------
    !! trc_ini_planktom     :  PlankTOM model namelist read
    !!----------------------------------------------------------------------
-   IMPLICIT NONE(EXTERNAL)
-   PRIVATE
 
    PUBLIC trc_ini_planktom    !  called by trcini.F90 module
 
@@ -51,6 +49,8 @@ CONTAINS
       USE trcdta
       USE in_out_manager   !  I/O manager
       USE lib_mpp          !  distributed memory computing library
+
+      IMPLICIT NONE
 
 #     include "domzgr_substitute.h90"
 
@@ -688,7 +688,8 @@ CONTAINS
 ! Interpolate atmospheric CO2 concentrations
 ! ------------------------------------------
 !
-!      CALL bgcatm
+      CALL bgcatm
+      IF(lwp) CALL FLUSH(numout)
 !
 ! Calculate the temperature-dependence of PFT growth rates
 ! --------------------------------------------------------
