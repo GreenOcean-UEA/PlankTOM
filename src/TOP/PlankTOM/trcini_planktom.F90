@@ -24,6 +24,7 @@ MODULE trcini_planktom
    !!----------------------------------------------------------------------
    !! trc_ini_planktom     :  PlankTOM model namelist read
    !!----------------------------------------------------------------------
+   IMPLICIT NONE
 
    PUBLIC trc_ini_planktom    !  called by trcini.F90 module
 
@@ -645,8 +646,8 @@ CONTAINS
 ! Calculate chemical tracers
 ! --------------------------
 !
-!      CALL bgcche
-!      IF(lwp) CALL FLUSH(numout)
+      CALL bgcche
+      IF(lwp) CALL FLUSH(numout)
 !
 ! Read atmospheric trace gas concentrations
 ! -----------------------------------------

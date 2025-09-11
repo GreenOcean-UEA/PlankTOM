@@ -22,7 +22,7 @@ SUBROUTINE bgcatm
    USE sms_planktom    ! sms trends
    USE oce_trc         ! Ocean variables
 
-   IMPLICIT NONE
+   IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
    INTEGER :: iyy, is
