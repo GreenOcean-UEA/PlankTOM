@@ -1,1 +1,0 @@
-/gpfs/home/avd22gnu/scratch/nemo/KAR12/src/OCE/DIU/diu_bulk.F90

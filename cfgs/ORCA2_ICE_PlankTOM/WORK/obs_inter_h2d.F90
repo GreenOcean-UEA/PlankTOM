@@ -1,1 +1,0 @@
-/gpfs/home/avd22gnu/scratch/nemo/KAR12/src/OCE/OBS/obs_inter_h2d.F90
