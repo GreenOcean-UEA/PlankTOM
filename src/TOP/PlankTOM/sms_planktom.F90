@@ -1,6 +1,6 @@
 MODULE sms_planktom
    !!======================================================================
-   !!                   ***  MODULE sms_planktom.F90  ***
+   !!                     ***  MODULE sms_planktom  ***
    !!
    !! TOP : declare and allocate PlankTOM source minus sink (sms) variables
    !!
@@ -11,12 +11,17 @@ MODULE sms_planktom
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'     :      use the PlankTOM ecosystem model
-   !!   'key_trc_n2o'      :      calculates N2O fluxes
-   !!   'key_trc_ch4'      :      calculates CH4 fluxes
-   !!   'key_trc_dms'      :      includes the DMS cycles and fluxes
-   !!   'key_c14b'         :      calculate 14C fluxes and concentration
-   !!   'key_trc_piic'     :      addtional tracer with pre-industrical DIC
+   !!   'key_planktom'  :  use the PlankTOM ecosystem model
+   !!   'key_trc_n2o'   :  calculates N2O fluxes
+   !!   'key_trc_ch4'   :  calculates CH4 fluxes
+   !!   'key_trc_dms'   :  includes the DMS cycles and fluxes
+   !!   'key_c14b'      :  calculate 14C fluxes and concentration
+   !!   'key_trc_piic'  :  addtional tracer with pre-industrical DIC
+   !!
+   !!----------------------------------------------------------------------
+   !!
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
+   !!                  https://zenodo.org/records/8388158
    !!
    !!----------------------------------------------------------------------
 
@@ -29,17 +34,17 @@ MODULE sms_planktom
    PUBLIC
 
 #if defined key_planktom && defined key_top
-
-   !!----------------------------------------------------------------------
-   !! Allocate trn variable
-   !!----------------------------------------------------------------------
-
+!!
+!!----------------------------------------------------------------------
+!! Allocate trn variable
+!!----------------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:) :: trn
-
-   !!----------------------------------------------------------------------
-   !! Variables for chemistry of the CO2 cycle
-   !!----------------------------------------------------------------------
-
+!!
+!!----------------------------------------------------------------------
+!! Variables for chemistry of the CO2 cycle
+!!----------------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: akb3, ak13, ak23
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: aksara, aksp, co3, hi
 # if defined key_trc_piic
@@ -50,7 +55,7 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE                                :: atcox
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: h2co3
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: akw3, chemc, discarb
-
+!
       REAL, PUBLIC, SAVE                                :: akcc1, akcc2, akcc3, akcc4
       REAL, PUBLIC, SAVE                                :: arafra, calfra, aracal
       REAL, PUBLIC, SAVE                                :: devk1, devk2, devkb
@@ -69,52 +74,59 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE                                :: oxy, rrr
       REAL, PUBLIC, SAVE                                :: qtt
       REAL, PUBLIC, SAVE                                :: cpexp
-
-   !!----------------------------------------------------------------------
-   !! Time variables
-   !!
-   !!   rjjss = number of seconds in a day (rjjhh, rhhmm, rmmss defined in OCE/DOM)
-   !!   raajj = number of days    in a year
-   !!   raass = number of seconds in a year
-   !!   rmoss = number of seconds in a month (raass / 12)
-   !!
-   !!----------------------------------------------------------------------
-
+!!
+!!----------------------------------------------------------------------
+!! Time variables
+!!
+!!   rjjss = number of seconds in a day (rjjhh, rhhmm, rmmss defined in OCE/DOM)
+!!   raajj = number of days    in a year
+!!   raass = number of seconds in a year
+!!   rmoss = number of seconds in a month (raass / 12)
+!!
+!!----------------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE        :: rfact, rfactr, xtvit, rjjss, raajj, raass, rmoss
-
-   !!----------------------------------------------------------------------
-   !! Gas exchange variables
-   !!----------------------------------------------------------------------
-
+!!
+!!----------------------------------------------------------------------
+!! Gas exchange variables
+!!----------------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE                                :: qcumul(jp_planktom)
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: kgwanin
-
-   !!----------------------------------------------------------------------
-   !! Atmospheric CO2 data variables
-   !!----------------------------------------------------------------------
-
+!!
+!!----------------------------------------------------------------------
+!! Atmospheric CO2 data variables
+!!----------------------------------------------------------------------
+!!
       INTEGER, PUBLIC, PARAMETER        :: nmaxrec=5000
       INTEGER, PUBLIC, SAVE             :: nutatm
       REAL, PUBLIC, SAVE                :: yrco2(nmaxrec), sipco2(nmaxrec), pco2at, pn2oat, pch4at
       REAL, PUBLIC                      :: yrcfc(336), sipcfc(336,3,2)
-
-   !!----------------------------------------------------------------------
-   !! Biogeochemical parameters (defined in namelist.trc.sms)
-   !!----------------------------------------------------------------------
-
-      ! aggregation parameters
+!!
+!!----------------------------------------------------------------------
+!! Biogeochemical parameters (defined in namelist.trc.sms)
+!!----------------------------------------------------------------------
+!!
+!!   rn_km?phy = Michaelis-Menten constants of productivity (half
+!!               saturation constant; nutrient concentration, where nutrient
+!!               uptake velocity is half its potential max. value)
+!!               [Michaelis & Menten (1913)]
+!!
+!!----------------------------------------------------------------------
+!
+! aggregation parameters
       REAL, PUBLIC, SAVE        :: rn_ag1poc, rn_ag2poc, rn_ag3poc, rn_ag4poc, rn_ag5doc, rn_ag6doc
       REAL, PUBLIC, SAVE        :: rn_ag7doc, rn_sisgoc, rn_siegoc, rn_snkhoc, rn_snkpoc, rn_snkmax
-
-      ! river fluxes
+!
+! river fluxes
       REAL, PUBLIC, SAVE        :: rn_rivdic, rn_rivdoc, rn_rivfer, rn_rivnit
       REAL, PUBLIC, SAVE        :: rn_rivpo4, rn_rivpoc, rn_rivsil
-
-      ! iron parameters
+!
+! iron parameters
       REAL, PUBLIC, SAVE        :: rn_fersol, rn_silsol, rn_sedfer, rn_scofer, rn_scmfer
       REAL, PUBLIC, SAVE        :: rn_ligdpn, rn_ligdps, rn_ligfrn, rn_liglat, rn_ligfrs
-
-      ! biological parameters for preferences
+!
+! biological parameters for preferences
       INTEGER, PUBLIC, SAVE     :: jpfoo
       REAL, PUBLIC, SAVE        :: rn_bmsdet(4)
       REAL, PUBLIC, SAVE        :: rn_gbadoc, rn_gbapoc, rn_gbagoc, rn_gbagon, rn_gbahoc
@@ -123,8 +135,8 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE        :: rn_bmspft(jppoc:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_prfzoo(jpzft,jppoc:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: prfzoo(jpzft,jppoc:jpdia+jppft-1)
-
-      ! biological parameters for heterotrophs
+!
+! biological parameters for heterotrophs
       INTEGER, PUBLIC, SAVE     :: nn_sizzoo(jpzft), nn_gonmin, nn_gonmax, nn_morsqu, ngochoc
       REAL, PUBLIC, SAVE        :: rn_ggebac, rn_ggtbac, rn_ggezoo(jpzft)
       REAL, PUBLIC, SAVE        :: rn_sigzoo(jpzft)
@@ -137,11 +149,11 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE        :: rn_resbac, rn_reszoo(jpzft)
       REAL, PUBLIC, SAVE        :: rn_retbac, rn_retzoo(jpzft)
       REAL, PUBLIC, SAVE        :: rn_icecru
-
-      ! parameters for zooplankton calcifiers
+!
+! parameters for zooplankton calcifiers
       REAL, PUBLIC, SAVE        :: rn_forcal, rn_lysara, rn_pteara
-
-      ! biological parameters for phytoplankton
+!
+! biological parameters for phytoplankton
       REAL, PUBLIC, SAVE        :: rn_bsidia, rn_coccal, rn_disara, rn_discal, rn_disfor
       REAL, PUBLIC, SAVE        :: rn_ferbsi, rn_kmsbsi, rn_lyoco3, rn_lyscal, rn_munfix
       REAL, PUBLIC, SAVE        :: rn_rembac,rn_silbsi,rn_sildia
@@ -153,27 +165,27 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE        :: rn_kmpphy(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_mumpft(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: pcmax(jpdia:jpdia+jppft-1)
-
-      ! temperature-dependence for all PFTs
+!
+! temperature-dependence for all PFTs
       REAL, PUBLIC, SAVE        :: rn_mutpft(jpbac:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_mudpft(jpbac:jpdia+jppft-1)
-
-      ! parameters for the Fe-light model
+!
+! parameters for the Fe-light model
       REAL, PUBLIC, SAVE        :: rn_kmfphy(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_rhfphy(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_qmaphy(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_qmiphy(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_qopphy(jpdia:jpdia+jppft-1)
-
-      ! other light parameters
+!
+! other light parameters
       REAL, PUBLIC, SAVE        :: rn_ekwgrn, rn_ekwred
       REAL, PUBLIC, SAVE        :: rn_alpphy(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_kgrphy(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_krdphy(jpdia:jpdia+jppft-1)
       REAL, PUBLIC, SAVE        :: rn_thmphy(jpdia:jpdia+jppft-1)
 # if defined key_trc_dms
-
-      ! parameters for the DMS model
+!
+! parameters for the DMS model
       REAL, PUBLIC, SAVE        :: rn_dmsyld, rn_etomax
       REAL, PUBLIC, SAVE        :: rn_rdddms
       REAL, PUBLIC, SAVE        :: rn_xcldmd, rn_xpodms
@@ -183,8 +195,8 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE        :: rn_xpldmd(jpdia:jpdia+jppft-1)
 # endif
 # if defined key_trc_n2o
-
-      ! parameters for the N2O model
+!
+! parameters for the N2O model
       INTEGER, PUBLIC, SAVE     :: nn_deun2s
       REAL, PUBLIC, SAVE        :: rn_aoun2s, rn_betn2s, rn_decn2s, rn_omxn2s
       REAL, PUBLIC, SAVE        :: sipn2o(nmaxrec)
@@ -199,11 +211,30 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE        :: sipn2o(nmaxrec)
 #  endif
 # endif
-
-   !!----------------------------------------------------------------------
-   !! Biological parameters inherited from HAMOCC3
-   !!----------------------------------------------------------------------
-
+!!
+!!----------------------------------------------------------------------
+!! Biological parameters inherited from HAMOCC3
+!!----------------------------------------------------------------------
+!!
+!!   calcon = mean total [CA++] in seawater (moles/kg)
+!!            (see Broecker A. Peng, (1982) P. 26)
+!!            ([CA++] (moles/kg) = 1.026E02 * (S/35.) after Culkin (1965)
+!!            cf. Broecker at al. (1982)
+!!
+!!   alknut = Redfield Ratio (MOLES N + TPO4 / MOLES C)
+!!            (for change in alkalinity due to production/remineralisation
+!!            of organic matter)
+!!            N:C = 16:122, see Wolf-Gladrow et al. (2007)
+!!
+!!            Composition of planktonic material and respiration:
+!!            C106H263O110N16P + 138 O2 ->
+!!            -> 106 CO2 + 16 NO3- + HPO4(2-) + 122 H2O + 18 H+
+!!            [see Degens et al. (1984) P. 152]
+!!
+!!   *PO4R*   Real ratio (MOLES P / MOLES C) (Redfield Ratio P:C)
+!!
+!!----------------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE                                  :: alknut,ratn2c, ratc2n, rato2c
       REAL, PUBLIC, SAVE                                  :: calcon, plafr13, pdb, minfer
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: fld,flu,flu16,zkgco2
@@ -218,11 +249,11 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depfer
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: atmdin
       REAL, PUBLIC, SAVE                                  :: extinp(7),sedcor(7)
-
-   !!----------------------------------------------------------------------
-   !! Biological parameters inherited from PISCES
-   !!----------------------------------------------------------------------
-
+!!
+!!----------------------------------------------------------------------
+!! Biological parameters inherited from PISCES
+!!----------------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: bactge, delo2, etot
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: snkara, snkbfe, snkcal
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: snkdsi, snkgoc, snkgon, snkhoc
@@ -233,16 +264,16 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: rempoc, remgoc, remgon, remhoc
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: remsfe, rembfe, remufe
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: remdsi, xaggdoc2
-
-   !!----------------------------------------------------------------------
-   !! Biological parameters specific to PlankTOM
-   !!----------------------------------------------------------------------
-
+!!
+!!----------------------------------------------------------------------
+!! Biological parameters specific to PlankTOM
+!!----------------------------------------------------------------------
+!!
       INTEGER, PUBLIC, SAVE                                 :: nn_biodts
       REAL, PUBLIC, SAVE                                    :: dnsmin, ferat3, grizoo(2,jpfmx)
       REAL, PUBLIC, SAVE                                    :: ncf_fill, moworg, mowco3, mwsio2
       REAL, PUBLIC, SAVE                                    :: rhoorg, rhoco3, rhsio2
-
+!
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:)         :: snkmax
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:,:) :: grazoo
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: grazoc, grazof
@@ -279,11 +310,11 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: obstemp, obssal
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)       :: zkgcfc11, fluc11
 # if defined key_trc_dms
-
-   !!-----------------------------------------------------------------
-   !! Variables for the prognostic DMS model of Vogt et al. JGR (2010)
-   !!-----------------------------------------------------------------
-
+!!
+!!-----------------------------------------------------------------
+!! Variables for the prognostic DMS model of Vogt et al. JGR (2010)
+!!-----------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: fludms, zkgdms
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: prodms, prodmd
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: degdms, degdmd
@@ -293,19 +324,19 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE                                  :: dms_snkcount, dmd_snkcount
 # endif
 # if defined key_trc_n2o
-
-   !!-----------------------------------------------------------------
-   !! Variables for the N2O model
-   !!-----------------------------------------------------------------
-
+!!
+!!-----------------------------------------------------------------
+!! Variables for the N2O model
+!!-----------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: zkgn2o, flun2s, dpn2s
 # endif
 # if defined key_trc_ch4
-
-   !!-----------------------------------------------------------------
-   !! Variables for the CH4 model
-   !!-----------------------------------------------------------------
-
+!!
+!!-----------------------------------------------------------------
+!! Variables for the CH4 model
+!!-----------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: zkgch4, dpch4
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: fluch1, fluch2, fluch3, fluch4, fluch5
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: fluch6, fluch7, fluch8, fluch9, fluch10
@@ -318,11 +349,11 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: proch11, proch12, proch13, proch14
 # endif
 # if defined key_c14b
-
-   !!-----------------------------------------------------------------
-   !! Variables for the C14 model
-   !!-----------------------------------------------------------------
-
+!!
+!!-----------------------------------------------------------------
+!! Variables for the C14 model
+!!-----------------------------------------------------------------
+!!
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: d14pro,d14res
 # endif
 

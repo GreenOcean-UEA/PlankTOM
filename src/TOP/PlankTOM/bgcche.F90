@@ -11,15 +11,14 @@ SUBROUTINE bgcche
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   Method : 1) set constants for carbonate chemistry as described in
-   !!               Broecker et al. (1982, geosecs) and Edmon A. Gieskes (1970)
+   !!   Method      :  1) set constants for carbonate chemistry as described in Broecker et al.
+   !!                     (1982, Geosecs) and Edmond A. Gieskes (1970)
    !!
-   !!            2) initiate [co3--] and ph-value by iteration (Newton-Raphson
-   !!               method for solving nonlieanr simultaneous equations, see
-   !!               E.G. Scarborough, J. (1958))
+   !!                  2) initiate [CO3--] and ph-value by iteration (Newton-Raphson method for
+   !!                     solving nonlinear simultaneous equations, see e.g. Scarborough, J. (1958))
    !!
-   !!   References         :      PlankTOM12 manual, Buitenhuis et al. 2023
-   !!                             https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
+   !!                  https://zenodo.org/records/8388158
    !!
    !!----------------------------------------------------------------------
 #if defined key_planktom && key_top

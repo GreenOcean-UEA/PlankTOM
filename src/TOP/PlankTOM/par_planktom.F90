@@ -1,6 +1,6 @@
 MODULE par_planktom
    !!======================================================================
-   !!                        ***  par_planktom  ***
+   !!                     ***  MODULE par_planktom  ***
    !!
    !! TOP : set the PlankTOM parameters for the biogeochemical model
    !!
@@ -11,27 +11,28 @@ MODULE par_planktom
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'     :      use the PlankTOM ecosystem model
-   !!   'key_trc_n2o'      :      calculates N2O fluxes
-   !!   'key_trc_ch4'      :      calculates CH4 fluxes
-   !!   'key_trc_dms'      :      includes the DMS cycles and fluxes
-   !!   'key_trc_cfc11'    :      includes the CFC11 fluxes
-   !!   'key_trc_foram'    :      includes zooplankton calcifiers (foram)
-   !!   'key_trc_piic'     :      addtional tracer with pre-industrical DIC
+   !!   'key_planktom'   :  use the PlankTOM ecosystem model
+   !!   'key_trc_piic'   :  addtional tracer with pre-industrical DIC
+   !!   'key_trc_foram'  :  includes zooplankton calcifiers (foram)
+   !!   'key_trc_cfc11'  :  includes the CFC11 fluxes
+   !!   'key_trc_dms'    :  includes the DMS cycles and fluxes
+   !!   'key_trc_n2o'    :  calculates N2O fluxes
+   !!   'key_trc_ch4'    :  calculates CH4 fluxes
    !!
    !!----------------------------------------------------------------------
    !!
-   !! Assign an integer to individual tracers. For the DGOM, the tracers
-   !! should be in the order:
-   !!    - chemical tracers
-   !!    - detritus
-   !!    - zooplankton
-   !!    - nutrients
-   !!    - phytoplankton (C, Fe, Chl, Si)
-   !!    - gases
-   !!    - isotopes
+   !!   Action      :  Assign an integer to name individual tracers. For
+   !!                  PlankTOM, the tracers should be in the order:
+   !!                    - chemical tracers
+   !!                    - detritus
+   !!                    - zooplankton
+   !!                    - nutrients
+   !!                    - phytoplankton (C, Fe, Chl, Si)
+   !!                    - gases
+   !!                    - isotopes
    !!
-   !! For documentation of variables see:
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
+   !!                  https://zenodo.org/records/8388158
    !!
    !!----------------------------------------------------------------------
    IMPLICIT NONE(EXTERNAL)
@@ -44,17 +45,17 @@ MODULE par_planktom
    INTEGER, PUBLIC, PARAMETER :: jpbft=1                                !  no. of bacteria
    INTEGER, PUBLIC, PARAMETER :: jppar=3                                !  no. of particles
    INTEGER, PUBLIC, PARAMETER :: jpfmx=jpzft*(jpzft+jppft+jpbft+jppar)  !  no. of preference params
-
-   !!----------------------------------------------------------------------
-   !! assign an index for each additional PlankTOM variable
-   !!----------------------------------------------------------------------
-
-   ! set the carbonate tracers
+!!
+!!----------------------------------------------------------------------
+!! assign an index for each additional PlankTOM variable
+!!----------------------------------------------------------------------
+!!
+! set the carbonate tracers
    INTEGER, PUBLIC, PARAMETER :: jptal = 1
    INTEGER, PUBLIC, PARAMETER :: jpoxy = 2
    INTEGER, PUBLIC, PARAMETER :: jpdic = 3
 
-   ! set the nutrient tracers
+! set the nutrient tracers
 # if defined key_trc_piic
    INTEGER, PUBLIC, PARAMETER :: jppiic = 4
    INTEGER, PUBLIC, PARAMETER :: jpdin  = 5
@@ -65,7 +66,7 @@ MODULE par_planktom
    INTEGER, PUBLIC, PARAMETER :: jppo4  = jpdin + 2
    INTEGER, PUBLIC, PARAMETER :: jpfer  = jpdin + 3
 
-   ! set the dissolved and particulate organic tracers (detritus)
+! set the dissolved and particulate organic tracers (detritus)
    INTEGER, PUBLIC, PARAMETER :: jpdoc = jpdin + 4
    INTEGER, PUBLIC, PARAMETER :: jpdsi = jpdin + 5
    INTEGER, PUBLIC, PARAMETER :: jpcal = jpdin + 6
@@ -78,17 +79,23 @@ MODULE par_planktom
    INTEGER, PUBLIC, PARAMETER :: jpgoc = jpsfe + 4
    INTEGER, PUBLIC, PARAMETER :: jphoc = jpsfe + 5
 
-   ! set the bacteria PFT
+! set the bacteria PFT
    INTEGER, PUBLIC, PARAMETER :: jpbac = jpsfe + 6
 
-   ! set the zooplankton PFTs
+! set the zooplankton PFTs
    INTEGER, PUBLIC, PARAMETER :: jppro = jpsfe + 7
+# if defined key_trc_foram
+   INTEGER, PUBLIC, PARAMETER :: jpfor = jpsfe + 8
+   INTEGER, PUBLIC, PARAMETER :: jppte = jpsfe + 9
+   INTEGER, PUBLIC, PARAMETER :: jpmes = jpsfe + 10
+   INTEGER, PUBLIC, PARAMETER :: jpcru = jpsfe + 11
+# else
    INTEGER, PUBLIC, PARAMETER :: jppte = jpsfe + 8
    INTEGER, PUBLIC, PARAMETER :: jpmes = jpsfe + 9
    INTEGER, PUBLIC, PARAMETER :: jpgel = jpsfe + 10
    INTEGER, PUBLIC, PARAMETER :: jpcru = jpsfe + 11
-
-   ! set the phytoplankton PFTs
+# endif
+! set the phytoplankton PFTs
    INTEGER, PUBLIC, PARAMETER :: jpdia = jpcru + 1
    INTEGER, PUBLIC, PARAMETER :: jpmix = jpcru + 2
    INTEGER, PUBLIC, PARAMETER :: jpcoc = jpcru + 3
@@ -96,7 +103,7 @@ MODULE par_planktom
    INTEGER, PUBLIC, PARAMETER :: jppha = jpcru + 5
    INTEGER, PUBLIC, PARAMETER :: jpfix = jpcru + 6
 
-   ! set the iron content of phytoplankton PFTs
+! set the iron content of phytoplankton PFTs
    INTEGER, PUBLIC, PARAMETER :: jpdfe = jpcru + 7
    INTEGER, PUBLIC, PARAMETER :: jpnfe = jpcru + 8
    INTEGER, PUBLIC, PARAMETER :: jpcfe = jpcru + 9
@@ -104,7 +111,7 @@ MODULE par_planktom
    INTEGER, PUBLIC, PARAMETER :: jphfe = jpcru + 11
    INTEGER, PUBLIC, PARAMETER :: jpffe = jpcru + 12
 
-   ! set the chlorophyll content of phytoplankton PFTs
+! set the chlorophyll content of phytoplankton PFTs
    INTEGER, PUBLIC, PARAMETER :: jpdch = jpcru + 13
    INTEGER, PUBLIC, PARAMETER :: jpnch = jpcru + 14
    INTEGER, PUBLIC, PARAMETER :: jpcch = jpcru + 15
@@ -112,29 +119,29 @@ MODULE par_planktom
    INTEGER, PUBLIC, PARAMETER :: jphch = jpcru + 17
    INTEGER, PUBLIC, PARAMETER :: jpfch = jpcru + 18
 
-   ! set the silicon content of diatom PFT
+! set the silicon content of diatom PFT
    INTEGER, PUBLIC, PARAMETER :: jpbsi = jpcru + 19
 # if defined key_trc_cfc11
-   ! set the CFC11 tracer
+! set the CFC11 tracer
    INTEGER, PUBLIC, PARAMETER :: jpc11 = jpcru + 20
 # else
    INTEGER, PUBLIC, PARAMETER :: jpc11 = jpbsi
 # endif
 # if defined key_trc_dms
-   ! set the DMS tracer
+! set the DMS tracer
    INTEGER, PUBLIC, PARAMETER :: jpdms = jpc11 + 1
    INTEGER, PUBLIC, PARAMETER :: jpdmd = jpc11 + 2
 # else
    INTEGER, PUBLIC, PARAMETER :: jpdmd = jpc11
 # endif
 # if defined key_trc_n2o
-   ! set the N2O tracer
+! set the N2O tracer
    INTEGER, PUBLIC, PARAMETER :: jpn2s = jpdmd+1
 # else
    INTEGER, PUBLIC, PARAMETER :: jpn2s = jpdmd
 # endif
 # if defined key_trc_ch4
-   ! set the CH4 tracers
+! set the CH4 tracers
    INTEGER, PUBLIC, PARAMETER :: jpch1  = jpn2s + 1
    INTEGER, PUBLIC, PARAMETER :: jpch2  = jpn2s + 2
    INTEGER, PUBLIC, PARAMETER :: jpch3  = jpn2s + 3

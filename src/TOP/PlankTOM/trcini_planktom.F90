@@ -11,22 +11,85 @@ MODULE trcini_planktom
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'     :      use the PlankTOM ecosystem model
-   !!   'key_trc_n2o'      :      calculates N2O fluxes
-   !!   'key_trc_ch4'      :      calculates CH4 fluxes
-   !!   'key_trc_piic'     :      additional tracer with pre-industrial DIC
+   !!   'key_planktom'     :  use the PlankTOM ecosystem model
+   !!   'key_trc_n2o'      :  calculates N2O fluxes
+   !!   'key_trc_ch4'      :  calculates CH4 fluxes
+   !!   'key_trc_piic'     :  additional tracer with pre-industrial DIC
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   References (bio.)  :
-   !!   References (chem.) :
+   !!   Method             :  1) set constants for carbonate chemistry as described in Broecker
+   !!                            et al. (1982, Geosecs) and Edmond A. Gieskes (1970)
+   !!
+   !!                         2) initiate [CO3--] and ph-value by iteration (Newton-Raphson method
+   !!                            for solving nonlinear simultaneous equations, see e.g.
+   !!                            Scarborough, J. (1958))
+   !!
+   !!   References (bio.)  :  Degens, E.T, S. Kempe, and A. Spitzy (1984) Carbon Dioxide: A
+   !!                         Biogeochemical Portrait. In: The Handbook of Environmental Chemistry,
+   !!                         Volume 1/Part C, O. Hutzinger, Ed., Springer-Verlag, Berlin,
+   !!                         Heidelberg, pp. 127-215.
+   !!
+   !!                         Dugdale. R.C. (1967) Nutrient Limitation in the Sea: Dynamics,
+   !!                         Identification and Significance.
+   !!                         Limnology and Oceanography, vol. 12, 685-695.
+   !!
+   !!                         Parsons, T.R., and M. Takahashi (1973)
+   !!                         Biological Oceanographic Processes. Pergamon Press, 186 pp.
+   !!
+   !!                         Takahashi, T., W.S. Broecker, and S. Langer (1985)
+   !!                         Redfield Ratio Based On Chemical Data From Isopycnal Surfaces.
+   !!                         Journal of Geophysical Research, 90(C4), 6907-6924.
+   !!
+   !!   References (chem.) :  Berner, R. A. (1976) The Solubility of Calcite and Aragonite in Sea
+   !!                         Water at Atmospheric Pressure and 34.5 o/oo Salinity. American Journal
+   !!                         of Science, vol. 276, 713-730. (k'sp(aragonite)=1.45 k'sp(calcite))
+   !!
+   !!                         Broecker, W.S., D.W. Spencer, and H. Craig (1982) Geosecs Pacific
+   !!                         Expedition. vol. 3.. Hydrographic Data 1973-1974, Superintendant of
+   !!                         Documents, U.S. Government Printing Office, Washington, D.C., 137 pp..
+   !!
+   !!                         Culberson, C.H., and R.M. Pytkowicz (1968) Effect on Pressure on
+   !!                         Carbonic Acid, Boric Acid and the ph in Sea Water. Limnology and
+   !!                         Oceanography, vol. 13, 403-417.
+   !!
+   !!                         Dickson, A.G., and J.P. Riley (1979) The Estimation of Acid
+   !!                         Dissociation Constants in Seawater. Media from Potentiometric
+   !!                         Titrations With Strong Base. I. The Ionic Product of Water - KW.
+   !!                         Marine Chemistry, vol. 7, 89-99.
+   !!
+   !!                         Edmond, J.M., and J.M.T.M. Gieskes (1970) On the Calculation of the
+   !!                         Degree of Saturation of Sea Water With Respect to Calcium Carbonate
+   !!                         Under in Situ Conditions. Geochim. et Cosmochim. Acta, 34, 1261-1291.
+   !!
+   !!                         Ingle, S.E. (1800) Solubility of Calcite in the Ocean.
+   !!                         Marine Chemistry, vol. 3, 301-319.
+   !!
+   !!                         Ingle, S.E., C.H. Culberson, J.E. Hawley, and R.M. Pytkowicz (1973)
+   !!                         The Solubility of Calcite in Seawater at Atmospheric Pressure and
+   !!                         35 o/oo Salinity. Marine Chemistry, vol. 1, 295-307.
+   !!
+   !!                         Riley, J. P., and G. Skirrow, Eds. (1965) Chemical Oceanography.
+   !!                         vol. 1, 712 pp., Academic Press, London A. New York.
+   !!
+   !!                         Scarborough, J. (1958) Numerical Mathematical Analysis.
+   !!                         Oxford University Press, London, 4th Ed., 576 pp..
+   !!
+   !!                         Weiss, R. F. (1970) The Solubility of Nitrogen Oxygen and Argon in
+   !!                         Water and Seawater. Deep-Sea Research, vol. 17, 721-735.
+   !!
+   !!                         Weiss, R. F. (1974) Carbon Dioxide in Water and Seawater: The
+   !!                         Solubility of a Non Ideal Gas. Marine Chemistry, vol. 2, 203-215.
+   !!
+   !!                         Wooster, W.S., A.J. Lee, and G. Dietrich (1969) Redefinition Of
+   !!                         Salinity. Z. Geophys., vol. 35, 611-613.
    !!
    !!----------------------------------------------------------------------
-   !! trc_ini_planktom     :  PlankTOM model namelist read
+   !!   trc_ini_planktom   :  PlankTOM model namelist read
    !!----------------------------------------------------------------------
    IMPLICIT NONE
 
-   PUBLIC trc_ini_planktom    !  called by trcini.F90 module
+   PUBLIC trc_ini_planktom  !  called by trcini.F90 module
 
 #if defined key_planktom
 
@@ -130,8 +193,8 @@ CONTAINS
 !!   - The dust variable is in ngFe(soluble)/m2/s
 !!   - We use 8.8 gSi/gFe (0.308/0.035)
 !!   - rn_fersol (set in the namelist) should be = 1 and is used as a scaling factor
-!!   - The solubility of Si in dust is 7.5%, we use a mean solubility of Fe of 1.25% to scale
-!!     the Si flux
+!!   - The solubility of Si in dust is 7.5%, we use a mean solubility of Fe of 1.25% to scale the
+!!     Si flux
 !!   - Variables irondep and sidep are in mol/L/time_step fir Fe ad Si, respectively
 !!   - The molecular weight of Fe and Si is 55.85 and 28.01, respectively
 !!
@@ -198,7 +261,7 @@ CONTAINS
 !! Computation of the coastal mask
 !!---------------------------------------------------------------------
 !!
-!!    Computation of an island mask to enhance costal supply of iron
+!!   Computation of an island mask to enhance costal supply of iron
 !!
 !!---------------------------------------------------------------------
 !!
@@ -271,7 +334,7 @@ CONTAINS
 !! Initialise NO3 deposition from the atmosphere
 !!---------------------------------------------------------------------
 !!
-!!    From Duce et al. (2008); original data in mgN/mr/y
+!!   From Duce et al. (2008); original data in mgN/mr/y
 !!
 !!---------------------------------------------------------------------
 !!

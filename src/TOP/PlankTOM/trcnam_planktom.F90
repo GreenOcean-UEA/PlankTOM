@@ -1,6 +1,6 @@
 MODULE trcnam_planktom
    !!======================================================================
-   !!                  ***  MODULE trcnam_planktom.F90  ***
+   !!                   ***  MODULE trcnam_planktom  ***
    !!
    !! TOP : read namelist variables for the PlankTOM ecosystem model
    !!
@@ -41,7 +41,7 @@ MODULE trcnam_planktom
    !!                            https://zenodo.org/records/8388158
    !!
    !!----------------------------------------------------------------------
-   !! trc_nam_planktom     :     PlankTOM model namelist read
+   !!   trc_nam_planktom   :     PlankTOM model namelist read
    !!----------------------------------------------------------------------
    USE oce_trc             !  Ocean variables
    USE par_trc             !  TOP parameters

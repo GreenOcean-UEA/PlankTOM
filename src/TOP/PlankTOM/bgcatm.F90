@@ -11,8 +11,8 @@ SUBROUTINE bgcatm
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   References         :      PlankTOM12 manual, Buitenhuis et al. 2023
-   !!                             https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
+   !!                  https://zenodo.org/records/8388158
    !!
    !!----------------------------------------------------------------------
 #if defined key_planktom
