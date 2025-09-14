@@ -2,7 +2,7 @@ SUBROUTINE bgcatm
    !!======================================================================
    !!                    ***  ROUTINE bgcatm  ***
    !!
-   !! TOP : interpolate the atmospheric concentration in time
+   !! TOP : PlankTOM ecosystem model
    !!
    !!======================================================================
    !!
@@ -10,6 +10,8 @@ SUBROUTINE bgcatm
    !! Software governed by the CeCILL license (see ./LICENSE)
    !!
    !!----------------------------------------------------------------------
+   !!
+   !!   Purpose     :  interpolate the atmospheric concentration in time
    !!
    !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
    !!                  https://zenodo.org/records/8388158

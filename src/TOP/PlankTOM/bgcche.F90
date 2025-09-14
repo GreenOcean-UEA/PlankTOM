@@ -2,7 +2,7 @@ SUBROUTINE bgcche
    !!======================================================================
    !!                    ***  ROUTINE bgcche  ***
    !!
-   !! TOP : sets chemical constants
+   !! TOP : PlankTOM ecosystem model
    !!
    !!======================================================================
    !!
@@ -10,6 +10,8 @@ SUBROUTINE bgcche
    !! Software governed by the CeCILL license (see ./LICENSE)
    !!
    !!----------------------------------------------------------------------
+   !!
+   !!   Purpose     :  sets chemical constants
    !!
    !!   Method      :  1) set constants for carbonate chemistry as described in Broecker et al.
    !!                     (1982, Geosecs) and Edmond A. Gieskes (1970)
