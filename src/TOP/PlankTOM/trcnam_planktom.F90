@@ -2,7 +2,7 @@ MODULE trcnam_planktom
    !!======================================================================
    !!                   ***  MODULE trcnam_planktom  ***
    !!
-   !! TOP : read namelist variables for the PlankTOM ecosystem model
+   !! TOP : PlankTOM ecosystem model
    !!
    !!======================================================================
    !!
@@ -20,24 +20,26 @@ MODULE trcnam_planktom
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   Action : Read namelist input
-   !!            &natdet   :     particulate aggregation parameters
-   !!            &natriv   :     river elemental input parameters
-   !!            &natfer   :     iron model parameters
-   !!            &natpre   :     preference for food param. (including BAC)
-   !!            &natzoo   :     biological param. related to heterotrophs
-   !!            &natphy   :     biological param. related to phytoplankton
-   !!            &natpft   :     biological param. related to all PFTs
-   !!            &natquo   :     iron quota model parameters
-   !!            &natlit   :     light-iron model parameters
-   !!            &natzca   :     calcite and aragonite parameters
-   !!            &natdms   :     DMS parametera
-   !!            &natn2o   :     N2O parameters
-   !!            &natch4   :     CH4 parameters
-   !!            &natadd   :     additional diagnostics
-   !!         &natbiodts   :     temperature diagnostic
+   !!   Purpose     :  read namelist variables for the PlankTOM ecosystem model
    !!
-   !!   References         :     PlankTOM12 manual, Buitenhuis et al. 2023
+   !!   Action      :  Read namelist input
+   !!                     &natdet  :  particulate aggregation parameters
+   !!                     &natriv  :  river elemental input parameters
+   !!                     &natfer  :  iron model parameters
+   !!                     &natpre  :  preference for food param. (including BAC)
+   !!                     &natzoo  :  biological param. related to heterotrophs
+   !!                     &natphy  :  biological param. related to phytoplankton
+   !!                     &natpft  :  biological param. related to all PFTs
+   !!                     &natquo  :  iron quota model parameters
+   !!                     &natlit  :  light-iron model parameters
+   !!                     &natzca  :  calcite and aragonite parameters
+   !!                     &natdms  :  DMS parametera
+   !!                     &natn2o  :  N2O parameters
+   !!                     &natch4  :  CH4 parameters
+   !!                     &natadd  :  additional diagnostics
+   !!                  &natbiodts  :  temperature diagnostic
+   !!
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
    !!                            https://zenodo.org/records/8388158
    !!
    !!----------------------------------------------------------------------

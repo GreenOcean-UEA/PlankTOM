@@ -2,7 +2,7 @@ MODULE par_planktom
    !!======================================================================
    !!                     ***  MODULE par_planktom  ***
    !!
-   !! TOP : set the PlankTOM parameters for the biogeochemical model
+   !! TOP : PlankTOM ecosystem model
    !!
    !!======================================================================
    !!
@@ -20,6 +20,8 @@ MODULE par_planktom
    !!   'key_trc_ch4'    :  calculates CH4 fluxes
    !!
    !!----------------------------------------------------------------------
+   !!
+   !!   Purpose     :  set the PlankTOM parameters for the BGC model
    !!
    !!   Action      :  Assign an integer to name individual tracers. For
    !!                  PlankTOM, the tracers should be in the order:

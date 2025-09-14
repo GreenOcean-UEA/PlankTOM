@@ -2,14 +2,18 @@ MODULE trcwri_planktom
    !!======================================================================
    !!                   ***  MODULE trcwri_planktom  ***
    !!
-   !! PlankTOM : output PlankTOM tracer concentrations to file
+   !! TOP : PlankTOM ecosystem model
    !!
    !!======================================================================
    !!
    !! NEMO/TOP 5.0, NEMO Consortium (2024)
    !! Software governed by the CeCILL license (see ./LICENSE)
    !!
-   !!----------------------------------------------------------------------
+   !!---------------------------------------------------------------------
+   !!
+   !!   Purpose  :  output PlankTOM tracer concentrations to file
+   !!
+   !!---------------------------------------------------------------------
    !!   trc_wri_planktom  :  output tracer concentrations
    !!----------------------------------------------------------------------
    USE trc           !  passive tracers common variables

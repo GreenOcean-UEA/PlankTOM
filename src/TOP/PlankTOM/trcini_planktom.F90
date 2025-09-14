@@ -2,7 +2,7 @@ MODULE trcini_planktom
    !!======================================================================
    !!                  ***  MODULE trcini_planktom  ***
    !!
-   !! TOP : initialisation of PlankTOM biological and chemical variables
+   !! TOP : PlankTOM ecosystem model
    !!
    !!======================================================================
    !!
@@ -17,6 +17,8 @@ MODULE trcini_planktom
    !!   'key_trc_piic'     :  additional tracer with pre-industrial DIC
    !!
    !!----------------------------------------------------------------------
+   !!
+   !!   Purpose            :  initialisation of PlankTOM biological and chemical variables
    !!
    !!   Method             :  1) set constants for carbonate chemistry as described in Broecker
    !!                            et al. (1982, Geosecs) and Edmond A. Gieskes (1970)

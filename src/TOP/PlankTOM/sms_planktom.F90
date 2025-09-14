@@ -2,7 +2,7 @@ MODULE sms_planktom
    !!======================================================================
    !!                     ***  MODULE sms_planktom  ***
    !!
-   !! TOP : declare and allocate PlankTOM source minus sink (sms) variables
+   !! TOP : PlankTOM ecosystem model
    !!
    !!======================================================================
    !!
@@ -19,6 +19,8 @@ MODULE sms_planktom
    !!   'key_trc_piic'  :  addtional tracer with pre-industrical DIC
    !!
    !!----------------------------------------------------------------------
+   !!
+   !!   Purpose     :  declare and allocate PlankTOM source minus sink (sms) variables
    !!
    !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
    !!                  https://zenodo.org/records/8388158
