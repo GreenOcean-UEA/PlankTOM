@@ -11,7 +11,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   Purpose     :  call bio. sources and sinks routines for the PlankTOM model 
+   !!   Purpose     :  call bio. sources and sinks routines for the PlankTOM model
    !!
    !!   Action      :  calls subroutines
    !!                  bgcint  :  initialise common variables
@@ -46,8 +46,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !
 ! If no zpft adds to HOC, set HOC to 0 so that the results are the same as the model without HOC
       IF ((kt == nit000) .and. (ngochoc <= 1)) THEN
-        trn(:,:,:,jphoc) = 0.
-        trn(:,:,:,jpufe) = 0.
+        tr(:,:,:,jphoc,Kmm) = 0.
+        tr(:,:,:,jpufe,Kmm) = 0.
       ENDIF
 !
       IF (kt == nit000) THEN
@@ -59,7 +59,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         DO jk = 1, jpk-1
           DO jj = 2, jpj-1
             DO ji = 2, jpi-1
-              total(jn) = total(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
+              total(jn) = total(jn)+tr(ji,jj,jk,jn,Kmm)*volumt(ji,jj,jk)
             END DO
           END DO
         END DO
@@ -106,50 +106,35 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Interpolate chemical variables
 ! ------------------------------
 !
-      IF(lwp) WRITE(numout,*)
       IF(lwp) WRITE(numout,*) 'call bgcint'
-      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
-!
-      CALL bgcint(kt, Krhs)
+      CALL bgcint(kt, Kmm)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute chemical variables
 ! --------------------------
 !
-      IF(lwp) WRITE(numout,*)
       IF(lwp) WRITE(numout,*) 'call bgcche'
-      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
-!
       CALL bgcche
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute CaCO3 saturation
 ! ------------------------
 !
-      IF(lwp) WRITE(numout,*)
       IF(lwp) WRITE(numout,*) 'call bgclys'
-      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
-! 
       CALL bgclys
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute biology (ecosystem sources and sinks)
 ! ---------------------------------------------
 !
-      IF(lwp) WRITE(numout,*)
       IF(lwp) WRITE(numout,*) 'call bgcbio'
-      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
-!
       CALL bgcbio(kt, Kbb, Kmm, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Close budgets
 ! -------------
 !
-      IF(lwp) WRITE(numout,*)
       IF(lwp) WRITE(numout,*) 'call bgcsed'
-      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
-!
       CALL bgcsed(kt)
       IF (lwp) CALL FLUSH(numout)
 !
@@ -158,7 +143,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         CALL mpp_sum('bgcprg', sedcor)
 # endif
 !
-! print the applied correction 
+! print the applied correction
         units = rfact/raass*100.
         IF(lwp) WRITE(numout,*)' bottom water correction lacked ',              &
           &        sedcor,' mol Si, C, Fe, DOC, Alk, N, which is ',             &
@@ -172,10 +157,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Compute surface fluxes
 ! ----------------------
 !
-      IF(lwp) WRITE(numout,*)
       IF(lwp) WRITE(numout,*) 'call bgcflx'
-      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
-!
       CALL bgcflx
       IF (lwp) CALL FLUSH(numout)
 !
@@ -185,14 +167,14 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         DO jk = 1, jpk-1
           DO jj = 2, jpj-1
             DO ji = 2, jpi-1
-              totaf(jn) = totaf(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
+              totaf(jn) = totaf(jn)+tr(ji,jj,jk,jn,Kmm)*volumt(ji,jj,jk)
             END DO
           END DO
         END DO
       END DO
 !
 #  if defined key_mpp_mpi
-      CALL mpp_sum('bgcprg',totaf)!,jp_planktom)
+      CALL mpp_sum('bgcprg',totaf)
 #  endif
 !
       DO jn = 1, jp_planktom
