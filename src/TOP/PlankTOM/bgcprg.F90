@@ -46,8 +46,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !
 ! If no zpft adds to HOC, set HOC to 0 so that the results are the same as the model without HOC
       IF ((kt == nit000) .and. (ngochoc <= 1)) THEN
-        tr(:,:,:,jphoc,Kmm) = 0.
-        tr(:,:,:,jpufe,Kmm) = 0.
+        trn(:,:,:,jphoc) = 0.
+        trn(:,:,:,jpufe) = 0.
       ENDIF
 !
       IF (kt == nit000) THEN
@@ -59,7 +59,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         DO jk = 1, jpk-1
           DO jj = 2, jpj-1
             DO ji = 2, jpi-1
-              total(jn) = total(jn)+tr(ji,jj,jk,jn,Kmm)*volumt(ji,jj,jk)
+              total(jn) = total(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
             END DO
           END DO
         END DO
@@ -127,14 +127,14 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Compute biology (ecosystem sources and sinks)
 ! ---------------------------------------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcbio'
+!      IF(lwp) WRITE(numout,*) 'call bgcbio'
       CALL bgcbio(kt, Kbb, Kmm, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Close budgets
 ! -------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcsed'
+!      IF(lwp) WRITE(numout,*) 'call bgcsed'
       CALL bgcsed(kt)
       IF (lwp) CALL FLUSH(numout)
 !
@@ -157,7 +157,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Compute surface fluxes
 ! ----------------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcflx'
+!      IF(lwp) WRITE(numout,*) 'call bgcflx'
       CALL bgcflx
       IF (lwp) CALL FLUSH(numout)
 !
@@ -167,7 +167,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         DO jk = 1, jpk-1
           DO jj = 2, jpj-1
             DO ji = 2, jpi-1
-              totaf(jn) = totaf(jn)+tr(ji,jj,jk,jn,Kmm)*volumt(ji,jj,jk)
+              totaf(jn) = totaf(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
             END DO
           END DO
         END DO

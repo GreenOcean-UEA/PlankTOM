@@ -30,6 +30,7 @@ CONTAINS
       !!
       !!---------------------------------------------------------------------
       !
+      USE trp_trc
       IMPLICIT NONE
 
       INTEGER, INTENT( in ) ::   kt               ! ocean time-step index
@@ -37,7 +38,11 @@ CONTAINS
       !
       !!---------------------------------------------------------------------
       !
+      trn(:,:,:,1:jp_planktom)=tr(:,:,:,1:jp_planktom,Kmm)
+!
       CALL bgcprg( kt, Kbb, Kmm, Krhs )
+!
+      tr(:,:,:,1:jp_planktom,Kmm)=trn(:,:,:,1:jp_planktom)
       !
    END SUBROUTINE trc_sms_planktom
    !!======================================================================
