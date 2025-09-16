@@ -96,8 +96,8 @@ SUBROUTINE bgclys
 ! compute [CO3--] and [HCO3-] concentrations
 ! ------------------------------------------
       DO jk = 1, jpkm1
-        DO jj = 2, nlcj-1
-          DO ji = 2, nlci-1
+        DO jj = 2, jpj-1
+          DO ji = 2, jpi-1
             bot = borat(ji,jj,jk)
             A   = trn(ji,jj,jk,jptal)-(akw3(ji,jj,jk)/hi(ji,jj,jk)   &
       &          -hi(ji,jj,jk)+bot/(1.+hi(ji,jj,jk)/akb3(ji,jj,jk)))
