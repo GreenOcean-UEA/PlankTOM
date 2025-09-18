@@ -45,8 +45,8 @@ MODULE traqsr
    USE timing         ! Timing
 
 #if defined key_planktom
+   USE trc 
    USE sms_planktom
-   ! USE trc, only : trn => trn
 #endif
 
    IMPLICIT NONE
@@ -128,6 +128,7 @@ CONTAINS
       REAL(wp) ::   z1_2, ze3t                     ! local scalars
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) ::   ztrdt, zetot
 #if defined key_planktom
+      INTEGER  ::   jl
       REAL(wp) ::   eliird, parlux, ekg, ekr, zta
 #endif
       !!----------------------------------------------------------------------
@@ -173,7 +174,49 @@ CONTAINS
          END_3D
       ENDIF
 #endif
-
+#if defined key_planktom
+        parlux = (1.-rn_abs)/2.
+        DO jj = 2, jpj-1
+          DO ji = 2, jpi-1   ! vector opt.
+            eliblu(ji,jj,1)=parlux*qsr(ji,jj)
+            elired(ji,jj,1)=eliblu(ji,jj,1)
+            etot3(ji,jj,1)=qsr(ji,jj)
+          END DO
+        END DO
+        DO jk = 1, jpkm1
+            DO jj = 2, jpj-1
+               DO ji = 2, jpi-1   ! vector opt.
+               ekr = rn_ekwred
+               ekg = rn_ekwgrn
+               DO jl = jpdia, jpdia+jppft-1
+                 ekr = ekr + (trn(ji,jj,jk,jl+2*jppft)*rn_krdphy(jl)*1.E6)
+                 ekg = ekg + (trn(ji,jj,jk,jl+2*jppft)*rn_kgrphy(jl)*1.E6)
+               END DO
+! values from Manizza et al. 2005
+               eliblu(ji,jj,jk+1) = eliblu(ji,jj,jk)*exp(-ekg*e3t_0(ji,jj,jk)/2.)
+               elired(ji,jj,jk+1) = elired(ji,jj,jk)*exp(-ekr*e3t_0(ji,jj,jk)/2.)
+               etot(ji,jj,jk) = eliblu(ji,jj,jk+1)+elired(ji,jj,jk+1)
+               eliblu(ji,jj,jk+1) = eliblu(ji,jj,jk)*exp(-ekg*e3t_0(ji,jj,jk))
+               elired(ji,jj,jk+1) = elired(ji,jj,jk)*exp(-ekr*e3t_0(ji,jj,jk))
+            END DO
+          END DO
+        END DO
+!      IF (lwp) WRITE(numout,*) 'traqsr ',qsr(nlci,nlcj),etot(nlci,nlcj,1),eliblu(nlci,nlcj,1),parlux,nlci,nlcj,jpi,jpj
+      IF( ln_qsr_sms ) THEN
+        DO jk = 1, jpkm1
+            DO jj = 2, jpj-1
+               DO ji = 2, jpi-1
+               eliird= (qsr(ji,jj)*rn_abs)*exp(-gdepw_3d(ji,jj,jk)/rn_si0)
+               etot3(ji,jj,jk+1) = eliird+eliblu(ji,jj,jk+1)+elired(ji,jj,jk+1)
+               zta = r1_rho0_rcp/e3t_0(ji,jj,jk)*(etot3(ji,jj,jk)*tmask(ji,jj,jk) &
+     &           -etot3(ji,jj,jk+1)*tmask(ji,jj,jk+1) )
+               pts(ji,jj,jk,jp_tem,Krhs) = pts(ji,jj,jk,jp_tem,Krhs) + zta
+            END DO
+          END DO
+        END DO
+      ENDIF
+      IF( iom_use('qsr3d') ) CALL iom_put( 'qsr3d', etot )   ! Shortwave Radiation 3D distribution
+#endif
       !                       !----------------------------!
       SELECT CASE( nqsr )     !  qsr induced heat content  !
       !                       !----------------------------!

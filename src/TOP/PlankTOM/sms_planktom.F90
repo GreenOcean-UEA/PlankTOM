@@ -256,7 +256,7 @@ MODULE sms_planktom
 !! Biological parameters inherited from PISCES
 !!----------------------------------------------------------------------
 !!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: bactge, delo2, etot
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: bactge, delo2
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: snkara, snkbfe, snkcal
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: snkdsi, snkgoc, snkgon, snkhoc
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: snkpoc, snksfe, snkufe
@@ -404,7 +404,7 @@ CONTAINS
 
       ! biological parameters inherited from PISCES
       ALLOCATE( snkgoc(jpi,jpj,jpk) , snkcal(jpi,jpj,jpk)  , delo2(jpi,jpj,jpk) ,                &
-             &  etot(jpi,jpj,jpk)   , snkara(jpi,jpj,jpk)  , snkpoc(jpi,jpj,jpk),                &
+             &  snkara(jpi,jpj,jpk) , snkpoc(jpi,jpj,jpk)  ,                                     &
              &  snkgon(jpi,jpj,jpk) , snkhoc(jpi,jpj,jpk)  , snksfe(jpi,jpj,jpk),                &
              &  snkbfe(jpi,jpj,jpk) , snkufe(jpi,jpj,jpk)  , snkdsi(jpi,jpj,jpk),                &
              &  xagg(jpi,jpj,jpk)   , xaggfe(jpi,jpj,jpk)  ,                                     &

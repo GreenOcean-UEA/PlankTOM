@@ -127,7 +127,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Compute biology (ecosystem sources and sinks)
 ! ---------------------------------------------
 !
-!      IF(lwp) WRITE(numout,*) 'call bgcbio'
+      IF(lwp) WRITE(numout,*) 'call bgcbio'
       CALL bgcbio(kt, Kbb, Kmm, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
@@ -135,7 +135,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! -------------
 !
 !      IF(lwp) WRITE(numout,*) 'call bgcsed'
-      CALL bgcsed(kt)
+!      CALL bgcsed(kt)
       IF (lwp) CALL FLUSH(numout)
 !
       IF ( kt == nitend ) THEN
@@ -158,7 +158,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! ----------------------
 !
 !      IF(lwp) WRITE(numout,*) 'call bgcflx'
-      CALL bgcflx
+!      CALL bgcflx
       IF (lwp) CALL FLUSH(numout)
 !
 ! calculate changes in total passive tracer inventories, to detect coding errors

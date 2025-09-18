@@ -188,7 +188,7 @@ CONTAINS
 !!   Iron and Si deposition at the surface
 !!   - The dust variable is in kgdust/m2/s (from Jickells et al. 2005)
 !!   - We use 0.035gFe/gdust, 0.308 gSi/gdust (or 8.8 gSi/gFe)
-!!   - The solubility of Fe in dist is rn_fersol (usually 2%. set in namelist)
+!!   - The solubility of Fe in dust is rn_fersol (usually 2%. set in namelist)
 !!   - The solubility of Si in dust is 7.5%
 !!
 !!   for Mahowald at al. 2009

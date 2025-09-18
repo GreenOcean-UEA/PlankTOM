@@ -77,20 +77,20 @@ SUBROUTINE bgcche
 ! ln(k0) of solubility of o2 and n2 (eq. 4, Weiss, 1970)
           oxy = ox0+ox1/qtt+ox2*zqtt+sal*(ox3+ox4*qtt+ox5*qtt2)
           chemc(ji,jj,3) = exp(oxy)*oxyco
-#    if defined key_trc_n2o
+# if defined key_trc_n2o
 !
 ! solubility of N2O (Weiss & Price 1980)
           n2osol = -62.7062+97.3066/qtt+24.1406*zqtt+sal*(-0.058420     &
       &     +0.0331983*qtt-0.0051313*qtt2)
           chemc(ji,jj,4) = exp(n2osol)
-#    endif
-#    if defined key_trc_ch4
+# endif
+# if defined key_trc_ch4
 !
 ! solubility of CH4 (Wanninkhof et al. 2014)
           ch4sol = -415.2807+596.8104/qtt+379.2599*zqtt-62.0757*qtt     &
       &     +sal*(-0.059160+0.032174*qtt-0.0048198*qtt2)
           chemc(ji,jj,5) = exp(ch4sol)*1e-9
-#    endif
+# endif
           cfc11sol = -134.1536+203.2156/qtt+56.232*zqtt+ &
       &     sal*(-0.144449+0.092952*qtt-0.0159977*qtt2)
           chemc(ji,jj,6) = exp(cfc11sol)

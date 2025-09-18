@@ -38,7 +38,7 @@ SUBROUTINE bgclys
    INTEGER :: Kmm
    INTEGER :: ji, jj, jk, jn, kitter
    REAL    :: a, ah2, alka, bot, c, delco3, h, omeara, omecal, remara, remco3
-!
+!!
 !!---------------------------------------------------------------------
 !! 2. Iteration to determine [CO3--] and [H+]
 !!---------------------------------------------------------------------
@@ -51,13 +51,14 @@ SUBROUTINE bgclys
 !!     1) [SUM(CO2)]GIVEN - [SUM(CO2)]([CO3--], [H+]) = 0 (=GG)
 !!
 !!---------------------------------------------------------------------
-!
+!!
       kitter = 10       !  set max number of iterations
 !
       DO jn = 1, kitter
 !
 ! compute [H+] concentrations
 ! ---------------------------
+!
         DO jk = 1, jpkm1
           DO jj = 2, jpj-1
             DO ji = 2, jpi-1
@@ -68,10 +69,12 @@ SUBROUTINE bgclys
 !
 ! calculate carbonate alkalinity
 ! ------------------------------
+!
               A = alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk)))
 !
 ! calculate [H+]
 ! --------------
+!
               ah2 = sqrt((c-a)**2+4.*(a*ak23(ji,jj,jk)/ak13(ji,jj,jk))*(2*c-a))
               ah2 = 0.5*ak13(ji,jj,jk)/a*((c-a)+ah2)
 !
@@ -80,6 +83,7 @@ SUBROUTINE bgclys
 !
 ! calculate the pre-industrial component of H+ concentration
 ! ----------------------------------------------------------
+!
               h   = amax1(pihi(ji,jj,jk),1.E-10)
               c   = trn(ji,jj,jk,jppiic)
               A   = alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk)))
@@ -95,6 +99,7 @@ SUBROUTINE bgclys
 !
 ! compute [CO3--] and [HCO3-] concentrations
 ! ------------------------------------------
+!
       DO jk = 1, jpkm1
         DO jj = 2, jpj-1
           DO ji = 2, jpi-1
@@ -104,12 +109,12 @@ SUBROUTINE bgclys
 !
             co3(ji,jj,jk)  = a/(2.+hi(ji,jj,jk)/ak23(ji,jj,jk))
             hco3(ji,jj,jk) = a/(1.+2.*ak23(ji,jj,jk)/hi(ji,jj,jk))
-!
+!!
 !!---------------------------------------------------------------------
 !! 3. Calculate degree of CaCO3 saturation and corresponding dissolution
 !!    of CaCO3 (be aware of mgCO3)
 !!---------------------------------------------------------------------
-!
+!!
             omecal = co3(ji,jj,jk)*calcon/aksp(ji,jj,jk)
 !
 ! amount of CaCO3 (12C) that re-enters solution (according to this formulation, some particulate
@@ -117,12 +122,14 @@ SUBROUTINE bgclys
 !
 !   WHEN YOU CHANGE THIS CHANGE THE SEDIMENT MODEL IN BGCBIO AS WELL
 ! --------------------------------------------------------------
+!
             remco3 = max(trn(ji,jj,jk,jpcal)*rn_lyscal/rjjss*(1.-omecal),0.)**rn_lyoco3
             remco3 = min(trn(ji,jj,jk,jpcal)*rfactr,remco3)
 !
 ! change of [ALK], particulate [CaCO3], and DIC due to CaCO3 dissolution
 ! (note the absense of rfact/raajj)
 ! ----------------------------------------------------------------
+!
             trn(ji,jj,jk,jpcal) = trn(ji,jj,jk,jpcal)-remco3*rfact
 !
             omeara = co3(ji,jj,jk)*calcon/aksara(ji,jj,jk)
