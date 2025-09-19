@@ -101,7 +101,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
             irondep(ji,jj,jk) = dust(ji,jj)*rn_fersol*rfact                &
 !     &        *(gdept_3d(ji,jj,jk)/gdept_3d(ji,jj,1))**(-0.858)*0.3314
       &        *(gdept_1d(jk)/gdept_1d(1))**(-0.858)*0.3314/(e3t_0(ji,jj,jk)*55.85)
-            sidep(ji,jj,jk) = irondep(ji,jj,jk)*(0.308/0.035)*(rn_silsol/rn_fersol)* (55.85/28.01)
+            sidep(ji,jj,jk) = irondep(ji,jj,jk)*(0.308/0.035)*(rn_silsol/rn_fersol)*(55.85/28.01)
           END DO
         END DO
       END DO
@@ -117,20 +117,20 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 !     IF ( kt .EQ. nit000 ) CALL tra_qsr(kt, Kmm, ts, Krhs)
       IF (lwp) WRITE(numout,*) 'call bgcpro'
-      CALL bgcpro(kt)
+!      CALL bgcpro(kt)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Calculate loss rates
 ! --------------------
 !
-!      IF (lwp) WRITE(numout,*) 'call bgclos'
+      IF (lwp) WRITE(numout,*) 'call bgclos'
 !      CALL bgclos
       IF (lwp) CALL FLUSH(numout)
 !
 ! Call subroutine for computation of the vertical flux of particulate organic matter
 ! ----------------------------------------------------------------------------------
 !
-!      IF (lwp) WRITE(numout,*) 'call bgcsnk'
+      IF (lwp) WRITE(numout,*) 'call bgcsnk'
 !      CALL bgcsnk
       IF (lwp) CALL FLUSH(numout)
 !
@@ -138,7 +138,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! below 0
 ! ------------------------------------------------------------------------------------------
 !
-!      IF (lwp) WRITE(numout,*) 'call bgcnul'
+      IF (lwp) WRITE(numout,*) 'call bgcnul'
 !      CALL bgcnul
       IF (lwp) CALL FLUSH(numout)
 !

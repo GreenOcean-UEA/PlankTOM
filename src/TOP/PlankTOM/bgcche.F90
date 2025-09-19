@@ -46,7 +46,7 @@ SUBROUTINE bgcche
 # endif
    REAL    :: cfc11sol
 !
-   IF(lwp) WRITE(numout,*) ' Start bgcche'
+!   IF(lwp) WRITE(numout,*) ' Start bgcche'
    IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
@@ -192,7 +192,7 @@ SUBROUTINE bgcche
         END DO
       END DO
 !
-   IF(lwp) WRITE(numout,*) ' End bgcche'
+!   IF(lwp) WRITE(numout,*) ' End bgcche'
    IF(lwp) CALL FLUSH(numout)
 #endif
 !
