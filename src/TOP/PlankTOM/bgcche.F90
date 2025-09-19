@@ -101,7 +101,7 @@ SUBROUTINE bgcche
           chemc(ji,jj,2) = bor
         END DO
       END DO
-      IF(lwp) WRITE(numout,*) '  bgcche surface'
+!      IF(lwp) WRITE(numout,*) '  bgcche surface'
       IF(lwp) CALL FLUSH(numout)
 !
 ! chemical constants - deep ocean

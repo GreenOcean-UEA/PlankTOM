@@ -23,7 +23,7 @@ SUBROUTINE bgcpro( kt )
    !!
    !!                  Buitenhuis and Geider, Limnology and Oceanography (2010)
    !!
-   !!                  Le Quéré et al., Biogeosciences (2016)
+   !!                  Le Quere et al., Biogeosciences (2016)
    !!
    !!----------------------------------------------------------------------
 #if defined key_planktom && key_top
@@ -31,36 +31,33 @@ SUBROUTINE bgcpro( kt )
 ! parameters and commons
    USE trc
    USE trp_trc
-   USE sms_planktom               ! sms trends
-   USE oce_trc                    ! ocean variables
-   USE traqsr, ONLY : ln_qsr_sms  ! 
+   USE sms_planktom               !  sms trends
+   USE oce_trc                    !  ocean variables
+   USE traqsr, ONLY : ln_qsr_sms  !
    USE iom
 !
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
-   INTEGER :: ios, ji, jj, jk, jl, kt
-   REAL silpot1, silpot2, silfac, pislopen, ysopt
-   REAL xlimb1 ! PO4 limitation of bacteria
-   REAL xlimb2 ! iron limitation of bacteria
-   REAL xlimb3 ! DOC limitation of bacteria
+   INTEGER :: ji, jj, jk, jl, kt
+   REAL    :: silpot1, silpot2, silfac, ysopt
+   REAL    :: dinlim, docpro, pctnut
 !
-   REAL xlim1                      ! iron quota limitation of maximumm iron uptake rate
-   REAL xlim2(jpdia:jpdia+jppft-1) ! iron uptake limitation 
-   REAL xlim3                      ! iron quota limitation of photosynthesis
-   REAL xlim4(jpdia:jpdia+jppft-1) ! PO4 limitation
-   REAL xlim5(jpdia:jpdia+jppft-1) ! silicate limitation
-   REAL xlim6(jpdia:jpdia+jppft-1) ! NO3 limitation
-   REAL xlim8                      ! light limitation
+   REAL    :: xlimb1                      !  PO4 limitation of bacteria
+   REAL    :: xlimb2                      !  iron limitation of bacteria
+   REAL    :: xlimb3                      !  DOC limitation of bacteria
 !
-   REAL parlux,xchl,ekg,ekr
-   REAL dinlim
-! 
-   REAL pcphot(jpdia:jpdia+jppft-1), quopfe(jpdia:jpdia+jppft-1)
-   REAL rhochl(jpdia:jpdia+jppft-1), vcfer(jpdia:jpdia+jppft-1)
-   REAL perfrm(jpdia:jpdia+jppft-1)
-   REAL pctnut,docpro
-   REAL zmask,zkrdphy
+   REAL    :: xlim1                       !  iron quota limitation of maximumm iron uptake rate
+   REAL    :: xlim2(jpdia:jpdia+jppft-1)  !  iron uptake limitation
+   REAL    :: xlim3                       !  iron quota limitation of photosynthesis
+   REAL    :: xlim4(jpdia:jpdia+jppft-1)  !  PO4 limitation
+   REAL    :: xlim5(jpdia:jpdia+jppft-1)  !  silicate limitation
+   REAL    :: xlim6(jpdia:jpdia+jppft-1)  !  NO3 limitation
+   REAL    :: xlim8                       !  light limitation
+!
+   REAL    :: pcphot(jpdia:jpdia+jppft-1), quopfe(jpdia:jpdia+jppft-1)
+   REAL    :: rhochl(jpdia:jpdia+jppft-1), vcfer(jpdia:jpdia+jppft-1)
+   REAL    :: perfrm(jpdia:jpdia+jppft-1)
 !
    LOGICAL ln_lop  !  calculate limits of phytoplankton
    NAMELIST/namtrc_lop/ln_lop
@@ -104,20 +101,23 @@ SUBROUTINE bgcpro( kt )
       DO jl = jpdia+1, jpdia+jppft-1
         xlim5(jl) = 1.
       END DO
-      IF (lwp) WRITE(numout,*) 'bgcpro prep'
       IF (lwp) CALL FLUSH(numout)
+!
       DO jk = 1, jpk-1
         DO jj = 2, jpj-1
           DO ji = 2, jpi-1
 !!
 !! -------------------------------------------------------------------
-!! Calculate growth rate for all PFTs. First calculate the nutrient 
-!! limitation, then calculate the iron-light limitation
-!! Note that Diatoms and N2 fixers have specific requirements
+!! Calculate growth rate for all PFTs.
 !! -------------------------------------------------------------------
 !!
-!       Michaelis-Menten Limitation term for nutrients
-!       ----------------------------------------------
+!!   First calculate the nutrient limitation, then calculate the iron-light limitation
+!!   Note that Diatoms and N2 fixers have specific requirements
+!!
+!! -------------------------------------------------------------------
+!!
+! Michaelis-Menten limitation term for nutrients
+! ----------------------------------------------
 !
 ! Diatoms (DIA)
 ! -------------
@@ -156,8 +156,7 @@ SUBROUTINE bgcpro( kt )
               END IF
             END DO
 !
-! Michaelis-Menten Limitation term for nutrients for bacteria -
-! for use in degradation of DMS
+! Michaelis-Menten limitation term for nutrients for bacteria - for use in degradation of DMS
             xlimb1 = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpbac)
             xlimb2 = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfbac)
             xlimb3 = trn(ji,jj,jk,jpdoc)/(trn(ji,jj,jk,jpdoc)+rn_kmobac)
@@ -186,36 +185,30 @@ SUBROUTINE bgcpro( kt )
 !
             DO jl = jpdia, jpdia+jppft-1
 !
-!       quota model for Fe-light based on Buitenhuis and Geider, L&O 2010 
-!       -----------------------------------------------------------------
+! quota model for Fe-light (based on Buitenhuis and Geider, L&O 2010)
+! -------------------------------------------------------------------
 !
-              stofoo(ji,jj,jk,jl,2) = trn(ji,jj,jk,jl+jppft)          &
-     &          /(trn(ji,jj,jk,jl)+rtrn)
-              stofoo(ji,jj,jk,jl,3) = trn(ji,jj,jk,jl+2*jppft)        &
-     &          /(trn(ji,jj,jk,jl)+rtrn)
+              stofoo(ji,jj,jk,jl,2) = trn(ji,jj,jk,jl+jppft)/(trn(ji,jj,jk,jl)+rtrn)
+              stofoo(ji,jj,jk,jl,3) = trn(ji,jj,jk,jl+2*jppft)/(trn(ji,jj,jk,jl)+rtrn)
               quopfe(jl) = max(min(stofoo(ji,jj,jk,jl,2),rn_qmaphy(jl)),rn_qmiphy(jl))
-! 
-              xlim1 = (rn_rhfphy(jl)*rn_qmaphy(jl)-rn_qmaphy(jl))*    &
-     &          (rn_qmaphy(jl)-quopfe(jl))/                           &
-     &          (rn_qmaphy(jl)-rn_qmiphy(jl))+rn_qmaphy(jl)
-              xlim2(jl) = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+       &
-     &          rn_kmfphy(jl))
-              xlim3 = min((quopfe(jl)-rn_qmiphy(jl))                   &
-     &          /(rn_qopphy(jl)-rn_qmiphy(jl)),1.)
+!
+              xlim1 = (rn_rhfphy(jl)*rn_qmaphy(jl)-rn_qmaphy(jl))*                      &
+      &         (rn_qmaphy(jl)-quopfe(jl))/(rn_qmaphy(jl)-rn_qmiphy(jl))+rn_qmaphy(jl)
+              xlim2(jl) = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfphy(jl))
+              xlim3 = min((quopfe(jl)-rn_qmiphy(jl))/(rn_qopphy(jl)-rn_qmiphy(jl)),1.)
 !
               IF(ln_lop) THEN
                 lim3fe(ji,jj,jk,jl-jpcru) = xlim3
               END IF
 !
               xlimpft(ji,jj,jk,jl) = min(xlim4(jl),xlim5(jl),xlim6(jl),xlim3)
-! 
-! Fe uptake rate 
-              vcfer(jl) = rn_mumpft(jl)*(1.+rn_resphy(jl))            &
-     &          *xlim1*min(xlim4(jl),xlim5(jl),xlim6(jl),xlim2(jl))
+!
+! Fe uptake rate
+              vcfer(jl) = rn_mumpft(jl)*(1.+rn_resphy(jl))*xlim1                        &
+      &         *min(xlim4(jl),xlim5(jl),xlim6(jl),xlim2(jl))
 !
 ! 4.6 micromol photons/J at 550 nm
-              perfrm(jl) = rn_alpphy(jl)*stofoo(ji,jj,jk,jl,3)          &
-     &          *4.6*etot(ji,jj,jk)
+              perfrm(jl) = rn_alpphy(jl)*stofoo(ji,jj,jk,jl,3)*4.6*etot(ji,jj,jk)
               docpro = rn_docphy(jl)+(1.-xlimpft(ji,jj,jk,jl))*rn_domphy(jl)
               pctnut = pcmax(jl)*xlimpft(ji,jj,jk,jl)*tgfunc(ji,jj,jk,jl)
 
@@ -229,10 +222,9 @@ SUBROUTINE bgcpro( kt )
               END IF
 !
 ! synthesis rates
-              prophy(ji,jj,jk,jl,3) = rhochl(jl)*pcphot(jl)           &
-     &          *trn(ji,jj,jk,jl)*rfact
-              prophy(ji,jj,jk,jl,2) = vcfer(jl)*xlim8*tgfunc(ji,jj,jk,jl) &
-     &          *trn(ji,jj,jk,jl)*rfact/rjjss
+              prophy(ji,jj,jk,jl,3) = rhochl(jl)*pcphot(jl)*trn(ji,jj,jk,jl)*rfact
+              prophy(ji,jj,jk,jl,2) = vcfer(jl)*xlim8*tgfunc(ji,jj,jk,jl)               &
+      &         *trn(ji,jj,jk,jl)*rfact/rjjss
               prophy(ji,jj,jk,jl,1) = pcphot(jl)*trn(ji,jj,jk,jl)*rfact
               docphy(ji,jj,jk,jl)   = prophy(ji,jj,jk,jl,1)*docpro
             END DO
@@ -246,14 +238,17 @@ SUBROUTINE bgcpro( kt )
               lim2mmfe(ji,jj,jk,6) = xlim2(jpfix)
             END IF
 !
-!    FE/C and Si/C of diatoms
-!    ------------------------
-!    Si/C increases with iron stress and silicate availability
-!    Si/C is increased for very high Si concentrations
-!    to mimic the very high ratios observed in the Southern Ocean
-!    (silpot2)
-            silpot1 = 1.+rn_ferbsi*min(1.,trn(ji,jj,jk,jpsil)/rn_sildia)* &
-     &        (1.-min(trn(ji,jj,jk,jpfer)/rn_kmfphy(jpdia),1.))
+! FE/C and Si/C of diatoms
+! -------------------------------------------------------------------
+!
+!    - Si/C increases with iron stress and silicate availability
+!    - Si/C is increased for very high Si concentrations to mimic the very high ratios observed in
+!      the Southern Ocean (silpot2)
+!
+! -------------------------------------------------------------------
+!
+            silpot1 = 1.+rn_ferbsi*min(1.,trn(ji,jj,jk,jpsil)/rn_sildia)*               &
+      &        (1.-min(trn(ji,jj,jk,jpfer)/rn_kmfphy(jpdia),1.))
             silpot2 = rn_silbsi*trn(ji,jj,jk,jpsil)/(trn(ji,jj,jk,jpsil)+rn_kmsbsi)
             silfac  = max(silpot1,silpot2)
             ysopt   = rn_bsidia*silfac
