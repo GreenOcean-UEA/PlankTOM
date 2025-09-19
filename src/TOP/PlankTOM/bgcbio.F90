@@ -51,13 +51,16 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 # if defined key_c14b
    USE trcsms_c14b, ONLY : rn_bfrd14
 # endif
-
-   IMPLICIT NONE(EXTERNAL)
+!
+   IMPLICIT NONE
 !
 ! local variables
    INTEGER  :: kt, Kbb, Kmm, Krhs
    INTEGER  :: ikt, ji, jj, jk, jl, jm, jn
-
+   REAL     :: consum, consump, gongoc, dgongoc, mfecal, dumch4, temch4
+   REAL     :: omeara, omecal, remara, remco3
+   REAL     :: zgochoc(2), zgrdmp
+!
 # if defined key_trc_n2o
    REAL(wp) :: dumn2s, lo2n2s
 # endif
@@ -117,20 +120,20 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 !     IF ( kt .EQ. nit000 ) CALL tra_qsr(kt, Kmm, ts, Krhs)
       IF (lwp) WRITE(numout,*) 'call bgcpro'
-!      CALL bgcpro(kt)
+      CALL bgcpro(kt)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Calculate loss rates
 ! --------------------
 !
-      IF (lwp) WRITE(numout,*) 'call bgclos'
+!      IF (lwp) WRITE(numout,*) 'call bgclos'
 !      CALL bgclos
       IF (lwp) CALL FLUSH(numout)
 !
 ! Call subroutine for computation of the vertical flux of particulate organic matter
 ! ----------------------------------------------------------------------------------
 !
-      IF (lwp) WRITE(numout,*) 'call bgcsnk'
+!      IF (lwp) WRITE(numout,*) 'call bgcsnk'
 !      CALL bgcsnk
       IF (lwp) CALL FLUSH(numout)
 !
@@ -138,7 +141,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! below 0
 ! ------------------------------------------------------------------------------------------
 !
-      IF (lwp) WRITE(numout,*) 'call bgcnul'
+!      IF (lwp) WRITE(numout,*) 'call bgcnul'
 !      CALL bgcnul
       IF (lwp) CALL FLUSH(numout)
 !
