@@ -13,9 +13,9 @@ SUBROUTINE bgcflx
    !!
    !!   Purpose     :  calculates the gas exchange and chemistry at sea surface
    !!
-   !!   Method      :  solving system of two non-lieanr simultaneous eqautions for
-   !!                  [H2CO2]i and [H+]
-   !! 
+   !!   Method      :  solving system of two non-linear simultaneous eqautions for
+   !!                  [H2CO2] and [H+]
+   !!
    !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
    !!                  https://zenodo.org/records/8388158
    !!

@@ -14,7 +14,7 @@ SUBROUTINE bgcsed( kt )
    !!   Purpose     :  compute loss of organic matter in the sediments, necessary to balance input
    !!                  of elements from rivers and dust (this is by no way a sediment model,
    !!                  sediment BGC is computed at the end of the subroutine bgcsnk.F90)
-   !! 
+   !!
    !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
    !!                  https://zenodo.org/records/8388158
    !!
