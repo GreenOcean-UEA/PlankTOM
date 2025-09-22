@@ -126,8 +126,8 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! Calculate loss rates
 ! --------------------
 !
-!      IF (lwp) WRITE(numout,*) 'call bgclos'
-!      CALL bgclos
+      IF (lwp) WRITE(numout,*) 'call bgclos'
+      CALL bgclos
       IF (lwp) CALL FLUSH(numout)
 !
 ! Call subroutine for computation of the vertical flux of particulate organic matter
