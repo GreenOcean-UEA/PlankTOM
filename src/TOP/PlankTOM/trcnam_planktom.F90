@@ -293,11 +293,11 @@ CONTAINS
             & ' gross growth efficiency                    (rn_ggezoo) =', rn_ggezoo(jm)
           WRITE(numout,*) &
             & ' unassimilated fraction/fecal pell.         (rn_unazoo) =', rn_unazoo(jm)
-          IF ( nn_sizzoo(jm)<0 .OR. nn_sizzoo(jm)>2)                      &
+          IF ( nn_sizzoo(jm) < 0 .OR. nn_sizzoo(jm) > 2)                      &
             & CALL ctl_stop('E R R O R : nn_sizzoo element has inconsistent values')
-          IF ( nn_sizzoo(jm)==0 .AND. (nn_gonmin<=jm .OR. nn_gonmax<=jm)) &
+          IF ( nn_sizzoo(jm) == 0 .AND. (nn_gonmin <= jm .OR. nn_gonmax <= jm)) &
             & CALL ctl_stop('E R R O R : large zoo cannot produce sPOC')
-          IF ( nn_sizzoo(jm)==2 .AND. (nn_gonmin>=jm .OR. nn_gonmax>=jm)) &
+          IF ( nn_sizzoo(jm) == 2 .AND. (nn_gonmin >= jm .OR. nn_gonmax >= jm)) &
             & CALL ctl_stop('E R R O R : small zoo cannot produce HOC')
           WRITE(numout,*) ' losses go to POC=0, GOC=1 or HOC=2         (nn_sizzoo) =', nn_sizzoo(jm)
           WRITE(numout,*) ' fraction of respiration as PO4             (rn_sigzoo) =', rn_sigzoo(jm)
@@ -312,7 +312,7 @@ CONTAINS
         END DO
 !
         WRITE(numout,*) ' '
-        IF ( nn_gonmin<1 .OR. nn_gonmin>jpzft .OR.  nn_gonmax<1 .OR. nn_gonmax>jpzft ) &
+        IF ( nn_gonmin < 1 .OR. nn_gonmin > jpzft .OR. nn_gonmax < 1 .OR. nn_gonmax > jpzft ) &
           & CALL ctl_stop('E R R O R : nn_gonmin or nn_gonmax has illegal value')
         WRITE(numout,*) ' zPFTs that feed into GON smallest, largest (nn_gonmin,nn_gonmax) =', &
           & nn_gonmin,nn_gonmax

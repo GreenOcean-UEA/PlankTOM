@@ -133,16 +133,16 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! Call subroutine for computation of the vertical flux of particulate organic matter
 ! ----------------------------------------------------------------------------------
 !
-!      IF (lwp) WRITE(numout,*) 'call bgcsnk'
-!      CALL bgcsnk
+      IF (lwp) WRITE(numout,*) 'call bgcsnk'
+      CALL bgcsnk
       IF (lwp) CALL FLUSH(numout)
 !
 ! Pre-compute concentration changes of the (rapidly varying) tracers to prevent them falling
 ! below 0
 ! ------------------------------------------------------------------------------------------
 !
-!      IF (lwp) WRITE(numout,*) 'call bgcnul'
-!      CALL bgcnul
+      IF (lwp) WRITE(numout,*) 'call bgcnul'
+      CALL bgcnul
       IF (lwp) CALL FLUSH(numout)
 !
 #endif

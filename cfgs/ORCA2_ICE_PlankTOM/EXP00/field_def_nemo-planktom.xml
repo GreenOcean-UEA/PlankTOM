@@ -17,64 +17,142 @@
 
   <!-- PlankTOM ptrc on T grid -->
   <field_group id="ptrc_T" grid_ref="grid_T_3D">
-    <field id="Alkalini" long_name="Total Alkalinity Concentration"           unit="eq/L" />
-    <field id="O2"       long_name="Oxygen Concentration"                     unit="mol/L" />
-    <field id="DIC"      long_name="Dissolved inorganic Concentration"        unit="mol/L" />
-    <field id="PIIC"     long_name="Preindustrial dissolved inorganic Carbon" unit="mol/L" />
-    <field id="NO3"      long_name="Nitrate Concentration"                    unit="mol/L" />
-    <field id="Si"       long_name="Silicate Concentration"                   unit="mol/L" />
-    <field id="PO4"      long_name="Phosphate Concentration"                  unit="mol/L" />
-    <field id="Fer"      long_name="Dissolved Iron Concentration"             unit="mol/L" />
-    <field id="DOC"      long_name="Dissolved organic Concentration"          unit="mol/L" />
-    <field id="DSi"      long_name="Detrital SiO2"                            unit="mol/L" />
-    <field id="CaCO3"    long_name="Calcite Concentration"                    unit="mol/L" />
-    <field id="ARA"      long_name="Aragonite Concentration"                  unit="mol/L" />
-    <field id="SFe"      long_name="small Particulate organic iron"           unit="mol/L" />
-    <field id="BFe"      long_name="big Particulate organic iron"             unit="mol/L" />
-    <field id="UFe"      long_name="huge particulate organic iron"            unit="mol/L" />
-    <field id="POC"      long_name="small Particulate organic carbon Concent" unit="mol/L" />
-    <field id="GOC"      long_name="big Particulate organic carbon Concentr." unit="mol/L" />
-    <field id="HOC"      long_name="huge particulate organic carbon Concent." unit="mol/L" />
-    <field id="BAC"      long_name="Bacteria Concentration"                   unit="mol/L" />
-    <field id="PRO"      long_name="MicroZooplankton Concentration"           unit="mol/L" />
-    <field id="FOR"      long_name="Foraminifer Concentration"                unit="mol/L" />
-    <field id="PTE"      long_name="Pteropod Concentration"                   unit="mol/L" />
-    <field id="MES"      long_name="MesoZooplankton Concentration"            unit="mol/L" />
-    <field id="GEL"      long_name="Jellyfish Concentration"                  unit="mol/L" />
-    <field id="CRU"      long_name="MacroZooplankton Concentration"           unit="mol/L" />
-    <field id="DIA"      long_name="Diatom Concentration"                     unit="mol/L" />
-    <field id="MIX"      long_name="Mixed Phytoplankton  Concentration"       unit="mol/L" />
-    <field id="COC"      long_name="Coccolithophore Concentration"            unit="mol/L" />
-    <field id="PIC"      long_name="Picophytoplankton Concentration"          unit="mol/L" />
-    <field id="PHA"      long_name="Phaeocystis Concentration"                unit="mol/L" />
-    <field id="FIX"      long_name="N2-fixers Concentration"                  unit="mol/L" />
-    <field id="DFe"      long_name="Diatom iron Concentr"                     unit="mol/L" />
-    <field id="NFe"      long_name="Mixed Phytoplankton iron  Concentr"       unit="mol/L" />
-    <field id="CFe"      long_name="Coccolithophore iron Concentr"            unit="mol/L" />
-    <field id="PFe"      long_name="Picophytoplankton iron Concentr"          unit="mol/L" />
-    <field id="HFe"      long_name="Phaeocystis iron Concentr"                unit="mol/L" />
-    <field id="FFe"      long_name="N2-fixers iron Concentr"                  unit="mol/L" />
-    <field id="DCHL"     long_name="Diatom Chlorophyll Conc"                  unit="mol/L" />
-    <field id="NCHL"     long_name="Mixed Phytoplankton Chlorophyll Conc"     unit="mol/L" />
-    <field id="CCHL"     long_name="Coccolithophore Chlorophyll Conc"         unit="mol/L" />
-    <field id="PCHL"     long_name="Picophytoplankton Chlorophyll Conc"       unit="mol/L" />
-    <field id="HCHL"     long_name="Phaeocystis Chlorophyll Conc"             unit="mol/L" />
-    <field id="FCHL"     long_name="N2-fixers Chlorophyll Conc"               unit="mol/L" />
-    <field id="BSi"      long_name="Diatom SiO2 Concentr"                     unit="mol/L" />
-    <field id="GON"      long_name="Particulate organic nitrogen"             unit="mol/L" />
-    <field id="C11"      long_name="CFC11 Concentration"                      unit="mol/L" />
-    <field id="N2S"      long_name="diagn. N2O Concentration"                 unit="mol/L" />
+    <!-- PlankTOM tracers --> 
+    <field id="Alkalini"      long_name="Total Alkalinity Concentration"            unit="eq/L"       />
+    <field id="O2"            long_name="Oxygen Concentration"                      unit="mol/L"      />
+    <field id="DIC"           long_name="Dissolved Inorganic Concentration"         unit="mol/L"      />
+    <field id="PIIC"          long_name="Preindustrial Dissolved Inorganic Carbon"  unit="mol/L"      />
+    <field id="NO3"           long_name="Nitrate Concentration"                     unit="mol/L"      />
+    <field id="Si"            long_name="Silicate Concentration"                    unit="mol/L"      />
+    <field id="PO4"           long_name="Phosphate Concentration"                   unit="mol/L"      />
+    <field id="Fer"           long_name="Dissolved Iron Concentration"              unit="mol/L"      />
+    <field id="DOC"           long_name="Dissolved Organic Concentration"           unit="mol/L"      />
+    <field id="DSi"           long_name="Detrital SiO2"                             unit="mol/L"      />
+    <field id="CaCO3"         long_name="Calcite Concentration"                     unit="mol/L"      />
+    <field id="ARA"           long_name="Aragonite Concentration"                   unit="mol/L"      />
+    <field id="SFe"           long_name="Small Particulate Organic Iron"            unit="mol/L"      />
+    <field id="BFe"           long_name="Big Particulate Organic Iron"              unit="mol/L"      />
+    <field id="UFe"           long_name="Huge Particulate Organic Iron"             unit="mol/L"      />
+    <field id="POC"           long_name="Small Particulate Organic Carbon Conc."    unit="mol/L"      />
+    <field id="GOC"           long_name="Big Particulate Organic Carbon Conc."      unit="mol/L"      />
+    <field id="HOC"           long_name="Huge Particulate Organic Carbon Conc."     unit="mol/L"      />
+    <field id="BAC"           long_name="Bacteria Concentration"                    unit="mol/L"      />
+    <field id="PRO"           long_name="MicroZooplankton Concentration"            unit="mol/L"      />
+    <field id="FOR"           long_name="Foraminifer Concentration"                 unit="mol/L"      />
+    <field id="PTE"           long_name="Pteropod Concentration"                    unit="mol/L"      />
+    <field id="MES"           long_name="MesoZooplankton Concentration"             unit="mol/L"      />
+    <field id="GEL"           long_name="Jellyfish Concentration"                   unit="mol/L"      />
+    <field id="CRU"           long_name="MacroZooplankton Concentration"            unit="mol/L"      />
+    <field id="DIA"           long_name="Diatom Concentration"                      unit="mol/L"      />
+    <field id="MIX"           long_name="Mixed Phytoplankton Concentration"         unit="mol/L"      />
+    <field id="COC"           long_name="Coccolithophore Concentration"             unit="mol/L"      />
+    <field id="PIC"           long_name="Picophytoplankton Concentration"           unit="mol/L"      />
+    <field id="PHA"           long_name="Phaeocystis Concentration"                 unit="mol/L"      />
+    <field id="FIX"           long_name="N2-fixers Concentration"                   unit="mol/L"      />
+
+    <!-- CHX concentration variables excluded for now --> 
+    <field id="DFe"           long_name="Diatom Iron Concentration"                 unit="mol/L"      />
+    <field id="NFe"           long_name="Mixed Phytoplankton Iron Concentration"    unit="mol/L"      />
+    <field id="CFe"           long_name="Coccolithophore Iron Concentration"        unit="mol/L"      />
+    <field id="PFe"           long_name="Picophytoplankton Iron Concentration"      unit="mol/L"      />
+    <field id="HFe"           long_name="Phaeocystis Iron Concentration"            unit="mol/L"      />
+    <field id="FFe"           long_name="N2-fixers Iron Concentration"              unit="mol/L"      />
+
+    <!-- CHX concentration variables excluded for now --> 
+    <field id="DCHL"          long_name="Diatom Chlorophyll Conc."                  unit="mol/L"      />
+    <field id="NCHL"          long_name="Mixed Phytoplankton Chlorophyll Conc."     unit="mol/L"      />
+    <field id="CCHL"          long_name="Coccolithophore Chlorophyll Conc."         unit="mol/L"      />
+    <field id="PCHL"          long_name="Picophytoplankton Chlorophyll Conc."       unit="mol/L"      />
+    <field id="HCHL"          long_name="Phaeocystis Chlorophyll Conc."             unit="mol/L"      />
+    <field id="FCHL"          long_name="N2-fixers Chlorophyll Conc."               unit="mol/L"      />
+
+    <field id="BSi"           long_name="Diatom SiO2 Concentration"                 unit="mol/L"      />
+    <field id="GON"           long_name="Particulate Organic Nitrogen"              unit="mol/L"      />
+    <field id="C11"           long_name="CFC11 Concentration"                       unit="mol/L"      />
+    <field id="N2S"           long_name="Diagnostic N2O Concentration"              unit="mol/L"      />
     <!-- CHX concentration variables excluded for now -->
-    <field id="B14B"     long_name="Bomb C14 Concentration"                   unit="ration" />
-    <field id="C14B"     long_name="C14 Concentration"                        unit="ration" />
-    <field id="D14B"     long_name="Bomb + Biology C14 Concentration"         unit="ration" />
+    <field id="B14B"          long_name="Bomb C14 Concentration"                    unit="ration"     />
+    <field id="C14B"          long_name="C14 Concentration"                         unit="ration"     />
+    <field id="D14B"          long_name="Bomb + Biology C14 Concentration"          unit="ration"     />
   </field_group>
 
   <!-- PlankTOM additional diagnostics on T grid  -->
   <field_group id="dia3d_T" grid_ref="grid_T_3D" >
+    <field id="DOCTRP"        long_name="DOC transport"                             unit='mol/m3/s'   />
+    <field id="CARBTRP"       long_name="Total C transport"                         unit='mol/m3/s'   />
+    <field id="CAPITRP"       long_name="Total pre-ind C transport"                 unit='mol/m3/s'   />
+    <field id="ALKTRP"        long_name="Total Alk transport"                       unit='mol/m3/s'   />
+    <field id="EXP"           long_name="Sinking POC GOC HOC"                       unit='mol/m2/s'   />
+    <field id="ExpGOC"        long_name="Sinking GOC"                               unit='mol/m2/s'   />
+    <field id="ExpGON"        long_name="Sinking GON"                               unit='mol/m2/s'   />
+    <field id="ExpHOC"        long_name="Sinking HOC"                               unit='mol/m2/s'   />
+    <field id="HOC_turnover"  long_name="Specific remineralisation rate HOC"        unit='d-1'        />
+    <field id='REMBAC'        long_name='Bacterial remineralisation of OC'          unit='mol/m3/s'   />
+    <field id='TREBAC'        long_name='Total bacterial respiration'               unit='mol/m3/s'   />
+    <field id='RES200'        long_name='Respiration of PFTs < 200 um'              unit='mol/m3/s'   />
+    <field id='GRAPRO'        long_name='gramit'                                    unit='mol/m3/s'   />
+    <field id='GRAMES'        long_name='gramet'                                    unit='mol/m3/s'   />
+    <field id='GRACRU'        long_name='gramat'                                    unit='mol/m3/s'   />
+    <field id='GRAFOR'        long_name='GRAFOR'                                    unit='mol/m3/s'   />
+    <field id='GRAGEL'        long_name='GRAGEL'                                    unit='mol/m3/s'   />
+    <field id='GRAPTE'        long_name='GRAPTE'                                    unit='mol/m3/s'   />
+    <field id='GRAPROPHY'     long_name='GrazMicroPhyto'                            unit='molC/m3/s'  />
+    <field id='GRAPTEPHY'     long_name='GrazPteroPhyto'                            unit='molC/m3/s'  />
+    <field id='GRAMESPHY'     long_name='GrazMesoPhyto'                             unit='molC/m3/s'  />
+    <field id='GRAGELPHY'     long_name='GrazJellyPhyto'                            unit='molC/m3/s'  />
+    <field id='GRACRUPHY'     long_name='GrazCrustPhyto'                            unit='molC/m3/s'  />
+    <field id='PPTDOC'        long_name='Dissolved PrimProd'                        unit='molC/m3/s'  />
+    <field id='PPT'           long_name='Particulate PrimProd'                      unit='molC/m3/s'  />
+    <field id='PPT_DIA'       long_name='DIA PrimProd'                              unit='molC/m3/s'  />
+    <field id='PPT_MIX'       long_name='MIX PrimProd'                              unit='molC/m3/s'  />
+    <field id='PPT_COC'       long_name='COC PrimProd'                              unit='molC/m3/s'  />
+    <field id='PPT_PIC'       long_name='PIC PrimProd'                              unit='molC/m3/s'  />
+    <field id='PPT_PHA'       long_name='PHA PrimProd'                              unit='molC/m3/s'  />
+    <field id='PPT_FIX'       long_name='FIX PrimProd'                              unit='molC/m3/s'  />
+    <field id='TChl'          long_name='Total Chl'                                 unit='g Chl/L'    />
+    <field id='Detrit'        long_name='Detritivory+Bacterivory'                   unit='molC/m3/s'  />
+    <field id='Carniv'        long_name='Carnivory'                                 unit='molC/m3/s'  />
+    <field id='Herbiv'        long_name='Herbivory'                                 unit='molC/m3/s'  />
+    <field id='nitrfix'       long_name='nitrfix'                                   unit='molN/m3/s'  />
+    <field id='denitr'        long_name='denitr'                                    unit='molN/m3/s'  />
+    <field id='DELO2'         long_name='delo2'                                     unit='mol/m3/s'   />
+    <field id='vsink'         long_name='vsink'                                     unit='m/s'        />
+    <field id='sinksil'       long_name='sinksil'                                   unit='mol/m2/s'   />
+    <field id='probsi'        long_name='Diatom SiO2 production'                    unit='mol/m3/s'   />
+    <field id='losbsi'        long_name='Conversion SiO2 from DIA to detritus'      unit='mol/m3/s'   />
+    <field id='remdsi'        long_name='Remineralisation detrital SiO2'            unit='mol/m3/s'   />
+    <field id='profor'        long_name='profor'                                    unit='mol/m3/s'   />
+    <field id='proara'        long_name='proara'                                    unit='mol/m3/s'   />
+    <field id='prococ'        long_name='prococ'                                    unit='mol/m3/s'   />
+    <field id='discarb'       long_name='remcalara'                                 unit='mol/m3/s'   />
+    <field id='ExpCO3'        long_name='ExpCO3'                                    unit='mol/m2/s'   />
+    <field id='ExpARA'        long_name='ExpARA'                                    unit='mol/m2/s'   />
+    <field id='N2SprodB'      long_name='N2SprodB'                                  unit='mol/m3/s'   />
+    <field id='N2SprodA'      long_name='N2SprodA'                                  unit='mol/m3/s'   />
+    <!-- PROCHX concentration variables excluded for now -->
+    <field id='D14PRO'        long_name=''                                          unit='mol/m2/s'   />
+    <field id='D14RES'        long_name=''                                          unit='mol/m2/s'   />
+    <field id='fdecay'        long_name='C14decay'                                  unit='unknown'    />
+    <field id='bdecay'        long_name='B14decay'                                  unit='unknown'    />
+    <field id='ddecay'        long_name='D14decay'                                  unit='unknown'    />
   </field_group>     <!-- End of field group for grid_T_3D_inner -->
 
   <field_group id="dia2d_T" grid_ref="grid_T_2D" >  <!-- Start of field group for grid_T_2D_inner -->
+    <field id='qtrC14b'       long_name='qtrC14b'                                   unit='unknown'    />
+    <field id='qtrB14b'       long_name='qtrB14b'                                   unit='unknown'    />
+    <field id='qtrD14b'       long_name='qtrD14b'                                   unit='unknown'    />
+    <field id='qintC14b'      long_name='qintC14b'                                  unit='unknown'    />
+    <field id='Cflx'          long_name=''                                          unit='mol/m2/s'   />
+    <field id='PICflx'        long_name='preindustrial CO2 flux'                    unit='mol/m2/s'   />
+    <field id='Oflx'          long_name=''                                          unit='mol/m2/s'   />
+    <field id='dpCO2'         long_name=''                                          unit='ppm'        />
+    <field id='pCO2'          long_name=''                                          unit='ppm'        />
+    <field id='PPINT'         long_name=''                                          unit='mol/m2/s'   />
+    <field id='remdsised'     long_name='Remineralisation detrital SiO2 sed'        unit='mol/m3/s'   />
+    <field id='N2Sflux'       long_name=''                                          unit='mol/m2/s'   />
+    <field id='dpN2S'         long_name=''                                          unit='ppb'        />
+    <!-- CHXflux concentration variables excluded for now -->
+    <field id='dpCH2'         long_name=''                                          unit='ppb'        />
   </field_group>
 
 </field_definition>

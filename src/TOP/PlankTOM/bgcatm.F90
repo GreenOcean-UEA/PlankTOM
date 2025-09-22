@@ -51,7 +51,7 @@ SUBROUTINE bgcatm
 !
 ! interpolate the data in time
       DO is = 1, nmaxrec-1
-        IF(zyr>=yrco2(is) .AND. zyr<=yrco2(is+1)) THEN
+        IF(zyr >= yrco2(is) .AND. zyr <= yrco2(is+1)) THEN
           slope  = (sipco2(is+1) - sipco2(is)) / (yrco2(is+1) - yrco2(is))
           inter  = sipco2(is) - slope*yrco2(is)
           pco2at = slope*zyr + inter
