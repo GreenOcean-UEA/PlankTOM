@@ -25,9 +25,6 @@
 
     <!-- Files definition -->
     <file_definition   src="./file_def_nemo.xml"/>
-    <!-- <file_definition   src="./file_def_nemo-oce.xml"/>    --> <!--  NEMO ocean dynamics      --> 
-    <!-- <file_definition   src="./file_def_nemo-ice.xml"/>    --> <!--  NEMO sea-ice model       -->
-    <!-- <file_definition   src="./file_def_nemo-pisces.xml"/> --> <!--  NEMO ocean biology       -->
 
     <!-- Axis definition -->
     <axis_definition   src="./axis_def_nemo.xml"/>
