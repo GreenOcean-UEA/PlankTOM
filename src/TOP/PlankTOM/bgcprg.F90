@@ -134,8 +134,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Close budgets
 ! -------------
 !
-!      IF(lwp) WRITE(numout,*) 'call bgcsed'
-!      CALL bgcsed(kt)
+      IF(lwp) WRITE(numout,*) 'call bgcsed'
+      CALL bgcsed(kt)
       IF (lwp) CALL FLUSH(numout)
 !
       IF ( kt == nitend ) THEN
@@ -157,8 +157,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Compute surface fluxes
 ! ----------------------
 !
-!      IF(lwp) WRITE(numout,*) 'call bgcflx'
-!      CALL bgcflx
+      IF(lwp) WRITE(numout,*) 'call bgcflx'
+      CALL bgcflx
       IF (lwp) CALL FLUSH(numout)
 !
 ! calculate changes in total passive tracer inventories, to detect coding errors
