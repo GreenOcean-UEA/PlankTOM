@@ -138,8 +138,8 @@ fi
 
 # Forcing and type
 echo $forcing
-echo $type
 
+echo $type
 if [ $type == "BIAS" ];then
 	rm -f namelist_ref_era
 	ln -sf namelist_ref_era_looping namelist_ref_era
@@ -183,6 +183,25 @@ codeVersion=$( grep "opa_*$Model" $setUpDatafile | awk -F'/' '{print$(NF-5)}' )
 if [ ! -f dgom ]; then
 	cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/dgom dgom
 fi
+
+# Get tidyup scripts
+cp -n /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/tidyupJob .
+cp -n /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/tidyup.sh .
+
+# Get breakdown scripts
+cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/breakdown/breakdown/breakdown*.py .
+
+# If breakdown_parms does not exist (as specified in setUpData file) copy in default
+if [ ! -f breakdown_parms ]; then
+	echo "Copying in default script for breakdown_parms"
+	cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/breakdown/breakdown_parms breakdown_parms
+fi
+
+# Get monitor scripts and files
+cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/monitor/* .
+
+# Save parameters needed for creating html file
+echo $id $codeVersion $(date '+%d-%b-%Y') $yearStart $yearEnd ${CO2,,} $forcing ${type,,} $TR $SR > html_parms
 
 # Get setUpRun script
 cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/setUpRun.sh .

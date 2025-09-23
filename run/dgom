@@ -43,6 +43,7 @@ timestep=`awk '{printf "%.8d\n", $0}' time.step`
 mv time.step old.time.step
 
 if [ -f ORCA2_${timestep}_restart_0000.nc ]; then
+	mv restart_trc.nc restart_trc_first_year.nc
 	# mv EMPave.dat EMPave_${yearPrevious}.dat
 
 	# Link namelist so it continues after the first year, set this each subsequent year
@@ -67,10 +68,13 @@ if [ -f ORCA2_${timestep}_restart_0000.nc ]; then
 	cp ocean.output ocean.output_${yearPrevious}
 	cp planktom-ER.log planktom-ER_${yearPrevious}.log
 
+	sbatch -J tidyV5 --export=ALL,basedir=${basedir},modelDir=${modelDir},yearToTidy=${yearPrevious},Model=${Model} tidyupJob
+
 	if [ -f submit.$yearToRun ]; then
 		sbatch -J s${simulation}${yearToRun}< submit.$yearToRun
 	else
 		if [ $yearPrevious -lt $yearEnd ]; then
+			echo "Starting new run for " $yearToRun
 			sbatch -J ${simulation}$yearToRun < dgom
 		fi
 	fi
