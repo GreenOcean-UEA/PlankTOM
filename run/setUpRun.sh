@@ -189,7 +189,7 @@ cp -n /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/tidyupJob .
 cp -n /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/tidyup.sh .
 
 # Get breakdown scripts
-cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/breakdown/breakdown/breakdown*.py .
+cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/breakdown/breakdown*.py .
 
 # If breakdown_parms does not exist (as specified in setUpData file) copy in default
 if [ ! -f breakdown_parms ]; then
