@@ -109,9 +109,8 @@ MODULE sms_planktom
 !! Biogeochemical parameters (defined in namelist.trc.sms)
 !!----------------------------------------------------------------------
 !!
-!!   rn_km?phy = Michaelis-Menten constants of productivity (half
-!!               saturation constant; nutrient concentration, where nutrient
-!!               uptake velocity is half its potential max. value)
+!!   rn_km?phy = Michaelis-Menten constants of productivity (half saturation constant; nutrient
+!!               concentration, where nutrient uptake velocity is half its potential max. value)
 !!               [Michaelis & Menten (1913)]
 !!
 !!----------------------------------------------------------------------
@@ -224,33 +223,31 @@ MODULE sms_planktom
 !!            cf. Broecker at al. (1982)
 !!
 !!   alknut = Redfield Ratio (MOLES N + TPO4 / MOLES C)
-!!            (for change in alkalinity due to production/remineralisation
-!!            of organic matter)
+!!            (for change in alkalinity due to production/remineralisation of organic matter)
 !!            N:C = 16:122, see Wolf-Gladrow et al. (2007)
 !!
 !!            Composition of planktonic material and respiration:
-!!            C106H263O110N16P + 138 O2 ->
-!!            -> 106 CO2 + 16 NO3- + HPO4(2-) + 122 H2O + 18 H+
+!!            C106H263O110N16P + 138 O2 -> 106 CO2 + 16 NO3- + HPO4(2-) + 122 H2O + 18 H+
 !!            [see Degens et al. (1984) P. 152]
 !!
 !!   *PO4R*   Real ratio (MOLES P / MOLES C) (Redfield Ratio P:C)
 !!
 !!----------------------------------------------------------------------
 !!
-      REAL, PUBLIC, SAVE                                  :: alknut,ratn2c, ratc2n, rato2c
+      REAL, PUBLIC, SAVE                                  :: alknut, ratn2c, ratc2n, rato2c
       REAL, PUBLIC, SAVE                                  :: calcon, plafr13, pdb, minfer
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: fld,flu,flu16,zkgco2
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: zkgo2,dpco2,pco2,cflx
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: prcaca,proara,prorca3,denitr
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: losara,loscal,losfor
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: dust,mdept
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: fld, flu, flu16, zkgco2
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: zkgo2, dpco2, pco2, cflx
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: prcaca, proara, prorca3, denitr
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: losara, loscal, losfor
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: dust, mdept
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: dustmo
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:) :: tgfunc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depdic,depdoc,deppoc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depnit,deppo4,depsil
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depdic, depdoc, deppoc
+      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depnit, deppo4, depsil
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depfer
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: atmdin
-      REAL, PUBLIC, SAVE                                  :: extinp(7),sedcor(7)
+      REAL, PUBLIC, SAVE                                  :: extinp(7), sedcor(7)
 !!
 !!----------------------------------------------------------------------
 !! Biological parameters inherited from PISCES
@@ -365,7 +362,8 @@ CONTAINS
       !!-------------------------------------------------------------------
       !!                ***  ROUTINE sms_planktom_alloc  ***
       !!
-      !! ** Purpose  :
+      !! ** Purpose  :  allocate the PlankTOM SMS variables
+      !!
       !!-------------------------------------------------------------------
       USE lib_mpp, ONLY : ctl_stop
       INTEGER :: ierr(11)          !  local variables
@@ -432,7 +430,7 @@ CONTAINS
              &  xlimbac(jpi,jpj,jpk)        , volumt(jpi,jpj,jpk)        ,                       &
              &  grazing(jpi,jpj,jpk,5)      ,                                                    &
              &  prodt(jpi,jpj,jpk)          , ppint(jpi,jpj)             , ppt(jpi,jpj,jpk)   ,  &
-             &  pptdoc(jpi,jpj,jpk)         , trophic(jpi,jpj,jpk,3)     ,                      &
+             &  pptdoc(jpi,jpj,jpk)         , trophic(jpi,jpj,jpk,3)     ,                       &
              &  tchl(jpi,jpj,jpk)           , out2d(jpi,jpj)             , out3d(jpi,jpj,jpk) ,  &
              &  dyphy(jpi,jpj,jpk)          , eliblu(jpi,jpj,jpk)        , elired(jpi,jpj,jpk),  &
              &  ligfer(jpj,jpk)             , zstre1(jpi,jpj,jpk)        , xvsink(jpi,jpj,jpk),  &

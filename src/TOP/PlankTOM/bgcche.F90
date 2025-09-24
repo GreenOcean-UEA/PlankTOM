@@ -19,10 +19,70 @@ SUBROUTINE bgcche
    !!                  2) initiate [CO3--] and ph-value by iteration (Newton-Raphson method for
    !!                     solving nonlinear simultaneous equations, see e.g. Scarborough, J. (1958))
    !!
+   !!   External    :  *RHO* - half precision function, equation state of seawater
+   !!
    !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
    !!                  https://zenodo.org/records/8388158
    !!
+   !!                  Berner, R. A. (1976) The Solubility of Calcite and Aragonite in Sea
+   !!                  Water at Atmospheric Pressure and 34.5 o/oo Salinity. American Journal
+   !!                  of Science, vol. 276, 713-730. (k'sp(aragonite)=1.45 k'sp(calcite))
+   !!
+   !!                  Broecker, W.S., D.W. Spencer, and H. Craig (1982) Geosecs Pacific
+   !!                  Expedition. vol. 3.. Hydrographic Data 1973-1974, Superintendant of
+   !!                  Documents, U.S. Government Printing Office, Washington, D.C., 137 pp..
+   !!
+   !!                  Culberson, C.H., and R.M. Pytkowicz (1968) Effect on Pressure on
+   !!                  Carbonic Acid, Boric Acid and the ph in Sea Water. Limnology and
+   !!                  Oceanography, vol. 13, 403-417.
+   !!
+   !!                  Dickson, A.G., and J.P. Riley (1979) The Estimation of Acid
+   !!                  Dissociation Constants in Seawater. Media from Potentiometric
+   !!                  Titrations With Strong Base. I. The Ionic Product of Water - KW.
+   !!                  Marine Chemistry, vol. 7, 89-99.
+   !!
+   !!                  Edmond, J.M., and J.M.T.M. Gieskes (1970) On the Calculation of the
+   !!                  Degree of Saturation of Sea Water With Respect to Calcium Carbonate
+   !!                  Under in Situ Conditions. Geochim. et Cosmochim. Acta, 34, 1261-1291.
+   !!
+   !!                  Ingle, S.E. (1800) Solubility of Calcite in the Ocean.
+   !!                  Marine Chemistry, vol. 3, 301-319.
+   !!
+   !!                  Ingle, S.E., C.H. Culberson, J.E. Hawley, and R.M. Pytkowicz (1973)
+   !!                  The Solubility of Calcite in Seawater at Atmospheric Pressure and
+   !!                  35 o/oo Salinity. Marine Chemistry, vol. 1, 295-307.
+   !!
+   !!                  Riley, J. P., and G. Skirrow, Eds. (1965) Chemical Oceanography.
+   !!                  vol. 1, 712 pp., Academic Press, London A. New York.
+   !!
+   !!                  Scarborough, J. (1958) Numerical Mathematical Analysis.
+   !!                  Oxford University Press, London, 4th Ed., 576 pp..
+   !!
+   !!                  Weiss, R. F. (1970) The Solubility of Nitrogen Oxygen and Argon in
+   !!                  Water and Seawater. Deep-Sea Research, vol. 17, 721-735.
+   !!
+   !!                  Weiss, R. F. (1974) Carbon Dioxide in Water and Seawater: The
+   !!                  Solubility of a Non Ideal Gas. Marine Chemistry, vol. 2, 203-215.
+   !!
+   !!                  Wooster, W.S., A.J. Lee, and G. Dietrich (1969) Redefinition Of
+   !!                  Salinity. Z. Geophys., vol. 35, 611-613.
+   !!
    !!----------------------------------------------------------------------
+   !!
+   !!    VARIABLE        TYPE          PURPOSE
+   !!    --------        ------        --------
+   !!
+   !!    pres            REAL          approximate pressure at depth of u-points in bar, dummy var
+   !!    tc              REAL          temperature at ocean grid points (deg c), dummy variable
+   !!    cl              REAL          chlorinity (cl(o/oo)=s(o/oo)/1.80655)
+   !!                                  after Wooster et al., 1969 (c.f. Kalle/Dietrich , p. 60)
+   !!    akw             REAL          kw, h2o dissoc. constant, lit ?
+   !!    h               REAL          [h+], dummy variable
+   !!    rrr             REAL          [co3--] [mole/l], dummy variable
+   !!    c               REAL          given [sum(12c)o2] [mole/l], dummy variable
+   !!    a               REAL          alkalinity [eqv/l] as function of [co3--] and [h+], dummy var
+   !!
+   !!---------------------------------------------------------------------
 #if defined key_planktom && key_top
 !
 ! parameters and commons

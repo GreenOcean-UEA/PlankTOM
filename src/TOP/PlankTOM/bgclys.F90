@@ -25,6 +25,31 @@ SUBROUTINE bgclys
    !!                  Oxford University Press, London, 4th Ed., 576 pp..
    !!
    !!----------------------------------------------------------------------
+   !!
+   !!    VARIABLE        TYPE          PURPOSE
+   !!    --------        ------        --------
+   !!
+   !!    *NYEAR*         INETGER       counts timesteps (years) of integration
+   !!    *KITTER*        INTEGER       sets upper limit for number of iterations to determine
+   !!                                  [CO3--] and [H+]
+   !!    *AKW*           REAL          approximate value of ionic product of water
+   !!    *H*             REAL          [H+], dummy variable
+   !!    *ALKA*          REAL          given alkalinity [EQV/L], dummy variable
+   !!    *C*             REAL          given [SUM(12C)O2] [MOLE/L], dummy variable
+   !!    *A*             REAL          alkalinity [EQV/L] as function of [CO3--] and [H+], dummy var
+   !!    *DELCO3*        REAL          deviation of actual CaCO3 concentration from saturation value
+   !!    *UNDSAT*        REAL          undersaturation of CaCO3 (e.g. 3 = threefold)
+   !!    *EXCE14*        REAL          supersaturation in Ca(14C)O3 (e.g. 3 = threefold)
+   !!    *DISP14*        REAL          fraction of CaCO3 (14C) that is dissolved
+   !!    *EXCE13*        REAL          supersaturation in Ca(13C)O3 (e.g. 3 = threefold)
+   !!    *DISP13*        REAL          fraction of CaCO3 (13C) that is dissolved
+   !!    *SEDLOS*        REAL          fraction of CaCO3 in the bottom water layer lost to the
+   !!                                  CaCO3 sediment pool
+   !!    *SEDLOI*        REAL          fraction of CaCO3 in the bottom water layer which remains in
+   !!                                  the water column
+   !!
+   !!---------------------------------------------------------------------
+#
 #if defined key_planktom && key_top
 !
 ! parameters and commons
