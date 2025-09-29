@@ -416,18 +416,31 @@ CONTAINS
       extinp(7) = (sumdic/12.-sumpo4/31.*122.)*1e12/raass*rfact
 !
       IF (lwp) THEN
-        WRITE(numout,*) ' river inputs DIC, DOC, POC, NO3, PO4, Si, Fe [Tg/y]', &
-      &                   sumdic, sumdoc, sumpoc, sumnit, sumpo4, sumsil, sumfer
-        WRITE(numout,*) ' dust inputs Si, Fe  [kmol/s] ', sumdepsi, sumdepfe
-        WRITE(numout,*) ' sediment input Fe   [mol/y]  ', sumfes
-        WRITE(numout,*) ' atmospheric input N [mol N/y]', sumani
+        WRITE(numout,*)  ''
+        WRITE(numout,*)  'inputs and corrections'
+        WRITE(numout,*)  '~~~~~~~~~~~~~~~~~~~~~~'
+        WRITE(numout,31) ' river inputs        [Tg/y]   ', 'DIC', 'DOC', 'POC', 'NO3', 'PO4', ' Si', ' Fe'
+        WRITE(numout,32) '                              ', sumdic, sumdoc, sumpoc, sumnit, sumpo4, sumsil, sumfer
+        WRITE(numout,*)  ''
+        WRITE(numout,33) ' dust inputs Si, Fe  [kmol/s] ', sumdepsi, sumdepfe
+        WRITE(numout,34) ' sediment input Fe   [mol/y]  ', sumfes
+        WRITE(numout,34) ' atmospheric input N [mol N/y]', sumani
+31      FORMAT(a31, 7a20)
+32      FORMAT(a31, 7f20.5)
+33      FORMAT(a31, 2f20.5)
+34      FORMAT(a31, 1f20.5)
         CALL FLUSH(numout)
       ENDIF
 !
-      IF (lwp) WRITE(numout,*) ' corrections of Si, POC, Fe, DOC, CO3, PON, DIC [mol/timestep] ', &
-      &                          extinp(1:7)
-      IF (lwp) WRITE(numout,31) 'corrections in Gmol/timestep: ', (extinp(jl)*1.e-9, jl=1,7)
-31    FORMAT(a30,7f10.3)
+      IF (lwp) THEN
+        WRITE(numout,*)  ''
+        WRITE(numout,35) ' corrections                  ', ' Si', 'POC', ' Fe', 'DOC', 'CO3', 'PON', 'DIC'
+        WRITE(numout,36) '            [in mol/timestep] ', extinp(1:7)
+        WRITE(numout,36) '            [in Gmol/timestep]', extinp(1:7)*1.e-9
+35      FORMAT(a31, 7a20)
+36      FORMAT(a31, 7f20.5)
+        CALL FLUSH(numout)
+      ENDIF
       sedcor = 0.
 !
 ! parameters for ballasting of sinking material
