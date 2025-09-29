@@ -425,10 +425,10 @@ CONTAINS
         WRITE(numout,33) ' dust inputs Si, Fe  [kmol/s] ', sumdepsi, sumdepfe
         WRITE(numout,34) ' sediment input Fe   [mol/y]  ', sumfes
         WRITE(numout,34) ' atmospheric input N [mol N/y]', sumani
-31      FORMAT(a31, 7a20)
-32      FORMAT(a31, 7f20.5)
-33      FORMAT(a31, 2f20.5)
-34      FORMAT(a31, 1f20.5)
+        31 FORMAT(a31, 7a20)
+        32 FORMAT(a31, 7f20.5)
+        33 FORMAT(a31, 2f20.5)
+        34 FORMAT(a31, 1f20.5)
         CALL FLUSH(numout)
       ENDIF
 !
@@ -437,8 +437,8 @@ CONTAINS
         WRITE(numout,35) ' corrections                  ', ' Si', 'POC', ' Fe', 'DOC', 'CO3', 'PON', 'DIC'
         WRITE(numout,36) '            [in mol/timestep] ', extinp(1:7)
         WRITE(numout,36) '            [in Gmol/timestep]', extinp(1:7)*1.e-9
-35      FORMAT(a31, 7a20)
-36      FORMAT(a31, 7f20.5)
+        35 FORMAT(a31, 7a20)
+        36 FORMAT(a31, 7f20.5)
         CALL FLUSH(numout)
       ENDIF
       sedcor = 0.

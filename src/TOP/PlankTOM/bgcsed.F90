@@ -129,8 +129,8 @@ SUBROUTINE bgcsed( kt )
       IF ( kt == nit000 .OR. kt == nitend ) THEN
         IF (lwp) THEN
           WRITE(numout,31) "sediment inventory (Tmol):", (dummyv(jn)*1.e-12, jn=1,5),   &
-      &     sumsed(11)*1.e-12, sumsed(12)*1.e-12
-31        FORMAT(a26,7f11.3)
+            &     sumsed(11)*1.e-12, sumsed(12)*1.e-12
+          31 FORMAT(a26,7f11.3)
         END IF
       END IF
 !
