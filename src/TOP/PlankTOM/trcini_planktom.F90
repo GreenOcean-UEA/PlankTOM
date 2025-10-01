@@ -839,16 +839,16 @@ CONTAINS
               DO jl = 1, 10
                 bot  = borat(ji,jj,jk)
                 h3o  = amax1(hi(ji,jj,jk),1.E-10)
-                dic  = trn(ji,jj,jk,jpdic)
-                calk = trn(ji,jj,jk,jptal) -                                      &
+                dic  = tr(ji,jj,jk,jpdic,Kmm)
+                calk = tr(ji,jj,jk,jptal,Kmm) -                                     &
      &                 (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk)))
-                ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk)) &
+                ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk))   &
      &                *(2*dic-calk))
                 hi(ji,jj,jk)=0.5*ak13(ji,jj,jk)/calk*((dic-calk)+ah2)
 # if defined key_trc_piic
                 h3o  = amax1(pihi(ji,jj,jk),1.E-10)
-                dic  = trn(ji,jj,jk,jppiic)
-                calk = trn(ji,jj,jk,jptal)- &
+                dic  = tr(ji,jj,jk,jppiic,Kmm)
+                calk = tr(ji,jj,jk,jptal,Kmm)- &
      &                 (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk)))
                 ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk)) &
      &                *(2*dic-calk))

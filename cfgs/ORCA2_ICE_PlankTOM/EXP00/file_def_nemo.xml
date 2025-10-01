@@ -21,8 +21,8 @@
    <file_group id="7d"  output_freq="7d"  output_level="10" enabled=".TRUE.">  <!-- 7d files -->   
      <file id="file1" name_suffix="_grid_T" description="ocean T grid variables" >
        <field field_ref="e3t"                             />
-       <field field_ref="toce"         name="votemper"    />
-       <field field_ref="soce"         name="vosaline"    />
+       <!-- <field field_ref="toce"    name="votemper"    />
+       <field field_ref="soce"         name="vosaline"    /> -->
        <field field_ref="sst"          name="tos"         />
        <field field_ref="sss"          name="sos"         />
        <field field_ref="ssh"          name="zos"         />
@@ -67,8 +67,11 @@
      </file>
 
      <file id="file4" name_suffix="_diad_T" description="additional planktom diagnostics" >
+       <!-- 3D inner -->
        <field field_ref="EXP"                             />
-       <!-- <field field_ref="TChl"                            /> -->
+       <!-- <field field_ref="TChl"                       /> -->
+
+       <!-- 2D inner -->
        <field field_ref="Cflx"                            />
        <field field_ref="dpCO2"                           />
        <field field_ref="pCO2"                            />

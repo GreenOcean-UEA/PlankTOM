@@ -61,7 +61,7 @@ SUBROUTINE bgcflx
    REAL    :: ah2, alka, bot, ct1, zph
    REAL    :: schmico2, schmio2, schmidms
 # if defined key_trc_piic
-   REAL    :: piza,piph,piah2,piic
+   REAL    :: piza, piph, piah2, piic
 # endif
 # if defined key_trc_n2o
    REAL    :: schmin2o
@@ -73,6 +73,7 @@ SUBROUTINE bgcflx
    REAL    :: schmicfc11, pcfc11, hemisp
 # endif
 !
+#  include "do_loop_substitute.h90"
 #  include "domzgr_substitute.h90"
 !
 ! Initialisation of variables
@@ -121,6 +122,7 @@ SUBROUTINE bgcflx
           END DO
             hi(ji,jj,1)  = zph
             h2co3(ji,jj) = (2*ct1-za)/(2.+ak13(ji,jj,1)/zph)
+!
 # if defined key_trc_piic
             pihi(ji,jj,1)  = piph
             pih2co3(ji,jj) = (2*piic-piza)/(2.+ak13(ji,jj,1)/piph)
