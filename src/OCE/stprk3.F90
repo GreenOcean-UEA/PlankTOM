@@ -78,7 +78,8 @@ CONTAINS
       IF( Agrif_Nbstepint() == 0 )   CALL iom_swap( cxios_context )
 # endif
 #endif
-      !
+      IF(lwp) WRITE(numout,*) 'start stp_RK3'
+      IF(lwp) CALL FLUSH(numout)
       IF( ln_timing )   CALL timing_start('stp_RK3')
       !
       !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -121,6 +122,8 @@ CONTAINS
                              CALL iom_setkt( kstp - nit000 + 1, cw_ablrst_cxt )
          ENDIF
       ENDIF
+      IF(lwp) WRITE(numout,*) 'stp_RK3 before day'
+      IF(lwp) CALL FLUSH(numout)
       IF( kstp /= nit000 )   CALL day( kstp )         ! Calendar (day was already called at nit000 in day_init)
                              CALL iom_setkt( kstp - nit000 + 1,      cxios_context          )   ! tell IOM we are at time step kstp
 
@@ -132,10 +135,13 @@ CONTAINS
       IF( ln_apr_dyn )   CALL sbc_apr    ( kstp )                          ! atmospheric pressure (NB: call before bdy_dta which needs ssh_ib)
       IF( ln_bdy     )   CALL bdy_dta    ( kstp, Nbb )                     ! update dynamic & tracer data at open boundaries
       IF( ln_isf     )   CALL isf_stp    ( kstp, Nbb )                     ! update iceshelf geometry
+      IF(lwp) WRITE(numout,*) 'stp_RK3 before sbc'
+      IF(lwp) CALL FLUSH(numout)
                          CALL sbc        ( kstp, Nbb, Nbb )                ! Sea Boundary Condition (including sea-ice)
 !!$      IF( ln_isf     )   CALL isf_stp    ( kstp, Nbb )                     ! update iceshelf geometry
                          !clem: problem with isf and cpl: sbcfwb needs isf but isf needs fwf from sbccpl
-
+      IF(lwp) WRITE(numout,*) 'stp_RK3 after sbc'
+      IF(lwp) CALL FLUSH(numout)
       !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
       ! Update stochastic parameters and random T/S fluctuations
       !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -143,7 +149,8 @@ CONTAINS
       IF( ln_sto_eos )   CALL sto_pts( ts(:,:,:,:,Nnn)  )                  ! Random T/S fluctuations
 
 !!gm  ocean physic computed at stage 3 ?
-
+      IF(lwp) WRITE(numout,*) 'stp_RK3 before eos'
+      IF(lwp) CALL FLUSH(numout)
       !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
       ! Ocean physics update
       !<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -162,7 +169,8 @@ CONTAINS
                          CALL zdf_phy( kstp, Nbb, Nbb, Nrhs )   ! vertical physics update (top/bot drag, avt, avs, avm + MLD)
 !!gm gdep
       !  LATERAL  PHYSICS
-      !
+      IF(lwp) WRITE(numout,*) 'stp_RK3 before ldf'
+      IF(lwp) CALL FLUSH(numout)
       IF( l_ldfslp ) THEN                             ! slope of lateral mixing
          IF( ln_traldf_triad ) THEN
                          CALL ldf_slp_triad( kstp, Nbb, Nbb )        ! before slope for triad operator
@@ -185,7 +193,8 @@ CONTAINS
       !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
       !  RK3 time integration
       !<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-
+      IF(lwp) WRITE(numout,*) 'stp_RK3 before rk3_dia'
+      IF(lwp) CALL FLUSH(numout)
       CALL rk3_dia( 0 )                                ! Diagnostics switched off for stage 1 & 2
       !
       ! Stage 1 :
@@ -232,7 +241,8 @@ CONTAINS
 #endif
       END DO
       IF( ln_tile ) CALL dom_tile_stop
-
+      IF(lwp) WRITE(numout,*) 'stp_RK3 before dia_wri'
+      IF(lwp) CALL FLUSH(numout)
 #if ! defined key_xios
                          CALL dia_wri   ( kstp,      Nbb )      ! Ocean model outputs (default, tiling-unaware variant of 'dia_wri')
 #endif
@@ -246,6 +256,8 @@ CONTAINS
 !!jc: That would be better, but see comment above
 !!
 !!====>>>> to be modified for RK3
+      IF(lwp) WRITE(numout,*) 'stp_RK3 before rst_write'
+      IF(lwp) CALL FLUSH(numout)
       IF( lrst_oce   )   CALL rst_write    ( kstp, Nbb, Nnn, Naa )   ! write output ocean restart file
       IF( ln_sto_eos )   CALL sto_rst_write( kstp )   ! write restart file for stochastic parameters
 
@@ -261,6 +273,8 @@ CONTAINS
       ! Control
       !<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
                          CALL stp_ctl      ( kstp, Nbb )
+      IF(lwp) WRITE(numout,*) 'stp_RK3 after stp_ctl'
+      IF(lwp) CALL FLUSH(numout)
 #if defined key_agrif
       !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
       ! AGRIF update
@@ -297,7 +311,8 @@ CONTAINS
 #endif
       !
       IF( ln_timing )   CALL timing_stop('stp_RK3')
-      !
+      IF(lwp) WRITE(numout,*) 'end stp_RK3'
+      IF(lwp) CALL FLUSH(numout)
    END SUBROUTINE stp_RK3
 
 

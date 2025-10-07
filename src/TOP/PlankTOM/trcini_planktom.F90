@@ -119,6 +119,7 @@ CONTAINS
       IMPLICIT NONE
 
 #     include "domzgr_substitute.h90"
+#     include "do_loop_substitute.h90"
 
       ! local variables
       INTEGER, INTENT(in)  ::  Kmm      ! time level indices
@@ -215,14 +216,10 @@ CONTAINS
       IF(lwp) CALL FLUSH(numout)
 !
 ! iron and Si deposition at the surface
-      DO jk = 1, jpk
-        DO jj = 2, jpj-1
-          DO ji = 2, jpi-1
-            irondep(ji, jj, jk) = 0.
-            sidep(ji, jj, jk)   = 0.
-          END DO
-        END DO
-      END DO
+      DO_3D( 0, 0, 0, 0, 1, jpk )
+        irondep(ji, jj, jk) = 0.
+        sidep(ji, jj, jk)   = 0. 
+      END_3D
 !
       sumdepfe = 0.
       sumdepsi = 0.
@@ -242,20 +239,17 @@ CONTAINS
 !
 ! use this if dustmo is iron in dust deposition
       DO mo = 1, 12
-        DO jk = 1, jpk-1
-          DO jj = 2, jpj-1
-            DO ji = 2, jpi-1
+        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
 !              sumdepfe = sumdepfe+dustmo(ji,jj,mo)*rn_fersol/55.85         &
 !      &         *(gdept_3d(ji,jj,jk)/gdept_3d(ji,jj,1))**(-0.858)*0.3314   &
 !      &         *e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
 !
-              sumdepfe = sumdepfe+dustmo(ji,jj,mo)*rn_fersol/55.85         &
-      &         *(gdept_1d(jk)/gdept_1d(1))**(-0.858)*0.3314               &
-      &         *e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
-            END DO
-          END DO
-        END DO
+          sumdepfe = sumdepfe+dustmo(ji,jj,mo)*rn_fersol/55.85         &
+      &     *(gdept_1d(jk)/gdept_1d(1))**(-0.858)*0.3314               &
+      &     *e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
+        END_3D
       END DO
+!
       sumdepsi = sumdepfe*(0.308/0.035)*(rn_silsol/rn_fersol)*(55.85/28.01)
       IF(lwp) CALL FLUSH(numout)
 !!
@@ -275,18 +269,14 @@ CONTAINS
       CALL iom_get(numbath, jpdom_global, 'bathy', cmask(:,:,:), jpan)
       CALL iom_close(numbath)
 !
-      DO jk = 1, jpk
-        DO jj = 2, jpj-1
-          DO ji = 2, jpi-1
-!           expide   = min(8.,(gdept_3d(ji,jj,jk)/500.)**(-1.5))
-            expide   = min(8.,(gdept_1d(jk)/500.)**(-1.5))
-            denitide = -0.9543+0.7662*log(expide)-0.235*log(expide)**2
+      DO_3D( 0, 0, 0, 0, 1, jpk )
+!       expide   = min(8.,(gdept_3d(ji,jj,jk)/500.)**(-1.5))
+        expide   = min(8.,(gdept_1d(jk)/500.)**(-1.5))
+        denitide = -0.9543+0.7662*log(expide)-0.235*log(expide)**2
 !
-            cmask(ji,jj,jk)  = cmask(ji,jj,jk)*exp(denitide)/0.6858
-            volumt(ji,jj,jk) = e1t(ji,jj) * e2t(ji,jj) * e3t_0(ji,jj,jk) * tmask(ji,jj,jk) * 1000.
-          END DO
-        END DO
-      END DO
+        cmask(ji,jj,jk)  = cmask(ji,jj,jk)*exp(denitide)/0.6858
+        volumt(ji,jj,jk) = e1t(ji,jj) * e2t(ji,jj) * e3t_0(ji,jj,jk) * tmask(ji,jj,jk) * 1000.
+      END_3D
       IF(lwp) CALL FLUSH(numout)
 !!
 !!---------------------------------------------------------------------
@@ -312,25 +302,23 @@ CONTAINS
       IF(lwp) CALL FLUSH(numout)
 !
 ! convert river file [Tg/gridcell/y] to [mol/L/timestep]
-      DO jj = 2, jpj-1
-        DO ji = 2, jpi-1
-          depdic(ji,jj,1) = rn_rivdic*riverdic(ji,jj)*                                    &
-      &      1E9*rfact*tmask(ji,jj,1)/(12.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
-          depdoc(ji,jj,1) = rn_rivdoc*riverdoc(ji,jj)*                                    &
-      &      1E9*rfact*tmask(ji,jj,1)/(12.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
-          deppoc(ji,jj,1) = rn_rivpoc*riverpoc(ji,jj)*                                    &
-      &      1E9*rfact*tmask(ji,jj,1)/(12.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
-          depnit(ji,jj,1) = rn_rivnit*rivernit(ji,jj)*                                    &
-      &      1E9*rfact*tmask(ji,jj,1)/(14.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
-          deppo4(ji,jj,1) = rn_rivpo4*riverpo4(ji,jj)*                                    &
-      &      122.*1E9*rfact*tmask(ji,jj,1)/(31.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
-          depsil(ji,jj,1) = rn_rivsil*riversil(ji,jj)*                                    &
-      &      1E9*rfact*tmask(ji,jj,1)/(28.1*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
-          depfer(ji,jj,1) = (rn_rivfer*riverfer(ji,jj)                                    &
-      &      +rn_rivdoc*riverdoc(ji,jj)*ferat3)*                                          &
-      &      1E9*rfact*tmask(ji,jj,1)/(55.8*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
-        END DO
-      END DO
+      DO_2D( 0, 0, 0, 0 )
+        depdic(ji,jj,1) = rn_rivdic*riverdic(ji,jj)*                                    &
+      &    1E9*rfact*tmask(ji,jj,1)/(12.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
+        depdoc(ji,jj,1) = rn_rivdoc*riverdoc(ji,jj)*                                    &
+      &    1E9*rfact*tmask(ji,jj,1)/(12.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
+        deppoc(ji,jj,1) = rn_rivpoc*riverpoc(ji,jj)*                                    &
+      &    1E9*rfact*tmask(ji,jj,1)/(12.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
+        depnit(ji,jj,1) = rn_rivnit*rivernit(ji,jj)*                                    &
+      &    1E9*rfact*tmask(ji,jj,1)/(14.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
+        deppo4(ji,jj,1) = rn_rivpo4*riverpo4(ji,jj)*                                    &
+      &    122.*1E9*rfact*tmask(ji,jj,1)/(31.*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
+        depsil(ji,jj,1) = rn_rivsil*riversil(ji,jj)*                                    &
+      &    1E9*rfact*tmask(ji,jj,1)/(28.1*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
+        depfer(ji,jj,1) = (rn_rivfer*riverfer(ji,jj)                                    &
+      &    +rn_rivdoc*riverdoc(ji,jj)*ferat3)*                                          &
+      &    1E9*rfact*tmask(ji,jj,1)/(55.8*raass*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,1))
+      END_2D
 !!
 !!---------------------------------------------------------------------
 !! Initialise NO3 deposition from the atmosphere
@@ -349,13 +337,9 @@ CONTAINS
       CALL iom_close(numatm)
 !
 ! atmospheric deposition in molN/L (/1000 mgN/g /1000 L/m3)
-      DO jj = 2, jpj-1
-        DO ji = 2, jpi-1
-          DO jk = 1, jpk
-            atmdin(ji,jj,jk) = 0.
-          END DO
-        END DO
-      END DO
+      DO_3D( 0, 0, 0, 0, 1, jpk )
+        atmdin(ji,jj,jk) = 0.
+      END_3D
 !
       sumdic = 0.
       sumdoc = 0.
@@ -366,30 +350,25 @@ CONTAINS
       sumfer = 0.
       sumani = 0.
 !
-      DO jj = 2, jpj-1
-        DO ji = 2, jpi-1
-          sumdic = sumdic+rn_rivdic*riverdic(ji,jj)*tmask(ji,jj,1)
-          sumdoc = sumdoc+rn_rivdoc*riverdoc(ji,jj)*tmask(ji,jj,1)
-          sumpoc = sumpoc+rn_rivpoc*riverpoc(ji,jj)*tmask(ji,jj,1)
-          sumnit = sumnit+rn_rivnit*rivernit(ji,jj)*tmask(ji,jj,1)
-          sumpo4 = sumpo4+rn_rivpo4*riverpo4(ji,jj)*tmask(ji,jj,1)
-          sumsil = sumsil+rn_rivsil*riversil(ji,jj)*tmask(ji,jj,1)
-          sumfer = sumfer+rn_rivfer*riverfer(ji,jj)*tmask(ji,jj,1)
-          sumani = sumani+atmosdin(ji,jj)*tmask(ji,jj,1)
-        END DO
-      END DO
+      DO_2D( 0, 0, 0, 0 )
+        sumdic = sumdic+rn_rivdic*riverdic(ji,jj)*tmask(ji,jj,1)
+        sumdoc = sumdoc+rn_rivdoc*riverdoc(ji,jj)*tmask(ji,jj,1)
+        sumpoc = sumpoc+rn_rivpoc*riverpoc(ji,jj)*tmask(ji,jj,1)
+        sumnit = sumnit+rn_rivnit*rivernit(ji,jj)*tmask(ji,jj,1)
+        sumpo4 = sumpo4+rn_rivpo4*riverpo4(ji,jj)*tmask(ji,jj,1)
+        sumsil = sumsil+rn_rivsil*riversil(ji,jj)*tmask(ji,jj,1)
+        sumfer = sumfer+rn_rivfer*riverfer(ji,jj)*tmask(ji,jj,1)
+        sumani = sumani+atmosdin(ji,jj)*tmask(ji,jj,1)
+      END_2D
+!
       sumfes = 0.
 !
 ! rn_sedfer is in mol/m2/d
-      DO jk = 1, jpk-1
-        DO jj = 2, jpj-1
-          DO ji = 2, jpi-1
-          depfer(ji,jj,jk) = depfer(ji,jj,jk)+rn_sedfer*cmask(ji,jj,jk)         &
-      &      /(e3t_0(ji,jj,jk)*rjjss)*rfact
-          sumfes = sumfes+rn_sedfer*cmask(ji,jj,jk)*raajj*e1t(ji,jj)*e2t(ji,jj)
-          END DO
-        END DO
-      END DO
+      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+        depfer(ji,jj,jk) = depfer(ji,jj,jk)+rn_sedfer*cmask(ji,jj,jk)         &
+      &    /(e3t_0(ji,jj,jk)*rjjss)*rfact
+        sumfes = sumfes+rn_sedfer*cmask(ji,jj,jk)*raajj*e1t(ji,jj)*e2t(ji,jj)
+      END_3D
 !
       IF( lk_mpp ) THEN
         CALL mpp_sum( 'trcini_planktom', sumdic   )
@@ -782,7 +761,7 @@ CONTAINS
 !
       IF (lwp) WRITE (numout,*) ' Fixing sub-surface iron ligand concentration '
 !
-      DO jj = 2, jpj-1
+      DO_3D( 0, 0, 0, 0, 1, jpk )
 !
 ! between rn_liglat-10 degrees South and rn_liglat degrees South, the subsurface ligand
 ! concentration changes from rn_ligfrn to rn_ligfrs
@@ -791,39 +770,30 @@ CONTAINS
 ! ligz increases from rn_ligdpn (depth in the north) to rn_ligdps (depth in the south)
         ligz  = rn_ligdpn+min(max(-gphit(2,jj)-rn_liglat,0.),10.)/10.*(rn_ligdps-rn_ligdpn)
 !
-        DO jk = 1, jpk
-!
 ! ligand concentration (ligfer) is set to 0 at depths shallower than ligz, and to its
 ! (latitude-dependent) maximum below 2*ligz
-          ligfer(jj,jk) = max(min(gdept_1d(jk)-ligz,ligz),0.)/ligz*maxlig
-        END DO
-      END DO
+        ligfer(jj,jk) = max(min(gdept_1d(jk)-ligz,ligz),0.)/ligz*maxlig
+      END_3D
       IF(lwp) CALL FLUSH(numout)
 !
 ! Initialise the fraction of phyto growth that is supported by NH4 to 1
 ! ---------------------------------------------------------------------
 !
       DO jl = jpdia, jpdia+jppft-1
-        DO jk = 1, jpk
-          DO jj = 1, jpj
-            DO ji = 1, jpi
-              dinpft(ji,jj,jk,jl) = tmask(ji,jj,jk)
-            END DO
-          END DO
-        END DO
+        DO_3D( 0, 0, 0, 0, 1, jpk )
+          dinpft(ji,jj,jk,jl) = tmask(ji,jj,jk)
+        END_3D
       END DO
       IF(lwp) CALL FLUSH(numout)
 !
 ! Identify the bottom depth
 ! -------------------------
 !
-      DO jj = 1, jpj
-        DO ji = 1, jpi
-          ik = mbkt(ji,jj)
-!         IF( ik > 0 ) mdept(ji,jj) = gdept_3d(ji,jj,ik)
-          IF( ik > 0 ) mdept(ji,jj) = gdept_1d(ik)
-        END DO
-      END DO
+      DO_2D( 0, 0, 0, 0 )
+        ik = mbkt(ji,jj)
+!       IF( ik > 0 ) mdept(ji,jj) = gdept_3d(ji,jj,ik)
+        IF( ik > 0 ) mdept(ji,jj) = gdept_1d(ik)
+      END_2D
       IF(lwp) CALL FLUSH(numout)
 !
 ! Assign the initial values for the carbonate variables
@@ -833,31 +803,27 @@ CONTAINS
 # if defined key_trc_piic
       pihi = 1e-8
 # endif
-      DO jk = 1,jpkm1
-         DO jj = 1,jpj
-            DO ji = 1,jpi
-              DO jl = 1, 10
-                bot  = borat(ji,jj,jk)
-                h3o  = amax1(hi(ji,jj,jk),1.E-10)
-                dic  = tr(ji,jj,jk,jpdic,Kmm)
-                calk = tr(ji,jj,jk,jptal,Kmm) -                                     &
-     &                 (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk)))
-                ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk))   &
-     &                *(2*dic-calk))
-                hi(ji,jj,jk)=0.5*ak13(ji,jj,jk)/calk*((dic-calk)+ah2)
+      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+        DO jl = 1, 10
+          bot  = borat(ji,jj,jk)
+          h3o  = amax1(hi(ji,jj,jk),1.E-10)
+          dic  = tr(ji,jj,jk,jpdic,Kmm)
+          calk = tr(ji,jj,jk,jptal,Kmm) -                                     &
+     &           (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk)))
+          ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk))   &
+     &           *(2*dic-calk))
+          hi(ji,jj,jk)=0.5*ak13(ji,jj,jk)/calk*((dic-calk)+ah2)
 # if defined key_trc_piic
-                h3o  = amax1(pihi(ji,jj,jk),1.E-10)
-                dic  = tr(ji,jj,jk,jppiic,Kmm)
-                calk = tr(ji,jj,jk,jptal,Kmm)- &
-     &                 (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk)))
-                ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk)) &
-     &                *(2*dic-calk))
-                pihi(ji,jj,jk) = 0.5*ak13(ji,jj,jk)/calk*((dic-calk)+ah2)
+          h3o  = amax1(pihi(ji,jj,jk),1.E-10)
+          dic  = tr(ji,jj,jk,jppiic,Kmm)
+          calk = tr(ji,jj,jk,jptal,Kmm)- &
+     &           (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk)))
+          ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk)) &
+     &           *(2*dic-calk))
+          pihi(ji,jj,jk) = 0.5*ak13(ji,jj,jk)/calk*((dic-calk)+ah2)
 # endif
-              END DO
-            END DO
-         END DO
-      END DO
+        END DO
+      END_3D
       IF(lwp) CALL FLUSH(numout)
 !
 ! Initialise further ecosystem and output variables

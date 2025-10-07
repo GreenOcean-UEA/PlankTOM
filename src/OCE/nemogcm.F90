@@ -119,6 +119,8 @@ CONTAINS
       !                            !-----------------------!
       CALL nemo_init               !==  Initialisations  ==!
       !                            !-----------------------!
+      IF(lwp) WRITE(numout,*) 'nemo_gcm after nemo_init'
+      IF(lwp) CALL FLUSH(numout)
 #if defined key_agrif
 # if defined key_RK3
       Kbb_a = Nbb; Kmm_a = Nbb; Krhs_a = Nrhs   ! RK3: agrif_oce module copies of time level indices
@@ -144,7 +146,8 @@ CONTAINS
       !                                               !== set the model time-step  ==!
       !
       istp = nit000
-      !
+      IF(lwp) WRITE(numout,*) 'nemo_gcm before loop'
+      IF(lwp) CALL FLUSH(numout)
 # if defined key_agrif
       !                                               !==  AGRIF time-stepping  ==!
       CALL Agrif_Regrid()
@@ -169,14 +172,19 @@ CONTAINS
 #   endif
          CALL timing_stop( 'step', istp )
          istp = istp + 1
+      IF(lwp) WRITE(numout,*) 'agrif nemo_gcm, istp=',istp
+      IF(lwp) CALL FLUSH(numout)
       END DO
       !
 # else
-      !
+      IF(lwp) WRITE(numout,*) 'nemo_gcm not agrif'
+      IF(lwp) CALL FLUSH(numout)
       IF( .NOT.ln_diurnal_only ) THEN                 !==  Standard time-stepping  ==!
-         !
+      IF(lwp) WRITE(numout,*) 'not agrif, not ln_diurnal_only'
+      IF(lwp) CALL FLUSH(numout)
          DO WHILE( istp <= nitend .AND. nstop == 0 )
-            !
+      IF(lwp) WRITE(numout,*) 'nemo_gcm,not agrif, not ln_diurnal_only, istp=',istp
+      IF(lwp) CALL FLUSH(numout)
             ncom_stp = istp
             CALL timing_start( 'step', istp, nit000, nitend, nn_fsbc, 1000 )
             !
@@ -187,23 +195,30 @@ CONTAINS
 #   endif
             CALL timing_stop( 'step', istp )
             istp = istp + 1
-            !
+      IF(lwp) WRITE(numout,*) 'not agrif, not ln_diurnal_only, nemo_gcm, istp=',istp
+      IF(lwp) CALL FLUSH(numout)
          END DO
          !
       ELSE                                            !==  diurnal SST time-steeping only  ==!
-         !
+      IF(lwp) WRITE(numout,*) 'not agrif, ln_diurnal_only'
+      IF(lwp) CALL FLUSH(numout)
          DO WHILE( istp <= nitend .AND. nstop == 0 )
+      IF(lwp) WRITE(numout,*) 'nemo_gcm,not agrif, ln_diurnal_only, istp=',istp
+      IF(lwp) CALL FLUSH(numout)
             ncom_stp = istp
             CALL timing_start( 'stp_diurnal', istp, nit000, nitend, nn_fsbc, 1000 )
             CALL stp_diurnal( istp )   ! time step only the diurnal SST
             CALL timing_stop( 'stp_diurnal', istp )
             istp = istp + 1
+      IF(lwp) WRITE(numout,*) 'not agrif, ln_diurnal_only, nemo_gcm, istp=',istp
+      IF(lwp) CALL FLUSH(numout)
          END DO
          !
       ENDIF
       !
 # endif
-      !
+      IF(lwp) WRITE(numout,*) 'nemo_gcm before dia_obs_wri'
+      IF(lwp) CALL FLUSH(numout)
       IF( ln_diaobs   )   CALL dia_obs_wri
       !
       IF( ln_icebergs )   CALL icb_end( nitend )
@@ -212,7 +227,7 @@ CONTAINS
       !                            !==  finalize the run  ==!
       !                            !------------------------!
       IF(lwp) WRITE(numout,cform_aaa)        ! Flag AAAAAAA
-      !
+      IF(lwp) CALL FLUSH(numout)
       IF( nstop /= 0 .AND. lwp ) THEN        ! error print
          WRITE(ctmp1,*) '   ==>>>   nemo_gcm: a total of ', nstop, ' errors have been found'
          IF( ngrdstop > 0 ) THEN
@@ -226,10 +241,14 @@ CONTAINS
          ENDIF
       ENDIF
       !
+      IF(lwp) WRITE(numout,*) 'nemo_gcm before nemo_dealloc'
+      IF(lwp) CALL FLUSH(numout) 
       CALL nemo_dealloc()   ! free memory as soon as possible as the timing finalization can use large arrays if jpnij is big...
       !
       CALL timing_stop( 'full code', ld_finalize = .TRUE. )
       !
+      IF(lwp) WRITE(numout,*) 'nemo_gcm before closefile'
+      IF(lwp) CALL FLUSH(numout) 
       CALL nemo_closefile
       !
 #if defined key_xios
@@ -246,7 +265,8 @@ CONTAINS
          ELSE                    ;   STOP 123
          ENDIF
       ENDIF
-      !
+      IF(lwp) WRITE(numout,*) 'end nemo_gcm'
+      IF(lwp) CALL FLUSH(numout)
    END SUBROUTINE nemo_gcm
 
 
@@ -504,6 +524,7 @@ CONTAINS
       IF( lk_asminc    )   CALL asm_inc_init( Nbb, Nnn, Nrhs )   ! Initialize assimilation increments
       !
       IF(lwp) WRITE(numout,cform_aaa)           ! Flag AAAAAAA
+      IF(lwp) CALL FLUSH(numout)
       !
       IF( ln_timing    )   CALL timing_stop( 'nemo_init' )
       !

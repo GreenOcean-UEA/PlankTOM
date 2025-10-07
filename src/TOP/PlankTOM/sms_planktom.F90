@@ -34,7 +34,9 @@ MODULE sms_planktom
 
    IMPLICIT NONE(EXTERNAL)
    PUBLIC
-
+!
+#  include "do_loop_substitute.h90"
+!
 #if defined key_planktom && defined key_top
 !!
 !!----------------------------------------------------------------------
@@ -371,117 +373,117 @@ CONTAINS
       ierr(:) = 0
 
       ! trn variable
-      ALLOCATE( trn(jpi,jpj,jpk,jp_planktom),                                      STAT=ierr(1)  )
+      ALLOCATE( trn(jpi,jpj,jpk,jp_planktom),                                   STAT=ierr(1)  )
 
       ! chemistry of the CO2 cycle
-      ALLOCATE( akb3(jpi,jpj,jpk)  , ak13(jpi,jpj,jpk), ak23(jpi,jpj,jpk)   ,                    &
-             &  aksara(jpi,jpj,jpk), aksp(jpi,jpj,jpk), co3(jpi,jpj,jpk)    ,                    &
-             &  hi(jpi,jpj,jpk)    ,                                                             &
-             &  borat(jpi,jpj,jpk) , hco3(jpi,jpj,jpk), h2co3(jpi,jpj)      ,                    &
-             &  akw3(jpi,jpj,jpk)  , chemc(jpi,jpj,6) , discarb(jpi,jpj,jpk),      STAT=ierr(2)  )
+      ALLOCATE( akb3(A2D(0),jpk)  , ak13(A2D(0),jpk), ak23(A2D(0),jpk)   ,                    &
+             &  aksara(A2D(0),jpk), aksp(A2D(0),jpk), co3(A2D(0),jpk)    ,                    &
+             &  hi(A2D(0),jpk)    ,                                                           &
+             &  borat(A2D(0),jpk) , hco3(A2D(0),jpk), h2co3(A2D(0))      ,                    &
+             &  akw3(A2D(0),jpk)  , chemc(A2D(0),6) , discarb(A2D(0),jpk),      STAT=ierr(2)  )
 
 # if defined key_trc_piic
       ! pre-industrial inorganic carbon variables
-      ALLOCATE( pihi(jpi,jpj,jpk), pih2co3(jpi,jpj),                               STAT=ierr(3)  )
+      ALLOCATE( pihi(A2D(0),jpk), pih2co3(A2D(0)),                              STAT=ierr(3)  )
 # endif
       ! gas exchange
-      ALLOCATE( kgwanin(jpi,jpj),                                                  STAT=ierr(4)  )
+      ALLOCATE( kgwanin(A2D(0)),                                                STAT=ierr(4)  )
 
       ! biological parameters inherited from HAMOCC3
-      ALLOCATE( fld(jpi,jpj)        , flu(jpi,jpj)       , flu16(jpi,jpj)     ,                  &
-             &  zkgco2(jpi,jpj)     , zkgo2(jpi,jpj)     ,                                       &
-             &  dpco2(jpi,jpj)      , pco2(jpi,jpj)      , cflx(jpi,jpj)      ,                  &
-             &  prcaca(jpi,jpj,jpk) , proara(jpi,jpj,jpk),                                       &
-             &  prorca3(jpi,jpj,jpk),                                                            &
-             &  losara(jpi,jpj,jpk) , loscal(jpi,jpj,jpk), losfor(jpi,jpj,jpk),                  &
-             &  denitr(jpi,jpj,jpk) , dust(jpi,jpj)      , dustmo(jpi,jpj,12) ,                  &
-             &  mdept(jpi,jpj)      , tgfunc(jpi,jpj,jpk,jpbac:jpdia+jppft-1) ,                  &
-             &  depdic(jpi,jpj,jpk) , depdoc(jpi,jpj,jpk), deppoc(jpi,jpj,jpk),                  &
-             &  depnit(jpi,jpj,jpk) , deppo4(jpi,jpj,jpk), depsil(jpi,jpj,jpk),                  &
-             &  depfer(jpi,jpj,jpk) , atmdin(jpi,jpj,jpk),                         STAT=ierr(5)  )
+      ALLOCATE( fld(A2D(0))        , flu(A2D(0))       , flu16(A2D(0))     ,                  &
+             &  zkgco2(A2D(0))     , zkgo2(A2D(0))     ,                                      &
+             &  dpco2(A2D(0))      , pco2(A2D(0))      , cflx(A2D(0))      ,                  &
+             &  prcaca(A2D(0),jpk) , proara(A2D(0),jpk),                                      &
+             &  prorca3(A2D(0),jpk),                                                          &
+             &  losara(A2D(0),jpk) , loscal(A2D(0),jpk), losfor(A2D(0),jpk),                  &
+             &  denitr(A2D(0),jpk) , dust(A2D(0))      , dustmo(A2D(0),12) ,                  &
+             &  mdept(A2D(0))      , tgfunc(A2D(0),jpk,jpbac:jpdia+jppft-1) ,                 &
+             &  depdic(A2D(0),jpk) , depdoc(A2D(0),jpk), deppoc(A2D(0),jpk),                  &
+             &  depnit(A2D(0),jpk) , deppo4(A2D(0),jpk), depsil(A2D(0),jpk),                  &
+             &  depfer(A2D(0),jpk) , atmdin(A2D(0),jpk),                        STAT=ierr(5)  )
 
       ! biological parameters inherited from PISCES
-      ALLOCATE( snkgoc(jpi,jpj,jpk) , snkcal(jpi,jpj,jpk)  , delo2(jpi,jpj,jpk) ,                &
-             &  snkara(jpi,jpj,jpk) , snkpoc(jpi,jpj,jpk)  ,                                     &
-             &  snkgon(jpi,jpj,jpk) , snkhoc(jpi,jpj,jpk)  , snksfe(jpi,jpj,jpk),                &
-             &  snkbfe(jpi,jpj,jpk) , snkufe(jpi,jpj,jpk)  , snkdsi(jpi,jpj,jpk),                &
-             &  xagg(jpi,jpj,jpk)   , xaggfe(jpi,jpj,jpk)  ,                                     &
-             &  xaggdoc(jpi,jpj,jpk), bactge(jpi,jpj,jpk)  ,                                     &
-             &  xscave(jpi,jpj,jpk) , remdoc(jpi,jpj,jpk)  ,                                     &
-             &  rempoc(jpi,jpj,jpk) , remgoc(jpi,jpj,jpk)  , remgon(jpi,jpj,jpk),                &
-             &  remhoc(jpi,jpj,jpk) , remufe(jpi,jpj,jpk)  ,                                     &
-             &  remsfe(jpi,jpj,jpk) , rembfe(jpi,jpj,jpk)  ,                                     &
-             &  remdsi(jpi,jpj,jpk) , xaggdoc2(jpi,jpj,jpk),                       STAT=ierr(6)  )
+      ALLOCATE( snkgoc(A2D(0),jpk) , snkcal(A2D(0),jpk)  , delo2(A2D(0),jpk) ,                &
+             &  snkara(A2D(0),jpk) , snkpoc(A2D(0),jpk)  ,                                    &
+             &  snkgon(A2D(0),jpk) , snkhoc(A2D(0),jpk)  , snksfe(A2D(0),jpk),                &
+             &  snkbfe(A2D(0),jpk) , snkufe(A2D(0),jpk)  , snkdsi(A2D(0),jpk),                &
+             &  xagg(A2D(0),jpk)   , xaggfe(A2D(0),jpk)  ,                                    &
+             &  xaggdoc(A2D(0),jpk), bactge(A2D(0),jpk)  ,                                    &
+             &  xscave(A2D(0),jpk) , remdoc(A2D(0),jpk)  ,                                    &
+             &  rempoc(A2D(0),jpk) , remgoc(A2D(0),jpk)  , remgon(A2D(0),jpk),                &
+             &  remhoc(A2D(0),jpk) , remufe(A2D(0),jpk)  ,                                    &
+             &  remsfe(A2D(0),jpk) , rembfe(A2D(0),jpk)  ,                                    &
+             &  remdsi(A2D(0),jpk) , xaggdoc2(A2D(0),jpk),                      STAT=ierr(6)  )
 
       ! biological parameters specific to PlankTOM
-      ALLOCATE( snkmax(jpk)                 , grafer(jpi,jpj,jpk,jpzft)  ,                       &
-             &  grazoc(jpi,jpj,jpk,jpzft)   , grazof(jpi,jpj,jpk,jpzft)  ,                       &
-             &  grapoc(jpi,jpj,jpk,jpzft)   , grarem(jpi,jpj,jpk,jpzft)  ,                       &
-             &  losbsi(jpi,jpj,jpk)         , irondep(jpi,jpj,jpk)       , sidep(jpi,jpj,jpk) ,  &
-             &  mgezoo(jpi,jpj,jpk,jpzft)   , reszoo(jpi,jpj,jpk,jpzft)  , resbac(jpi,jpj,jpk),  &
-             &  torcru(jpi,jpj,jpk)         , torgel(jpi,jpj,jpk),                               &
-             &  rbafer(jpi,jpj,jpk)         , ubafer(jpi,jpj,jpk),                               &
-             &  lim2mmfe(jpi,jpj,jpk,jppft) ,                                                    &
-             &  lim3fe(jpi,jpj,jpk,jppft)   ,                                                    &
-             &  lim4po4(jpi,jpj,jpk,jppft)  ,                                                    &
-             &  lim5si(jpi,jpj,jpk,jppft)   ,                                                    &
-             &  lim6din(jpi,jpj,jpk,jppft)  ,                                                    &
-             &  lim8light(jpi,jpj,jpk,jppft),                                                    &
-             &  xlimbac(jpi,jpj,jpk)        , volumt(jpi,jpj,jpk)        ,                       &
-             &  grazing(jpi,jpj,jpk,5)      ,                                                    &
-             &  prodt(jpi,jpj,jpk)          , ppint(jpi,jpj)             , ppt(jpi,jpj,jpk)   ,  &
-             &  pptdoc(jpi,jpj,jpk)         , trophic(jpi,jpj,jpk,3)     ,                       &
-             &  tchl(jpi,jpj,jpk)           , out2d(jpi,jpj)             , out3d(jpi,jpj,jpk) ,  &
-             &  dyphy(jpi,jpj,jpk)          , eliblu(jpi,jpj,jpk)        , elired(jpi,jpj,jpk),  &
-             &  ligfer(jpj,jpk)             , zstre1(jpi,jpj,jpk)        , xvsink(jpi,jpj,jpk),  &
-             &  trnsed(jpi,jpj,jpdsi:jphoc) , remsed(jpi,jpj,jpdsi:jphoc),                       &
-             &  obstempmo(jpi,jpj,jpk,12)   , obssalmo(jpi,jpj,jpk,12)   ,                       &
-             &  tsnbio(jpi,jpj,jpk,2)       , tsnche(jpi,jpj,jpk,2)      ,                       &
-             &  obstemp(jpi,jpj,jpk)        , obssal(jpi,jpj,jpk)        ,                       &
-             &  icecru(jpi,jpj)             , trncru(jpi,jpj)            , rcoast(jpi,jpj)    ,  &
-             &  zkgcfc11(jpi,jpj)           , fluc11(jpi,jpj)            ,                       &
-             &  grazoo(jpi,jpj,jpk,jpzft,jppoc:jpdia+jppft-1),                                   &
-             &  docphy(jpi,jpj,jpk,jpdia:jpdia+jppft-1)      ,                                   &
-             &  prophy(jpi,jpj,jpk,jpdia:jpdia+jppft-1,3)    ,                                   &
-             &  resphy(jpi,jpj,jpk,jpdia:jpdia+jppft-1,3)    ,                                   &
-             &  stofoo(jpi,jpj,jpk,jppoc:jpdia+jppft-1,3)    ,                                   &
-             &  dinpft(jpi,jpj,jpk,jpdia:jpdia+jppft-1)      ,                                   &
-             &  xlimpft(jpi,jpj,jpk,jpdia:jpdia+jppft-1)     ,                     STAT=ierr(7)  )
+      ALLOCATE( snkmax(jpk)                 , grafer(A2D(0),jpk,jpzft)  ,                     &
+             &  grazoc(A2D(0),jpk,jpzft)   , grazof(A2D(0),jpk,jpzft)  ,                      &
+             &  grapoc(A2D(0),jpk,jpzft)   , grarem(A2D(0),jpk,jpzft)  ,                      &
+             &  losbsi(A2D(0),jpk)         , irondep(A2D(0),jpk)       , sidep(A2D(0),jpk) ,  &
+             &  mgezoo(A2D(0),jpk,jpzft)   , reszoo(A2D(0),jpk,jpzft)  , resbac(A2D(0),jpk),  &
+             &  torcru(A2D(0),jpk)         , torgel(A2D(0),jpk),                              &
+             &  rbafer(A2D(0),jpk)         , ubafer(A2D(0),jpk),                              &
+             &  lim2mmfe(A2D(0),jpk,jppft) ,                                                  &
+             &  lim3fe(A2D(0),jpk,jppft)   ,                                                  &
+             &  lim4po4(A2D(0),jpk,jppft)  ,                                                  &
+             &  lim5si(A2D(0),jpk,jppft)   ,                                                  &
+             &  lim6din(A2D(0),jpk,jppft)  ,                                                  &
+             &  lim8light(A2D(0),jpk,jppft),                                                  &
+             &  xlimbac(A2D(0),jpk)        , volumt(A2D(0),jpk)        ,                      &
+             &  grazing(A2D(0),jpk,5)      ,                                                  &
+             &  prodt(A2D(0),jpk)          , ppint(A2D(0))             , ppt(A2D(0),jpk)   ,  &
+             &  pptdoc(A2D(0),jpk)         , trophic(A2D(0),jpk,3)     ,                      &
+             &  tchl(A2D(0),jpk)           , out2d(A2D(0))             , out3d(A2D(0),jpk) ,  &
+             &  dyphy(A2D(0),jpk)          , eliblu(A2D(0),jpk)        , elired(A2D(0),jpk),  &
+             &  ligfer(jpj,jpk)             , zstre1(A2D(0),jpk)       , xvsink(A2D(0),jpk),  &
+             &  trnsed(A2D(0),jpdsi:jphoc) , remsed(A2D(0),jpdsi:jphoc),                      &
+             &  obstempmo(A2D(0),jpk,12)   , obssalmo(A2D(0),jpk,12)   ,                      &
+             &  tsnbio(A2D(0),jpk,2)       , tsnche(A2D(0),jpk,2)      ,                      &
+             &  obstemp(A2D(0),jpk)        , obssal(A2D(0),jpk)        ,                      &
+             &  icecru(A2D(0))             , trncru(A2D(0))            , rcoast(A2D(0))    ,  &
+             &  zkgcfc11(A2D(0))           , fluc11(A2D(0))            ,                      &
+             &  grazoo(A2D(0),jpk,jpzft,jppoc:jpdia+jppft-1),                                 &
+             &  docphy(A2D(0),jpk,jpdia:jpdia+jppft-1)      ,                                 &
+             &  prophy(A2D(0),jpk,jpdia:jpdia+jppft-1,3)    ,                                 &
+             &  resphy(A2D(0),jpk,jpdia:jpdia+jppft-1,3)    ,                                 &
+             &  stofoo(A2D(0),jpk,jppoc:jpdia+jppft-1,3)    ,                                 &
+             &  dinpft(A2D(0),jpk,jpdia:jpdia+jppft-1)      ,                                 &
+             &  xlimpft(A2D(0),jpk,jpdia:jpdia+jppft-1)     ,                   STAT=ierr(7)  )
 
 # if defined key_trc_dms
       ! variables for the DMS model
-      ALLOCATE( fludms(jpi,jpj)    , zkgdms(jpi,jpj)    ,                                        &
-             &  prodms(jpi,jpj,jpk), prodmd(jpi,jpj,jpk),                                        &
-             &  degdms(jpi,jpj,jpk), degdmd(jpi,jpj,jpk),                                        &
-             &  dmddms(jpi,jpj,jpk), dmspp(jpi,jpj,jpk) ,                                        &
-             &  rphdmd(jpi,jpj,jpk,jpdia:jpdia+jppft-1) ,                          STAT=ierr(8)  )
+      ALLOCATE( fludms(A2D(0))    , zkgdms(A2D(0))    ,                                       &
+             &  prodms(A2D(0),jpk), prodmd(A2D(0),jpk),                                       &
+             &  degdms(A2D(0),jpk), degdmd(A2D(0),jpk),                                       &
+             &  dmddms(A2D(0),jpk), dmspp(A2D(0),jpk) ,                                       &
+             &  rphdmd(A2D(0),jpk,jpdia:jpdia+jppft-1) ,                        STAT=ierr(8)  )
 # endif
 # if defined key_trc_n20
       ! variables for the N2O model
-      ALLOCATE( zkgn2o(jpi,jpj)     , flun2s(jpi,jpj)     , dpn2s(jpi,jpj)      ,  STAT=ierr(9)  )
+      ALLOCATE( zkgn2o(A2D(0))     , flun2s(A2D(0))     , dpn2s(A2D(0))      ,  STAT=ierr(9)  )
 # endif
 # if defined key_trc_ch4
       ! variables for the CH4 model
-      ALLOCATE( zkgch4(jpi,jpj)     , fluch1(jpi,jpj)     , fluch2(jpi,jpj)     ,                &
-             &  fluch3(jpi,jpj)     , fluch4(jpi,jpj)     , fluch5(jpi,jpj)     ,                &
-             &  fluch6(jpi,jpj)     , fluch7(jpi,jpj)     , fluch8(jpi,jpj)     ,                &
-             &  fluch9(jpi,jpj)     , fluch10(jpi,jpj)    ,                                      &
-             &  fluch11(jpi,jpj)    , fluch12(jpi,jpj)    , fluch13(jpi,jpj)    ,                &
-             &  fluch14(jpi,jpj)    , fluch15(jpi,jpj)    ,                                      &
-             &  fluch16(jpi,jpj)    , fluch17(jpi,jpj)    , fluch18(jpi,jpj)    ,                &
-             &  fluch19(jpi,jpj)    , fluch20(jpi,jpj)    ,                                      &
-             &  fluch21(jpi,jpj)    , fluch22(jpi,jpj)    , fluch23(jpi,jpj)    ,                &
-             &  fluch24(jpi,jpj)    , fluch25(jpi,jpj)    ,                                      &
-             &  dpch4(jpi,jpj)      , proch1(jpi,jpj,jpk) , proch2(jpi,jpj,jpk) ,                &
-             &  proch3(jpi,jpj,jpk) , proch4(jpi,jpj,jpk) ,                                      &
-             &  proch5(jpi,jpj,jpk) , proch6(jpi,jpj,jpk) , proch7(jpi,jpj,jpk) ,                &
-             &  proch8(jpi,jpj,jpk) , proch9(jpi,jpj,jpk) ,                                      &
-             &  proch10(jpi,jpj,jpk), proch11(jpi,jpj,jpk), proch12(jpi,jpj,jpk),                &
-             &  proch13(jpi,jpj,jpk), proch14(jpi,jpj,jpk),                        STAT=ierr(10) )
+      ALLOCATE( zkgch4(A2D(0))     , fluch1(A2D(0))     , fluch2(A2D(0))     ,                &
+             &  fluch3(A2D(0))     , fluch4(A2D(0))     , fluch5(A2D(0))     ,                &
+             &  fluch6(A2D(0))     , fluch7(A2D(0))     , fluch8(A2D(0))     ,                &
+             &  fluch9(A2D(0))     , fluch10(A2D(0))    ,                                     &
+             &  fluch11(A2D(0))    , fluch12(A2D(0))    , fluch13(A2D(0))    ,                &
+             &  fluch14(A2D(0))    , fluch15(A2D(0))    ,                                     &
+             &  fluch16(A2D(0))    , fluch17(A2D(0))    , fluch18(A2D(0))    ,                &
+             &  fluch19(A2D(0))    , fluch20(A2D(0))    ,                                     &
+             &  fluch21(A2D(0))    , fluch22(A2D(0))    , fluch23(A2D(0))    ,                &
+             &  fluch24(A2D(0))    , fluch25(A2D(0))    ,                                     &
+             &  dpch4(A2D(0))      , proch1(A2D(0),jpk) , proch2(A2D(0),jpk) ,                &
+             &  proch3(A2D(0),jpk) , proch4(A2D(0),jpk) ,                                     &
+             &  proch5(A2D(0),jpk) , proch6(A2D(0),jpk) , proch7(A2D(0),jpk) ,                &
+             &  proch8(A2D(0),jpk) , proch9(A2D(0),jpk) ,                                     &
+             &  proch10(A2D(0),jpk), proch11(A2D(0),jpk), proch12(A2D(0),jpk),                &
+             &  proch13(A2D(0),jpk), proch14(A2D(0),jpk),                       STAT=ierr(10) )
 # endif
 # if defined key_c14b
       ! variables for the C14 model
-      ALLOCATE( d14pro(jpi,jpj,jpk), d14res(jpi,jpj,jpk),                          STAT=ierr(11) )
+      ALLOCATE( d14pro(A2D(0),jpk), d14res(A2D(0),jpk),                         STAT=ierr(11) )
 # endif
       sms_planktom_alloc = MAXVAL( ierr )
 

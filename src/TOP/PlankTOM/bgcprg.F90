@@ -41,6 +41,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    REAL(wp) :: total(jp_planktom), totaf(jp_planktom)
    REAL(wp) :: totic, totif, totec, totef, units
 !
+#  include "do_loop_substitute.h90"
+!
 ! Initialisation of variables and calculation of inventories
 ! ----------------------------------------------------------
 !
@@ -56,13 +58,9 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !
       total = 0.
       DO jn = 1, jp_planktom
-        DO jk = 1, jpk-1
-          DO jj = 2, jpj-1
-            DO ji = 2, jpi-1
-              total(jn) = total(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
-            END DO
-          END DO
-        END DO
+        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+          total(jn) = total(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
+        END_3D
       END DO
 #  if defined key_mpp_mpi
       CALL mpp_sum('bgcprg', total)
@@ -134,8 +132,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Close budgets
 ! -------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcsed'
-      CALL bgcsed(kt)
+!      IF(lwp) WRITE(numout,*) 'call bgcsed'
+!      CALL bgcsed(kt)
       IF (lwp) CALL FLUSH(numout)
 !
       IF ( kt == nitend ) THEN
@@ -157,20 +155,16 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Compute surface fluxes
 ! ----------------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcflx'
-      CALL bgcflx
+!      IF(lwp) WRITE(numout,*) 'call bgcflx'
+!      CALL bgcflx
       IF (lwp) CALL FLUSH(numout)
 !
 ! calculate changes in total passive tracer inventories, to detect coding errors
       totaf = 0.
       DO jn = 1, jp_planktom
-        DO jk = 1, jpk-1
-          DO jj = 2, jpj-1
-            DO ji = 2, jpi-1
-              totaf(jn) = totaf(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
-            END DO
-          END DO
-        END DO
+        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+          totaf(jn) = totaf(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
+        END_3D
       END DO
 !
 #  if defined key_mpp_mpi
@@ -180,6 +174,9 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
       DO jn = 1, jp_planktom
         qcumul(jn) = qcumul(jn)+totaf(jn)-total(jn)
       END DO
+!
+      IF(lwp) WRITE(numout,*) 'end bgcprg'
+      IF(lwp) CALL FLUSH(numout)
 !
       IF (kt == nitend) THEN
 !

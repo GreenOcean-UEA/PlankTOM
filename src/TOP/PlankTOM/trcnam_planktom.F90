@@ -119,10 +119,9 @@ CONTAINS
       namelist/nat_biodts/nn_biodts
 !
       IF(lwp) THEN
-        WRITE(numout,*) ' '
-        WRITE(numout,*) ' Read namelist for PlankTOM model'
-        WRITE(numout,*) ' ********************************'
-        WRITE(numout,*) ' '
+        WRITE(numout,*) ''
+        WRITE(numout,*) 'Read namelist for PlankTOM model'
+        WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
         CALL FLUSH(numout)
       ENDIF
 !!

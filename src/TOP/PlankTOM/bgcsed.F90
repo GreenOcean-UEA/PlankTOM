@@ -36,6 +36,7 @@ SUBROUTINE bgcsed( kt )
    INTEGER :: ikt, ji, jj, jn
    REAL    :: dummyv(5), sumsed(12), botcor(10), litres, ztemp
 !
+#  include "do_loop_substitute.h90"
 #  include "domzgr_substitute.h90"
 !!
 !! ------------------------------------------------------------
@@ -46,36 +47,34 @@ SUBROUTINE bgcsed( kt )
 ! --------------------------------------
 !
       sumsed=0.
-      DO jj = 2, jpj-1
-        DO ji = 2, jpi-1
-          ikt = max(mbkt(ji,jj)-1,1)
-          litres = 1000.*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,ikt)*tmask(ji,jj,ikt)
+      DO_2D( 0, 0, 0, 0 )
+        ikt = max(mbkt(ji,jj)-1,1)
+        litres = 1000.*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,ikt)*tmask(ji,jj,ikt)
 !
-!         Si budget
-          sumsed(1) = sumsed(1)+trnsed(ji,jj,jpdsi)*litres
+!       Si budget
+        sumsed(1) = sumsed(1)+trnsed(ji,jj,jpdsi)*litres
 !
-!         P budget
-          sumsed(2) = sumsed(2)+trnsed(ji,jj,jpgoc)*litres
-          sumsed(7) = sumsed(7)+(trnsed(ji,jj,jppoc)+trnsed(ji,jj,jphoc))*litres
+!       P budget
+        sumsed(2) = sumsed(2)+trnsed(ji,jj,jpgoc)*litres
+        sumsed(7) = sumsed(7)+(trnsed(ji,jj,jppoc)+trnsed(ji,jj,jphoc))*litres
 !
-!         Fe budget
-          sumsed(3) = sumsed(3)+(trnsed(ji,jj,jpbfe)+trnsed(ji,jj,jpufe))*litres
-          sumsed(8) = sumsed(8)+trnsed(ji,jj,jpsfe)*litres
+!       Fe budget
+        sumsed(3) = sumsed(3)+(trnsed(ji,jj,jpbfe)+trnsed(ji,jj,jpufe))*litres
+        sumsed(8) = sumsed(8)+trnsed(ji,jj,jpsfe)*litres
 !
-!         DOC budget
-          sumsed(4) = sumsed(4)+trn(ji,jj,ikt,jpdoc)*litres
+!       DOC budget
+        sumsed(4) = sumsed(4)+trn(ji,jj,ikt,jpdoc)*litres
 !
-!         CaCO3 budget
-          sumsed(5)  = sumsed(5)+trnsed(ji,jj,jpcal)*litres
-          sumsed(10) = sumsed(10)+trnsed(ji,jj,jpara)*litres
+!       CaCO3 budget
+        sumsed(5)  = sumsed(5)+trnsed(ji,jj,jpcal)*litres
+        sumsed(10) = sumsed(10)+trnsed(ji,jj,jpara)*litres
 !
-!         N budget
-          sumsed(11) = sumsed(11)+trnsed(ji,jj,jpgon)*litres
+!       N budget
+        sumsed(11) = sumsed(11)+trnsed(ji,jj,jpgon)*litres
 !
-!         C budget
-          sumsed(12) = sumsed(12)+trn(ji,jj,ikt,jpdic)*litres
-        END DO
-      END DO
+!       C budget
+        sumsed(12) = sumsed(12)+trn(ji,jj,ikt,jpdic)*litres
+      END_2D
 !
       IF( lk_mpp ) CALL mpp_sum('bgcsed', sumsed)
 !
@@ -137,23 +136,22 @@ SUBROUTINE bgcsed( kt )
 ! Remove material from the sediment
 ! ---------------------------------
 !
-      DO jj = 2, jpj-1
-        DO ji = 2, jpi-1
-          ikt = max(mbkt(ji,jj)-1, 1)
-          trnsed(ji,jj,jpdsi)  = trnsed(ji,jj,jpdsi)*botcor(1)
-          trnsed(ji,jj,jpgoc)  = trnsed(ji,jj,jpgoc)*botcor(2)
-          trnsed(ji,jj,jphoc)  = trnsed(ji,jj,jphoc)*botcor(2)
-          trnsed(ji,jj,jppoc)  = trnsed(ji,jj,jppoc)*botcor(2)
-          trnsed(ji,jj,jpbfe)  = trnsed(ji,jj,jpbfe)*botcor(3)
-          trnsed(ji,jj,jpufe)  = trnsed(ji,jj,jpufe)*botcor(3)
-          trnsed(ji,jj,jpsfe)  = trnsed(ji,jj,jpsfe)*botcor(3)
-          trn(ji,jj,ikt,jpdoc) = trn(ji,jj,ikt,jpdoc)*botcor(4)
-          trnsed(ji,jj,jpcal)  = trnsed(ji,jj,jpcal)*botcor(5)
-          trnsed(ji,jj,jpara)  = trnsed(ji,jj,jpara)*botcor(5)
-          trnsed(ji,jj,jpgon)  = trnsed(ji,jj,jpgon)*botcor(6)
-          trn(ji,jj,ikt,jpdic) = trn(ji,jj,ikt,jpdic)*botcor(7)
-        END DO
-      END DO
+      DO_2D( 0, 0, 0, 0 )
+        ikt = max(mbkt(ji,jj)-1, 1)
+!
+        trnsed(ji,jj,jpdsi)  = trnsed(ji,jj,jpdsi)*botcor(1)
+        trnsed(ji,jj,jpgoc)  = trnsed(ji,jj,jpgoc)*botcor(2)
+        trnsed(ji,jj,jphoc)  = trnsed(ji,jj,jphoc)*botcor(2)
+        trnsed(ji,jj,jppoc)  = trnsed(ji,jj,jppoc)*botcor(2)
+        trnsed(ji,jj,jpbfe)  = trnsed(ji,jj,jpbfe)*botcor(3)
+        trnsed(ji,jj,jpufe)  = trnsed(ji,jj,jpufe)*botcor(3)
+        trnsed(ji,jj,jpsfe)  = trnsed(ji,jj,jpsfe)*botcor(3)
+        trn(ji,jj,ikt,jpdoc) = trn(ji,jj,ikt,jpdoc)*botcor(4)
+        trnsed(ji,jj,jpcal)  = trnsed(ji,jj,jpcal)*botcor(5)
+        trnsed(ji,jj,jpara)  = trnsed(ji,jj,jpara)*botcor(5)
+        trnsed(ji,jj,jpgon)  = trnsed(ji,jj,jpgon)*botcor(6)
+        trn(ji,jj,ikt,jpdic) = trn(ji,jj,ikt,jpdic)*botcor(7)
+      END_2D
 #endif
 !
    RETURN

@@ -62,6 +62,7 @@ SUBROUTINE bgcpro( kt )
    LOGICAL ln_lop  !  calculate limits of phytoplankton
    NAMELIST/namtrc_lop/ln_lop
 !
+#  include "do_loop_substitute.h90"
 #  include "domzgr_substitute.h90"
 #  include "read_nml_substitute.h90"
 !
@@ -103,9 +104,7 @@ SUBROUTINE bgcpro( kt )
       END DO
       IF (lwp) CALL FLUSH(numout)
 !
-      DO jk = 1, jpk-1
-        DO jj = 2, jpj-1
-          DO ji = 2, jpi-1
+      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
 !!
 !! -------------------------------------------------------------------
 !! Calculate growth rate for all PFTs.
@@ -122,121 +121,121 @@ SUBROUTINE bgcpro( kt )
 ! Diatoms (DIA)
 ! -------------
 !
-            jl = jpdia
+        jl = jpdia
 !
 ! michaelis menten P
-            xlim4(jl) = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpphy(jl))
+        xlim4(jl) = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpphy(jl))
 !
 ! michaelis menten Si
-            xlim5(jl) = trn(ji,jj,jk,jpsil)/(trn(ji,jj,jk,jpsil)+rn_sildia)
+        xlim5(jl) = trn(ji,jj,jk,jpsil)/(trn(ji,jj,jk,jpsil)+rn_sildia)
 !
 ! michaelis menten N
-            xlim6(jl) = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
+        xlim6(jl) = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
 !
-            IF(ln_lop) THEN
-              lim4po4(ji,jj,jk,jl-jpcru) = xlim4(jl)
-              lim5si(ji,jj,jk,jl-jpcru)  = xlim5(jl)
-              lim6din(ji,jj,jk,jl-jpcru) = xlim6(jl)
-            END IF
+        IF(ln_lop) THEN
+          lim4po4(ji,jj,jk,jl-jpcru) = xlim4(jl)
+          lim5si(ji,jj,jk,jl-jpcru)  = xlim5(jl)
+          lim6din(ji,jj,jk,jl-jpcru) = xlim6(jl)
+        END IF
 !
 ! MIX, COC, PIC, PHA
 ! ------------------
 !
-            DO jl = jpdia+1, jpdia+jppft-2
+        DO jl = jpdia+1, jpdia+jppft-2
 !
 ! michaelis menten P
               xlim4(jl) = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpphy(jl))
 !
 ! michaelis menten N
-              xlim6(jl) = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
+          xlim6(jl) = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
 !
-              IF(ln_lop) THEN
-                lim4po4(ji,jj,jk,jl-jpcru) = xlim4(jl)
-                lim6din(ji,jj,jk,jl-jpcru) = xlim6(jl)
-              END IF
-            END DO
+          IF(ln_lop) THEN
+            lim4po4(ji,jj,jk,jl-jpcru) = xlim4(jl)
+            lim6din(ji,jj,jk,jl-jpcru) = xlim6(jl)
+          END IF
+        END DO
 !
 ! Michaelis-Menten limitation term for nutrients for bacteria - for use in degradation of DMS
-            xlimb1 = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpbac)
-            xlimb2 = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfbac)
-            xlimb3 = trn(ji,jj,jk,jpdoc)/(trn(ji,jj,jk,jpdoc)+rn_kmobac)
-            xlimbac(ji,jj,jk) = min(xlimb1,xlimb2,xlimb3)
+        xlimb1 = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpbac)
+        xlimb2 = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfbac)
+        xlimb3 = trn(ji,jj,jk,jpdoc)/(trn(ji,jj,jk,jpdoc)+rn_kmobac)
+        xlimbac(ji,jj,jk) = min(xlimb1,xlimb2,xlimb3)
 !
 ! N2 fixers (FIX)
 ! ---------------
 !
-            jl = jpfix
+        jl = jpfix
 !
 ! michaelis menten P
-            xlim4(jl) = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpphy(jl))
-            dinlim    = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
+        xlim4(jl) = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpphy(jl))
+        dinlim    = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
 !
 ! michaelis menten N
-            xlim6(jl) = dinlim +rn_munfix*(1.-dinlim)
-            dinpft(ji,jj,jk,jl) = dinlim/(xlim6(jl)+rtrn)*tmask(ji,jj,jk)
+        xlim6(jl) = dinlim +rn_munfix*(1.-dinlim)
+        dinpft(ji,jj,jk,jl) = dinlim/(xlim6(jl)+rtrn)*tmask(ji,jj,jk)
 !
-            IF(ln_lop) THEN
-              lim4po4(ji,jj,jk,jl-jpcru) = xlim4(jl)
-              lim6din(ji,jj,jk,jl-jpcru) = xlim6(jl)
-            END IF
+        IF(ln_lop) THEN
+          lim4po4(ji,jj,jk,jl-jpcru) = xlim4(jl)
+          lim6din(ji,jj,jk,jl-jpcru) = xlim6(jl)
+        END IF
 !
 ! All phytoplankton PFTs
 ! ----------------------
 !
-            DO jl = jpdia, jpdia+jppft-1
+        DO jl = jpdia, jpdia+jppft-1
 !
 ! quota model for Fe-light (based on Buitenhuis and Geider, L&O 2010)
 ! -------------------------------------------------------------------
 !
-              stofoo(ji,jj,jk,jl,2) = trn(ji,jj,jk,jl+jppft)/(trn(ji,jj,jk,jl)+rtrn)
-              stofoo(ji,jj,jk,jl,3) = trn(ji,jj,jk,jl+2*jppft)/(trn(ji,jj,jk,jl)+rtrn)
-              quopfe(jl) = max(min(stofoo(ji,jj,jk,jl,2),rn_qmaphy(jl)),rn_qmiphy(jl))
+          stofoo(ji,jj,jk,jl,2) = trn(ji,jj,jk,jl+jppft)/(trn(ji,jj,jk,jl)+rtrn)
+          stofoo(ji,jj,jk,jl,3) = trn(ji,jj,jk,jl+2*jppft)/(trn(ji,jj,jk,jl)+rtrn)
+          quopfe(jl) = max(min(stofoo(ji,jj,jk,jl,2),rn_qmaphy(jl)),rn_qmiphy(jl))
 !
-              xlim1 = (rn_rhfphy(jl)*rn_qmaphy(jl)-rn_qmaphy(jl))*                      &
-      &         (rn_qmaphy(jl)-quopfe(jl))/(rn_qmaphy(jl)-rn_qmiphy(jl))+rn_qmaphy(jl)
-              xlim2(jl) = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfphy(jl))
-              xlim3 = min((quopfe(jl)-rn_qmiphy(jl))/(rn_qopphy(jl)-rn_qmiphy(jl)),1.)
+          xlim1 = (rn_rhfphy(jl)*rn_qmaphy(jl)-rn_qmaphy(jl))*                      &
+      &     (rn_qmaphy(jl)-quopfe(jl))/(rn_qmaphy(jl)-rn_qmiphy(jl))+rn_qmaphy(jl)
+          xlim2(jl) = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfphy(jl))
+          xlim3 = min((quopfe(jl)-rn_qmiphy(jl))/(rn_qopphy(jl)-rn_qmiphy(jl)),1.)
 !
-              IF(ln_lop) THEN
-                lim3fe(ji,jj,jk,jl-jpcru) = xlim3
-              END IF
+          IF(ln_lop) THEN
+            lim3fe(ji,jj,jk,jl-jpcru) = xlim3
+          END IF
 !
-              xlimpft(ji,jj,jk,jl) = min(xlim4(jl),xlim5(jl),xlim6(jl),xlim3)
+          xlimpft(ji,jj,jk,jl) = min(xlim4(jl),xlim5(jl),xlim6(jl),xlim3)
 !
 ! Fe uptake rate
-              vcfer(jl) = rn_mumpft(jl)*(1.+rn_resphy(jl))*xlim1                        &
-      &         *min(xlim4(jl),xlim5(jl),xlim6(jl),xlim2(jl))
+          vcfer(jl) = rn_mumpft(jl)*(1.+rn_resphy(jl))*xlim1                        &
+      &     *min(xlim4(jl),xlim5(jl),xlim6(jl),xlim2(jl))
 !
 ! 4.6 micromol photons/J at 550 nm
-              perfrm(jl) = rn_alpphy(jl)*stofoo(ji,jj,jk,jl,3)*4.6*etot(ji,jj,jk)
-              docpro = rn_docphy(jl)+(1.-xlimpft(ji,jj,jk,jl))*rn_domphy(jl)
-              pctnut = pcmax(jl)*xlimpft(ji,jj,jk,jl)*tgfunc(ji,jj,jk,jl)
+          perfrm(jl) = rn_alpphy(jl)*stofoo(ji,jj,jk,jl,3)*4.6*etot(ji,jj,jk)
+          docpro = rn_docphy(jl)+(1.-xlimpft(ji,jj,jk,jl))*rn_domphy(jl)
+          pctnut = pcmax(jl)*xlimpft(ji,jj,jk,jl)*tgfunc(ji,jj,jk,jl)
 
 ! light limitation
-              xlim8      = (1.-exp(-perfrm(jl)/(pctnut+rtrn)))
-              pcphot(jl) = pctnut*xlim8
-              rhochl(jl) = rn_thmphy(jl)*pcphot(jl)/(perfrm(jl)+rtrn)
+          xlim8      = (1.-exp(-perfrm(jl)/(pctnut+rtrn)))
+          pcphot(jl) = pctnut*xlim8
+          rhochl(jl) = rn_thmphy(jl)*pcphot(jl)/(perfrm(jl)+rtrn)
 !
-              IF(ln_lop) THEN
-                lim8light(ji,jj,jk,jl-jpcru) = xlim8
-              END IF
+          IF(ln_lop) THEN
+            lim8light(ji,jj,jk,jl-jpcru) = xlim8
+          END IF
 !
 ! synthesis rates
-              prophy(ji,jj,jk,jl,3) = rhochl(jl)*pcphot(jl)*trn(ji,jj,jk,jl)*rfact
-              prophy(ji,jj,jk,jl,2) = vcfer(jl)*xlim8*tgfunc(ji,jj,jk,jl)               &
-      &         *trn(ji,jj,jk,jl)*rfact/rjjss
-              prophy(ji,jj,jk,jl,1) = pcphot(jl)*trn(ji,jj,jk,jl)*rfact
-              docphy(ji,jj,jk,jl)   = prophy(ji,jj,jk,jl,1)*docpro
-            END DO
+          prophy(ji,jj,jk,jl,3) = rhochl(jl)*pcphot(jl)*trn(ji,jj,jk,jl)*rfact
+          prophy(ji,jj,jk,jl,2) = vcfer(jl)*xlim8*tgfunc(ji,jj,jk,jl)               &
+      &     *trn(ji,jj,jk,jl)*rfact/rjjss
+          prophy(ji,jj,jk,jl,1) = pcphot(jl)*trn(ji,jj,jk,jl)*rfact
+          docphy(ji,jj,jk,jl)   = prophy(ji,jj,jk,jl,1)*docpro
+        END DO
 !
-            IF(ln_lop) THEN
-              lim2mmfe(ji,jj,jk,1) = xlim2(jpdia)
-              lim2mmfe(ji,jj,jk,2) = xlim2(jpmix)
-              lim2mmfe(ji,jj,jk,3) = xlim2(jpcoc)
-              lim2mmfe(ji,jj,jk,4) = xlim2(jppic)
-              lim2mmfe(ji,jj,jk,5) = xlim2(jppha)
-              lim2mmfe(ji,jj,jk,6) = xlim2(jpfix)
-            END IF
+        IF(ln_lop) THEN
+          lim2mmfe(ji,jj,jk,1) = xlim2(jpdia)
+          lim2mmfe(ji,jj,jk,2) = xlim2(jpmix)
+          lim2mmfe(ji,jj,jk,3) = xlim2(jpcoc)
+          lim2mmfe(ji,jj,jk,4) = xlim2(jppic)
+          lim2mmfe(ji,jj,jk,5) = xlim2(jppha)
+          lim2mmfe(ji,jj,jk,6) = xlim2(jpfix)
+        END IF
 !
 ! FE/C and Si/C of diatoms
 ! -------------------------------------------------------------------
@@ -247,15 +246,13 @@ SUBROUTINE bgcpro( kt )
 !
 ! -------------------------------------------------------------------
 !
-            silpot1 = 1.+rn_ferbsi*min(1.,trn(ji,jj,jk,jpsil)/rn_sildia)*               &
-      &        (1.-min(trn(ji,jj,jk,jpfer)/rn_kmfphy(jpdia),1.))
-            silpot2 = rn_silbsi*trn(ji,jj,jk,jpsil)/(trn(ji,jj,jk,jpsil)+rn_kmsbsi)
-            silfac  = max(silpot1,silpot2)
-            ysopt   = rn_bsidia*silfac
-            prorca3(ji,jj,jk) = prophy(ji,jj,jk,jpdia,1)*ysopt*tmask(ji,jj,jk)
-          END DO
-        END DO
-      END DO
+        silpot1 = 1.+rn_ferbsi*min(1.,trn(ji,jj,jk,jpsil)/rn_sildia)*               &
+      &   (1.-min(trn(ji,jj,jk,jpfer)/rn_kmfphy(jpdia),1.))
+        silpot2 = rn_silbsi*trn(ji,jj,jk,jpsil)/(trn(ji,jj,jk,jpsil)+rn_kmsbsi)
+        silfac  = max(silpot1,silpot2)
+        ysopt   = rn_bsidia*silfac
+        prorca3(ji,jj,jk) = prophy(ji,jj,jk,jpdia,1)*ysopt*tmask(ji,jj,jk)
+      END_3D
       IF (lwp) CALL FLUSH(numout)
 !
 ! Output the limits of phytoplankton variables

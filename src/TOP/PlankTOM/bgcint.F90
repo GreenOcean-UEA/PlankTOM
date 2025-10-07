@@ -43,6 +43,8 @@ SUBROUTINE bgcint( kt, Kmm )
    INTEGER :: icvit, nvit1t, nvit2t
    REAL    :: zdemi, zpdtmo, dt
    REAL    :: zfactd, zfacti, zfactl, zice1, zice2, zmonth
+!
+#  include "do_loop_substitute.h90"
 !!
 !! ---------------------------
 !! Initialisation of variables
@@ -74,26 +76,18 @@ SUBROUTINE bgcint( kt, Kmm )
       IF (nvit1t.eq.0) nvit1t=12 ! adjustment for lower month
 !
 ! interpolate dust at specific time
-      DO jj = 2, jpj-1
-        DO ji = 2, jpi-1
-          dust(ji,jj) = (1.-xtvit)*dustmo(ji,jj,nvit1t) + xtvit*dustmo(ji,jj,nvit2t)
-        END DO
-      END DO
+      DO_2D( 0, 0, 0, 0 )
+        dust(ji,jj) = (1.-xtvit)*dustmo(ji,jj,nvit1t) + xtvit*dustmo(ji,jj,nvit2t)
+      END_2D
 !!
 !! -------------------------------------------------
 !! Initialisation of temperature diagnostic (biodts)
 !! -------------------------------------------------
 !!
-      DO jk = 1, jpkm1
-        DO jj = 2, jpj-1
-          DO ji = 2, jpi-1
-            obstemp(ji,jj,jk) = (1.-xtvit)*obstempmo(ji,jj,jk,nvit1t) &
-      &       + xtvit*obstempmo(ji,jj,jk,nvit2t)
-            obssal(ji,jj,jk)  = (1.-xtvit)*obssalmo(ji,jj,jk,nvit1t)  &
-      &       + xtvit*obssalmo(ji,jj,jk,nvit2t)
-          END DO
-        END DO
-      END DO
+      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+        obstemp(ji,jj,jk) = (1.-xtvit)*obstempmo(ji,jj,jk,nvit1t)+ xtvit*obstempmo(ji,jj,jk,nvit2t)
+        obssal(ji,jj,jk)  = (1.-xtvit)*obssalmo(ji,jj,jk,nvit1t) + xtvit*obssalmo(ji,jj,jk,nvit2t)
+      END_3D
 !
 ! Calculate the new value for tsn based on nn_biodts
 !
@@ -125,46 +119,39 @@ SUBROUTINE bgcint( kt, Kmm )
 !! -----------------------------------------------------------------------------------------
 !!
       DO jl = jpbac, jpdia+jppft-1
-        DO jk = 1, jpkm1
-          DO jj = 2, jpj-1
-            DO ji = 2, jpi-1
-              tgfunc(ji,jj,jk,jl) = exp(-1.*(tsnbio(ji,jj,jk,1)-rn_mutpft(jl)) &
-      &         **2./rn_mudpft(jl)**2.)
-            END DO
-          END DO
-        END DO
+        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+          tgfunc(ji,jj,jk,jl) = exp(-1.*(tsnbio(ji,jj,jk,1)-rn_mutpft(jl))**2./rn_mudpft(jl)**2.)
+        END_3D
       END DO
 !
 ! Increase the growth rate of crustaceans when ice is between 0.1-0.3 to represent enhanced
 ! recruitment as in Wiedenmann et al., Limnology and Oceanography 2009
 ! ---------------------------------------------------------------------------------------------
 !
-      DO jj = 2, jpj-1
-        DO ji = 2, jpi-1
+      DO_2D( 0, 0, 0, 0 )
 !
 ! zfacti is 1 when ice is greater then 0.1 and less than 0.3 and 0 otherwise
-          zice1  = fr_i(ji,jj)-0.1
-          zice2  = fr_i(ji,jj)-0.3
-          zfacti = max(0.,zice1)/(zice1+rtrn) * min(0.,zice2)/(zice2+rtrn)
+        zice1  = fr_i(ji,jj)-0.1
+        zice2  = fr_i(ji,jj)-0.3
+        zfacti = max(0.,zice1)/(zice1+rtrn) * min(0.,zice2)/(zice2+rtrn)
 !
 ! zfactl is 1 during Aug-Nov in the SH and Feb-May in the NH and 0 otherwise
-          zmonth = float(nmonth)
-          zfactl =  min(gphit(ji,jj),0.)/(gphit(ji,jj)+rtrn) *          &
-      &                (max(0.,(zmonth-7.))/(zmonth-7.+rtrn)) *         &
-      &                (min(0.,(zmonth-12.))/(zmonth-12.+rtrn)) +       &
-      &             max(gphit(ji,jj),0.)/(gphit(ji,jj)+rtrn) *          &
-      &                (max(0.,(zmonth-1.))/(zmonth-1.+rtrn)) *         &
-      &                (min(0.,(zmonth-6.))/(zmonth-6.+rtrn))
+        zmonth = float(nmonth)
+        zfactl =  min(gphit(ji,jj),0.)/(gphit(ji,jj)+rtrn) *          &
+      &              (max(0.,(zmonth-7.))/(zmonth-7.+rtrn)) *         &
+      &              (min(0.,(zmonth-12.))/(zmonth-12.+rtrn)) +       &
+      &           max(gphit(ji,jj),0.)/(gphit(ji,jj)+rtrn) *          &
+      &              (max(0.,(zmonth-1.))/(zmonth-1.+rtrn)) *         &
+      &              (min(0.,(zmonth-6.))/(zmonth-6.+rtrn))
 !
 ! zfactd is 1 when the depth does not exceed 600 m and 0 otherwise
-          zfactd = min(0.,mdept(ji,jj)-600.)/(mdept(ji,jj)-600.+rtrn)
+        zfactd = min(0.,mdept(ji,jj)-600.)/(mdept(ji,jj)-600.+rtrn)
 !
 ! multiply growth by a factor rn_icecru (Fig. 4 in Wiedenmann) when the above conditions are true
-          DO jk = 1, jpkm1
-            tgfunc(ji,jj,jk,jpcru) = max(1.,zfacti*zfactl*zfactd*rn_icecru)*tgfunc(ji,jj,jk,jpcru)
-          END DO
+        DO jk = 1, jpkm1
+          tgfunc(ji,jj,jk,jpcru) = max(1.,zfacti*zfactl*zfactd*rn_icecru)*tgfunc(ji,jj,jk,jpcru)
         END DO
-      END DO
+      END_2D
 !
 #endif
 !
