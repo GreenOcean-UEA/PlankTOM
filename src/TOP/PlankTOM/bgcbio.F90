@@ -808,6 +808,8 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
       IF(lwp) WRITE(numout,*) 'bgcbio before PPINT'
       IF( iom_use('PPINT') ) CALL iom_put("PPINT", ppint)
+!
+      IF(lwp) WRITE(numout,*) 'bgcbio end' 
 #endif
 !
    RETURN

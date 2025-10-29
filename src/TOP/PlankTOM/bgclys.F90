@@ -29,7 +29,7 @@ SUBROUTINE bgclys
    !!    VARIABLE        TYPE          PURPOSE
    !!    --------        ------        --------
    !!
-   !!    *NYEAR*         INETGER       counts timesteps (years) of integration
+   !!    *NYEAR*         INTEGER       counts timesteps (years) of integration
    !!    *KITTER*        INTEGER       sets upper limit for number of iterations to determine
    !!                                  [CO3--] and [H+]
    !!    *AKW*           REAL          approximate value of ionic product of water
@@ -49,7 +49,6 @@ SUBROUTINE bgclys
    !!                                  the water column
    !!
    !!---------------------------------------------------------------------
-#
 #if defined key_planktom && key_top
 !
 ! parameters and commons

@@ -42,6 +42,23 @@ SUBROUTINE bgcflx
    !!                  Limnology and Oceanography: Methods, 12: 351-362
    !!
    !!----------------------------------------------------------------------
+   !!
+   !!    VARIABLE        TYPE          PURPOSE
+   !!    --------        ------        --------
+   !!
+   !!    *NYEAR*         INTEGER       counts timesteps (years) of integration
+   !!    alka            REAL          actual [ALK] [EQV/L]
+   !!    akb             REAL          1. dissoc. constant of boric acid
+   !!    krorr           INTEGER       counts iterations in Newton-Rahpson algorithm
+   !!    ct1             REAL          actual value of inorganic C
+   !!    x1              REAL          [H+] expressed as sqrt(AK1*AK2)/[H+]
+   !!    zpa             REAL          atmospheric pco2 [ppm]
+   !!    fld             REAL          [CO2] flux atmosphere -> ocean in [mol/m2/s]
+   !!    flu             REAL          [CO2] flux ocean -> atmosphere in [mol/m2/s]
+   !!    relw13          REAL          ratio [sum((13C)O2)]/[sum((12C)O2)] in surface layer
+   !!    rela13          REAL          ratio [sum((13C)O2)]/[sum((12C)O2)] in the atmosphere
+   !!
+   !!---------------------------------------------------------------------
 #if defined key_planktom && key_top
 !
 ! parameters and commons
@@ -351,8 +368,12 @@ SUBROUTINE bgcflx
 # if defined key_trc_piic
       IF( iom_use('PICflx') ) CALL iom_put("PICflx", cflx )
 # endif
-      cflx(2:jpi-1,2:jpj-1)    = (fld(2:jpi-1,2:jpj-1)-flu(2:jpi-1,2:jpj-1))
-      pco2(2:jpi-1,2:jpj-1)    = min(h2co3(2:jpi-1,2:jpj-1)/chemc(2:jpi-1,2:jpj-1,1),4000.)
+!
+      DO_2D( 0, 0, 0, 0 )
+        cflx(ji,jj) = fld(ji,jj) - flu(ji,jj)
+        pco2(ji,jj) = min(h2co3(ji,jj)/chemc(ji,jj,1),4000.)
+      END_2D
+!
       flu16(2:jpi-1,2:jpj-1)   = flu16(2:jpi-1,2:jpj-1)*1000.
 # if defined key_trc_dms
       fludms(2:jpi-1,2:jpj-1)  = fludms(2:jpi-1,2:jpj-1)*1000.
@@ -403,10 +424,10 @@ SUBROUTINE bgcflx
 # endif
       END WHERE
 !
-      IF( iom_use('Cflx') )  CALL iom_put("Cflx", cflx(:,:) )
+      IF( iom_use('Cflx') )  CALL iom_put("Cflx",  cflx(:,:) )
       IF( iom_use('dpCO2') ) CALL iom_put("dpCO2", dpco2(:,:) )
-      IF( iom_use('pCO2') )  CALL iom_put("pCO2", pco2(:,:) )
-      IF( iom_use('Oflx') )  CALL iom_put("Oflx", flu16(:,:) )
+      IF( iom_use('pCO2') )  CALL iom_put("pCO2",  pco2(:,:) )
+      IF( iom_use('Oflx') )  CALL iom_put("Oflx",  flu16(:,:) )
 # if defined key_trc_dms
       IF( iom_use('DMSflux') ) CALL iom_put("DMSflux", fludms(:,:) )
 # endif

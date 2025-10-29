@@ -65,6 +65,18 @@
        <field field_ref="GON"                             />
        <field field_ref="C11"                             />
      </file>
+
+     <file id="file4" name_suffix="_diad_T" description="additional planktom diagnostics" >
+       <!-- 3D -->
+       <field field_ref="EXP"                             />
+       <!-- <field field_ref="TChl"                       /> -->
+
+       <!-- 2D -->
+       <field field_ref="Cflx"                            />
+       <field field_ref="dpCO2"                           />
+       <field field_ref="pCO2"                            />
+       <field field_ref="PPINT"                           />
+     </file>
    </file_group> 
 
    <file_group id="1m"  output_freq="1mo" output_level="10" enabled=".TRUE."/> <!-- real 1m files -->

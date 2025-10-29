@@ -28,6 +28,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 #if defined key_planktom && key_top
 !
 ! parameters and commons
+   USE trc
    USE trp_trc
    USE sms_planktom    ! sms trends
    USE oce_trc         ! Ocean variables
@@ -85,18 +86,18 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
           WRITE(numout,*) ''
           WRITE(numout,*) 'total inventory by element'
           WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg start C  ',totic+total(jpdic)
-          WRITE(numout,*) 'bgcprg start P  ',totic+total(jppo4)
-          WRITE(numout,*) 'bgcprg start Fe ',totif+total(jpfer)
-          WRITE(numout,*) 'bgcprg start Si ',total(jpsil)+total(jpbsi)+total(jpdsi)
-          WRITE(numout,*) 'bgcprg start O2 ',total(jpoxy)-rato2c*totic
+          WRITE(numout,*) 'bgcprg start C  ', totic+total(jpdic)
+          WRITE(numout,*) 'bgcprg start P  ', totic+total(jppo4)
+          WRITE(numout,*) 'bgcprg start Fe ', totif+total(jpfer)
+          WRITE(numout,*) 'bgcprg start Si ', total(jpsil)+total(jpbsi)+total(jpdsi)
+          WRITE(numout,*) 'bgcprg start O2 ', total(jpoxy)-rato2c*totic
 
           WRITE(numout,*) ''
           WRITE(numout,*) 'total inventory by tracer'
           WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~'
           WRITE(numout,*) 'bgcprg start'
           DO jn = 1, jp_planktom
-            WRITE(numout,*) '      tracer start ',ctrcnm(jn)(1:10),total(jn)
+            WRITE(numout,*) '      tracer start ', ctrcnm(jn)(1:10), total(jn)
           END DO
         END IF
       END IF
@@ -132,8 +133,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Close budgets
 ! -------------
 !
-!      IF(lwp) WRITE(numout,*) 'call bgcsed'
-!      CALL bgcsed(kt)
+      IF(lwp) WRITE(numout,*) 'call bgcsed'
+      CALL bgcsed(kt)
       IF (lwp) CALL FLUSH(numout)
 !
       IF ( kt == nitend ) THEN
@@ -155,8 +156,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Compute surface fluxes
 ! ----------------------
 !
-!      IF(lwp) WRITE(numout,*) 'call bgcflx'
-!      CALL bgcflx
+      IF(lwp) WRITE(numout,*) 'call bgcflx'
+      CALL bgcflx
       IF (lwp) CALL FLUSH(numout)
 !
 ! calculate changes in total passive tracer inventories, to detect coding errors
@@ -198,18 +199,18 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
           WRITE(numout,*) ''
           WRITE(numout,*) 'total inventory by element'
           WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg end C  ',totec+totaf(jpdic)
-          WRITE(numout,*) 'bgcprg end P  ',totec+totaf(jppo4)
-          WRITE(numout,*) 'bgcprg end Fe ',totef+totaf(jpfer)
-          WRITE(numout,*) 'bgcprg end Si ',totaf(jpsil)+totaf(jpbsi)+totaf(jpdsi)
-          WRITE(numout,*) 'bgcprg end O2 ',totaf(jpoxy)-rato2c*totec
+          WRITE(numout,*) 'bgcprg end C  ', totec+totaf(jpdic)
+          WRITE(numout,*) 'bgcprg end P  ', totec+totaf(jppo4)
+          WRITE(numout,*) 'bgcprg end Fe ', totef+totaf(jpfer)
+          WRITE(numout,*) 'bgcprg end Si ', totaf(jpsil)+totaf(jpbsi)+totaf(jpdsi)
+          WRITE(numout,*) 'bgcprg end O2 ', totaf(jpoxy)-rato2c*totec
 
           WRITE(numout,*) ''
           WRITE(numout,*) 'total inventory by tracer'
           WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~'
           WRITE(numout,*) 'bgcprg end'
           DO jn = 1, jp_planktom
-            WRITE(numout,*) '      tracer end ',ctrcnm(jn)(1:10),totaf(jn)
+            WRITE(numout,*) '      tracer end ', ctrcnm(jn)(1:10), totaf(jn)
           END DO
         END IF
 !
@@ -231,18 +232,18 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
           WRITE(numout,*) ''
           WRITE(numout,*) 'total budget by element'
           WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg budget C  ',totec+qcumul(jpdic)
-          WRITE(numout,*) 'bgcprg budget P  ',totec+qcumul(jppo4)
-          WRITE(numout,*) 'bgcprg budget Fe ',totef+qcumul(jpfer)
-          WRITE(numout,*) 'bgcprg budget Si ',qcumul(jpsil)+qcumul(jpbsi)+qcumul(jpdsi)
-          WRITE(numout,*) 'bgcprg budget O2 ',qcumul(jpoxy)-rato2c*totec
+          WRITE(numout,*) 'bgcprg budget C  ', totec+qcumul(jpdic)
+          WRITE(numout,*) 'bgcprg budget P  ', totec+qcumul(jppo4)
+          WRITE(numout,*) 'bgcprg budget Fe ', totef+qcumul(jpfer)
+          WRITE(numout,*) 'bgcprg budget Si ', qcumul(jpsil)+qcumul(jpbsi)+qcumul(jpdsi)
+          WRITE(numout,*) 'bgcprg budget O2 ', qcumul(jpoxy)-rato2c*totec
 
           WRITE(numout,*) ''
           WRITE(numout,*) 'total budget by tracer'
           WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~'
           WRITE(numout,*) 'bgcprg budget'
           DO jn = 1, jp_planktom
-            WRITE(numout,*) '      tracer budget ',ctrcnm(jn)(1:10),qcumul(jn)
+            WRITE(numout,*) '      tracer budget ', ctrcnm(jn)(1:10), qcumul(jn)
           END DO
         END IF
         IF (lwp) CALL FLUSH(numout)

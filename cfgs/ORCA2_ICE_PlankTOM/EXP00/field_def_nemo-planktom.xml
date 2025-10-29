@@ -78,7 +78,7 @@
 
   <!-- PlankTOM additional diagnostics on T grid -->
   <field_group id="diad_T" >
-    <field_group id="group_diad_T_3D" grid_ref="grid_T_3D" > <!-- Start of grid_T_3D -->
+    <field_group id="group_T_3D_inner" grid_ref="grid_T_3D_inner" > <!-- Start of grid_T_3D_inner -->
       <field id="DOCTRP"        long_name="DOC transport"                             unit='mol/m3/s'   />
       <field id="CARBTRP"       long_name="Total C transport"                         unit='mol/m3/s'   />
       <field id="CAPITRP"       long_name="Total pre-ind C transport"                 unit='mol/m3/s'   />
@@ -138,7 +138,7 @@
       <field id='ddecay'        long_name='D14decay'                                  unit='unknown'    />
     </field_group> <!-- End of grid_T_3D -->
 
-    <field_group id="group_diad_T_2D" grid_ref="grid_T_2D" > <!-- Start of grid_T_2D -->
+    <field_group id="group_T_2D_inner" grid_ref="grid_T_2D_inner" > <!-- Start of grid_T_2D_inner -->
       <field id='qtrC14b'       long_name='qtrC14b'                                   unit='unknown'    />
       <field id='qtrB14b'       long_name='qtrB14b'                                   unit='unknown'    />
       <field id='qtrD14b'       long_name='qtrD14b'                                   unit='unknown'    />
