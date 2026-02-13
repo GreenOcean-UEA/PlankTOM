@@ -418,8 +418,7 @@ CONTAINS
       ll_opa = nn_components == jp_iam_oce
       !
       IF( .NOT.ll_sas )   CALL sbc_ssm ( kt, Kbb, Kmm )  ! mean ocean sea surface variables (sst_m, sss_m, ssu_m, ssv_m)
-      IF(lwp) WRITE(numout,*) 'sbcmod after sbc_ssm'
-      IF(lwp) CALL FLUSH(numout)
+      !
       !                                            !==  sbc formulation  ==!
       !
       IF( ln_blk .OR. ln_abl ) THEN
@@ -440,8 +439,7 @@ CONTAINS
       CASE( jp_none    )
          IF( ll_opa    )       CALL sbc_cpl_rcv   ( kt, nn_fsbc, nn_ice, Kbb, Kmm )   ! OCE-SAS coupling: OCE receiving fields from SAS
       END SELECT
-      IF(lwp) WRITE(numout,*) 'sbcmod after nsbc'
-      IF(lwp) CALL FLUSH(numout)
+      !
       IF( ln_mixcpl )          CALL sbc_cpl_rcv   ( kt, nn_fsbc, nn_ice, Kbb, Kmm )   ! forced-coupled mixed formulation after forcing
       !
       IF( ln_wave .AND. ln_tauoc ) THEN             ! Wave stress reduction
@@ -466,8 +464,7 @@ CONTAINS
             &                                'If not requested select ln_taw=.false.' )
          !
       ENDIF
-      IF(lwp) WRITE(numout,*) 'sbcmod after ln_wave'
-      IF(lwp) CALL FLUSH(numout)
+      !
       !clem: these calls are needed for sbccpl only => only for SAS I think?
       IF( ll_sas .OR. ll_opa )   CALL lbc_lnk( 'sbcmod', sst_m, 'T', 1.0_wp, sss_m, 'T', 1.0_wp, ssh_m, 'T', 1.0_wp, &
          &                                               frq_m, 'T', 1.0_wp, e3t_m, 'T', 1.0_wp, fr_i , 'T', 1.0_wp )
@@ -488,8 +485,7 @@ CONTAINS
          END_2D
          CALL lbc_lnk( 'sbcmod', utau_icb, 'U', -1.0_wp, vtau_icb, 'V', -1.0_wp )
       ENDIF
-      IF(lwp) WRITE(numout,*) 'sbcmod after ll_sas'
-      IF(lwp) CALL FLUSH(numout)
+      !
       !                                            !==  Misc. Options  ==!
       !
       SELECT CASE( nn_ice )                                            ! Update heat and freshwater fluxes over sea-ice areas
@@ -501,8 +497,7 @@ CONTAINS
       END SELECT
       !==> clem: from here on, the following fields are ok on the halos: snwice_mass, snwice_mass_b, snwice_fmass
       !                        but not utau, vtau, emp (must be done later on)
-      IF(lwp) WRITE(numout,*) 'sbcmod after nn_ice'
-      IF(lwp) CALL FLUSH(numout)
+      
       IF( ln_icebergs    )   CALL icb_stp( kt, Kmm )                   ! compute icebergs
 
       ! Icebergs do not melt over the haloes.
@@ -518,13 +513,11 @@ CONTAINS
       IF( ln_ssr         )   CALL sbc_ssr( kt )                        ! add SST/SSS damping term
 
       IF( nn_fwb    /= 0 )   CALL sbc_fwb( kt, nn_fwb, nn_fsbc, Kmm )  ! control the freshwater budget
-      IF(lwp) WRITE(numout,*) 'sbcmod after sbc_fwb'
-      IF(lwp) CALL FLUSH(numout)
+
       ! Special treatment of freshwater fluxes over closed seas in the model domain
       ! Should not be run if ln_diurnal_only
       IF( l_sbc_clo      )   CALL sbc_clo( kt )
-      IF(lwp) WRITE(numout,*) 'sbcmod after sbc_clo'
-      IF(lwp) CALL FLUSH(numout)
+
       IF( ll_wd ) THEN     ! If near WAD point limit the flux for now
          zthscl = atanh(rn_wd_sbcfra)                     ! taper frac default is .999
          DO_2D( 0, 0, 0, 0 )
@@ -549,24 +542,17 @@ CONTAINS
             ENDIF
          END_2D
       ENDIF
-      IF(lwp) WRITE(numout,*) 'sbcmod after ll_wd'
-      IF(lwp) CALL FLUSH(numout)
+
       ! clem: these should be the only fields that are needed over the entire domain
       !       (in addition to snwice_mass)
       ! (PM): ldfull is required for iceberg (need to update all the halo and the inner band of the halo on the north fold)
       !       lbclnk on qns is needed because of the iceberg (need the inner band of the halo on the north fold to be correct)
       IF( ln_rnf ) THEN
-      IF(lwp) WRITE(numout,*) 'sbcmod ln_rnf true',ln_rnf
-      IF(lwp) CALL FLUSH(numout)
          CALL lbc_lnk( 'sbcmod', utau, 'T', -1.0_wp, vtau  , 'T', -1.0_wp, emp, 'T', 1.0_wp, &
             &                    rnf , 'T',  1.0_wp, qns, 'T',  1.0_wp, ldfull=.TRUE. )
       ELSE
-      IF(lwp) WRITE(numout,*) 'sbcmod ln_rnf false',ln_rnf
-      IF(lwp) CALL FLUSH(numout)
          CALL lbc_lnk( 'sbcmod', utau, 'T', -1.0_wp, vtau  , 'T', -1.0_wp, emp, 'T', 1.0_wp, qns, 'T',  1.0_wp, ldfull=.TRUE. )
       ENDIF
-      IF(lwp) WRITE(numout,*) 'sbcmod after ln_rnf'
-      IF(lwp) CALL FLUSH(numout)
       ! --- calculate utau and vtau on U,V-points --- !
       !     Note the use of 0.5*(2-umask) in order to unmask the stress along coastlines
       !      and the use of MAX(tmask(i,j),tmask(i+1,j) is to mask tau over ice shelves
@@ -576,8 +562,7 @@ CONTAINS
          vtauV  (ji,jj) = 0.5_wp * ( vtau(ji,jj) + vtau(ji,jj+1) ) * &
             &                      ( 2. - vmask(ji,jj,1) ) * MAX( tmask(ji,jj,1), tmask(ji,jj+1,1) )
       END_2D
-      IF(lwp) WRITE(numout,*) 'sbcmod after tauUV'
-      IF(lwp) CALL FLUSH(numout)
+      !
       IF( kt == nit000 ) THEN                          !   set the forcing field at nit000 - 1    !
          !                                             ! ---------------------------------------- !
 #if defined key_RK3
@@ -606,8 +591,7 @@ CONTAINS
             sfx_b (:,:) = sfx (:,:)
          ENDIF
       ENDIF
-      IF(lwp) WRITE(numout,*) 'sbcmod after nit000'
-      IF(lwp) CALL FLUSH(numout)
+      !
       !
 #if defined key_RK3
       !                                                ! ---------------------------------------- !
@@ -631,8 +615,7 @@ CONTAINS
          CALL iom_rstput( kt, nitrst, numrow, 'emp_b'  , emp   )
          CALL iom_rstput( kt, nitrst, numrow, 'sfx_b'  , sfx   )
       ENDIF
-      IF(lwp) WRITE(numout,*) 'sbcmod after lrst_oce'
-      IF(lwp) CALL FLUSH(numout)
+      !                                                ! ---------------------------------------- !
       !                                                !        Outputs and control print         !
       !                                                ! ---------------------------------------- !
       IF( MOD( kt-1, nn_fsbc ) == 0 ) THEN
@@ -654,8 +637,7 @@ CONTAINS
          CALL iom_put( "qrp"    , qrp         )                ! heat flux damping
          CALL iom_put( "erp"    , erp         )                ! freshwater flux damping
       ENDIF
-      IF(lwp) WRITE(numout,*) 'sbcmod after put erp'
-      IF(lwp) CALL FLUSH(numout)
+      !
       IF(sn_cfctl%l_prtctl) THEN     ! print mean trends (used for debugging)
          CALL prt_ctl(tab2d_1=fr_i                , clinfo1=' fr_i     - : ', mask1=tmask )
          IF( ln_rnf ) THEN
@@ -673,11 +655,8 @@ CONTAINS
          CALL prt_ctl(tab2d_1=utau                , clinfo1=' utau     - : ', mask1=tmask,                      &
             &         tab2d_2=vtau                , clinfo2=' vtau     - : ', mask2=tmask )
       ENDIF
-      IF(lwp) WRITE(numout,*) 'before sbc_final'
-      IF(lwp) CALL FLUSH(numout)
+
       IF( kt == nitend )   CALL sbc_final         ! Close down surface module if necessary
-      IF(lwp) WRITE(numout,*) 'after sbc_final'
-      IF(lwp) CALL FLUSH(numout)
       !
       IF( ln_timing )   CALL timing_stop('sbc')
       !
