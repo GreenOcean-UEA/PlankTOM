@@ -52,16 +52,12 @@ def makeSummaryFromBreakdowns(tmod, modBaseDir):
 		year = w.year[2:].to_numpy().astype(int)	
 		week = w.week[2:].to_numpy().astype(int)
 
-		try:
-			TCHL = w.TChl[2:].to_numpy().astype(float)
-			TCHL_reg1 = w['TChl.1'][2:].to_numpy().astype(float)
-			TCHL_reg2 = w['TChl.2'][2:].to_numpy().astype(float)
-			TCHL_reg3 = w['TChl.3'][2:].to_numpy().astype(float)
-			TCHL_reg4 = w['TChl.4'][2:].to_numpy().astype(float)
-			TCHL_reg5 = w['TChl.5'][2:].to_numpy().astype(float)
-		except:
-			print("No TCHL found")
-			TCHL = EXP * 0
+		TCHL = w.TChl[2:].to_numpy().astype(float)
+		TCHL_reg1 = w['TChl.1'][2:].to_numpy().astype(float)
+		TCHL_reg2 = w['TChl.2'][2:].to_numpy().astype(float)
+		TCHL_reg3 = w['TChl.3'][2:].to_numpy().astype(float)
+		TCHL_reg4 = w['TChl.4'][2:].to_numpy().astype(float)
+		TCHL_reg5 = w['TChl.5'][2:].to_numpy().astype(float)
 
 		COC = w.COC[2:].to_numpy().astype(float)
 		DIA = w.DIA[2:].to_numpy().astype(float)
@@ -129,7 +125,7 @@ def makeSummaryFromBreakdowns(tmod, modBaseDir):
 			ax.tick_params(axis='x', labelrotation=45)
 			ax.xaxis.set_major_locator(ticker.MultipleLocator(ticks));
 
-		y1 = 0.2921;         ax2.axhline(y1, color='k', linestyle='dashed', alpha=0.75) # TCHL
+		y1 = 0.2921;         ax2.axhline(y1,     color='k', linestyle='dashed', alpha=0.75)         # TCHL
 		y1 = 51;  y2 = 65;   ax3.axhspan(y1, y2, color='k', alpha=0.25, fill=0, lw=0, hatch='\\\\') # PPINT
 		y1 = 7.8; y2 = 12.2; ax4.axhspan(y1, y2, color='k', alpha=0.25, fill=0, lw=0, hatch='\\\\') # Export
 
@@ -360,7 +356,6 @@ def makeSummaryFromBreakdowns(tmod, modBaseDir):
 		ax1.legend(lines, labels, loc='upper right')
 		
 		ax1.grid(linestyle='--', linewidth=0.25)
-		#ax1.tick_params(axis='x', labelrotation=45);
 		ax1.xaxis.set_major_locator(ticker.MultipleLocator(ticks));
 
 		for ax in [ax2, ax3, ax4, ax5, ax6, ax7]:

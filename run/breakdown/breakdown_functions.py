@@ -177,7 +177,8 @@ def volumeData(var, var_lons, var_lats, units, vol, landMask, volMask, missingVa
 		first = np.nanpercentile(varNan[t,:,:,:] * units, 25)
 		third = np.nanpercentile(varNan[t,:,:,:] * units, 75)
 
-		monthly.append([ np.nansum(varNan[t,:,:,:] * vol[:,:,:] * units / tDim), min, first, median, third, max ]) 
+		# monthly.append([ np.nansum(varNan[t,:,:,:] * vol[:,:,:] * units / tDim), min, first, median, third, max ]) 
+		monthly.append([ np.nansum(varNan[t,:,:,:] * vol[:,:,:] * units), min, first, median, third, max ]) 
 
 	return total, monthly
 
@@ -232,7 +233,8 @@ def intergrateData(var, var_lons, var_lats, depthFrom, depthTo, units, vol, land
 		first = np.nanpercentile(varNan[t,depthFrom:depthTo+1,:,:] * units, 25)
 		third = np.nanpercentile(varNan[t,depthFrom:depthTo+1,:,:] * units, 75)
 
-		monthly.append([ np.nansum(varNan[t,depthFrom:depthTo+1,:,:] * vol[depthFrom:depthTo+1,:,:] * units / tDim), min, first, median, third, max ]) 
+		# monthly.append([ np.nansum(varNan[t,depthFrom:depthTo+1,:,:] * vol[depthFrom:depthTo+1,:,:] * units / tDim), min, first, median, third, max ])
+		monthly.append([ np.nansum(varNan[t,depthFrom:depthTo+1,:,:] * vol[depthFrom:depthTo+1,:,:] * units), min, first, median, third, max ])
 
 	return total, monthly
 

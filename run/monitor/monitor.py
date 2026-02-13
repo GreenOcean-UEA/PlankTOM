@@ -53,11 +53,8 @@ def makeSummaryFromBreakdowns(tmod, modBaseDir):
 
 		year = w.year[2:].to_numpy().astype(float)
 		EXP = w.EXP[2:].to_numpy().astype(float)
-		EXPARA = w.ExpARA[2:].to_numpy().astype(float)
 		EXPCO3 = w.ExpCO3[2:].to_numpy().astype(float)
 		SI_FLX = w.sinksil[2:].to_numpy().astype(float)
-
-		EXPCACO3 = EXPARA + EXPCO3
 
 		### Average annual
 		w = pd.read_csv(f'/{modBaseDir}/{tmod}/breakdown.ave.annual.dat', sep='\t')
@@ -128,9 +125,9 @@ def makeSummaryFromBreakdowns(tmod, modBaseDir):
 		ax5.plot(year, PROCACO3, "g"); ax5.set_title('Total Volume of PP CaCO3 [PgCarbonPerYr]');
 		ax6.plot(year, PROBSI,   "g"); ax6.set_title('Total Volume of PP Si [PgCarbonPerYr]');
 
-		ax7.plot(year, EXP,      "m"); ax7.set_title('OC flux (export) at 100m depth [PgCarbonPerYr]');
-		ax8.plot(year, EXPCACO3, "m"); ax8.set_title('CaCO3 flux at 100m depth [PgCarbonPerYr]');
-		ax9.plot(year, SI_FLX,   "m"); ax9.set_title('Si flux at 100m depth [PgCarbonPerYr]');
+		ax7.plot(year, EXP,    "m"); ax7.set_title('OC flux (export) at 100m depth [PgCarbonPerYr]');
+		ax8.plot(year, EXPCO3, "m"); ax8.set_title('CaCO3 flux at 100m depth [PgCarbonPerYr]');
+		ax9.plot(year, SI_FLX, "m"); ax9.set_title('Si flux at 100m depth [PgCarbonPerYr]');
 
 		for ax in [ax1, ax2, ax3, ax4, ax5, ax6, ax7, ax8, ax9]:
 			ax.grid(linestyle='--', linewidth=0.25)

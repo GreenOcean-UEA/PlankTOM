@@ -53,6 +53,20 @@ if [ ${basedir:0:1} == "~" ]; then
 fi
 
 modelDir=$basedir$id
+if [ -d $modelDir ]; then
+	echo ""
+	read -p ">> Model directory already exists; do you want to rename the run? (y/n): " newdir
+
+	if [ $newdir == "y" ]; then
+		read -p ">> Enter new model id (e.g. TOM12_PT_KF01): " id
+
+		modelDir=$basedir$id
+		simulation=$(echo $id | awk -F'_' '{print $3}')
+	fi
+
+	echo ""
+fi
+
 if [ ! -d $modelDir ]; then
 	mkdir $modelDir
 fi
@@ -181,36 +195,53 @@ codeVersion=$( grep "opa_*$Model" $setUpDatafile | awk -F'/' '{print$(NF-5)}' )
 # ----- Create copies of files used for run -----
 # Get dgom file
 if [ ! -f dgom ]; then
-	cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/dgom dgom
+	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/dgom dgom
 fi
 
 # Get tidyup scripts
-cp -n /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/tidyupJob .
-cp -n /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/tidyup.sh .
+cp -n /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/tidyupJob .
+cp -n /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/tidyup.sh .
 
 # Get breakdown scripts
-cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/breakdown/breakdown*.py .
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/breakdown/breakdown*.py .
 
 # If breakdown_parms does not exist (as specified in setUpData file) copy in default
 if [ ! -f breakdown_parms ]; then
 	echo "Copying in default script for breakdown_parms"
-	cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/breakdown/breakdown_parms breakdown_parms
+	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/breakdown/breakdown_parms breakdown_parms
 fi
 
 # Get monitor scripts and files
-cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/monitor/* .
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorNew/* .
 
 # Save parameters needed for creating html file
 echo $id $codeVersion $(date '+%d-%b-%Y') $yearStart $yearEnd ${CO2,,} $forcing ${type,,} $TR $SR > html_parms
 
 # Get setUpRun script
-cp /gpfs/home/avd22gnu/scratch/nemo/setUpRuns/setUpRun.sh .
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/setUpRun.sh .
+
+# Copy in PlankTOM code for reference
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/src/TOP/PlankTOM/*.F90 .
 
 # ----- Export parameters the dgom file will need -----
 yearToRun=$yearStart
 
 echo "Exporting " $yearToRun $yearEnd $basedir $modelDir $simulation $Model
 export yearToRun yearStart yearEnd basedir modelDir simulation Model
+
+# ----- Output runtime estimate -----
+# Uses a standard runtime of (~25) mins for a one year run with rdt = 5400 on 48 cores
+
+CORES=$( grep "#SBATCH --ntasks=" dgom | head -1 | awk -F'=' '{print $2}' )
+ITEND=$( grep "nn_itend" namelist_ref | head -1 | awk -F' ' '{print $3}' )
+mRTME=$( awk -v c="$CORES" -v i="$ITEND" -v e="$yearEnd" -v s="$yearStart" 'BEGIN { printf "%.2f", 25 * (48 / c) * (i / 5840) * (e - s + 1) }' </dev/null )
+hRTME=$( awk -v m="$mRTME" 'BEGIN { printf "%.2f", m / 60 }' </dev/null )
+dRTME=$( awk -v m="$mRTME" 'BEGIN { printf "%.2f", m / 1440 }' </dev/null )
+
+echo ""
+printf ">> Estimated runtime (hrs)  : %6.2f\n" $hRTME
+printf ">> Estimated runtime (days) : %6.2f\n" $dRTME
+echo ""
 
 read -p "Press any key to continue (CTRL+C otherwise)"
 
@@ -219,9 +250,15 @@ sbatch -J${simulation}${yearToRun} < dgom
 echo "To check status of job 'squeue | grep <you user name>' "
 
 # ----- Save model details -----
-echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRuns.txt
-
 PIIC="-"
 C14="-"
 
 echo -e $2 "\t"$(date '+%d %b %T %Y') "\t"$codeVersion "\t\t"$yearStart "\t\t"$yearEnd "\t\t"${PIIC^^} "\t\t"${C14^^} "\t\t"$CO2 "\t"$forcing "\t\t"$type "\t"$TR "\t\t"$SR >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelTable.txt
+
+if [ $Model == "OFF" ]; then
+	echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRunsOFF.txt
+	vi /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRunsOFF.txt
+else
+	echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRuns.txt
+	vi /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRuns.txt
+fi

@@ -19,10 +19,10 @@ sha/palette=light_centered/lev=(-inf)(-0.2,0.2,0.01)(inf) masked
 frame/file=$2_$3_cflx.gif
 
 ! CHL 
-!let chl_ave = tchl[d=2, k=1, l=@ave]
-!let/title="Total surface chlorophyll [ug Chl/L]" masked = chl_ave * land_mask * 1e6 
-!sha/palette=rainbow_cmyk/lev=(0,2,0.05)(inf) masked
-!frame/file=$2_$3_tchl.gif
+let chl_ave = tchl[d=2, k=1, l=@ave]
+let/title="Total surface chlorophyll [ug Chl/L]" masked = chl_ave * land_mask * 1e6 
+sha/palette=rainbow_cmyk/lev=(0,2,0.05)(inf) masked
+frame/file=$2_$3_tchl.gif
 
 ! PP INTEGRATED
 let pp_int = PPINT[d=2, l=@ave]
@@ -89,6 +89,7 @@ let/title="Sea surface salinity [1e-3]" masked = salin * land_mask
 sha/palette=rainbow_cmyk/lev=(-inf)(30,40,0.25)(inf) masked
 frame/file=$2_$3_salin.gif
 
+! Mixed layer depth
 let mld_max = mldr10_1[d=4, l=@max]
 let/title="Mixed Layer Depth (maximum) [m]" masked = mld_max * land_mask
 sha/palette=rainbow_cmyk/lev=(0,500,25)(inf) masked

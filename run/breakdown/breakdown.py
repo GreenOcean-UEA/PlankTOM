@@ -424,6 +424,9 @@ for runID in runFileNames:  # each runID is the names of each output file for a 
 nullAnnual = -1
 nullWeekly = np.array( [ np.zeros((6))-1 for r in range(0,52)] )
 
+latitudes  = ["nav_lat", "nav_lat_grid_T_2D_inner", "nav_lat_grid_T_3D_inner"]
+longitudes = ["nav_lon", "nav_lon_grid_T_2D_inner", "nav_lon_grid_T_3D_inner"]
+
 # ----- 6.1 PROCESS SURFACE VARIABLES -----
 for var in varSurface:
 	for n in range(0,len(nc_run_ids)):
@@ -444,8 +447,17 @@ for var in varSurface:
 				if len(data.shape) == 4:
 					log.info(varName+" is volume data, taking surface values" )
 					data = data[:,0,:,:]
-				val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-				val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+
+				nl = 0
+				while True:
+					try:
+						val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+						val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+					except:
+						nl += 1
+					else:
+						break				
+
 				found = True
 				log.info(varName+" found in "+str(nc_runFileNames[n][i]) )
 			except KeyError as e:
@@ -491,8 +503,17 @@ for var in varLevel:
 					log.info(varName+" in "+str(nc_runFileNames[n][i])+ " is 2D data, try using Surface")
 				if len(nc_run_ids[n][i].variables[varName].dimensions) == 4:
 					data = nc_run_ids[n][i].variables[varName][:].data
-					val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-					val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+
+					nl = 0
+					while True:
+						try:
+							val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+							val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+						except:
+							nl += 1
+						else:
+							break				
+
 					found = True
 					log.info(varName+" found in "+str(nc_runFileNames[n][i]) )
 			except KeyError as e:
@@ -542,8 +563,17 @@ for var in varVolume:
 					log.info(varName+" in "+str(nc_runFileNames[n][i])+ " is 2D data, try using Surface")
 				if len(nc_run_ids[n][i].variables[varName].dimensions) == 4:
 					data = nc_run_ids[n][i].variables[varName][:].data
-					val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-					val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+
+					nl = 0
+					while True:
+						try:
+							val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+							val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+						except:
+							nl += 1
+						else:
+							break				
+
 					found = True
 					log.info(varName+" found in "+str(nc_runFileNames[n][i]) )
 			except KeyError as e:
@@ -592,8 +622,17 @@ for var in varInt:
 					log.info(varName+" in "+str(nc_runFileNames[n][i])+ " is 2D data, try using Surface")
 				if len(nc_run_ids[n][i].variables[varName].dimensions) == 4:
 					data = nc_run_ids[n][i].variables[varName][:].data
-					val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-					val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+
+					nl = 0
+					while True:
+						try:
+							val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+							val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+						except:
+							nl += 1
+						else:
+							break				
+
 					found = True
 					log.info(varName+" found in "+str(nc_runFileNames[n][i]) )
 			except KeyError as e:
@@ -645,8 +684,16 @@ for var in varTotalAve:
 			for i in range(0,len(nc_run_ids[n])):
 				try:
 					data = nc_run_ids[n][i].variables[varName][:].data
-					val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-					val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+
+					nl = 0
+					while True:
+						try:
+							val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+							val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+						except:
+							nl += 1
+						else:
+							break				
                     
 					if len(data.shape) == 3:
 						# reshape to 4 dims, add depth dims
@@ -737,8 +784,17 @@ for obs in obsComparisons:
 						var_data = nc_run_ids[n][i].variables[varName[v]][:,depthVar,:,:].data
 
 					var_data_arr.append(var_data)
-					val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-					val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+
+					nl = 0
+					while True:
+						try:
+							val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+							val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+						except:
+							nl += 1
+						else:
+							break				
+        
 					found_var = True
 					log.info(varName[v]+" found in "+str(nc_runFileNames[n][i]) )
 				except KeyError as e:
@@ -842,8 +898,17 @@ for prop in properties:
 							var_data = np.sum(var_data,axis=1)
 
 						var_data_arr.append(var_data)
-						val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-						val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+
+						nl = 0
+						while True:
+							try:
+								val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+								val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+							except:
+								nl += 1
+							else:
+								break				
+        
 						found_var = True
 						log.info(propVar[v]+" found in "+str(nc_runFileNames[n][i]) )
 					except KeyError as e:
@@ -884,8 +949,17 @@ for prop in properties:
 								var_data = np.sum(var_data,axis=1)
 
 							var_data_arr.append(var_data)
-							val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-							val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+
+							nl = 0
+							while True:
+								try:
+									val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+									val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+								except:
+									nl += 1
+								else:
+									break				
+        
 							found_var = True
 							log.info(propVar[v]+" found in "+str(nc_runFileNames[n][i]) )
 					except KeyError as e:
@@ -958,8 +1032,16 @@ for n in range(0,len(nc_run_ids)): # one file for each year
 							nc_v.setncattr(ncattr, nc_run_ids[n][i].variables[varName].getncattr(ncattr) )
 					nc_v.setncattr("missing_value", np.array(missingVal,'f'))
 
-					val_lats = nc_run_ids[n][i].variables['nav_lat'][:].data
-					val_lons = nc_run_ids[n][i].variables['nav_lon'][:].data
+					nl = 0
+					while True:
+						try:
+							val_lats = nc_run_ids[n][i].variables[latitudes[nl]][:].data
+							val_lons = nc_run_ids[n][i].variables[longitudes[nl]][:].data
+						except:
+							nl += 1
+						else:
+							break				
+        
 					nc_out_id.variables['lon'][:] = target_lon
 					nc_out_id.variables['lat'][:] = target_lat
 					found = True
@@ -1514,6 +1596,8 @@ for year in range(yearFrom,yearTo+1):
 
 outputFileName_sur = "breakdown.sur.weekly.dat"
 outputFileName_lev = "breakdown.lev.weekly.dat"
+outputFileName_vol = "breakdown.vol.weekly.dat"
+outputFileName_int = "breakdown.int.weekly.dat"
 outputFileName_ave = "breakdown.ave.weekly.dat"
 
 # ----- 10.1 SURFACE FILE -----
@@ -1585,10 +1669,73 @@ for year in range(yearFrom,yearTo+1):
 
 		file_lev.write("\n")
 
-
 # ----- 10.3 VOLUME FILE -----
-# ----- 10.4 INTEGRATION FILE -----
+if (os.path.exists(outputFileName_vol)):
+	file_vol = open(outputFileName_vol, "a") 
+else:
+	file_vol = open(outputFileName_vol, "w") 
 
+	# write column headers
+	file_vol.write("year\t")
+	file_vol.write("week\t")	
+	for var in varVolume:
+		file_vol.write(str(var[0])+"\t")
+	file_vol.write("\n\t")
+
+	for var in varVolume:
+		file_vol.write(str(var[1])+"\t")
+	file_vol.write("\n\t")
+
+	for var in varVolume:
+		file_vol.write(str(var[-3])+"\t")
+	file_vol.write("\n")
+
+# write data
+for year in range(yearFrom,yearTo+1):
+	y = year-yearFrom
+	for w in range(0,52):
+		file_vol.write(str(year)+"\t")
+		file_vol.write(str(w)+"\t")
+
+		for var in varVolume:
+			week_tot = var[-1][y][1][w][0]
+			file_vol.write(str( format( week_tot,".8e") )+"\t")
+
+		file_vol.write("\n")
+
+# ----- 10.4 INTEGRATION FILE -----
+if (os.path.exists(outputFileName_int)):
+	file_int = open(outputFileName_int, "a") 
+else:
+	file_int = open(outputFileName_int, "w") 
+
+	# write column headers
+	file_int.write("year\t")
+	file_int.write("week\t")
+	for var in varInt:
+		file_int.write(str(var[0])+"\t")
+	file_int.write("\n\t")
+
+	for var in varInt:
+		file_int.write(str(var[3])+"\t")
+	file_int.write("\n\t")
+
+	for var in varInt:
+		file_int.write(str(var[-3])+"\t")
+	file_int.write("\n")
+
+# write data
+for year in range(yearFrom,yearTo+1):
+	y = year-yearFrom
+	for w in range(0,52):
+		file_int.write(str(year)+"\t")
+		file_int.write(str(w)+"\t")
+
+		for var in varInt:
+			week_tot = var[-1][y][1][w][0]
+			file_int.write(str( format( week_tot,".8e") )+"\t")
+
+		file_int.write("\n")
 
 # ----- 10.5 AVERAGE FILE -----
 if (os.path.exists(outputFileName_ave)):
