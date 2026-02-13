@@ -75,7 +75,7 @@
 &natpre      !   preference for food parameters (including for bacteria)
 !-----------------------------------------------------------------------
 !
-! baterial remineralisation preference parameters
+! bacterial remineralisation preference parameters
 !
    rn_bmsdet =     5.1  , 0.2  , 0.2  , 0.2  ,      ! global total amount of carbon (Pg) in each organic matter source
    rn_gbadoc =     0.088,    ! bacteria preference for DOC
@@ -139,6 +139,8 @@
 !
    rn_morgel =     0.06,                                        ! gelatinous zooplankton mortality rate (1/d)
    rn_morcru =     0.006,                                       ! crustacean zooplankton mortality rate (1/d)
+   rn_mokgel =    20.0e-6,                                      ! k-half for gelatinous zooplanktom mortality (mol/L)
+   rn_mokcru =    20.0e-6,                                      ! k-half for crustacean zooplanktom mortality (mol/L)
    rn_motgel =     1.0184,                                      ! T dependence of gelatinous zooplankton mortality (no units)  
    rn_motcru =     1.1161,                                      ! T dependence of crustacean zooplankton mortality (no units)
    rn_reszoo =     0.050 ,  0.008 ,  0.008 ,  0.0293,  0.0121,  ! respiration rate of zooplankton at 0C (1/d)
@@ -166,7 +168,7 @@
    rn_docphy =     0.05   ,  0.05   ,  0.05   ,  0.05   ,  0.05   ,  0.05   , ! excretion ratio
    rn_domphy =     0.45   ,  0.45   ,  0.45   ,  0.45   ,  0.45   ,  0.45   , ! maximum DOC excretion ratio
    rn_kmnphy =     2.0e-6 ,  2.0e-6 ,  2.0e-6 ,  2.0e-6 ,  3.0e-6 , 13.e-6  , ! half saturation concentration for NO3 (mol/L)
-   rn_kmpphy =     7.6e-6 , 12.2e-6 , 15.9e-6 ,  15.9e-6, 97.6e-6 , 24.4e-6 , ! half saturation concentration for PO4 (molC-equivalent/L (divide by 122 to get molP/L))
+   rn_kmpphy =     7.6e-6 , 12.2e-6 , 15.9e-6 , 15.9e-6 , 97.6e-6 , 24.4e-6 , ! half saturation concentration for PO4 (molC-equivalent/L (divide by 122 to get molP/L))
    rn_mumpft =     1.67   ,  1.27   ,  1.27   ,  1.43   ,  1.81   ,  0.26   , ! optimum growth rate of phytoplankton PFTs
 /
 !
@@ -179,7 +181,7 @@
 ! rn_mudpft is the width of temperature response curve (degree Celsius)
 !
    rn_mutpft =     15.20   ,  16.70  ,    3.00  , 28.40  ,  26.60  ,  16.90  ,  24.60  ,  24.20  ,  20.30  ,  27.70  ,  15.00  ,  27.80  ,
-   rn_mudpft =     30.5    ,  14.1   ,   25.05  , 22.7   ,  24.6   ,  15.8   ,  26.1   ,  16.9   ,   10.7  ,  23.2   ,  20.0   ,  8.0    ,
+   rn_mudpft =     30.5    ,  14.1   ,   25.05  , 22.7   ,  24.6   ,  15.8   ,  26.1   ,  16.9   ,  10.7   ,  23.2   ,  20.0   ,   8.0   ,
 /
 !
 !-----------------------------------------------------------------------
@@ -190,8 +192,8 @@
    rn_kmfphy =    40.0e-9 , 25.0e-9 , 25.0e-9 , 25.0e-9 , 60.0e-9 , 40.0e-9 , ! half saturation constant of iron (mol/L)
    rn_rhfphy =    29.     , 29.     , 29.     , 29.     , 29.     , 29.     , ! ratio between iron starved and iron saturated maximum iron uptake rates (no units)
    rn_qmaphy =    20.e-6  , 20.e-6  , 20.e-6  , 20.e-6  , 20.e-6  , 20.e-6  , ! maximum iron quota (molFe/molC)
-   rn_qmiphy =     4.0e-6 ,  4.0e-6 ,  4.0e-6 , 4.0e-6  ,  4.0e-6 ,  4.0e-6 , ! minimum iron quota (molFe/molC)
-   rn_qopphy =     8.6e-6 ,  8.6e-6 ,  8.6e-6 , 8.6e-6  ,  8.6e-6 ,  8.6e-6 , ! optimal iron quota (molFe/molC)
+   rn_qmiphy =     4.0e-6 ,  4.0e-6 ,  4.0e-6 ,  4.0e-6 ,  4.0e-6 ,  4.0e-6 , ! minimum iron quota (molFe/molC)
+   rn_qopphy =     8.6e-6 ,  8.6e-6 ,  8.6e-6 ,  8.6e-6 ,  8.6e-6 ,  8.6e-6 , ! optimal iron quota (molFe/molC)
 /
 !
 !-----------------------------------------------------------------------
