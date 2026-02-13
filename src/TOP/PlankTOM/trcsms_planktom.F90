@@ -37,13 +37,9 @@ CONTAINS
       INTEGER, INTENT( in ) ::   Kbb, Kmm, Krhs   ! time level index
       !
       !!---------------------------------------------------------------------
-      !
-      trn(:,:,:,1:jp_planktom)=tr(:,:,:,1:jp_planktom,Kmm)
 !
       CALL bgcprg( kt, Kbb, Kmm, Krhs )
 !
-      tr(:,:,:,1:jp_planktom,Kmm)=trn(:,:,:,1:jp_planktom)
-      !
    END SUBROUTINE trc_sms_planktom
    !!======================================================================
 END MODULE trcsms_planktom

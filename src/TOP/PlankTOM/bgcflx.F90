@@ -1,4 +1,4 @@
-SUBROUTINE bgcflx
+SUBROUTINE bgcflx( Kbb, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgcflx  ***
    !!
@@ -25,8 +25,8 @@ SUBROUTINE bgcflx
    !!   Method      :  solving system of two non-linear simultaneous equations for
    !!                  [H2CO2] and [H+]
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!                  Broecker, W.S., and T.-H. Pend (1982) Tracers in the sea.
    !!                  Eldigio press, Lamont-Doherty Geological Observatory,
@@ -62,15 +62,16 @@ SUBROUTINE bgcflx
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc
-   USE trp_trc
-   USE sms_planktom    ! sms trends
-   USE oce_trc         ! Ocean variables
-   USE iom
+   USE trc             !  TOP variables
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ocean variables
+   USE iom             !  I/O manager
 !
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
+   INTEGER :: Kbb, Krhs
    INTEGER :: ji, jj
    INTEGER :: krorr, yearrc
    REAL    :: ttc, ttc2, ttc3, ttc4, ttcdms, ws
@@ -105,6 +106,10 @@ SUBROUTINE bgcflx
 # endif
       fld    = 0.0
       flu    = 0.0
+!
+      outza  = 0.0
+      outzph = 0.0
+      outah2 = 0.0
 !!
 !! ------------------------------------------------------------
 !! Calculate surface chemistry (pCO2 AND [H+] in surface layer)
@@ -115,11 +120,11 @@ SUBROUTINE bgcflx
 !
 ! total borate
         bot  = borat(ji,jj,1)
-        ct1  = trn(ji,jj,1,jpdic)
-        alka = trn(ji,jj,1,jptal)
+        ct1  = tr(ji,jj,1,jpdic,Kbb)
+        alka = tr(ji,jj,1,jptal,Kbb)
         zph  = amax1(hi(ji,jj,1),1.E-10)
 # if defined key_trc_piic
-        piic = trn(ji,jj,1,jppiic)
+        piic = tr(ji,jj,1,jppiic,Kbb)
         piph = amax1(pihi(ji,jj,1),1.E-10)
 # endif
 !
@@ -136,6 +141,7 @@ SUBROUTINE bgcflx
           piph  = 0.5*ak13(ji,jj,1)/piza*((piic-piza)+piah2)
 # endif
         END DO
+!
         hi(ji,jj,1)  = zph
         h2co3(ji,jj) = (2*ct1-za)/(2.+ak13(ji,jj,1)/zph)
 !
@@ -234,11 +240,11 @@ SUBROUTINE bgcflx
 ! add tendency in mol/L/s
 ! -----------------------
 !
-        trn(ji,jj,1,jpdic) = trn(ji,jj,1,jpdic)+(fld(ji,jj)-flu(ji,jj))/1000./e3t_0(ji,jj,1)*rfact
+        tr(ji,jj,1,jpdic,Krhs) = tr(ji,jj,1,jpdic,Krhs)+(fld(ji,jj)-flu(ji,jj))/1000./e3t_0(ji,jj,1)
 # if defined key_trc_piic
-        cflx(ji,jj) = (278.*(1.-zvapor)*chemc(ji,jj,1)               &
+        cflx(ji,jj) = (278.*(1.-zvapor)*chemc(ji,jj,1)                  &
       &   -pih2co3(ji,jj))*zkgco2(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jppiic) = trn(ji,jj,1,jppiic)+cflx(ji,jj)/e3t_0(ji,jj,1)*rfact
+        tr(ji,jj,1,jppiic,Krhs) = tr(ji,jj,1,jppiic,Krhs)+cflx(ji,jj)/e3t_0(ji,jj,1)
         cflx(ji,jj) = cflx(ji,jj)*1.e3
 # endif
 !
@@ -248,20 +254,20 @@ SUBROUTINE bgcflx
 ! Compute O2 flux
 ! ---------------
 !
-        oxy16 = trn(ji,jj,1,jpoxy)
+        oxy16 = tr(ji,jj,1,jpoxy,Kbb)
         flu16(ji,jj) = (atcox*chemc(ji,jj,3)*(1.-zvapor) - oxy16)*zkgo2(ji,jj) * tmask(ji,jj,1)
-        trn(ji,jj,1,jpoxy) = trn(ji,jj,1,jpoxy)+flu16(ji,jj)/e3t_0(ji,jj,1)*rfact
+        tr(ji,jj,1,jpoxy,Krhs) = tr(ji,jj,1,jpoxy,Krhs)+flu16(ji,jj)/e3t_0(ji,jj,1)
         qcumul(jpoxy) = qcumul(jpoxy)+flu16(ji,jj)*rfact*e1t(ji,jj)*e2t(ji,jj)
 # if defined key_trc_dms
 !
 ! Compute DMS flux
 ! ----------------
 !
-        fludms(ji,jj) = -trn(ji,jj,1,jpdms)*zkgdms(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpdms) = trn(ji,jj,1,jpdms)+fludms(ji,jj)/e3t_0(ji,jj,1)*rfact
+        fludms(ji,jj) = -tr(ji,jj,1,jpdms,Kbb)*zkgdms(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpdms,Krhs) = tr(ji,jj,1,jpdms,Krhs)+fludms(ji,jj)/e3t_0(ji,jj,1)
 !
 ! calculate cumulative flux
-        qcumul(jpdms) = qcumul(jpdms)+fludms(ji,jj)*1.e3*rfact*e1t(ji,jj)     &
+        qcumul(jpdms) = qcumul(jpdms)+fludms(ji,jj)*1.e3*rfact*e1t(ji,jj)       &
       &   *e2t(ji,jj)*tmask(ji,jj,1)
 # endif
 # if defined key_trc_n2o
@@ -269,95 +275,95 @@ SUBROUTINE bgcflx
 ! Compute N2O flux
 ! ----------------
 !
-        flun2s(ji,jj) = (pn2oat*1e-9*chemc(ji,jj,4)*(1.-zvapor)-              &
-      &   trn(ji,jj,1,jpn2s))*zkgn2o(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpn2s) = trn(ji,jj,1,jpn2s)+flun2s(ji,jj)/e3t_0(ji,jj,1)*rfact
-        dpn2s(ji,jj) = trn(ji,jj,1,jpn2s)/chemc(ji,jj,4)-pn2oat*1e-9*(1.-zvapor)
+        flun2s(ji,jj) = (pn2oat*1e-9*chemc(ji,jj,4)*(1.-zvapor)-                &
+      &   tr(ji,jj,1,jpn2s,Kbb))*zkgn2o(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpn2s,Krhs) = tr(ji,jj,1,jpn2s,Krhs)+flun2s(ji,jj)/e3t_0(ji,jj,1)
+        dpn2s(ji,jj) = tr(ji,jj,1,jpn2s,Kbb)/chemc(ji,jj,4)-pn2oat*1e-9*(1.-zvapor)
 # endif
 # if defined key_trc_ch4
-        fluch1(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch1))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch1) = trn(ji,jj,1,jpch1)+fluch1(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch2(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch2))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch2) = trn(ji,jj,1,jpch2)+fluch2(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch3(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch3))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch3) = trn(ji,jj,1,jpch3)+fluch3(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch4(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch4))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch4) = trn(ji,jj,1,jpch4)+fluch4(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch5(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch5))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch5) = trn(ji,jj,1,jpch5)+fluch5(ji,jj)/e3t_0(ji,jj,1)*rfact
-        dpch4(ji,jj)=trn(ji,jj,1,jpch2)/chemc(ji,jj,5)-pch4at*1e-9*(1.-zvapor)
-        fluch6(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch6))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch6) = trn(ji,jj,1,jpch6)+fluch6(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch7(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch7))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch7) = trn(ji,jj,1,jpch7)+fluch7(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch8(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch8))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch8) = trn(ji,jj,1,jpch8)+fluch8(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch9(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                              &
-      &   trn(ji,jj,1,jpch9))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch9) = trn(ji,jj,1,jpch9)+fluch9(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch10(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch10))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch10) = trn(ji,jj,1,jpch10)+fluch10(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch11(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch11))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch11) = trn(ji,jj,1,jpch11)+fluch11(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch12(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch12))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch12) = trn(ji,jj,1,jpch12)+fluch12(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch13(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch13))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch13) = trn(ji,jj,1,jpch13)+fluch13(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch14(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch14))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch14) = trn(ji,jj,1,jpch14)+fluch14(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch15(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch15))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch15) = trn(ji,jj,1,jpch15)+fluch15(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch16(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch16))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch16) = trn(ji,jj,1,jpch16)+fluch16(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch17(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch17))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch17) = trn(ji,jj,1,jpch17)+fluch17(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch18(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch18))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch18) = trn(ji,jj,1,jpch18)+fluch18(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch19(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch19))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch19) = trn(ji,jj,1,jpch19)+fluch19(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch20(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch20))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch20) = trn(ji,jj,1,jpch20)+fluch20(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch21(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch21))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch21) = trn(ji,jj,1,jpch21)+fluch21(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch22(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch22))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch22) = trn(ji,jj,1,jpch22)+fluch22(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch23(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch23))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch23) = trn(ji,jj,1,jpch23)+fluch23(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch24(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch24))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch24) = trn(ji,jj,1,jpch24)+fluch24(ji,jj)/e3t_0(ji,jj,1)*rfact
-        fluch25(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                             &
-      &   trn(ji,jj,1,jpch25))*zkgch4(ji,jj)*tmask(ji,jj,1)
-        trn(ji,jj,1,jpch25) = trn(ji,jj,1,jpch25)+fluch25(ji,jj)/e3t_0(ji,jj,1)*rfact
+        fluch1(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch1,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch1,Krhs) = tr(ji,jj,1,jpch1,Krhs)+fluch1(ji,jj)/e3t_0(ji,jj,1)
+        fluch2(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch2,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch2,Krhs) = tr(ji,jj,1,jpch2,Krhs)+fluch2(ji,jj)/e3t_0(ji,jj,1)
+        fluch3(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch3,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch3,Krhs) = tr(ji,jj,1,jpch3,Krhs)+fluch3(ji,jj)/e3t_0(ji,jj,1)
+        fluch4(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch4,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch4,Krhs) = tr(ji,jj,1,jpch4,Krhs)+fluch4(ji,jj)/e3t_0(ji,jj,1)
+        fluch5(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch5,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch5,Krhs) = tr(ji,jj,1,jpch5,Krhs)+fluch5(ji,jj)/e3t_0(ji,jj,1)
+        dpch4(ji,jj)=tr(ji,jj,1,jpch2,Kbb)/chemc(ji,jj,5)-pch4at*1e-9*(1.-zvapor)
+        fluch6(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch6,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch6,Krhs) = tr(ji,jj,1,jpch6,Krhs)+fluch6(ji,jj)/e3t_0(ji,jj,1)
+        fluch7(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch7,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch7,Krhs) = tr(ji,jj,1,jpch7,Krhs)+fluch7(ji,jj)/e3t_0(ji,jj,1)
+        fluch8(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch8,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch8,Krhs) = tr(ji,jj,1,jpch8,Krhs)+fluch8(ji,jj)/e3t_0(ji,jj,1)
+        fluch9(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                                &
+      &   tr(ji,jj,1,jpch9,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch9,Krhs) = tr(ji,jj,1,jpch9,Krhs)+fluch9(ji,jj)/e3t_0(ji,jj,1)
+        fluch10(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch10,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch10,Krhs) = tr(ji,jj,1,jpch10,Krhs)+fluch10(ji,jj)/e3t_0(ji,jj,1)
+        fluch11(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch11,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch11,Krhs) = tr(ji,jj,1,jpch11,Krhs)+fluch11(ji,jj)/e3t_0(ji,jj,1)
+        fluch12(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch12,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch12,Krhs) = tr(ji,jj,1,jpch12,Krhs)+fluch12(ji,jj)/e3t_0(ji,jj,1)
+        fluch13(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch13,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch13,Krhs) = tr(ji,jj,1,jpch13,Krhs)+fluch13(ji,jj)/e3t_0(ji,jj,1)
+        fluch14(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch14,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch14,Krhs) = tr(ji,jj,1,jpch14,Krhs)+fluch14(ji,jj)/e3t_0(ji,jj,1)
+        fluch15(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch15,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch15,Krhs) = tr(ji,jj,1,jpch15,Krhs)+fluch15(ji,jj)/e3t_0(ji,jj,1)
+        fluch16(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch16,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch16,Krhs) = tr(ji,jj,1,jpch16,Krhs)+fluch16(ji,jj)/e3t_0(ji,jj,1)
+        fluch17(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch17,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch17,Krhs) = tr(ji,jj,1,jpch17,Krhs)+fluch17(ji,jj)/e3t_0(ji,jj,1)
+        fluch18(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch18,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch18,Krhs) = tr(ji,jj,1,jpch18,Krhs)+fluch18(ji,jj)/e3t_0(ji,jj,1)
+        fluch19(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch19,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch19,Krhs) = tr(ji,jj,1,jpch19,Krhs)+fluch19(ji,jj)/e3t_0(ji,jj,1)
+        fluch20(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch20,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch20,Krhs) = tr(ji,jj,1,jpch20,Krhs)+fluch20(ji,jj)/e3t_0(ji,jj,1)
+        fluch21(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch21,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch21,Krhs) = tr(ji,jj,1,jpch21,Krhs)+fluch21(ji,jj)/e3t_0(ji,jj,1)
+        fluch22(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch22,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch22,Krhs) = tr(ji,jj,1,jpch22,Krhs)+fluch22(ji,jj)/e3t_0(ji,jj,1)
+        fluch23(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch23,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch23,Krhs) = tr(ji,jj,1,jpch23,Krhs)+fluch23(ji,jj)/e3t_0(ji,jj,1)
+        fluch24(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch24,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch24,Krhs) = tr(ji,jj,1,jpch24,Krhs)+fluch24(ji,jj)/e3t_0(ji,jj,1)
+        fluch25(ji,jj) = (pch4at*1e-9*chemc(ji,jj,5)*(1.-zvapor)-                               &
+      &   tr(ji,jj,1,jpch25,Kbb))*zkgch4(ji,jj)*tmask(ji,jj,1)
+        tr(ji,jj,1,jpch25,Krhs) = tr(ji,jj,1,jpch25,Krhs)+fluch25(ji,jj)/e3t_0(ji,jj,1)
 # endif
 # if defined key_trc_cfc11
         hemisp = min(max((gphit(ji,jj)+10.)/20.,0.),1.)
         pcfc11 = (sipcfc(yearrc,1,1)*hemisp+sipcfc(yearrc,1,2)*(1.-hemisp))*1e-12
-        trn(ji,jj,1,jpc11) = trn(ji,jj,1,jpc11)+(pcfc11*chemc(ji,jj,6)                &
-      &   *(1.-zvapor)-trn(ji,jj,1,jpc11))*zkgcfc11(ji,jj)                            &
-      &   *tmask(ji,jj,1)/e3t_0(ji,jj,1)*rfact
+        tr(ji,jj,1,jpc11,Krhs) = tr(ji,jj,1,jpc11,Krhs)+(pcfc11*chemc(ji,jj,6)                  &
+      &   *(1.-zvapor)-tr(ji,jj,1,jpc11,Kbb))*zkgcfc11(ji,jj)                                   &
+      &   *tmask(ji,jj,1)/e3t_0(ji,jj,1)
 # endif
       END_2D
 !!
@@ -374,78 +380,63 @@ SUBROUTINE bgcflx
         pco2(ji,jj) = min(h2co3(ji,jj)/chemc(ji,jj,1),4000.)
       END_2D
 !
-      flu16(2:jpi-1,2:jpj-1)   = flu16(2:jpi-1,2:jpj-1)*1000.
+      flu16(:,:)   = flu16(:,:)*1000.
 # if defined key_trc_dms
-      fludms(2:jpi-1,2:jpj-1)  = fludms(2:jpi-1,2:jpj-1)*1000.
+      fludms(:,:)  = fludms(:,:)*1000.
 # endif
 # if defined key_trc_n2o
-      flun2s(2:jpi-1,2:jpj-1)  = flun2s(2:jpi-1,2:jpj-1)*1000.
+      flun2s(:,:)  = flun2s(:,:)*1000.
 # endif
 # if defined key_trc_ch4
-      fluch1(2:jpi-1,2:jpj-1)  = fluch1(2:jpi-1,2:jpj-1)*1000.
-      fluch2(2:jpi-1,2:jpj-1)  = fluch2(2:jpi-1,2:jpj-1)*1000.
-      fluch3(2:jpi-1,2:jpj-1)  = fluch3(2:jpi-1,2:jpj-1)*1000.
-      fluch4(2:jpi-1,2:jpj-1)  = fluch4(2:jpi-1,2:jpj-1)*1000.
-      fluch5(2:jpi-1,2:jpj-1)  = fluch5(2:jpi-1,2:jpj-1)*1000.
-      fluch6(2:jpi-1,2:jpj-1)  = fluch6(2:jpi-1,2:jpj-1)*1000.
-      fluch7(2:jpi-1,2:jpj-1)  = fluch7(2:jpi-1,2:jpj-1)*1000.
-      fluch8(2:jpi-1,2:jpj-1)  = fluch8(2:jpi-1,2:jpj-1)*1000.
-      fluch9(2:jpi-1,2:jpj-1)  = fluch9(2:jpi-1,2:jpj-1)*1000.
-      fluch10(2:jpi-1,2:jpj-1) = fluch10(2:jpi-1,2:jpj-1)*1000.
-      fluch11(2:jpi-1,2:jpj-1) = fluch11(2:jpi-1,2:jpj-1)*1000.
-      fluch12(2:jpi-1,2:jpj-1) = fluch12(2:jpi-1,2:jpj-1)*1000.
-      fluch13(2:jpi-1,2:jpj-1) = fluch13(2:jpi-1,2:jpj-1)*1000.
-      fluch14(2:jpi-1,2:jpj-1) = fluch14(2:jpi-1,2:jpj-1)*1000.
-      fluch15(2:jpi-1,2:jpj-1) = fluch15(2:jpi-1,2:jpj-1)*1000.
-      fluch16(2:jpi-1,2:jpj-1) = fluch16(2:jpi-1,2:jpj-1)*1000.
-      fluch17(2:jpi-1,2:jpj-1) = fluch17(2:jpi-1,2:jpj-1)*1000.
-      fluch18(2:jpi-1,2:jpj-1) = fluch18(2:jpi-1,2:jpj-1)*1000.
-      fluch19(2:jpi-1,2:jpj-1) = fluch19(2:jpi-1,2:jpj-1)*1000.
-      fluch20(2:jpi-1,2:jpj-1) = fluch20(2:jpi-1,2:jpj-1)*1000.
-      fluch21(2:jpi-1,2:jpj-1) = fluch21(2:jpi-1,2:jpj-1)*1000.
-      fluch22(2:jpi-1,2:jpj-1) = fluch22(2:jpi-1,2:jpj-1)*1000.
-      fluch23(2:jpi-1,2:jpj-1) = fluch23(2:jpi-1,2:jpj-1)*1000.
-      fluch24(2:jpi-1,2:jpj-1) = fluch24(2:jpi-1,2:jpj-1)*1000.
-      fluch25(2:jpi-1,2:jpj-1) = fluch25(2:jpi-1,2:jpj-1)*1000.
+      fluch1(:,:)  = fluch1(:,:)*1000.
+      fluch2(:,:)  = fluch2(:,:)*1000.
+      fluch3(:,:)  = fluch3(:,:)*1000.
+      fluch4(:,:)  = fluch4(:,:)*1000.
+      fluch5(:,:)  = fluch5(:,:)*1000.
+      fluch6(:,:)  = fluch6(:,:)*1000.
+      fluch7(:,:)  = fluch7(:,:)*1000.
+      fluch8(:,:)  = fluch8(:,:)*1000.
+      fluch9(:,:)  = fluch9(:,:)*1000.
+      fluch10(:,:) = fluch10(:,:)*1000.
+      fluch11(:,:) = fluch11(:,:)*1000.
+      fluch12(:,:) = fluch12(:,:)*1000.
+      fluch13(:,:) = fluch13(:,:)*1000.
+      fluch14(:,:) = fluch14(:,:)*1000.
+      fluch15(:,:) = fluch15(:,:)*1000.
+      fluch16(:,:) = fluch16(:,:)*1000.
+      fluch17(:,:) = fluch17(:,:)*1000.
+      fluch18(:,:) = fluch18(:,:)*1000.
+      fluch19(:,:) = fluch19(:,:)*1000.
+      fluch20(:,:) = fluch20(:,:)*1000.
+      fluch21(:,:) = fluch21(:,:)*1000.
+      fluch22(:,:) = fluch22(:,:)*1000.
+      fluch23(:,:) = fluch23(:,:)*1000.
+      fluch24(:,:) = fluch24(:,:)*1000.
+      fluch25(:,:) = fluch25(:,:)*1000.
 # endif
 !
-      WHERE (tmask(:,:,1) == 0 )
-        cflx = ncf_fill
-        dpco2 = ncf_fill
-        flu16 = ncf_fill
-# if defined key_trc_dms
-        fludms = ncf_fill
-# endif
-# if defined key_trc_n2o
-        flun2s = ncf_fill
-# endif
-# if defined key_trc_ch4
-        fluch4 = ncf_fill
-# endif
-      END WHERE
-!
-      IF( iom_use('Cflx') )  CALL iom_put("Cflx",  cflx(:,:) )
+      IF( iom_use('Cflx')  ) CALL iom_put("Cflx",  cflx(:,:)  )
       IF( iom_use('dpCO2') ) CALL iom_put("dpCO2", dpco2(:,:) )
-      IF( iom_use('pCO2') )  CALL iom_put("pCO2",  pco2(:,:) )
-      IF( iom_use('Oflx') )  CALL iom_put("Oflx",  flu16(:,:) )
+      IF( iom_use('pCO2')  ) CALL iom_put("pCO2",  pco2(:,:)  )
+      IF( iom_use('Oflx')  ) CALL iom_put("Oflx",  flu16(:,:) )
 # if defined key_trc_dms
       IF( iom_use('DMSflux') ) CALL iom_put("DMSflux", fludms(:,:) )
 # endif
 # if defined key_trc_n2o
       IF( iom_use('N2Sflux') ) CALL iom_put("N2Sflux", flun2s(:,:) )
-      IF( iom_use('dpN2S') )   CALL iom_put("dpN2S", dpn2s)
+      IF( iom_use('dpN2S')   ) CALL iom_put("dpN2S",   dpn2s       )
 # endif
 # if defined key_trc_ch4
-      IF( iom_use('CH1flux') )  CALL iom_put("CH1flux", fluch1(:,:) )
-      IF( iom_use('CH2flux') )  CALL iom_put("CH2flux", fluch2(:,:) )
-      IF( iom_use('CH3flux') )  CALL iom_put("CH3flux", fluch3(:,:) )
-      IF( iom_use('CH4flux') )  CALL iom_put("CH4flux", fluch4(:,:) )
-      IF( iom_use('CH5flux') )  CALL iom_put("CH5flux", fluch5(:,:) )
-      IF( iom_use('dpCH2') )    CALL iom_put("dpCH2",   dpch4       )
-      IF( iom_use('CH6flux') )  CALL iom_put("CH6flux", fluch6(:,:) )
-      IF( iom_use('CH7flux') )  CALL iom_put("CH7flux", fluch7(:,:) )
-      IF( iom_use('CH8flux') )  CALL iom_put("CH8flux", fluch8(:,:) )
-      IF( iom_use('CH9flux') )  CALL iom_put("CH9flux", fluch9(:,:) )
+      IF( iom_use('CH1flux')  ) CALL iom_put("CH1flux", fluch1(:,:)  )
+      IF( iom_use('CH2flux')  ) CALL iom_put("CH2flux", fluch2(:,:)  )
+      IF( iom_use('CH3flux')  ) CALL iom_put("CH3flux", fluch3(:,:)  )
+      IF( iom_use('CH4flux')  ) CALL iom_put("CH4flux", fluch4(:,:)  )
+      IF( iom_use('CH5flux')  ) CALL iom_put("CH5flux", fluch5(:,:)  )
+      IF( iom_use('dpCH2')    ) CALL iom_put("dpCH2",   dpch4        )
+      IF( iom_use('CH6flux')  ) CALL iom_put("CH6flux", fluch6(:,:)  )
+      IF( iom_use('CH7flux')  ) CALL iom_put("CH7flux", fluch7(:,:)  )
+      IF( iom_use('CH8flux')  ) CALL iom_put("CH8flux", fluch8(:,:)  )
+      IF( iom_use('CH9flux')  ) CALL iom_put("CH9flux", fluch9(:,:)  )
       IF( iom_use('CH10flux') ) CALL iom_put("CH10flux",fluch10(:,:) )
       IF( iom_use('CH11flux') ) CALL iom_put("CH11flux",fluch11(:,:) )
       IF( iom_use('CH12flux') ) CALL iom_put("CH12flux",fluch12(:,:) )

@@ -22,15 +22,15 @@ MODULE sms_planktom
    !!
    !!   Purpose     :  declare and allocate PlankTOM source minus sink (sms) variables
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
-
-   ! parameters and commons
-   USE par_oce
-   USE par_trc
-   USE par_planktom
+!
+! parameters and commons
+   USE par_oce         !  ocean parameters
+   USE par_trc         !  tracer parameters
+   USE par_planktom    !  PlankTOM parameters
 
    IMPLICIT NONE(EXTERNAL)
    PUBLIC
@@ -38,12 +38,6 @@ MODULE sms_planktom
 #  include "do_loop_substitute.h90"
 !
 #if defined key_planktom && defined key_top
-!!
-!!----------------------------------------------------------------------
-!! Allocate trn variable
-!!----------------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:) :: trn
 !!
 !!----------------------------------------------------------------------
 !! Variables for chemistry of the CO2 cycle
@@ -147,8 +141,8 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE        :: rn_gramin, rn_grazoo(jpzft), rn_grkzoo(jpzft)
       REAL, PUBLIC, SAVE        :: rn_grabac
       REAL, PUBLIC, SAVE        :: rn_kmobac, rn_kmfbac, rn_kmpbac, rn_denno3
-      REAL, PUBLIC, SAVE        :: rn_morcru, rn_motcru
-      REAL, PUBLIC, SAVE        :: rn_morgel, rn_mosgel, rn_motgel
+      REAL, PUBLIC, SAVE        :: rn_morcru, rn_motcru, rn_mokcru
+      REAL, PUBLIC, SAVE        :: rn_morgel, rn_mosgel, rn_motgel, rn_mokgel
       REAL, PUBLIC, SAVE        :: rn_resbac, rn_reszoo(jpzft)
       REAL, PUBLIC, SAVE        :: rn_retbac, rn_retzoo(jpzft)
       REAL, PUBLIC, SAVE        :: rn_icecru
@@ -367,20 +361,19 @@ CONTAINS
       !! ** Purpose  :  allocate the PlankTOM SMS variables
       !!
       !!-------------------------------------------------------------------
-      USE lib_mpp, ONLY : ctl_stop
-      INTEGER :: ierr(11)          !  local variables
+      USE lib_mpp, ONLY : ctl_stop  !  distributed memory computing library
+      INTEGER :: ierr(11)           !  local variables
 
       ierr(:) = 0
 
-      ! trn variable
-      ALLOCATE( trn(jpi,jpj,jpk,jp_planktom),                                   STAT=ierr(1)  )
+      ! tsnbio/che variables
+      ALLOCATE( tsnbio(jpi,jpj,jpk,2), tsnche(jpi,jpj,jpk,2),                   STAT=ierr(1)  )
 
       ! chemistry of the CO2 cycle
-      ALLOCATE( akb3(A2D(0),jpk)  , ak13(A2D(0),jpk), ak23(A2D(0),jpk)   ,                    &
-             &  aksara(A2D(0),jpk), aksp(A2D(0),jpk), co3(A2D(0),jpk)    ,                    &
-             &  hi(A2D(0),jpk)    ,                                                           &
-             &  borat(A2D(0),jpk) , hco3(A2D(0),jpk), h2co3(A2D(0))      ,                    &
-             &  akw3(A2D(0),jpk)  , chemc(A2D(0),6) , discarb(A2D(0),jpk),      STAT=ierr(2)  )
+      ALLOCATE( akb3(A2D(0),jpk)  , ak13(A2D(0),jpk)  , ak23(A2D(0),jpk)   ,                  &
+             &  aksara(A2D(0),jpk), aksp(A2D(0),jpk)  , co3(A2D(0),jpk)    , hi(A2D(0),jpk),  &
+             &  borat(A2D(0),jpk) , hco3(A2D(0),jpk)  , h2co3(A2D(0))      ,                  &
+             &  akw3(A2D(0),jpk)  , chemc(A2D(0),6)   , discarb(A2D(0),jpk),    STAT=ierr(2)  )
 
 # if defined key_trc_piic
       ! pre-industrial inorganic carbon variables
@@ -390,16 +383,15 @@ CONTAINS
       ALLOCATE( kgwanin(A2D(0)),                                                STAT=ierr(4)  )
 
       ! biological parameters inherited from HAMOCC3
-      ALLOCATE( fld(A2D(0))        , flu(A2D(0))       , flu16(A2D(0))     ,                  &
+      ALLOCATE( fld(A2D(0))        , flu(A2D(0))       , flu16(A2D(0))      ,                 &
              &  zkgco2(A2D(0))     , zkgo2(A2D(0))     ,                                      &
-             &  dpco2(A2D(0))      , pco2(A2D(0))      , cflx(A2D(0))      ,                  &
-             &  prcaca(A2D(0),jpk) , proara(A2D(0),jpk),                                      &
-             &  prorca3(A2D(0),jpk),                                                          &
-             &  losara(A2D(0),jpk) , loscal(A2D(0),jpk), losfor(A2D(0),jpk),                  &
-             &  denitr(A2D(0),jpk) , dust(A2D(0))      , dustmo(A2D(0),12) ,                  &
+             &  dpco2(A2D(0))      , pco2(A2D(0))      , cflx(A2D(0))       ,                 &
+             &  prcaca(A2D(0),jpk) , proara(A2D(0),jpk), prorca3(A2D(0),jpk),                 &
+             &  losara(A2D(0),jpk) , loscal(A2D(0),jpk), losfor(A2D(0),jpk) ,                 &
+             &  denitr(A2D(0),jpk) , dust(A2D(0))      , dustmo(A2D(0),12)  ,                 &
              &  mdept(A2D(0))      , tgfunc(A2D(0),jpk,jpbac:jpdia+jppft-1) ,                 &
-             &  depdic(A2D(0),jpk) , depdoc(A2D(0),jpk), deppoc(A2D(0),jpk),                  &
-             &  depnit(A2D(0),jpk) , deppo4(A2D(0),jpk), depsil(A2D(0),jpk),                  &
+             &  depdic(A2D(0),jpk) , depdoc(A2D(0),jpk), deppoc(A2D(0),jpk) ,                 &
+             &  depnit(A2D(0),jpk) , deppo4(A2D(0),jpk), depsil(A2D(0),jpk) ,                 &
              &  depfer(A2D(0),jpk) , atmdin(A2D(0),jpk),                        STAT=ierr(5)  )
 
       ! biological parameters inherited from PISCES
@@ -416,7 +408,7 @@ CONTAINS
              &  remdsi(A2D(0),jpk) , xaggdoc2(A2D(0),jpk),                      STAT=ierr(6)  )
 
       ! biological parameters specific to PlankTOM
-      ALLOCATE( snkmax(jpk)                 , grafer(A2D(0),jpk,jpzft)  ,                     &
+      ALLOCATE( snkmax(jpk)                , grafer(A2D(0),jpk,jpzft)  ,                      &
              &  grazoc(A2D(0),jpk,jpzft)   , grazof(A2D(0),jpk,jpzft)  ,                      &
              &  grapoc(A2D(0),jpk,jpzft)   , grarem(A2D(0),jpk,jpzft)  ,                      &
              &  losbsi(A2D(0),jpk)         , irondep(A2D(0),jpk)       , sidep(A2D(0),jpk) ,  &
@@ -435,10 +427,9 @@ CONTAINS
              &  pptdoc(A2D(0),jpk)         , trophic(A2D(0),jpk,3)     ,                      &
              &  tchl(A2D(0),jpk)           , out2d(A2D(0))             , out3d(A2D(0),jpk) ,  &
              &  dyphy(A2D(0),jpk)          , eliblu(A2D(0),jpk)        , elired(A2D(0),jpk),  &
-             &  ligfer(jpj,jpk)             , zstre1(A2D(0),jpk)       , xvsink(A2D(0),jpk),  &
+             &  ligfer(jpj,jpk)            , zstre1(A2D(0),jpk)        , xvsink(A2D(0),jpk),  &
              &  trnsed(A2D(0),jpdsi:jphoc) , remsed(A2D(0),jpdsi:jphoc),                      &
              &  obstempmo(A2D(0),jpk,12)   , obssalmo(A2D(0),jpk,12)   ,                      &
-             &  tsnbio(A2D(0),jpk,2)       , tsnche(A2D(0),jpk,2)      ,                      &
              &  obstemp(A2D(0),jpk)        , obssal(A2D(0),jpk)        ,                      &
              &  icecru(A2D(0))             , trncru(A2D(0))            , rcoast(A2D(0))    ,  &
              &  zkgcfc11(A2D(0))           , fluc11(A2D(0))            ,                      &
@@ -452,10 +443,10 @@ CONTAINS
 
 # if defined key_trc_dms
       ! variables for the DMS model
-      ALLOCATE( fludms(A2D(0))    , zkgdms(A2D(0))    ,                                       &
-             &  prodms(A2D(0),jpk), prodmd(A2D(0),jpk),                                       &
-             &  degdms(A2D(0),jpk), degdmd(A2D(0),jpk),                                       &
-             &  dmddms(A2D(0),jpk), dmspp(A2D(0),jpk) ,                                       &
+      ALLOCATE( fludms(A2D(0))    , zkgdms(A2D(0))     ,                                      &
+             &  prodms(A2D(0),jpk), prodmd(A2D(0),jpk) ,                                      &
+             &  degdms(A2D(0),jpk), degdmd(A2D(0),jpk) ,                                      &
+             &  dmddms(A2D(0),jpk), dmspp(A2D(0),jpk)  ,                                      &
              &  rphdmd(A2D(0),jpk,jpdia:jpdia+jppft-1) ,                        STAT=ierr(8)  )
 # endif
 # if defined key_trc_n20

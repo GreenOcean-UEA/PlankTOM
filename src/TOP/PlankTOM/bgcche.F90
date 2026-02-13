@@ -21,8 +21,8 @@ SUBROUTINE bgcche
    !!
    !!   External    :  *RHO* - half precision function, equation state of seawater
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!                  Berner, R. A. (1976) The Solubility of Calcite and Aragonite in Sea
    !!                  Water at Atmospheric Pressure and 34.5 o/oo Salinity. American Journal
@@ -69,26 +69,25 @@ SUBROUTINE bgcche
    !!
    !!----------------------------------------------------------------------
    !!
-   !!    VARIABLE        TYPE          PURPOSE
-   !!    --------        ------        --------
+   !!    VARIABLE      TYPE          PURPOSE
+   !!    --------      ----          -------
    !!
-   !!    pres            REAL          approximate pressure at depth of u-points in bar, dummy var
-   !!    tc              REAL          temperature at ocean grid points (deg c), dummy variable
-   !!    cl              REAL          chlorinity (cl(o/oo)=s(o/oo)/1.80655)
+   !!    pres          REAL          approximate pressure at depth of u-points in bar, dummy var
+   !!    tc            REAL          temperature at ocean grid points (deg c), dummy variable
+   !!    cl            REAL          chlorinity (cl(o/oo)=s(o/oo)/1.80655)
    !!                                  after Wooster et al., 1969 (c.f. Kalle/Dietrich , p. 60)
-   !!    akw             REAL          kw, h2o dissoc. constant, lit ?
-   !!    h               REAL          [h+], dummy variable
-   !!    rrr             REAL          [co3--] [mole/l], dummy variable
-   !!    c               REAL          given [sum(12c)o2] [mole/l], dummy variable
-   !!    a               REAL          alkalinity [eqv/l] as function of [co3--] and [h+], dummy var
+   !!    akw           REAL          kw, h2o dissoc. constant, lit ?
+   !!    h             REAL          [h+], dummy variable
+   !!    rrr           REAL          [co3--] [mole/l], dummy variable
+   !!    c             REAL          given [sum(12c)o2] [mole/l], dummy variable
+   !!    a             REAL          alkalinity [eqv/l] as function of [co3--] and [h+], dummy var
    !!
    !!---------------------------------------------------------------------
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE sms_planktom    ! sms trends
-   USE oce_trc         ! Ocean variables
-   USE iom             ! I/O manager
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  Ocean variables
 
    IMPLICIT NONE(EXTERNAL)
 !
@@ -106,7 +105,6 @@ SUBROUTINE bgcche
 # endif
    REAL    :: cfc11sol
 !
-!   IF(lwp) WRITE(numout,*) ' Start bgcche'
    IF(lwp) CALL FLUSH(numout)
 !
 #  include "do_loop_substitute.h90"
@@ -168,7 +166,6 @@ SUBROUTINE bgcche
       DO_3D( 0, 0, 0, 0, 1, jpk )
 !
 ! approx. seawater pressure at u-point depth (bar)
-!       pres = 1.025e-1*gdept_3d(ji,jj,jk)
         pres = 1.025e-1*gdept_1d(jk)
 !
 ! set limits for seawater temp. and salinity (this is done to avoid computational crash at dry
@@ -246,7 +243,6 @@ SUBROUTINE bgcche
         borat(ji,jj,jk) = bor
       END_3D
 !
-!   IF(lwp) WRITE(numout,*) ' End bgcche'
    IF(lwp) CALL FLUSH(numout)
 #endif
 !

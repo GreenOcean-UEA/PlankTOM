@@ -96,7 +96,7 @@ MODULE trcini_planktom
 #if defined key_planktom
 
 CONTAINS
-   SUBROUTINE trc_ini_planktom( Kmm )
+   SUBROUTINE trc_ini_planktom( Kbb )
       !!---------------------------------------------------------------------
       !!                 ***  ROUTINE trc_ini_planktom  ***
       !!
@@ -104,17 +104,17 @@ CONTAINS
       !!
       !!---------------------------------------------------------------------
       ! parameters and commons
-      USE iom
-      USE oce_trc          !  shared variables between ocean and passive tracers
-      USE phycst
-      USE sms_planktom     !  PlankTOM Source Minus Sink variables
-      USE trcnam_planktom  !  PlankTOM namelist variables
-      USE trc              !  passive tracers common variables
-      USE trp_trc
-      USE trcrst
-      USE trcdta
-      USE in_out_manager   !  I/O manager
-      USE lib_mpp          !  distributed memory computing library
+      USE iom                !  I/O manager
+      USE oce_trc            !  ocean variables
+      USE phycst             !  physical constants
+      USE sms_planktom       !  PlankTOM Source Minus Sink variables
+      USE trcnam_planktom    !  PlankTOM namelist variables
+      USE trc                !  TOP variables
+      USE trp_trc            !  passive tracers
+      USE trcrst             !  passive tracer restart
+      USE trcdta             !  passive tracer data
+      USE in_out_manager     !  I/O manager
+      USE lib_mpp            !  distributed memory computing library
 
       IMPLICIT NONE
 
@@ -122,9 +122,9 @@ CONTAINS
 #     include "do_loop_substitute.h90"
 
       ! local variables
-      INTEGER, INTENT(in)  ::  Kmm      ! time level indices
+      INTEGER, INTENT(in)  ::  Kbb      !  time level indices
 
-      INTEGER              ::  ierr, ik, ji, jj, jk, jl, jm, jn, mo, yearrc
+      INTEGER              ::  ierr, ik, ji, jj, jk, jl, jm, jn, kitter, mo, yearrc
       INTEGER              ::  numdust, numbath, numriv, numatm, numtemp, numsal
       INTEGER, PARAMETER   ::  jpmois = 12, jpan = 1
 
@@ -218,7 +218,7 @@ CONTAINS
 ! iron and Si deposition at the surface
       DO_3D( 0, 0, 0, 0, 1, jpk )
         irondep(ji, jj, jk) = 0.
-        sidep(ji, jj, jk)   = 0. 
+        sidep(ji, jj, jk)   = 0.
       END_3D
 !
       sumdepfe = 0.
@@ -227,23 +227,17 @@ CONTAINS
 !
 ! use this if dustmo is dust depostion
 !       DO mo = 1, 12
-!         DO jj = 2, jpj-1
-!           DO ji = 2, jpi-1
-!             sumdepfe=sumdepfe+dustmo(ji,jj,mo)*0.035*rn_fersol/55.85*     &
-!      &                           e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
-!             sumdepsi=sumdepsi+dustmo(ji,jj,mo)*0.308*rn_silsol/28.01 *    &
-!      &                           e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
-!           END DO
-!         END DO
+!         DO_2D( 0, 0, 0, 0 )
+!           sumdepfe = sumdepfe+dustmo(ji,jj,mo)*0.035*rn_fersol/55.85*     &
+!       &              e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
+!           sumdepsi = sumdepsi+dustmo(ji,jj,mo)*0.308*rn_silsol/28.01 *    &
+!       &              e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
+!         END_2D
 !       END DO
 !
 ! use this if dustmo is iron in dust deposition
       DO mo = 1, 12
         DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-!              sumdepfe = sumdepfe+dustmo(ji,jj,mo)*rn_fersol/55.85         &
-!      &         *(gdept_3d(ji,jj,jk)/gdept_3d(ji,jj,1))**(-0.858)*0.3314   &
-!      &         *e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
-!
           sumdepfe = sumdepfe+dustmo(ji,jj,mo)*rn_fersol/55.85         &
       &     *(gdept_1d(jk)/gdept_1d(1))**(-0.858)*0.3314               &
       &     *e1t(ji,jj)*e2t(ji,jj)*tmask(ji,jj,1)
@@ -270,7 +264,6 @@ CONTAINS
       CALL iom_close(numbath)
 !
       DO_3D( 0, 0, 0, 0, 1, jpk )
-!       expide   = min(8.,(gdept_3d(ji,jj,jk)/500.)**(-1.5))
         expide   = min(8.,(gdept_1d(jk)/500.)**(-1.5))
         denitide = -0.9543+0.7662*log(expide)-0.235*log(expide)**2
 !
@@ -398,8 +391,10 @@ CONTAINS
         WRITE(numout,*)  ''
         WRITE(numout,*)  'inputs and corrections'
         WRITE(numout,*)  '~~~~~~~~~~~~~~~~~~~~~~'
-        WRITE(numout,31) ' river inputs        [Tg/y]   ', 'DIC', 'DOC', 'POC', 'NO3', 'PO4', ' Si', ' Fe'
-        WRITE(numout,32) '                              ', sumdic, sumdoc, sumpoc, sumnit, sumpo4, sumsil, sumfer
+        WRITE(numout,31) ' river inputs        [Tg/y]   ', 'DIC', 'DOC', 'POC', 'NO3', &
+          & 'PO4', ' Si', ' Fe'
+        WRITE(numout,32) '                              ', sumdic, sumdoc, sumpoc, sumnit, &
+          & sumpo4, sumsil, sumfer
         WRITE(numout,*)  ''
         WRITE(numout,33) ' dust inputs Si, Fe  [kmol/s] ', sumdepsi, sumdepfe
         WRITE(numout,34) ' sediment input Fe   [mol/y]  ', sumfes
@@ -413,7 +408,8 @@ CONTAINS
 !
       IF (lwp) THEN
         WRITE(numout,*)  ''
-        WRITE(numout,35) ' corrections                  ', ' Si', 'POC', ' Fe', 'DOC', 'CO3', 'PON', 'DIC'
+        WRITE(numout,35) ' corrections                  ', ' Si', 'POC', ' Fe', 'DOC', 'CO3', &
+          & 'PON', 'DIC'
         WRITE(numout,36) '            [in mol/timestep] ', extinp(1:7)
         WRITE(numout,36) '            [in Gmol/timestep]', extinp(1:7)*1.e-9
         35 FORMAT(a31, 7a20)
@@ -791,7 +787,6 @@ CONTAINS
 !
       DO_2D( 0, 0, 0, 0 )
         ik = mbkt(ji,jj)
-!       IF( ik > 0 ) mdept(ji,jj) = gdept_3d(ji,jj,ik)
         IF( ik > 0 ) mdept(ji,jj) = gdept_1d(ik)
       END_2D
       IF(lwp) CALL FLUSH(numout)
@@ -799,31 +794,34 @@ CONTAINS
 ! Assign the initial values for the carbonate variables
 ! -----------------------------------------------------
 !
+      kitter = 10   !  max number of iterations
+!
       hi = 1e-8
 # if defined key_trc_piic
       pihi = 1e-8
 # endif
       DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-        DO jl = 1, 10
+        DO jn = 1, kitter
           bot  = borat(ji,jj,jk)
           h3o  = amax1(hi(ji,jj,jk),1.E-10)
-          dic  = tr(ji,jj,jk,jpdic,Kmm)
-          calk = tr(ji,jj,jk,jptal,Kmm) -                                     &
-     &           (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk)))
-          ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk))   &
+          dic  = tr(ji,jj,jk,jpdic,Kbb)
+          calk = MAX(tr(ji,jj,jk,jptal,Kbb) -                                   &
+     &           (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk))),1.E-3)
+          ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk))     &
      &           *(2*dic-calk))
           hi(ji,jj,jk)=0.5*ak13(ji,jj,jk)/calk*((dic-calk)+ah2)
 # if defined key_trc_piic
           h3o  = amax1(pihi(ji,jj,jk),1.E-10)
-          dic  = tr(ji,jj,jk,jppiic,Kmm)
-          calk = tr(ji,jj,jk,jptal,Kmm)- &
+          dic  = tr(ji,jj,jk,jppiic,Kbb)
+          calk = tr(ji,jj,jk,jptal,Kbb)-                                        &
      &           (akw3(ji,jj,jk)/h3o-h3o+bot/(1.+h3o/akb3(ji,jj,jk)))
-          ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk)) &
+          ah2  = sqrt((dic-calk)**2+4.*(calk*ak23(ji,jj,jk)/ak13(ji,jj,jk))     &
      &           *(2*dic-calk))
           pihi(ji,jj,jk) = 0.5*ak13(ji,jj,jk)/calk*((dic-calk)+ah2)
 # endif
         END DO
       END_3D
+!
       IF(lwp) CALL FLUSH(numout)
 !
 ! Initialise further ecosystem and output variables

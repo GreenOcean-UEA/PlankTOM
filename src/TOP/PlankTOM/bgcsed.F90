@@ -1,4 +1,4 @@
-SUBROUTINE bgcsed( kt )
+SUBROUTINE bgcsed( kt, Kbb, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgcsed  ***
    !!
@@ -15,24 +15,25 @@ SUBROUTINE bgcsed( kt )
    !!                  of elements from rivers and dust (this is by no way a sediment model,
    !!                  sediment BGC is computed at the end of the subroutine bgcsnk.F90)
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trp_trc
-   USE sms_planktom    ! sms trends
-   USE oce_trc         ! Ocean variables
-   USE lib_mpp
-   USE lbclnk
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ccean variables
+   USE lib_mpp         !  distributed memory computing library
+   USE lbclnk          !  ocean lateral boundary conditions
+!
    USE dom_oce, ONLY : mbkt => mbkt  !  number of ocean levels (= 0, 1, ..., jpk-1)
-
+!
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
-   INTEGER :: kt
+   INTEGER :: kt, Kbb, Krhs
    INTEGER :: ikt, ji, jj, jn
    REAL    :: dummyv(5), sumsed(12), botcor(10), litres, ztemp
 !
@@ -63,7 +64,7 @@ SUBROUTINE bgcsed( kt )
         sumsed(8) = sumsed(8)+trnsed(ji,jj,jpsfe)*litres
 !
 !       DOC budget
-        sumsed(4) = sumsed(4)+trn(ji,jj,ikt,jpdoc)*litres
+        sumsed(4) = sumsed(4)+tr(ji,jj,ikt,jpdoc,Kbb)*litres
 !
 !       CaCO3 budget
         sumsed(5)  = sumsed(5)+trnsed(ji,jj,jpcal)*litres
@@ -73,7 +74,7 @@ SUBROUTINE bgcsed( kt )
         sumsed(11) = sumsed(11)+trnsed(ji,jj,jpgon)*litres
 !
 !       C budget
-        sumsed(12) = sumsed(12)+trn(ji,jj,ikt,jpdic)*litres
+        sumsed(12) = sumsed(12)+tr(ji,jj,ikt,jpdic,Kbb)*litres
       END_2D
 !
       IF( lk_mpp ) CALL mpp_sum('bgcsed', sumsed)
@@ -146,11 +147,14 @@ SUBROUTINE bgcsed( kt )
         trnsed(ji,jj,jpbfe)  = trnsed(ji,jj,jpbfe)*botcor(3)
         trnsed(ji,jj,jpufe)  = trnsed(ji,jj,jpufe)*botcor(3)
         trnsed(ji,jj,jpsfe)  = trnsed(ji,jj,jpsfe)*botcor(3)
-        trn(ji,jj,ikt,jpdoc) = trn(ji,jj,ikt,jpdoc)*botcor(4)
+!
+        tr(ji,jj,ikt,jpdoc,Krhs) = tr(ji,jj,ikt,jpdoc,Krhs)*botcor(4)*rfactr
+!
         trnsed(ji,jj,jpcal)  = trnsed(ji,jj,jpcal)*botcor(5)
         trnsed(ji,jj,jpara)  = trnsed(ji,jj,jpara)*botcor(5)
         trnsed(ji,jj,jpgon)  = trnsed(ji,jj,jpgon)*botcor(6)
-        trn(ji,jj,ikt,jpdic) = trn(ji,jj,ikt,jpdic)*botcor(7)
+!
+        tr(ji,jj,ikt,jpdic,Krhs) = tr(ji,jj,ikt,jpdic,Krhs)*botcor(7)*rfactr
       END_2D
 #endif
 !

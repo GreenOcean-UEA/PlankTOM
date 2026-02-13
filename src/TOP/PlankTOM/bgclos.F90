@@ -1,4 +1,4 @@
-SUBROUTINE bgclos
+SUBROUTINE bgclos( Kbb )
    !!======================================================================
    !!                       ***  ROUTINE bgclos  ***
    !!
@@ -13,8 +13,8 @@ SUBROUTINE bgclos
    !!
    !!   Purpose     :  calculate loss terms of all plankton
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!                  Vogt et al., (2010) doi:10.1029/2009JC00552
    !!
@@ -28,18 +28,18 @@ SUBROUTINE bgclos
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trp_trc
-   USE sms_planktom               ! sms trends
-   USE oce_trc                    ! ocean variables
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ocean variables
 !
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
+   INTEGER :: Kbb
    INTEGER :: ji, jj, jk, jl, jm, jn
    REAL    :: cmpfoo(jppoc:jpdia+jppft-1), compabio
    REAL    :: stosil
    REAL    :: graze(jpzft), zdenom(jpzft), zprozoo(jpzft)
-   REAL    :: zmokcru, zmokgel
 !
 ! local dgom variables
    REAL    :: zlosphy
@@ -68,15 +68,15 @@ SUBROUTINE bgclos
 !
 ! protect plankton from extinction
         DO jl = jppoc, jpdia+jppft-1
-          cmpfoo(jl) = max((trn(ji,jj,jk,jl)-rn_gramin),0.)
+          cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0.)
         END DO
 !
 ! Si to C ratio of diatoms
-        stosil = trn(ji,jj,jk,jpbsi)/(trn(ji,jj,jk,jpdia)+rtrn)
+        stosil = tr(ji,jj,jk,jpbsi,Kbb)/(tr(ji,jj,jk,jpdia,Kbb)+rtrn)
 !
 ! iron to C ratio of POC and GOC
         DO jl = jppoc, jphoc
-          stofoo(ji,jj,jk,jl,2) = trn(ji,jj,jk,jl-3)/max(trn(ji,jj,jk,jl),rtrn)
+          stofoo(ji,jj,jk,jl,2) = tr(ji,jj,jk,jl-3,Kbb)/max(tr(ji,jj,jk,jl,Kbb),rtrn)
         END DO
 !
 ! Respiration rates of phytoplankton as a fraction of growth
@@ -108,14 +108,14 @@ SUBROUTINE bgclos
         DO jn = 1, jpfoo
           jm = grizoo(1,jn)
           jl = grizoo(2,jn)
-          zdenom(jm) = zdenom(jm)+prfzoo(jm,jl)*trn(ji,jj,jk,jl)
+          zdenom(jm) = zdenom(jm)+prfzoo(jm,jl)*tr(ji,jj,jk,jl,Kbb)
         END DO
 !
 ! Preference of zooplankton for Phyto and POC (Fasham et al. 1990)
 !-----------------------------------------------------------------
 !
         DO jm = 1, jpzft
-          zprozoo(jm) = graze(jm)*trn(ji,jj,jk,jpbac+jm)/zdenom(jm)
+          zprozoo(jm) = graze(jm)*tr(ji,jj,jk,jpbac+jm,Kbb)/zdenom(jm)
         END DO
 !
         DO jn = 1, jpfoo
@@ -154,10 +154,10 @@ SUBROUTINE bgclos
         zstre1(ji,jj,jk) = max(etot(ji,jj,jk)/rn_etomax, 0.3)
 !
         DO jl = jpdia, jpdia+jppft-1
-          zstre2 = rn_kmfphy(jl)/(trn(ji,jj,jk,jpfer)+ rn_kmfphy(jl))
+          zstre2 = rn_kmfphy(jl)/(tr(ji,jj,jk,jpfer,Kbb)+ rn_kmfphy(jl))
 !
 ! N stress
-          zstre3 = rn_kmnphy(jl)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
+          zstre3 = rn_kmnphy(jl)/(tr(ji,jj,jk,jpdin,Kbb)+rn_kmnphy(jl))
           rphdmd(ji,jj,jk,jl) = min(max(zstre1(ji,jj,jk),zstre2,zstre3,0.3),1.)*rn_rphdmd(jl)
 !
           zgrdmp = 0.
@@ -170,8 +170,8 @@ SUBROUTINE bgclos
           prodmd(ji,jj,jk) = prodmd(ji,jj,jk)+((1.-rn_rdddms)*zgrdmp)*rphdmd(ji,jj,jk,jl)
           prodms(ji,jj,jk) = prodms(ji,jj,jk)+(rn_rdddms*zgrdmp+              &
       &     rn_xpldmd(jl)*rfact/rjjss*etot(ji,jj,jk)/rn_etomax*               &
-      &     trn(ji,jj,jk,jl))*rphdmd(ji,jj,jk,jl)
-          dmspp(ji,jj,jk) = dmspp(ji,jj,jk)+rphdmd(ji,jj,jk,jl)*trn(ji,jj,jk,jl)
+      &     tr(ji,jj,jk,jl,Kbb))*rphdmd(ji,jj,jk,jl)
+          dmspp(ji,jj,jk) = dmspp(ji,jj,jk)+rphdmd(ji,jj,jk,jl)*tr(ji,jj,jk,jl,Kbb)
         END DO
 # endif
       END_3D
@@ -180,7 +180,7 @@ SUBROUTINE bgclos
 !! Zooplankton mortality
 !! ------------------------------------------------------------
 !!
-      IF ( nn_morsqu .EQ. 1) THEN
+      IF ( nn_morsqu == 1) THEN
 !
 ! Squared mortality to make model more stable / limit competitive exclusion
 ! -------------------------------------------------------------------------
@@ -188,7 +188,7 @@ SUBROUTINE bgclos
 !
 ! jpgel=jpcru-1 unless forams are used instead of GEL
           DO jl = jpcru-1, jpcru
-            cmpfoo(jl) = max((trn(ji,jj,jk,jl)-rn_gramin),0.)
+            cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0.)
           END DO
 !
 ! crustacean macrozooplankton predation mortality turns to near zero under full ice cover,
@@ -205,36 +205,32 @@ SUBROUTINE bgclos
 ! Mortality of crustaceans using total biomass as a proxy for top predators
 ! -------------------------------------------------------------------------
 !
-! k-half for mortality
-        zmokcru = 20.e-6
-        zmokgel = 20.e-6
-!
         DO_3D( 0, 0, 0, 0, 1, jpkm1 )
 !
 ! jpgel = jpcru-1 unless foraminifers (FOR) are used instead of gelatinous (GEL)
           DO jl = jpcru-1, jpcru
-            cmpfoo(jl) = max((trn(ji,jj,jk,jl)-rn_gramin),0.)
+            cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0.)
           END DO
 !
 ! sum all the phytoplankton + zooplankton biomass
           compabio = 0.
           DO jl = jppro, jpdia+jppft-1
-            compabio = compabio + trn(ji,jj,jk,jl)
+            compabio = compabio + tr(ji,jj,jk,jl,Kbb)
           END DO
 !
 ! crustacean macrozooplankton predation mortality turns to near zero when ice is present
 ! this is a protection mechanism specific to krill
-          torcru(ji,jj,jk) = rn_morcru/rjjss*rfact*cmpfoo(jpcru)                    &
-      &     /(zmokcru+cmpfoo(jpcru))*compabio                                       &
-      &     *tmask(ji,jj,jk)*(rn_motcru**tsnbio(ji,jj,jk,1))                        &
+          torcru(ji,jj,jk) = rn_morcru/rjjss*rfact*cmpfoo(jpcru)                &
+      &     /(rn_mokcru+cmpfoo(jpcru))*compabio                                 &
+      &     *tmask(ji,jj,jk)*(rn_motcru**tsnbio(ji,jj,jk,1))                    &
       &     *max( (1.- fr_i(ji,jj)/(fr_i(ji,jj)+rtrn)) ,0.01)
 !
 ! add mortality by top predators on gelatinous zooplankton, using global biomass as a proxy
 # if ! defined key_trc_foram
-          torgel(ji,jj,jk) =                                                          &
-!     &     rn_morgel/rjjss*rfact*cmpfoo(jpgel)*morfsh(ji,jj)                        &
+          torgel(ji,jj,jk) =                                                            &
+!     &     rn_morgel/rjjss*rfact*cmpfoo(jpgel)*morfsh(ji,jj)                           &
 ! changing proxy biomass mortality to fish mortality ^^
-      &     rn_morgel/rjjss*rfact*cmpfoo(jpgel)/(zmokgel+cmpfoo(jpgel))*compabio     &
+      &     rn_morgel/rjjss*rfact*cmpfoo(jpgel)/(rn_mokgel+cmpfoo(jpgel))*compabio      &
       &       *tmask(ji,jj,jk)*(rn_motgel**tsnbio(ji,jj,jk,1))
 # endif
         END_3D

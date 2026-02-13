@@ -9,6 +9,17 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    !! NEMO/TOP 5.0, NEMO Consortium (2024)
    !! Software governed by the CeCILL license (see ./LICENSE)
    !!
+   !!======================================================================
+   !!
+   !!   History     :  PISCES        !  2001  (O. Aumont) original code
+   !!
+   !!                  PlankTOM4     !  2002  (E.T. Buitenhuis) improved zooplankton
+   !!                  PlankTOM5     !  2006  (E.T. Buitenhuis, M. Vogt, M. Manizza) 5 PFTs
+   !!                  PlankTOM10    !  2016  (E.T. Buitenhuis, C. Le Quere) 10 PFTs
+   !!                  PlankTOM12    !  2024  (E.T. Buitenhuis, R. Wright, J. Guest) 12 PFTs consolidated
+   !!                  -             !  2025  (E.T. Buitenhuis, C. Le Quere) code review and documentation
+   !!                  -             !  2026  (E.T. Buitenhuis, C. Le Quere, P. Townsend) migrated to NEMO V5
+   !!
    !!----------------------------------------------------------------------
    !!
    !!   Purpose     :  call bio. sources and sinks routines for the PlankTOM model
@@ -21,18 +32,18 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    !!                  bgcsed  :  compute loss of organic matter in the sediments
    !!                  bgcflx  :  calculate gas exchange
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc
-   USE trp_trc
-   USE sms_planktom    ! sms trends
-   USE oce_trc         ! Ocean variables
-   USE lib_mpp
+   USE trc             !  TOP variables
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ocean variables
+   USE lib_mpp         !  distributed memory computing library
 
    IMPLICIT NONE
 !
@@ -42,6 +53,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    REAL(wp) :: total(jp_planktom), totaf(jp_planktom)
    REAL(wp) :: totic, totif, totec, totef, units
 !
+   REAL(wp), DIMENSION(jpi, jpj, jpk, jp_planktom) :: ztrb
+!
 #  include "do_loop_substitute.h90"
 !
 ! Initialisation of variables and calculation of inventories
@@ -49,8 +62,13 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !
 ! If no zpft adds to HOC, set HOC to 0 so that the results are the same as the model without HOC
       IF ((kt == nit000) .and. (ngochoc <= 1)) THEN
-        trn(:,:,:,jphoc) = 0.
-        trn(:,:,:,jpufe) = 0.
+        tr(:,:,:,jphoc,Kbb)  = 0.
+        tr(:,:,:,jphoc,Kmm)  = 0.
+        tr(:,:,:,jphoc,Krhs) = 0.
+ !
+        tr(:,:,:,jpufe,Kbb)  = 0.
+        tr(:,:,:,jpufe,Kmm)  = 0.
+        tr(:,:,:,jpufe,Krhs) = 0. 
       ENDIF
 !
       IF (kt == nit000) THEN
@@ -60,7 +78,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
       total = 0.
       DO jn = 1, jp_planktom
         DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-          total(jn) = total(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
+          total(jn) = total(jn)+tr(ji,jj,jk,jn,Kbb)*volumt(ji,jj,jk)
         END_3D
       END DO
 #  if defined key_mpp_mpi
@@ -99,14 +117,26 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
           DO jn = 1, jp_planktom
             WRITE(numout,*) '      tracer start ', ctrcnm(jn)(1:10), total(jn)
           END DO
+          WRITE(numout,*) ''
         END IF
       END IF
+!
+      IF(lwp) WRITE(numout,*) 'start bgcprg'
+      IF(lwp) CALL FLUSH(numout)
+!
+!
+! Store tracer concentrations before running PlankTOM (cf. PISCES)
+! ----------------------------------------------------------------
+!
+!      DO jn = 1, jp_planktom
+!        ztrb(:,:,:,jn) = tr(:,:,:,jn,Kbb)
+!      END DO
 !
 ! Interpolate chemical variables
 ! ------------------------------
 !
       IF(lwp) WRITE(numout,*) 'call bgcint'
-      CALL bgcint(kt, Kmm)
+      CALL bgcint(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute chemical variables
@@ -120,7 +150,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! ------------------------
 !
       IF(lwp) WRITE(numout,*) 'call bgclys'
-      CALL bgclys
+      CALL bgclys(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute biology (ecosystem sources and sinks)
@@ -134,7 +164,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! -------------
 !
       IF(lwp) WRITE(numout,*) 'call bgcsed'
-      CALL bgcsed(kt)
+      CALL bgcsed(kt, Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
       IF ( kt == nitend ) THEN
@@ -157,14 +187,14 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! ----------------------
 !
       IF(lwp) WRITE(numout,*) 'call bgcflx'
-      CALL bgcflx
+      CALL bgcflx(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! calculate changes in total passive tracer inventories, to detect coding errors
       totaf = 0.
       DO jn = 1, jp_planktom
         DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-          totaf(jn) = totaf(jn)+trn(ji,jj,jk,jn)*volumt(ji,jj,jk)
+          totaf(jn) = totaf(jn)+tr(ji,jj,jk,jn,Kbb)*volumt(ji,jj,jk)
         END_3D
       END DO
 !
@@ -248,6 +278,19 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         END IF
         IF (lwp) CALL FLUSH(numout)
       END IF
+!
+! Reset trends to zero and update concentrations (cf. PISCES)
+! -----------------------------------------------------------
+!
+!      DO jn = 1, jp_planktom
+!        tr(:,:,:,jn,Krhs) = 0._wp
+!      END DO
+!     
+!      DO jn = 1, jp_planktom
+!        tr(:,:,:,jn,Krhs) = ( tr(:,:,:,jn,Kbb) - ztrb(:,:,:,jn) ) * rfactr
+!        tr(:,:,:,jn,Kbb)  = ztrb(:,:,:,jn)
+!      END DO
+!
 #endif
 !
    RETURN

@@ -1,4 +1,4 @@
-SUBROUTINE bgcsnk
+SUBROUTINE bgcsnk( Kbb, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgcsnk  ***
    !!
@@ -21,8 +21,8 @@ SUBROUTINE bgcsnk
    !!   Action      :  1) pelagic model
    !!                  2) sediment model
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!                  Buitenhuis et al. 2013 doi:10.1002/gbc.20074
    !!
@@ -30,15 +30,16 @@ SUBROUTINE bgcsnk
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc
-   USE trp_trc
-   USE sms_planktom               ! sms trends
-   USE oce_trc                    ! ocean variables
-   USE iom
+   USE trc             !  TOP variables
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ocean variables
+   USE iom             !  I/O manager
 !
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
+   INTEGER :: Kbb, Krhs
    INTEGER :: ji, jj, jk, jl
    REAL    :: bacfer, omeara, omecal
    REAL    :: remik, sedflx, siremin, snkspd(jpdsi:jphoc), totprt
@@ -66,8 +67,8 @@ SUBROUTINE bgcsnk
 !
 ! ---------------------------------------------------------------------
 !
-        snkpoc(ji,jj,jk+1) = rn_snkpoc/rjjss*trn(ji,jj,jk,jppoc)*rfact*tmask(ji,jj,jk+1)
-        snksfe(ji,jj,jk+1) = rn_snkpoc/rjjss*trn(ji,jj,jk,jpsfe)*rfact*tmask(ji,jj,jk+1)
+        snkpoc(ji,jj,jk+1) = rn_snkpoc/rjjss*tr(ji,jj,jk,jppoc,Kbb)*rfact*tmask(ji,jj,jk+1)
+        snksfe(ji,jj,jk+1) = rn_snkpoc/rjjss*tr(ji,jj,jk,jpsfe,Kbb)*rfact*tmask(ji,jj,jk+1)
 !
 ! rn_siegoc and rn_sisgoc are derived by fitting sinking speeds calculated with the sedimentation
 ! function of Buitenhuis et al. (2001) to an exponential function
@@ -76,29 +77,29 @@ SUBROUTINE bgcsnk
 ! ----------------------------------------------------------------------
 !
 ! calculate the density of large particles
-        xdens = (trn(ji,jj,jk,jpgoc)*moworg+trn(ji,jj,jk,jpcal)*mowco3      &
-      &   +trn(ji,jj,jk,jpara)*mowco3                                       &
-      &   +trn(ji,jj,jk,jpdsi)*mwsio2)*1e6/                                 &
-      &   MAX(trn(ji,jj,jk,jpgoc)*moworg/rhoorg                             &
-      &   +trn(ji,jj,jk,jpcal)*mowco3/rhoco3                                &
-      &   +trn(ji,jj,jk,jpara)*mowco3/rhoco3                                &
-      &   +trn(ji,jj,jk,jpdsi)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000.
+        xdens = (tr(ji,jj,jk,jpgoc,Kbb)*moworg+tr(ji,jj,jk,jpcal,Kbb)*mowco3    &
+      &   +tr(ji,jj,jk,jpara,Kbb)*mowco3                                        &
+      &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2)*1e6/                                  &
+      &   MAX(tr(ji,jj,jk,jpgoc,Kbb)*moworg/rhoorg                              &
+      &   +tr(ji,jj,jk,jpcal,Kbb)*mowco3/rhoco3                                 &
+      &   +tr(ji,jj,jk,jpara,Kbb)*mowco3/rhoco3                                 &
+      &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000.
 !
 ! calculate the sinking speed of big particles
         xvsink(ji,jj,jk) = MIN(rn_sisgoc*MAX(xdens,dnsmin)**rn_siegoc,snkmax(jk))
 !
 ! calculate the sedimentation of big particles and mineral content
-        snkgoc(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*trn(ji,jj,jk,jpgoc)*rfact*tmask(ji,jj,jk+1)
-        snkgon(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*trn(ji,jj,jk,jpgon)*rfact*tmask(ji,jj,jk+1)
+        snkgoc(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*tr(ji,jj,jk,jpgoc,Kbb)*rfact*tmask(ji,jj,jk+1)
+        snkgon(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*tr(ji,jj,jk,jpgon,Kbb)*rfact*tmask(ji,jj,jk+1)
 !
-        snkbfe(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*trn(ji,jj,jk,jpbfe)*rfact*tmask(ji,jj,jk+1)
+        snkbfe(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*tr(ji,jj,jk,jpbfe,Kbb)*rfact*tmask(ji,jj,jk+1)
 !
-        snkdsi(ji,jj,jk+1) = xvsink(ji,jj,jk)*trn(ji,jj,jk,jpdsi)/rjjss*rfact*tmask(ji,jj,jk+1)
+        snkdsi(ji,jj,jk+1) = xvsink(ji,jj,jk)*tr(ji,jj,jk,jpdsi,Kbb)/rjjss*rfact*tmask(ji,jj,jk+1)
 !
-        snkcal(ji,jj,jk+1) = xvsink(ji,jj,jk)*trn(ji,jj,jk,jpcal)/rjjss*rfact*tmask(ji,jj,jk+1)
-        snkara(ji,jj,jk+1) = xvsink(ji,jj,jk)*trn(ji,jj,jk,jpara)/rjjss*rfact*tmask(ji,jj,jk+1)
-        snkhoc(ji,jj,jk+1) = rn_snkhoc/rjjss*trn(ji,jj,jk,jphoc)*rfact*tmask(ji,jj,jk+1)
-        snkufe(ji,jj,jk+1) = rn_snkhoc/rjjss*trn(ji,jj,jk,jpufe)*rfact*tmask(ji,jj,jk+1)
+        snkcal(ji,jj,jk+1) = xvsink(ji,jj,jk)*tr(ji,jj,jk,jpcal,Kbb)/rjjss*rfact*tmask(ji,jj,jk+1)
+        snkara(ji,jj,jk+1) = xvsink(ji,jj,jk)*tr(ji,jj,jk,jpara,Kbb)/rjjss*rfact*tmask(ji,jj,jk+1)
+        snkhoc(ji,jj,jk+1) = rn_snkhoc/rjjss*tr(ji,jj,jk,jphoc,Kbb)*rfact*tmask(ji,jj,jk+1)
+        snkufe(ji,jj,jk+1) = rn_snkhoc/rjjss*tr(ji,jj,jk,jpufe,Kbb)*rfact*tmask(ji,jj,jk+1)
       END_3D
 !
 ! Exchange between organic matter compartments due to coagulation/disaggregation
@@ -109,30 +110,30 @@ SUBROUTINE bgcsnk
 ! Part I : Coagulation dependent on turbulence
 ! --------------------------------------------
 !
-        xagg1 = rn_ag1poc/rjjss*rfact*min(avt(ji,jj,jk)/5.E-4,1.)*trn(ji,jj,jk,jppoc)**2
-        xagg2 = rn_ag2poc/rjjss*rfact*min(avt(ji,jj,jk)/5.E-4,1.)           &
-      &   *trn(ji,jj,jk,jppoc)*trn(ji,jj,jk,jpgoc)
+        xagg1 = rn_ag1poc/rjjss*rfact*min(avt(ji,jj,jk)/5.E-4,1.)*tr(ji,jj,jk,jppoc,Kbb)**2
+        xagg2 = rn_ag2poc/rjjss*rfact*min(avt(ji,jj,jk)/5.E-4,1.)               &
+      &   *tr(ji,jj,jk,jppoc,Kbb)*tr(ji,jj,jk,jpgoc,Kbb)
 !
 ! Aggregation of small into large particles
 !
 ! Part II : Differential settling
 ! -----------------------------------------
 !
-        xagg3 = rn_ag3poc/rjjss*rfact*trn(ji,jj,jk,jppoc)*trn(ji,jj,jk,jpgoc)
-        xagg4 = rn_ag4poc/rjjss*rfact*trn(ji,jj,jk,jppoc)**2
+        xagg3 = rn_ag3poc/rjjss*rfact*tr(ji,jj,jk,jppoc,Kbb)*tr(ji,jj,jk,jpgoc,Kbb)
+        xagg4 = rn_ag4poc/rjjss*rfact*tr(ji,jj,jk,jppoc,Kbb)**2
 !
         xagg(ji,jj,jk)   = xagg1+xagg2+xagg3+xagg4
-        xaggfe(ji,jj,jk) = xagg(ji,jj,jk)*trn(ji,jj,jk,jpsfe)/              &
-      &                    (trn(ji,jj,jk,jppoc)+rtrn)*tmask(ji,jj,jk)
+        xaggfe(ji,jj,jk) = xagg(ji,jj,jk)*tr(ji,jj,jk,jpsfe,Kbb)/              &
+      &                    (tr(ji,jj,jk,jppoc,Kbb)+rtrn)*tmask(ji,jj,jk)
 !
 ! Aggregation of DOC to small and large particles
 ! -----------------------------------------------
 !
-        xaggdoc(ji,jj,jk) = (rn_ag5doc*trn(ji,jj,jk,jpdoc)                  &
-      &   +rn_ag7doc*trn(ji,jj,jk,jppoc))/rjjss*rfact                       &
-      &   *min(avt(ji,jj,jk)/5.E-4,1.)*trn(ji,jj,jk,jpdoc)*tmask(ji,jj,jk)
-        xaggdoc2(ji,jj,jk)=rn_ag6doc*trn(ji,jj,jk,jpgoc)*rfact              &
-      &   /rjjss*min(avt(ji,jj,jk)/5.E-4,1.)*trn(ji,jj,jk,jpdoc)            &
+        xaggdoc(ji,jj,jk) = (rn_ag5doc*tr(ji,jj,jk,jpdoc,Kbb)                  &
+      &   +rn_ag7doc*tr(ji,jj,jk,jppoc,Kbb))/rjjss*rfact                       &
+      &   *min(avt(ji,jj,jk)/5.E-4,1.)*tr(ji,jj,jk,jpdoc,Kbb)*tmask(ji,jj,jk)
+        xaggdoc2(ji,jj,jk)=rn_ag6doc*tr(ji,jj,jk,jpgoc,Kbb)*rfact              &
+      &   /rjjss*min(avt(ji,jj,jk)/5.E-4,1.)*tr(ji,jj,jk,jpdoc,Kbb)            &
       &   *tmask(ji,jj,jk)
       END_3D
 !
@@ -141,66 +142,66 @@ SUBROUTINE bgcsnk
 ! TOC remineralization. Depends on temperature and nutrients
 ! ----------------------------------------------------------
 !
-        zdenom = rn_kmobac+gbadoc*trn(ji,jj,jk,jpdoc)                       &
-      &   +gbapoc*trn(ji,jj,jk,jppoc)                                       &
-      &   +gbagoc*trn(ji,jj,jk,jpgoc)                                       &
-      &   +gbahoc*trn(ji,jj,jk,jphoc)
-        remik = rn_grabac/rjjss*rfact*tmask(ji,jj,jk)                       &
-      &   *tgfunc(ji,jj,jk,jpbac)                                           &
-      &   *(trn(ji,jj,jk,jpoxy)+3.E-6)/(10.E-6+trn(ji,jj,jk,jpoxy))         &
-      &   *trn(ji,jj,jk,jpbac)
+        zdenom = rn_kmobac+gbadoc*tr(ji,jj,jk,jpdoc,Kbb)                        &
+      &   +gbapoc*tr(ji,jj,jk,jppoc,Kbb)                                        &
+      &   +gbagoc*tr(ji,jj,jk,jpgoc,Kbb)                                        &
+      &   +gbahoc*tr(ji,jj,jk,jphoc,Kbb)
+        remik = rn_grabac/rjjss*rfact*tmask(ji,jj,jk)                           &
+      &   *tgfunc(ji,jj,jk,jpbac)                                               &
+      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))       &
+      &   *tr(ji,jj,jk,jpbac,Kbb)
 !
 ! remineralization of DOC
-        remdoc(ji,jj,jk) = remik*gbadoc*trn(ji,jj,jk,jpdoc)/zdenom
+        remdoc(ji,jj,jk) = remik*gbadoc*tr(ji,jj,jk,jpdoc,Kbb)/zdenom
 !
 ! remineralization of POC
 !   these water column equations are also used in the sediment model, so WHEN YOU CHANGE THE
 !   EQUATIONS THAT FOLLOW, CHANGE THE SEDIMENT MODEL BELOW AS WELL
 !
-        remik = rn_grabac/rjjss*rfact*tmask(ji,jj,jk)                       &
-      &   *tgfunc(ji,jj,jk,jpbac)                                           &
-      &   *(trn(ji,jj,jk,jpoxy)+3.E-6)/(10.E-6+trn(ji,jj,jk,jpoxy))         &
-      &   *max(trn(ji,jj,jk,jpbac),rn_rembac)
-        rempoc(ji,jj,jk) = remik*gbapoc*trn(ji,jj,jk,jppoc)/zdenom
+        remik = rn_grabac/rjjss*rfact*tmask(ji,jj,jk)                           &
+      &   *tgfunc(ji,jj,jk,jpbac)                                               &
+      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))       &
+      &   *max(tr(ji,jj,jk,jpbac,Kbb),rn_rembac)
+        rempoc(ji,jj,jk) = remik*gbapoc*tr(ji,jj,jk,jppoc,Kbb)/zdenom
 !
 ! remineralization of GOC and HOC
-        remgoc(ji,jj,jk) = remik*gbagoc*trn(ji,jj,jk,jpgoc)/zdenom
-        remgon(ji,jj,jk) = remik*gbagon*trn(ji,jj,jk,jpgon)/zdenom
-        remhoc(ji,jj,jk) = remik*gbahoc*trn(ji,jj,jk,jphoc)/zdenom
+        remgoc(ji,jj,jk) = remik*gbagoc*tr(ji,jj,jk,jpgoc,Kbb)/zdenom
+        remgon(ji,jj,jk) = remik*gbagon*tr(ji,jj,jk,jpgon,Kbb)/zdenom
+        remhoc(ji,jj,jk) = remik*gbahoc*tr(ji,jj,jk,jphoc,Kbb)/zdenom
 !
 ! remineralization of iron in POC, GOC and HOC
-        remsfe(ji,jj,jk) = remik*gbapoc*trn(ji,jj,jk,jpsfe)/zdenom
-        rembfe(ji,jj,jk) = remik*gbagoc*trn(ji,jj,jk,jpbfe)/zdenom
-        remufe(ji,jj,jk) = remik*gbahoc*trn(ji,jj,jk,jpufe)/zdenom
+        remsfe(ji,jj,jk) = remik*gbapoc*tr(ji,jj,jk,jpsfe,Kbb)/zdenom
+        rembfe(ji,jj,jk) = remik*gbagoc*tr(ji,jj,jk,jpbfe,Kbb)/zdenom
+        remufe(ji,jj,jk) = remik*gbahoc*tr(ji,jj,jk,jpufe,Kbb)/zdenom
 !
         bactge(ji,jj,jk) = rn_ggebac-rn_ggtbac*tsnbio(ji,jj,jk,1)
 !
 ! Fe that is taken up by bacteria minus what is available in DOFe, sPOFe and bPOFe
-        bacfer = bactge(ji,jj,jk)*ferat3*(remdoc(ji,jj,jk)                  &
-      &   +rempoc(ji,jj,jk)+remgoc(ji,jj,jk)+remhoc(ji,jj,jk))              &
+        bacfer = bactge(ji,jj,jk)*ferat3*(remdoc(ji,jj,jk)                      &
+      &   +rempoc(ji,jj,jk)+remgoc(ji,jj,jk)+remhoc(ji,jj,jk))                  &
       &   -remsfe(ji,jj,jk)-rembfe(ji,jj,jk)-remufe(ji,jj,jk)
 !
 ! If there is not enough Fe in DOFe, sPOFe and bPOFe, then take up dissolved Fe
-        ubafer(ji,jj,jk) = max(bacfer*trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfbac),0.)
+        ubafer(ji,jj,jk) = max(bacfer*tr(ji,jj,jk,jpfer,Kbb)/(tr(ji,jj,jk,jpfer,Kbb)+rn_kmfbac),0.)
 !
 ! If there is not enough dissolved Fe, then decrease ggebac
-        bactge(ji,jj,jk) = min(bactge(ji,jj,jk),                            &
-      &   (ubafer(ji,jj,jk)+remsfe(ji,jj,jk)+rembfe(ji,jj,jk)               &
-      &   +remufe(ji,jj,jk))/max((remdoc(ji,jj,jk)+rempoc(ji,jj,jk)         &
+        bactge(ji,jj,jk) = min(bactge(ji,jj,jk),                                &
+      &   (ubafer(ji,jj,jk)+remsfe(ji,jj,jk)+rembfe(ji,jj,jk)                   &
+      &   +remufe(ji,jj,jk))/max((remdoc(ji,jj,jk)+rempoc(ji,jj,jk)             &
       &   +remgoc(ji,jj,jk)+remhoc(ji,jj,jk))*ferat3,minfer))
 !
 ! Fe in excess of that taken up by bacteria
         rbafer(ji,jj,jk) = max(-bacfer,0.)
-        resbac(ji,jj,jk) = rn_resbac*(rn_retbac**tsnbio(ji,jj,jk,1))        &
-      &   /rjjss*rfact*max(trn(ji,jj,jk,jpbac)-1e-10,0.)*tmask(ji,jj,jk)
+        resbac(ji,jj,jk) = rn_resbac*(rn_retbac**tsnbio(ji,jj,jk,1))            &
+      &   /rjjss*rfact*max(tr(ji,jj,jk,jpbac,Kbb)-1e-10,0.)*tmask(ji,jj,jk)
 !
 ! Remineralisation rate of BSi dependent on T and O2
 ! --------------------------------------------------
 !
-        siremin = min(rn_remdsi*exp(rn_retdsi/(273.15+tsnbio(ji,jj,jk,1)))  &
+        siremin = min(rn_remdsi*exp(rn_retdsi/(273.15+tsnbio(ji,jj,jk,1)))      &
       &   ,rn_readsi)/rjjss*rfact*tmask(ji,jj,jk) &
-      &   *(trn(ji,jj,jk,jpoxy)+3.E-6)/(10.E-6+trn(ji,jj,jk,jpoxy))
-        remdsi(ji,jj,jk) = siremin*trn(ji,jj,jk,jpdsi)
+      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))
+        remdsi(ji,jj,jk) = siremin*tr(ji,jj,jk,jpdsi,Kbb)
 !
 ! Scavenging rate of iron based on Parekh et al., GBC 2005
 ! as implemented by Aumont & Bopp GBC 2006
@@ -208,11 +209,11 @@ SUBROUTINE bgcsnk
 !
         xkeq    = 10**(17.27 - 1565.7 / (273.15 + tsnbio(ji,jj,jk,1) + (1.-tmask(ji,jj,jk))*20.) )
 !
-        xfeequi = (-(1.+ligfer(jj,jk)*xkeq-xkeq*trn(ji,jj,jk,jpfer))+          &
-      &           ((1.+ligfer(jj,jk)*xkeq-xkeq*trn(ji,jj,jk,jpfer))**2        &
-      &           +4.*trn(ji,jj,jk,jpfer)*xkeq)**0.5)/(2.*xkeq)
-        totprt  = trn(ji,jj,jk,jppoc)+trn(ji,jj,jk,jpgoc)                      &
-      &           +trn(ji,jj,jk,jphoc)+trn(ji,jj,jk,jpcal)+trn(ji,jj,jk,jpdsi)
+        xfeequi = (-(1.+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))+                &
+      &           ((1.+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))**2               &
+      &           +4.*tr(ji,jj,jk,jpfer,Kbb)*xkeq)**0.5)/(2.*xkeq)
+        totprt  = tr(ji,jj,jk,jppoc,Kbb)+tr(ji,jj,jk,jpgoc,Kbb)                         &
+      &           +tr(ji,jj,jk,jphoc,Kbb)+tr(ji,jj,jk,jpcal,Kbb)+tr(ji,jj,jk,jpdsi,Kbb)
         xlam1b  = rn_scmfer+rn_scofer*totprt*1E6
 !
         xscave(ji,jj,jk) = xfeequi*xlam1b/rjjss*rfact*tmask(ji,jj,jk)
@@ -222,29 +223,29 @@ SUBROUTINE bgcsnk
 ! -----------------------------------------------
 !
         zbldmd = min(1., max(0.66,1.-(etot(ji,jj,jk)/rn_etomax)**6.+0.18))
-        xlibad = min(xlimbac(ji,jj,jk),trn(ji,jj,jk,jpdmd)/            &
-      &          (trn(ji,jj,jk,jpdmd)+rn_xkdmd))*zbldmd
+        xlibad = min(xlimbac(ji,jj,jk),tr(ji,jj,jk,jpdmd,Kbb)/                  &
+      &          (tr(ji,jj,jk,jpdmd,Kbb)+rn_xkdmd))*zbldmd
 !
 ! Cleavage of dmspd
 ! -----------------
 !
-        xcldmd = rn_xcldmd*rfact/rjjss*trn(ji,jj,jk,jpdmd)
+        xcldmd = rn_xcldmd*rfact/rjjss*tr(ji,jj,jk,jpdmd,Kbb)
 !
-        degdmd(ji,jj,jk) = 2*rn_grabac*xlibad                          &
-      &   *1.12**(tsnbio(ji,jj,jk,1))*2.*trn(ji,jj,jk,jpbac)           &
-      &   *rfact/rjjss *trn(ji,jj,jk,jpdmd)
+        degdmd(ji,jj,jk) = 2*rn_grabac*xlibad                           &
+      &   *1.12**(tsnbio(ji,jj,jk,1))*2.*tr(ji,jj,jk,jpbac,Kbb)         &
+      &   *rfact/rjjss*tr(ji,jj,jk,jpdmd,Kbb)
 !
         dmddms(ji,jj,jk) = rn_dmsyld*degdmd(ji,jj,jk)+xcldmd
         degdmd(ji,jj,jk) = degdmd(ji,jj,jk)+xcldmd
-        xlibas = min(xlimbac(ji,jj,jk), trn(ji,jj,jk,jpdms)/           &
-      &          (trn(ji,jj,jk,jpdms)+rn_xkdms))*zbldmd
+        xlibas = min(xlimbac(ji,jj,jk), tr(ji,jj,jk,jpdms,Kbb)/         &
+      &          (tr(ji,jj,jk,jpdms,Kbb)+rn_xkdms))*zbldmd
 !
 ! Photolysis of dms
 ! -----------------
 !
-        degdms(ji,jj,jk) = 2*(rn_grabac*xlibas                         &
-      &   *1.12**(tsnbio(ji,jj,jk,1))*0.6*trn(ji,jj,jk,jpbac)          &
-      &   +rn_xpodms*etot(ji,jj,jk))*rfact/rjjss*trn(ji,jj,jk,jpdms)
+        degdms(ji,jj,jk) = 2*(rn_grabac*xlibas                          &
+      &   *1.12**(tsnbio(ji,jj,jk,1))*0.6*tr(ji,jj,jk,jpbac,Kbb)        &
+      &   +rn_xpodms*etot(ji,jj,jk))*rfact/rjjss*tr(ji,jj,jk,jpdms,Kbb)
 # endif
       END_3D
 !!
@@ -269,18 +270,18 @@ SUBROUTINE bgcsnk
 ! First calculate the remineralisation rate for carbon and iron (both remid) and silica (siremin)
 ! -----------------------------------------------------------------------------------------------
 !
-        remik = rn_grabac/rjjss*tmask(ji,jj,jk)*tgfunc(ji,jj,jk,jpbac)        &
-      &   *(trn(ji,jj,jk,jpoxy)+3.E-6)/(10.E-6+trn(ji,jj,jk,jpoxy))           &
-      &   *max(trn(ji,jj,jk,jpbac),rn_rembac)
-        siremin = min(rn_remdsi*exp(rn_retdsi/(273.15+tsnbio(ji,jj,jk,1)))    &
-      &   ,rn_readsi)/rjjss*tmask(ji,jj,jk)                                   &
-      &   *(trn(ji,jj,jk,jpoxy)+3.E-6)/(10.E-6+trn(ji,jj,jk,jpoxy))
+        remik = rn_grabac/rjjss*tmask(ji,jj,jk)*tgfunc(ji,jj,jk,jpbac)          &
+      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))       &
+      &   *max(tr(ji,jj,jk,jpbac,Kbb),rn_rembac)
+        siremin = min(rn_remdsi*exp(rn_retdsi/(273.15+tsnbio(ji,jj,jk,1)))      &
+      &   ,rn_readsi)/rjjss*tmask(ji,jj,jk)                                     &
+      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))
 !
 ! Then apply remineralisation rate to all POM pools in the sediment
 ! There is no DOC in the sediment
 ! -----------------------------------------------------------------
 !
-        zdenom = rn_kmobac+gbapoc*trnsed(ji,jj,jppoc)                         &
+        zdenom = rn_kmobac+gbapoc*trnsed(ji,jj,jppoc)                           &
       &   +gbagoc*trnsed(ji,jj,jpgoc)+gbahoc*trnsed(ji,jj,jphoc)
 !
         remsed(ji,jj,jppoc) = remik*gbapoc*trnsed(ji,jj,jppoc)/zdenom
@@ -304,13 +305,13 @@ SUBROUTINE bgcsnk
 ! Calculate the sinking rate of POM pools
 ! ---------------------------------------
 !
-        xdens = (trn(ji,jj,jk,jpgoc)*moworg+trn(ji,jj,jk,jpcal)*mowco3        &
-      &   +trn(ji,jj,jk,jpara)*mowco3                                         &
-      &   +trn(ji,jj,jk,jpdsi)*mwsio2)*1e6/                                   &
-      &   MAX(trn(ji,jj,jk,jpgoc)*moworg/rhoorg                               &
-      &   +trn(ji,jj,jk,jpcal)*mowco3/rhoco3                                  &
-      &   +trn(ji,jj,jk,jpara)*mowco3/rhoco3                                  &
-      &   +trn(ji,jj,jk,jpdsi)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000.
+        xdens = (tr(ji,jj,jk,jpgoc,Kbb)*moworg+tr(ji,jj,jk,jpcal,Kbb)*mowco3    &
+      &   +tr(ji,jj,jk,jpara,Kbb)*mowco3                                        &
+      &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2)*1e6/                                  &
+      &   MAX(tr(ji,jj,jk,jpgoc,Kbb)*moworg/rhoorg                              &
+      &   +tr(ji,jj,jk,jpcal,Kbb)*mowco3/rhoco3                                 &
+      &   +tr(ji,jj,jk,jpara,Kbb)*mowco3/rhoco3                                 &
+      &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000.
 !
         xvsink(ji,jj,jk) = MIN(rn_sisgoc*MAX(xdens,dnsmin)**rn_siegoc,snkmax(jk))
         snkspd = xvsink(ji,jj,jk)/rjjss
@@ -325,44 +326,44 @@ SUBROUTINE bgcsnk
 ! --------------------------------------------------------------------------------------------
 !
         DO jl = jpdsi, jphoc
-          sedflx = snkspd(jl)*trn(ji,jj,jk,jl)*tmask(ji,jj,jk)/e3t_0(ji,jj,jk)
-          remsed(ji,jj,jl) = max(min((trnsed(ji,jj,jl)-rn_gramin)*rfactr      &
+          sedflx = snkspd(jl)*tr(ji,jj,jk,jl,Kbb)*tmask(ji,jj,jk)/e3t_0(ji,jj,jk)
+          remsed(ji,jj,jl) = max(min((trnsed(ji,jj,jl)-rn_gramin)*rfactr                &
       &     +sedflx,remsed(ji,jj,jl)),0.)
-          trn(ji,jj,jk,jl) = trn(ji,jj,jk,jl)-sedflx*rfact
+          tr(ji,jj,jk,jl,Krhs) = tr(ji,jj,jk,jl,Krhs)-sedflx
           trnsed(ji,jj,jl) = trnsed(ji,jj,jl)+(sedflx-remsed(ji,jj,jl))*rfact
         END DO
 !
 ! Nutrients are instantaneously added to the overlying water
 ! ----------------------------------------------------------
 !
-        trn(ji,jj,jk,jpsil) = trn(ji,jj,jk,jpsil)+remsed(ji,jj,jpdsi)*rfact
-        trn(ji,jj,jk,jppo4) = trn(ji,jj,jk,jppo4)+(remsed(ji,jj,jppoc)        &
-      &   +remsed(ji,jj,jpgon)*ratc2n+remsed(ji,jj,jphoc))*rfact
+        tr(ji,jj,jk,jpsil,Krhs) = tr(ji,jj,jk,jpsil,Krhs)+remsed(ji,jj,jpdsi)
+        tr(ji,jj,jk,jppo4,Krhs) = tr(ji,jj,jk,jppo4,Krhs)+(remsed(ji,jj,jppoc)          &
+      &   +remsed(ji,jj,jpgon)*ratc2n+remsed(ji,jj,jphoc))
         remik = remsed(ji,jj,jppoc)+remsed(ji,jj,jpgoc)+remsed(ji,jj,jphoc)
-        sedflx = min(remik*rato2c,trn(ji,jj,jk,jpoxy)*rfactr)
-        trn(ji,jj,jk,jpoxy) = trn(ji,jj,jk,jpoxy)-sedflx*rfact
+        sedflx = min(remik*rato2c,tr(ji,jj,jk,jpoxy,Kbb)*rfactr)
+        tr(ji,jj,jk,jpoxy,Krhs) = tr(ji,jj,jk,jpoxy,Krhs)-sedflx
 !
 ! in contrast to the water column, denitrification starts when O2=0
-        trn(ji,jj,jk,jpdin) = trn(ji,jj,jk,jpdin)+(0.8*(sedflx-remik*rato2c)  &
-      &   +(remsed(ji,jj,jppoc)+remsed(ji,jj,jphoc))*ratn2c                   &
-      &   +remsed(ji,jj,jpgon))*rfact
+        tr(ji,jj,jk,jpdin,Krhs) = tr(ji,jj,jk,jpdin,Krhs)+(0.8*(sedflx-remik*rato2c)    &
+      &   +(remsed(ji,jj,jppoc)+remsed(ji,jj,jphoc))*ratn2c                             &
+      &   +remsed(ji,jj,jpgon))
 !
-        trn(ji,jj,jk,jpfer) = trn(ji,jj,jk,jpfer)+(remsed(ji,jj,jpsfe)        &
-      &   +remsed(ji,jj,jpbfe)+remsed(ji,jj,jpufe))*rfact
+        tr(ji,jj,jk,jpfer,Krhs) = tr(ji,jj,jk,jpfer,Krhs)+(remsed(ji,jj,jpsfe)          &
+      &   +remsed(ji,jj,jpbfe)+remsed(ji,jj,jpufe))
 !
-        trn(ji,jj,jk,jpdic) = trn(ji,jj,jk,jpdic)+(remik                      &
-      &   +remsed(ji,jj,jpcal)+remsed(ji,jj,jpara))*rfact
+        tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)+(remik                        &
+      &   +remsed(ji,jj,jpcal)+remsed(ji,jj,jpara))
 # if defined key_trc_piic
 !
 ! apply sediment model to pre-industrial DIC
-        trn(ji,jj,jk,jppiic) = trn(ji,jj,jk,jppiic)+(remik                    &
-      &   +remsed(ji,jj,jpcal)+remsed(ji,jj,jpara))*rfact
+        tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)+(remik                      &
+      &   +remsed(ji,jj,jpcal)+remsed(ji,jj,jpara))
 # endif
-        trn(ji,jj,jk,jptal) = trn(ji,jj,jk,jptal)+(-alknut*remik              &
-      &   +2.*remsed(ji,jj,jpcal)+2.*remsed(ji,jj,jpara))*rfact
+        tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+(-alknut*remik                &
+      &   +2.*remsed(ji,jj,jpcal)+2.*remsed(ji,jj,jpara))
       END_2D
 !
-      IF( iom_use('vsink') )     CALL iom_put("vsink", xvsink/rjjss)
+      IF( iom_use('vsink') )     CALL iom_put("vsink",     xvsink/rjjss)
       IF( iom_use('remdsised') ) CALL iom_put("remdsised", remsed(:,:,jpdsi)*1e3)
 !
 #endif

@@ -33,8 +33,8 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
    !!
    !!                  3) adds ecosystem sources and sinks to tracers
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!                  Buitenhuis et al. 2019 doi:10.1029/2018GB006110
    !!
@@ -44,14 +44,14 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc
-   USE trp_trc
-   USE sms_planktom    ! sms trends
-   USE oce_trc         ! Ocean variables
-   USE lbclnk
-   USE lib_mpp
-   USE iom
-   USE traqsr
+   USE trc             !  TOP variables
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ocean variables
+   USE lbclnk          !  ocean lateral boundary conditions
+   USE lib_mpp         !  distributed memory computing library
+   USE iom             !  I/O manager
+   USE traqsr          !  light penetration
 # if defined key_c14b
    USE trcsms_c14b, ONLY : rn_bfrd14
 # endif
@@ -104,13 +104,11 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 ! ---------------------------------------------------------------------
 !
-        irondep(ji,jj,jk) = dust(ji,jj)*rn_fersol*rfact                &
-!     &    *(gdept_3d(ji,jj,jk)/gdept_3d(ji,jj,1))**(-0.858)*0.3314
+        irondep(ji,jj,jk) = dust(ji,jj)*rn_fersol*rfact                                         &
       &    *(gdept_1d(jk)/gdept_1d(1))**(-0.858)*0.3314/(e3t_0(ji,jj,jk)*55.85)
         sidep(ji,jj,jk) = irondep(ji,jj,jk)*(0.308/0.035)*(rn_silsol/rn_fersol)*(55.85/28.01)
       END_3D
 !
-      IF(lwp) WRITE(numout,*) 'bgcbio dep'
       IF (lwp) CALL FLUSH(numout)
 !!
 !! ---------------------------------------------------------------------
@@ -121,31 +119,31 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! Growth rates for each element are computed (C, Si, Fe, Chl)
 ! ------------------------------------------------------------------------------------------
 !
-!     IF ( kt .EQ. nit000 ) CALL tra_qsr(kt, Kmm, ts, Krhs)
-      IF (lwp) WRITE(numout,*) 'call bgcpro'
-      CALL bgcpro(kt)
+      IF ( kt .EQ. nit000 ) CALL tra_qsr(kt, Kbb, ts, Krhs)
+      IF (lwp) WRITE(numout,*) '  call bgcpro'
+      CALL bgcpro(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Calculate loss rates
 ! --------------------
 !
-      IF (lwp) WRITE(numout,*) 'call bgclos'
-      CALL bgclos
+      IF (lwp) WRITE(numout,*) '  call bgclos'
+      CALL bgclos(Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Call subroutine for computation of the vertical flux of particulate organic matter
 ! ----------------------------------------------------------------------------------
 !
-      IF (lwp) WRITE(numout,*) 'call bgcsnk'
-      CALL bgcsnk
+      IF (lwp) WRITE(numout,*) '  call bgcsnk'
+      CALL bgcsnk(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Pre-compute concentration changes of the (rapidly varying) tracers to prevent them falling
 ! below 0
 ! ------------------------------------------------------------------------------------------
 !
-      IF (lwp) WRITE(numout,*) 'call bgcnul'
-      CALL bgcnul
+      IF (lwp) WRITE(numout,*) '  call bgcnul'
+      CALL bgcnul(Kbb)
       IF (lwp) CALL FLUSH(numout)
 !!
 !! --------------------------------------------------------------------
@@ -171,7 +169,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
         END DO
 !
 ! calculate GGE (gross gross efficiency, mgezoo) for each zooplankton
-! calculate remineralisation. grarem is for carbon, grafer is for iron
+! calculate remineralisation; grarem is for carbon, grafer is for iron
 ! calculate fecal pellet production to sinking material grapoc
         DO jm = 1, jpzft
           mgezoo(ji,jj,jk,jm) = min(1.-rn_unazoo(jm),rn_ggezoo(jm)          &
@@ -202,7 +200,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
           prodmd(ji,jj,jk) = prodmd(ji,jj,jk)+((1.-rn_rdddms)* zgrdmp)*rphdmd(ji,jj,jk,jl)
           prodms(ji,jj,jk) = prodms(ji,jj,jk)+(rn_rdddms*zgrdmp+            &
       &     rn_xpldmd(jl)*rfact/rjjss*etot(ji,jj,jk)/rn_etomax*             &
-      &     trn(ji,jj,jk,jl))*rphdmd(ji,jj,jk,jl)
+      &     tr(ji,jj,jk,jl,Kbb))*rphdmd(ji,jj,jk,jl)
         END DO
 # endif
 !!
@@ -232,11 +230,11 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 ! calculate the N2O production
 !        prbn2s = denitr(ji,jj,jk)*rn_denn2o
-!        trn(ji,jj,jk,jpn2o)= trn(ji,jj,jk,jpn2o)+prbn2s
+!        tr(ji,jj,jk,jpn2o,Krhs)= tr(ji,jj,jk,jpn2o,Krhs)+prbn2s*rfactr
 !        denno3=max(-0.5,(rn_doxn2o-trno2(ji,jj,jk))/(2.*rn_doxn2o+trno2(ji,jj,jk)))
 !        denno3=(sin(denno3*rpi)+1.)/2.
-!        degn2o=min(trn(ji,jj,jk,jpn2o),0.8*rato2c*consum*denno3*rn_degn2o)
-!        trn(ji,jj,jk,jpn2o)= trn(ji,jj,jk,jpn2o)-degn2o
+!        degn2o=min(tr(ji,jj,jk,jpn2o,Kbb),0.8*rato2c*consum*denno3*rn_degn2o)
+!        tr(ji,jj,jk,jpn2o,Krhs)= tr(ji,jj,jk,jpn2o,Krhs)-degn2o*rfactr
 !!
 !! ---------------------------------------------------------
 !! Apply the sources and sinks terms to the tracer evolution
@@ -247,9 +245,9 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 ! add to oxygen the consumption by nitrogen fixation, which follows the reaction:
 ! 0.5 N2 + 1.25 O2 + 0.5 H2O -> HNO3
-        trn(ji,jj,jk,jpoxy) = trn(ji,jj,jk,jpoxy)-delo2(ji,jj,jk)           &
-      &   -(prophy(ji,jj,jk,jpfix,1)+docphy(ji,jj,jk,jpfix))*ratn2c*        &
-      &   (1.-dinpft(ji,jj,jk,jpfix))*1.25
+        tr(ji,jj,jk,jpoxy,Krhs) = tr(ji,jj,jk,jpoxy,Krhs)-(delo2(ji,jj,jk)      &
+      &   +(prophy(ji,jj,jk,jpfix,1)+docphy(ji,jj,jk,jpfix))*ratn2c*            &
+      &   (1.-dinpft(ji,jj,jk,jpfix))*1.25)*rfactr
 !
         prodt(ji,jj,jk) = 0.
 !
@@ -258,9 +256,10 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 ! loop over phytoplankton types
         DO jl = jpdia, jpdia+jppft-1
-          trn(ji,jj,jk,jppo4) = trn(ji,jj,jk,jppo4)-prophy(ji,jj,jk,jl,1)-docphy(ji,jj,jk,jl)
-          trn(ji,jj,jk,jpdin) = trn(ji,jj,jk,jpdin)-(prophy(ji,jj,jk,jl,1)  &
-      &     +docphy(ji,jj,jk,jl))*ratn2c*dinpft(ji,jj,jk,jl)
+          tr(ji,jj,jk,jppo4,Krhs) = tr(ji,jj,jk,jppo4,Krhs)-(prophy(ji,jj,jk,jl,1)      &
+      &     +docphy(ji,jj,jk,jl))*rfactr
+          tr(ji,jj,jk,jpdin,Krhs) = tr(ji,jj,jk,jpdin,Krhs)-(prophy(ji,jj,jk,jl,1)      &
+      &     +docphy(ji,jj,jk,jl))*ratn2c*dinpft(ji,jj,jk,jl)*rfactr
 !
 ! calculate productivity (prodt) to add to all phytoplankton
           prodt(ji,jj,jk) = prodt(ji,jj,jk)+prophy(ji,jj,jk,jl,1)+docphy(ji,jj,jk,jl)
@@ -271,18 +270,19 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 ! loop over elements (C, Fe, Chl)
           DO jm = 0, 2
-            trn(ji,jj,jk,jl+jm*jppft) = trn(ji,jj,jk,jl+jm*jppft)+prophy(ji,jj,jk,jl,jm+1)  &
-      &       -resphy(ji,jj,jk,jl,jm+1)
+            tr(ji,jj,jk,jl+jm*jppft,Krhs) = tr(ji,jj,jk,jl+jm*jppft,Krhs)               &
+      &       +(prophy(ji,jj,jk,jl,jm+1)-resphy(ji,jj,jk,jl,jm+1))*rfactr
             DO jn = 1, jpzft
-              trn(ji,jj,jk,jl+jm*jppft) = trn(ji,jj,jk,jl+jm*jppft)-grazoo(ji,jj,jk,jn,jl)    &
-      &         *stofoo(ji,jj,jk,jl,jm+1)
+              tr(ji,jj,jk,jl+jm*jppft,Krhs) = tr(ji,jj,jk,jl+jm*jppft,Krhs)             &
+      &         -grazoo(ji,jj,jk,jn,jl)*stofoo(ji,jj,jk,jl,jm+1)*rfactr
             END DO
           END DO
 !
-          trn(ji,jj,jk,jpdoc) = trn(ji,jj,jk,jpdoc)+docphy(ji,jj,jk,jl)
-          trn(ji,jj,jk,jpoxy) = trn(ji,jj,jk,jpoxy)+rato2c*(prophy(ji,jj,jk,jl,1)           &
-      &     +docphy(ji,jj,jk,jl))
-          trn(ji,jj,jk,jpfer) = trn(ji,jj,jk,jpfer)-prophy(ji,jj,jk,jl,2)+resphy(ji,jj,jk,jl,2)
+          tr(ji,jj,jk,jpdoc,Krhs) = tr(ji,jj,jk,jpdoc,Krhs)+docphy(ji,jj,jk,jl)*rfactr
+          tr(ji,jj,jk,jpoxy,Krhs) = tr(ji,jj,jk,jpoxy,Krhs)+rato2c*(prophy(ji,jj,jk,jl,1)       &
+      &     +docphy(ji,jj,jk,jl))*rfactr
+          tr(ji,jj,jk,jpfer,Krhs) = tr(ji,jj,jk,jpfer,Krhs)                                     &
+      &     -(prophy(ji,jj,jk,jl,2)-resphy(ji,jj,jk,jl,2))*rfactr
         END DO
 !
 ! Evolution of Calcite
@@ -304,7 +304,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
         DO jm = 3, jpzft
           losfor(ji,jj,jk) = losfor(ji,jj,jk)+rn_forcal*grazoo(ji,jj,jk,jm,jpfor)
         END DO
-        trn(ji,jj,jk,jpcal) = trn(ji,jj,jk,jpcal)+(1.-rn_disfor)*losfor(ji,jj,jk)
+        tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)+(1.-rn_disfor)*losfor(ji,jj,jk)*rfactr
         DO jm = 4, jpzft
           losara(ji,jj,jk) = losara(ji,jj,jk)+rn_pteara*grazoo(ji,jj,jk,jm,jppte)
         END DO
@@ -317,25 +317,25 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
           losara(ji,jj,jk) = losara(ji,jj,jk)+rn_pteara*grazoo(ji,jj,jk,jm,jppte)
         END DO
 # endif
-        trn(ji,jj,jk,jpara) = trn(ji,jj,jk,jpara)+(1.-rn_disara)*losara(ji,jj,jk)   &
-      &   +(snkara(ji,jj,jk)-snkara(ji,jj,jk+1))/e3t_0(ji,jj,jk)
-        trn(ji,jj,jk,jpdic) = trn(ji,jj,jk,jpdic)-proara(ji,jj,jk)                  &
+        tr(ji,jj,jk,jpara,Krhs) = tr(ji,jj,jk,jpara,Krhs)+((1.-rn_disara)*losara(ji,jj,jk)      &
+      &   +(snkara(ji,jj,jk)-snkara(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)-proara(ji,jj,jk)*rfactr               &
 # if defined key_trc_foram
-      &   +rn_disfor*losfor(ji,jj,jk)                                               &
+      &   +rn_disfor*losfor(ji,jj,jk)*rfactr                                                    &
 # endif
-      &   +rn_disara*losara(ji,jj,jk)
+      &   +rn_disara*losara(ji,jj,jk)*rfactr
 # if defined key_trc_piic
-        trn(ji,jj,jk,jppiic) = trn(ji,jj,jk,jppiic)-proara(ji,jj,jk)                &
+        tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)-proara(ji,jj,jk)*rfactr             &
 #  if defined key_trc_foram
-      &   +rn_disfor*losfor(ji,jj,jk)                                               &
+      &   +rn_disfor*losfor(ji,jj,jk)*rfactr                                                    &
 #  endif
-      &   +rn_disara*losara(ji,jj,jk)
+      &   +rn_disara*losara(ji,jj,jk)*rfactr
 # endif
-        trn(ji,jj,jk,jptal) = trn(ji,jj,jk,jptal)-2.*proara(ji,jj,jk)               &
+        tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2.*proara(ji,jj,jk)*rfactr            &
 # if defined key_trc_foram
-      &   +2.*rn_disfor*losfor(ji,jj,jk)                                            &
+      &   +2.*rn_disfor*losfor(ji,jj,jk)*rfactr                                                 &
 # endif
-      &   +2.*rn_disara*losara(ji,jj,jk)
+      &   +2.*rn_disara*losara(ji,jj,jk)*rfactr
 !
 ! transfer of attached CaCO3 to sinking CaCO3 by loss processes
         loscal(ji,jj,jk) = rn_coccal*resphy(ji,jj,jk,jpcoc,1)
@@ -343,30 +343,30 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
           loscal(ji,jj,jk) = loscal(ji,jj,jk)+rn_coccal*grazoo(ji,jj,jk,jm,jpcoc)
         END DO
 !
-        trn(ji,jj,jk,jpcal) = trn(ji,jj,jk,jpcal)+(1.-rn_discal)*loscal(ji,jj,jk)   &
-      &   +(snkcal(ji,jj,jk)-snkcal(ji,jj,jk+1))/e3t_0(ji,jj,jk)
+        tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)+((1.-rn_discal)*loscal(ji,jj,jk)      &
+      &   +(snkcal(ji,jj,jk)-snkcal(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 # if defined key_c14b
-        d14pro(ji,jj,jk) = rn_bfrd14/10.*prodt(ji,jj,jk)/max(trn(ji,jj,jk,jpdic),rtrn)
-        d14res(ji,jj,jk) = (trn(ji,jj,jk,jpd14)-(trn(ji,jj,1,jpd14)-rn_bfrd14/10.)) &
-      &   *consum/max(trn(ji,jj,jk,jpdic),rtrn)
-        trn(ji,jj,jk,jpd14) = trn(ji,jj,jk,jpd14)+(d14pro(ji,jj,jk)                 &
-      &   -d14res(ji,jj,jk))*tmask(ji,jj,jk)
+        d14pro(ji,jj,jk) = rn_bfrd14/10.*prodt(ji,jj,jk)/max(tr(ji,jj,jk,jpdic,Kbb),rtrn)
+        d14res(ji,jj,jk) = (tr(ji,jj,jk,jpd14,Kbb)-(tr(ji,jj,1,jpd14,Kbb)-rn_bfrd14/10.))       &
+      &   *consum/max(tr(ji,jj,jk,jpdic,Kbb),rtrn)
+        tr(ji,jj,jk,jpd14,Krhs) = tr(ji,jj,jk,jpd14,Krhs)+(d14pro(ji,jj,jk)                     &
+      &   -d14res(ji,jj,jk))*tmask(ji,jj,jk)*rfactr
 # endif
 !
 ! Evolution of PO4
 ! ----------------
 !
-        trn(ji,jj,jk,jppo4) = trn(ji,jj,jk,jppo4)+consump+deppo4(ji,jj,jk)
-        trn(ji,jj,jk,jpdin) = trn(ji,jj,jk,jpdin)-denitr(ji,jj,jk)+consump*ratn2c   &
-      &   +depnit(ji,jj,jk)+atmdin(ji,jj,jk)
+        tr(ji,jj,jk,jppo4,Krhs) = tr(ji,jj,jk,jppo4,Krhs)+(consump+deppo4(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpdin,Krhs) = tr(ji,jj,jk,jpdin,Krhs)-(denitr(ji,jj,jk)-consump*ratn2c      &
+      &   -depnit(ji,jj,jk)-atmdin(ji,jj,jk))*rfactr
         prodt(ji,jj,jk) = prodt(ji,jj,jk)-consum
 !
 ! Evolution of zooplankton
 ! ------------------------
 !
         DO jm = 1, jpzft
-          trn(ji,jj,jk,jpbac+jm) = trn(ji,jj,jk,jpbac+jm)-reszoo(ji,jj,jk,jm)       &
-      &     +mgezoo(ji,jj,jk,jm)*grazoc(ji,jj,jk,jm)
+          tr(ji,jj,jk,jpbac+jm,Krhs) = tr(ji,jj,jk,jpbac+jm,Krhs)-(reszoo(ji,jj,jk,jm)          &
+      &     -mgezoo(ji,jj,jk,jm)*grazoc(ji,jj,jk,jm))*rfactr
         END DO
 # if defined key_trc_foram
         DO jm = 0, jpzft-1
@@ -375,55 +375,57 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
         DO jm = 0, jpzft
           DO jn = 1, jpzft
 # endif
-            trn(ji,jj,jk,jpbac+jm) = trn(ji,jj,jk,jpbac+jm)-grazoo(ji,jj,jk,jn,jpbac+jm)
+            tr(ji,jj,jk,jpbac+jm,Krhs) = tr(ji,jj,jk,jpbac+jm,Krhs)                             &
+      &       -grazoo(ji,jj,jk,jn,jpbac+jm)*rfactr
           END DO
         END DO
 !
 ! Evolution of Macrozooplankton (crustaceans and jellyfish)
 ! ---------------------------------------------------------
 !
-        trn(ji,jj,jk,jpcru) = trn(ji,jj,jk,jpcru)-torcru(ji,jj,jk)
+        tr(ji,jj,jk,jpcru,Krhs) = tr(ji,jj,jk,jpcru,Krhs)-torcru(ji,jj,jk)*rfactr
 # if ! defined key_trc_foram
-        trn(ji,jj,jk,jpgel) = trn(ji,jj,jk,jpgel)-torgel(ji,jj,jk)
+        tr(ji,jj,jk,jpgel,Krhs) = tr(ji,jj,jk,jpgel,Krhs)-torgel(ji,jj,jk)*rfactr
 # endif
 !
 ! Evolution of Bacteria
 ! ---------------------
 !
-        trn(ji,jj,jk,jpbac) = trn(ji,jj,jk,jpbac)+bactge(ji,jj,jk)*&
-     &    (remdoc(ji,jj,jk)+rempoc(ji,jj,jk)+remgoc(ji,jj,jk)       &
-     &    +remhoc(ji,jj,jk))-resbac(ji,jj,jk)
+        tr(ji,jj,jk,jpbac,Krhs) = tr(ji,jj,jk,jpbac,Krhs)+(bactge(ji,jj,jk)*            &
+      &   (remdoc(ji,jj,jk)+rempoc(ji,jj,jk)+remgoc(ji,jj,jk)                           &
+      &   +remhoc(ji,jj,jk))-resbac(ji,jj,jk))*rfactr
 !
 ! Evolution of DOC and particles
 ! ------------------------------
 !
-        trn(ji,jj,jk,jpdoc) = trn(ji,jj,jk,jpdoc)-remdoc(ji,jj,jk)+resbac(ji,jj,jk)/3.0     &
-      &   -xaggdoc(ji,jj,jk)-xaggdoc2(ji,jj,jk)+depdoc(ji,jj,jk)
-        gongoc = trn(ji,jj,jk,jpgon)/max(trn(ji,jj,jk,jpgoc),rtrn)
+        tr(ji,jj,jk,jpdoc,Krhs) = tr(ji,jj,jk,jpdoc,Krhs)-remdoc(ji,jj,jk)*rfactr               &
+      &   +(resbac(ji,jj,jk)/3.0-xaggdoc(ji,jj,jk)-xaggdoc2(ji,jj,jk)+depdoc(ji,jj,jk))*rfactr
+        gongoc = tr(ji,jj,jk,jpgon,Kbb)/max(tr(ji,jj,jk,jpgoc,Kbb),rtrn)
 !
         DO jm = 1, jpzft
-          trn(ji,jj,jk,jpdoc) = trn(ji,jj,jk,jpdoc)+grarem(ji,jj,jk,jm)*(1.-rn_sigzoo(jm))
-          trn(ji,jj,jk,jppoc) = trn(ji,jj,jk,jppoc)-grazoo(ji,jj,jk,jm,jppoc)
-          trn(ji,jj,jk,jpgoc) = trn(ji,jj,jk,jpgoc)-grazoo(ji,jj,jk,jm,jpgoc)
-          trn(ji,jj,jk,jpgon) = trn(ji,jj,jk,jpgon)-grazoo(ji,jj,jk,jm,jpgoc)*gongoc
-          trn(ji,jj,jk,jphoc) = trn(ji,jj,jk,jphoc)-grazoo(ji,jj,jk,jm,jphoc)
+          tr(ji,jj,jk,jpdoc,Krhs) = tr(ji,jj,jk,jpdoc,Krhs)                                     &
+      &     +grarem(ji,jj,jk,jm)*(1.-rn_sigzoo(jm))*rfactr
+          tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)-grazoo(ji,jj,jk,jm,jppoc)*rfactr
+          tr(ji,jj,jk,jpgoc,Krhs) = tr(ji,jj,jk,jpgoc,Krhs)-grazoo(ji,jj,jk,jm,jpgoc)*rfactr
+          tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs)-grazoo(ji,jj,jk,jm,jpgoc)*gongoc*rfactr
+          tr(ji,jj,jk,jphoc,Krhs) = tr(ji,jj,jk,jphoc,Krhs)-grazoo(ji,jj,jk,jm,jphoc)*rfactr
 !
-          trn(ji,jj,jk,jppoc+nn_sizzoo(jm)) = trn(ji,jj,jk,jppoc+nn_sizzoo(jm))             &
-      &     +grapoc(ji,jj,jk,jm)
-          trn(ji,jj,jk,jpfer) = trn(ji,jj,jk,jpfer)+grafer(ji,jj,jk,jm)                     &
-      &     +ferat3*reszoo(ji,jj,jk,jm)
-          trn(ji,jj,jk,jpsfe) = trn(ji,jj,jk,jpsfe)-grazoo(ji,jj,jk,jm,jppoc)               &
-      &     *stofoo(ji,jj,jk,jppoc,2)
-          trn(ji,jj,jk,jpbfe) = trn(ji,jj,jk,jpbfe)-grazoo(ji,jj,jk,jm,jpgoc)               &
-      &     *stofoo(ji,jj,jk,jpgoc,2)
-          trn(ji,jj,jk,jpufe) = trn(ji,jj,jk,jpufe)-grazoo(ji,jj,jk,jm,jphoc)               &
-      &     *stofoo(ji,jj,jk,jphoc,2)
-          trn(ji,jj,jk,jpsfe+nn_sizzoo(jm)) = trn(ji,jj,jk,jpsfe+nn_sizzoo(jm))             &
-      &     +rn_unazoo(jm)*grazof(ji,jj,jk,jm)
+          tr(ji,jj,jk,jppoc+nn_sizzoo(jm),Krhs) = tr(ji,jj,jk,jppoc+nn_sizzoo(jm),Krhs)         &
+      &     +grapoc(ji,jj,jk,jm)*rfactr
+          tr(ji,jj,jk,jpfer,Krhs) = tr(ji,jj,jk,jpfer,Krhs)+(grafer(ji,jj,jk,jm)                &
+      &     +ferat3*reszoo(ji,jj,jk,jm))*rfactr
+          tr(ji,jj,jk,jpsfe,Krhs) = tr(ji,jj,jk,jpsfe,Krhs)-grazoo(ji,jj,jk,jm,jppoc)           &
+      &     *stofoo(ji,jj,jk,jppoc,2)*rfactr
+          tr(ji,jj,jk,jpbfe,Krhs) = tr(ji,jj,jk,jpbfe,Krhs)-grazoo(ji,jj,jk,jm,jpgoc)           &
+      &     *stofoo(ji,jj,jk,jpgoc,2)*rfactr
+          tr(ji,jj,jk,jpufe,Krhs) = tr(ji,jj,jk,jpufe,Krhs)-grazoo(ji,jj,jk,jm,jphoc)           &
+      &     *stofoo(ji,jj,jk,jphoc,2)*rfactr
+          tr(ji,jj,jk,jpsfe+nn_sizzoo(jm),Krhs) = tr(ji,jj,jk,jpsfe+nn_sizzoo(jm),Krhs)         &
+      &     +rn_unazoo(jm)*grazof(ji,jj,jk,jm)*rfactr
         END DO
-        zgochoc(ngochoc) =                                                                  &
+        zgochoc(ngochoc) =                                                                      &
 # if ! defined key_trc_foram
-      &   +torgel(ji,jj,jk)                                                                &
+      &   +torgel(ji,jj,jk)                                                                     &
 # endif
       &   +torcru(ji,jj,jk)
 !
@@ -432,105 +434,105 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
         dgongoc=gongoc-ratn2c
         DO jm = nn_gonmin, nn_gonmax
-          trn(ji,jj,jk,jpgon) = trn(ji,jj,jk,jpgon)+float(nn_sizzoo(jm))                    &
-      &     *(grapoc(ji,jj,jk,jm)*ratn2c+grazoo(ji,jj,jk,jm,jpgoc)*rn_unazoo(jm)*dgongoc)
+          tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs)+float(nn_sizzoo(jm))                &
+      &     *(grapoc(ji,jj,jk,jm)*ratn2c+grazoo(ji,jj,jk,jm,jpgoc)*rn_unazoo(jm)*dgongoc)*rfactr
         END DO
 !
 ! Evolution of small POC
 ! ----------------------
 !
-        trn(ji,jj,jk,jppoc) = trn(ji,jj,jk,jppoc)-rempoc(ji,jj,jk)+resbac(ji,jj,jk)/3.0     &
-      &   +(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)-xagg(ji,jj,jk)             &
-      &   +xaggdoc(ji,jj,jk)+deppoc(ji,jj,jk)
+        tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)-(rempoc(ji,jj,jk)                     &
+      &   -resbac(ji,jj,jk)/3.0-(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)           &
+      &   +xagg(ji,jj,jk)-xaggdoc(ji,jj,jk)-deppoc(ji,jj,jk))*rfactr
 !
 ! Evolution of big POC
 ! --------------------
 !
         zgrdmp = zgochoc(1)+xagg(ji,jj,jk)+xaggdoc2(ji,jj,jk)
-        trn(ji,jj,jk,jpgoc) = trn(ji,jj,jk,jpgoc)-remgoc(ji,jj,jk)+zgrdmp+(snkgoc(ji,jj,jk) &
-      &   -snkgoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)
-        trn(ji,jj,jk,jpgon) = trn(ji,jj,jk,jpgon)-remgon(ji,jj,jk)+zgrdmp*ratn2c            &
-      &   +(snkgon(ji,jj,jk)-snkgon(ji,jj,jk+1))/e3t_0(ji,jj,jk)
+        tr(ji,jj,jk,jpgoc,Krhs) = tr(ji,jj,jk,jpgoc,Krhs)-(remgoc(ji,jj,jk)-zgrdmp              &
+      &   -(snkgoc(ji,jj,jk)-snkgoc(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs)-(remgon(ji,jj,jk)-zgrdmp*ratn2c       &
+      &   -(snkgon(ji,jj,jk)-snkgon(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 !
 ! Evolution of huge POC
 ! --------------------
 !
-        trn(ji,jj,jk,jphoc) = trn(ji,jj,jk,jphoc)-remhoc(ji,jj,jk)+zgochoc(2)               &
-      &   +(snkhoc(ji,jj,jk)-snkhoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)
+        tr(ji,jj,jk,jphoc,Krhs) = tr(ji,jj,jk,jphoc,Krhs)-(remhoc(ji,jj,jk)-zgochoc(2)          &
+      &   -(snkhoc(ji,jj,jk)-snkhoc(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 !
 ! Evolution of dissolved Iron
 ! ---------------------------
 !
-        trn(ji,jj,jk,jpfer) = trn(ji,jj,jk,jpfer)+rbafer(ji,jj,jk)-ubafer(ji,jj,jk)         &
-      &   -xscave(ji,jj,jk)+irondep(ji,jj,jk)+depfer(ji,jj,jk)
+        tr(ji,jj,jk,jpfer,Krhs) = tr(ji,jj,jk,jpfer,Krhs)+(rbafer(ji,jj,jk)-ubafer(ji,jj,jk)    &
+      &   -xscave(ji,jj,jk)+irondep(ji,jj,jk)+depfer(ji,jj,jk))*rfactr
 !
 ! Evolution of small biogenic Iron
 ! --------------------------------
 !
-        trn(ji,jj,jk,jpsfe) = trn(ji,jj,jk,jpsfe)-remsfe(ji,jj,jk)-xaggfe(ji,jj,jk)         &
-      &   +(snksfe(ji,jj,jk)-snksfe(ji,jj,jk+1))/e3t_0(ji,jj,jk)+deppoc(ji,jj,jk)*ferat3
+        tr(ji,jj,jk,jpsfe,Krhs) = tr(ji,jj,jk,jpsfe,Krhs)-(remsfe(ji,jj,jk)+xaggfe(ji,jj,jk)    &
+      &   -(snksfe(ji,jj,jk)-snksfe(ji,jj,jk+1))/e3t_0(ji,jj,jk)-deppoc(ji,jj,jk)*ferat3)*rfactr
 !
 ! Evolution of big biogenic Iron
 ! ------------------------------
 !
-        trn(ji,jj,jk,jpbfe) = trn(ji,jj,jk,jpbfe)+ferat3*zgochoc(1)+xaggfe(ji,jj,jk)        &
-      &   -rembfe(ji,jj,jk)+(snkbfe(ji,jj,jk)-snkbfe(ji,jj,jk+1))/e3t_0(ji,jj,jk)
+        tr(ji,jj,jk,jpbfe,Krhs) = tr(ji,jj,jk,jpbfe,Krhs)+(ferat3*zgochoc(1)+xaggfe(ji,jj,jk)   &
+      &   -rembfe(ji,jj,jk)+(snkbfe(ji,jj,jk)-snkbfe(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 !
 ! Evolution of huge biogenic Iron
 ! ------------------------------
 !
-        trn(ji,jj,jk,jpufe) = trn(ji,jj,jk,jpufe)+ferat3*zgochoc(2)-remufe(ji,jj,jk)        &
-      &   +(snkufe(ji,jj,jk)-snkufe(ji,jj,jk+1))/e3t_0(ji,jj,jk)
+        tr(ji,jj,jk,jpufe,Krhs) = tr(ji,jj,jk,jpufe,Krhs)+(ferat3*zgochoc(2)-remufe(ji,jj,jk)   &
+      &   +(snkufe(ji,jj,jk)-snkufe(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 !
 ! Evolution of biogenic Silica
 ! ----------------------------
 !
-        trn(ji,jj,jk,jpbsi) = trn(ji,jj,jk,jpbsi)+prorca3(ji,jj,jk)-losbsi(ji,jj,jk)
+        tr(ji,jj,jk,jpbsi,Krhs) = tr(ji,jj,jk,jpbsi,Krhs)+(prorca3(ji,jj,jk)                    &
+      &   -losbsi(ji,jj,jk))*rfactr
 !
 ! Evolution of sinking biogenic silica
 ! ------------------------------------
 !
-        trn(ji,jj,jk,jpdsi) = trn(ji,jj,jk,jpdsi)+losbsi(ji,jj,jk)-remdsi(ji,jj,jk)         &
-      &   +(snkdsi(ji,jj,jk)-snkdsi(ji,jj,jk+1))/e3t_0(ji,jj,jk)
+        tr(ji,jj,jk,jpdsi,Krhs) = tr(ji,jj,jk,jpdsi,Krhs)+(losbsi(ji,jj,jk)-remdsi(ji,jj,jk)    &
+      &   +(snkdsi(ji,jj,jk)-snkdsi(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 !
 ! Evolution of dissolved Silica
 ! -----------------------------
 !
-        trn(ji,jj,jk,jpsil) = trn(ji,jj,jk,jpsil)-prorca3(ji,jj,jk)+remdsi(ji,jj,jk)        &
-      &   +depsil(ji,jj,jk)+sidep(ji,jj,jk)
+        tr(ji,jj,jk,jpsil,Krhs) = tr(ji,jj,jk,jpsil,Krhs)-(prorca3(ji,jj,jk)-remdsi(ji,jj,jk)   &
+      &   -depsil(ji,jj,jk)-sidep(ji,jj,jk))*rfactr
 # if defined key_trc_dms
 !
 ! Evolution of DMS,DMD
 ! --------------------
 !
-        trn(ji,jj,jk,jpdmd) = trn(ji,jj,jk,jpdmd)+prodmd(ji,jj,jk) - degdmd(ji,jj,jk)
-        trn(ji,jj,jk,jpdms) = trn(ji,jj,jk,jpdms)+prodms(ji,jj,jk)+0.5*dmddms(ji,jj,jk)     &
-      &   -degdms(ji,jj,jk)
+        tr(ji,jj,jk,jpdmd,Krhs) = tr(ji,jj,jk,jpdmd,Krhs)+(prodmd(ji,jj,jk)                     &
+      &   -degdmd(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpdms,Krhs) = tr(ji,jj,jk,jpdms,Krhs)+(prodms(ji,jj,jk)                     &
+      &   +0.5*dmddms(ji,jj,jk)-degdms(ji,jj,jk))*rfactr
 # endif
 !
 ! Consumption of Total (12C)O2
 ! ----------------------------
 !
-        trn(ji,jj,jk,jpdic) = trn(ji,jj,jk,jpdic)-prodt(ji,jj,jk)-prcaca(ji,jj,jk)          &
-      &   +rn_discal*loscal(ji,jj,jk)+depdic(ji,jj,jk)
+        tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)-(prodt(ji,jj,jk)+prcaca(ji,jj,jk)     &
+      &   -rn_discal*loscal(ji,jj,jk)-depdic(ji,jj,jk))*rfactr
 !
 # if defined key_trc_piic
-        trn(ji,jj,jk,jppiic) = trn(ji,jj,jk,jppiic)-prodt(ji,jj,jk)-prcaca(ji,jj,jk)        &
-      &   +rn_discal*loscal(ji,jj,jk)+depdic(ji,jj,jk)
+        tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)-(prodt(ji,jj,jk)+prcaca(ji,jj,jk)   &
+      &   -rn_discal*loscal(ji,jj,jk)-depdic(ji,jj,jk))*rfactr
 # endif
 !
 ! Consumption of alkalinity due to ca++ uptake and increase of alkalinity due to nitrate
 ! consumption during organic soft tissue production
 ! --------------------------------------------------------------------------------------
 !
-        trn(ji,jj,jk,jptal) = trn(ji,jj,jk,jptal)+alknut*prodt(ji,jj,jk)                    &
-      &   -2.*prcaca(ji,jj,jk)+2.*rn_discal*loscal(ji,jj,jk)                                &
-      &   +depdic(ji,jj,jk)+denitr(ji,jj,jk)
+        tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+(alknut*prodt(ji,jj,jk)               &
+      &   -2.*prcaca(ji,jj,jk)+2.*rn_discal*loscal(ji,jj,jk)                                    &
+      &   +depdic(ji,jj,jk)+denitr(ji,jj,jk))*rfactr
 !       deln2o = nitrif*rn_aoun2o
-!       trn(ji,jj,jk,jpn2o)= trn(ji,jj,jk,jpn2o)+deln2o
+!       tr(ji,jj,jk,jpn2o,Krhs)= tr(ji,jj,jk,jpn2o,Krhs)+deln2o*rfactr
       END_3D
-!
-      IF (lwp) WRITE(numout,*) 'bgcbio main'
       IF (lwp) CALL FLUSH(numout)
 !!
 !! --------------------------------------------------------------------
@@ -547,99 +549,99 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
         IF (ikt <= 24) THEN
           DO jk = 1, 24
             STOP 'implement CH4 in TOM12'
-              trn(ji,jj,jk,jpch1)  = trn(ji,jj,jk,jpch1)+mfecal*rn_proch2*0.5
-              proch1(ji,jj,jk)     = mfecal*rn_proch1*1e3*rfactr
-              trn(ji,jj,jk,jpch2)  = trn(ji,jj,jk,jpch2)+mfecal*rn_proch2
-              proch2(ji,jj,jk)     = mfecal*rn_proch2*1e3*rfactr
-              trn(ji,jj,jk,jpch3)  = trn(ji,jj,jk,jpch3)+mfecal*rn_proch2*1.5
-              proch3(ji,jj,jk)     = mfecal*rn_proch3*1e3*rfactr
-              trn(ji,jj,jk,jpch4)  = trn(ji,jj,jk,jpch4)+mfecal*rn_proch3
-              proch4(ji,jj,jk)     = mfecal*rn_proch4*1e3*rfactr
-              trn(ji,jj,jk,jpch5)  = trn(ji,jj,jk,jpch5)+mfecal*rn_proch2*0.5
-              trn(ji,jj,jk,jpch6)  = trn(ji,jj,jk,jpch6)+mfecal*rn_proch2*1.5
-              trn(ji,jj,jk,jpch7)  = trn(ji,jj,jk,jpch7)+mfecal*rn_proch2*0.5
-              trn(ji,jj,jk,jpch8)  = trn(ji,jj,jk,jpch8)+mfecal*rn_proch2*1.5
-              trn(ji,jj,jk,jpch9)  = trn(ji,jj,jk,jpch9)+mfecal*rn_proch2*0.5
-              trn(ji,jj,jk,jpch10) = trn(ji,jj,jk,jpch10)+mfecal*rn_proch2
-              trn(ji,jj,jk,jpch11) = trn(ji,jj,jk,jpch11)+mfecal*rn_proch2*1.5
-              trn(ji,jj,jk,jpch12) = trn(ji,jj,jk,jpch12)+mfecal*rn_proch3
-              trn(ji,jj,jk,jpch13) = trn(ji,jj,jk,jpch13)+mfecal*rn_proch4
-              trn(ji,jj,jk,jpch14) = trn(ji,jj,jk,jpch14)+mfecal*rn_proch2*0.5
-              trn(ji,jj,jk,jpch15) = trn(ji,jj,jk,jpch15)+mfecal*rn_proch2
-              trn(ji,jj,jk,jpch16) = trn(ji,jj,jk,jpch16)+mfecal*rn_proch2*1.5
-              trn(ji,jj,jk,jpch17) = trn(ji,jj,jk,jpch17)+mfecal*rn_proch2*0.75
-              trn(ji,jj,jk,jpch18) = trn(ji,jj,jk,jpch18)+mfecal*rn_proch2*1.25
-              trn(ji,jj,jk,jpch19) = trn(ji,jj,jk,jpch19)+mfecal*rn_proch2
-              trn(ji,jj,jk,jpch20) = trn(ji,jj,jk,jpch20)+mfecal*rn_proch2
-              trn(ji,jj,jk,jpch21) = trn(ji,jj,jk,jpch21)+mfecal*rn_proch2*1.25
-              trn(ji,jj,jk,jpch22) = trn(ji,jj,jk,jpch22)+mfecal*rn_proch2*0.5
-              trn(ji,jj,jk,jpch23) = trn(ji,jj,jk,jpch23)+mfecal*rn_proch2*1.5
-              trn(ji,jj,jk,jpch24) = trn(ji,jj,jk,jpch24)+mfecal*rn_proch2*0.5
-              trn(ji,jj,jk,jpch25) = trn(ji,jj,jk,jpch25)+mfecal*rn_proch2*1.5
+              tr(ji,jj,jk,jpch1,Kmm)  = tr(ji,jj,jk,jpch1,Kmm)+mfecal*rn_proch2*0.5
+              proch1(ji,jj,jk)        = mfecal*rn_proch1*1e3*rfactr
+              tr(ji,jj,jk,jpch2,Kmm)  = tr(ji,jj,jk,jpch2,Kmm)+mfecal*rn_proch2
+              proch2(ji,jj,jk)        = mfecal*rn_proch2*1e3*rfactr
+              tr(ji,jj,jk,jpch3,Kmm)  = tr(ji,jj,jk,jpch3,Kmm)+mfecal*rn_proch2*1.5
+              proch3(ji,jj,jk)        = mfecal*rn_proch3*1e3*rfactr
+              tr(ji,jj,jk,jpch4,Kmm)  = tr(ji,jj,jk,jpch4,Kmm)+mfecal*rn_proch3
+              proch4(ji,jj,jk)        = mfecal*rn_proch4*1e3*rfactr
+              tr(ji,jj,jk,jpch5,Kmm)  = tr(ji,jj,jk,jpch5,Kmm)+mfecal*rn_proch2*0.5
+              tr(ji,jj,jk,jpch6,Kmm)  = tr(ji,jj,jk,jpch6,Kmm)+mfecal*rn_proch2*1.5
+              tr(ji,jj,jk,jpch7,Kmm)  = tr(ji,jj,jk,jpch7,Kmm)+mfecal*rn_proch2*0.5
+              tr(ji,jj,jk,jpch8,Kmm)  = tr(ji,jj,jk,jpch8,Kmm)+mfecal*rn_proch2*1.5
+              tr(ji,jj,jk,jpch9,Kmm)  = tr(ji,jj,jk,jpch9,Kmm)+mfecal*rn_proch2*0.5
+              tr(ji,jj,jk,jpch10,Kmm) = tr(ji,jj,jk,jpch10,Kmm)+mfecal*rn_proch2
+              tr(ji,jj,jk,jpch11,Kmm) = tr(ji,jj,jk,jpch11,Kmm)+mfecal*rn_proch2*1.5
+              tr(ji,jj,jk,jpch12,Kmm) = tr(ji,jj,jk,jpch12,Kmm)+mfecal*rn_proch3
+              tr(ji,jj,jk,jpch13,Kmm) = tr(ji,jj,jk,jpch13,Kmm)+mfecal*rn_proch4
+              tr(ji,jj,jk,jpch14,Kmm) = tr(ji,jj,jk,jpch14,Kmm)+mfecal*rn_proch2*0.5
+              tr(ji,jj,jk,jpch15,Kmm) = tr(ji,jj,jk,jpch15,Kmm)+mfecal*rn_proch2
+              tr(ji,jj,jk,jpch16,Kmm) = tr(ji,jj,jk,jpch16,Kmm)+mfecal*rn_proch2*1.5
+              tr(ji,jj,jk,jpch17,Kmm) = tr(ji,jj,jk,jpch17,Kmm)+mfecal*rn_proch2*0.75
+              tr(ji,jj,jk,jpch18,Kmm) = tr(ji,jj,jk,jpch18,Kmm)+mfecal*rn_proch2*1.25
+              tr(ji,jj,jk,jpch19,Kmm) = tr(ji,jj,jk,jpch19,Kmm)+mfecal*rn_proch2
+              tr(ji,jj,jk,jpch20,Kmm) = tr(ji,jj,jk,jpch20,Kmm)+mfecal*rn_proch2
+              tr(ji,jj,jk,jpch21,Kmm) = tr(ji,jj,jk,jpch21,Kmm)+mfecal*rn_proch2*1.25
+              tr(ji,jj,jk,jpch22,Kmm) = tr(ji,jj,jk,jpch22,Kmm)+mfecal*rn_proch2*0.5
+              tr(ji,jj,jk,jpch23,Kmm) = tr(ji,jj,jk,jpch23,Kmm)+mfecal*rn_proch2*1.5
+              tr(ji,jj,jk,jpch24,Kmm) = tr(ji,jj,jk,jpch24,Kmm)+mfecal*rn_proch2*0.5
+              tr(ji,jj,jk,jpch25,Kmm) = tr(ji,jj,jk,jpch25,Kmm)+mfecal*rn_proch2*1.5
           END DO
         ELSE
           DO jk = 1, 24
               mfecal = (grapoc(ji,jj,jk,2)+grapoc(ji,jj,jk,3))
-              temch4 = min(trn(ji,jj,jk,jpch1),mfecal*rn_botch2*-5.)
-              trn(ji,jj,jk,jpch5) = trn(ji,jj,jk,jpch1)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch2),mfecal*rn_botch2*-5.)
-              trn(ji,jj,jk,jpch6) = trn(ji,jj,jk,jpch2)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch3),mfecal*rn_botch2*-5.)
-              trn(ji,jj,jk,jpch7) = trn(ji,jj,jk,jpch3)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch4),mfecal*rn_botch2*-5.)
-              trn(ji,jj,jk,jpch8) = trn(ji,jj,jk,jpch4)-temch4
-              trn(ji,jj,jk,jpch1) = trn(ji,jj,jk,jpch1)+mfecal*rn_botch1
-              trn(ji,jj,jk,jpch2) = trn(ji,jj,jk,jpch2)+mfecal*rn_botch1
-              trn(ji,jj,jk,jpch3) = trn(ji,jj,jk,jpch3)+mfecal*rn_botch1
-              trn(ji,jj,jk,jpch4) = trn(ji,jj,jk,jpch4)+mfecal*rn_botch1
-              temch4 = min(trn(ji,jj,jk,jpch5),mfecal*rn_botch2*-1.)
-              trn(ji,jj,jk,jpch5) = trn(ji,jj,jk,jpch5)-temch4
-              proch5(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch6),mfecal*rn_botch2*-1.)
-              trn(ji,jj,jk,jpch6) = trn(ji,jj,jk,jpch6)-temch4
-              proch6(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch7),mfecal*rn_botch3*-1.)
-              trn(ji,jj,jk,jpch7) = trn(ji,jj,jk,jpch7)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch8),mfecal*rn_botch3*-1.)
-              trn(ji,jj,jk,jpch8) = trn(ji,jj,jk,jpch8)-temch4
-              proch8(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch9),mfecal*rn_botch3*-10.)
-              trn(ji,jj,jk,jpch9) = trn(ji,jj,jk,jpch9)-temch4
-              proch9(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch10),mfecal*rn_botch3*-10.)
-              trn(ji,jj,jk,jpch10) = trn(ji,jj,jk,jpch10)-temch4
-              proch10(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch11),mfecal*rn_botch3*-10.)
-              trn(ji,jj,jk,jpch11) = trn(ji,jj,jk,jpch11)-temch4
-              proch11(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch12),mfecal*rn_botch3*-10.)
-              trn(ji,jj,jk,jpch12) = trn(ji,jj,jk,jpch12)-temch4
-              proch12(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch13),mfecal*rn_botch3*-10.)
-              trn(ji,jj,jk,jpch13) = trn(ji,jj,jk,jpch13)-temch4
-              proch13(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch14),mfecal*rn_botch2*-2.)
-              trn(ji,jj,jk,jpch14) = trn(ji,jj,jk,jpch14)-temch4
-              proch14(ji,jj,jk)    = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch15),mfecal*rn_botch2*-2.)
-              trn(ji,jj,jk,jpch15) = trn(ji,jj,jk,jpch15)-temch4
-              proch7(ji,jj,jk)     = -temch4*1e3*rfactr
-              temch4 = min(trn(ji,jj,jk,jpch16),mfecal*rn_botch2*-2.)
-              trn(ji,jj,jk,jpch16) = trn(ji,jj,jk,jpch16)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch17),mfecal*rn_botch2*-1.)
-              trn(ji,jj,jk,jpch17) = trn(ji,jj,jk,jpch17)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch18),mfecal*rn_botch2*-1.)
-              trn(ji,jj,jk,jpch18) = trn(ji,jj,jk,jpch18)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch19),mfecal*rn_botch2*-1.5)
-              trn(ji,jj,jk,jpch19) = trn(ji,jj,jk,jpch19)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch20),mfecal*rn_botch2*-0.5)
-              trn(ji,jj,jk,jpch20) = trn(ji,jj,jk,jpch20)-temch4
-              temch4 = min(trn(ji,jj,jk,jpch21),mfecal*rn_botch2*-2.)
-              trn(ji,jj,jk,jpch21) = trn(ji,jj,jk,jpch21)-temch4
-              trn(ji,jj,jk,jpch22) = trn(ji,jj,jk,jpch22)+mfecal*rn_botch1*5./6.
-              trn(ji,jj,jk,jpch23) = trn(ji,jj,jk,jpch23)+mfecal*rn_botch1*5./6.
-!             trn(ji,jj,jk,jpch24) = trn(ji,jj,jk,jpch24)+mfecal*rn_botch5*0.8379
-!             trn(ji,jj,jk,jpch25) = trn(ji,jj,jk,jpch25)+mfecal*rn_botch5*0.8379
+              temch4 = min(tr(ji,jj,jk,jpch1,Kbb),mfecal*rn_botch2*-5.)
+              tr(ji,jj,jk,jpch5,Kmm)  = tr(ji,jj,jk,jpch1,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch2,Kbb),mfecal*rn_botch2*-5.)
+              tr(ji,jj,jk,jpch6,Kmm)  = tr(ji,jj,jk,jpch2,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch3,Kbb),mfecal*rn_botch2*-5.)
+              tr(ji,jj,jk,jpch7,Kmm)  = tr(ji,jj,jk,jpch3,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch4,Kbb),mfecal*rn_botch2*-5.)
+              tr(ji,jj,jk,jpch8,Kmm)  = tr(ji,jj,jk,jpch4,Kmm)-temch4
+              tr(ji,jj,jk,jpch1,Kmm)  = tr(ji,jj,jk,jpch1,Kmm)+mfecal*rn_botch1
+              tr(ji,jj,jk,jpch2,Kmm)  = tr(ji,jj,jk,jpch2,Kmm)+mfecal*rn_botch1
+              tr(ji,jj,jk,jpch3,Kmm)  = tr(ji,jj,jk,jpch3,Kmm)+mfecal*rn_botch1
+              tr(ji,jj,jk,jpch4,Kmm)  = tr(ji,jj,jk,jpch4,Kmm)+mfecal*rn_botch1
+              temch4 = min(tr(ji,jj,jk,jpch5,Kbb),mfecal*rn_botch2*-1.)
+              tr(ji,jj,jk,jpch5,Kmm)  = tr(ji,jj,jk,jpch5,Kmm)-temch4
+              proch5(ji,jj,jk)        = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch6,Kbb),mfecal*rn_botch2*-1.)
+              tr(ji,jj,jk,jpch6,Kmm)  = tr(ji,jj,jk,jpch6,Kmm)-temch4
+              proch6(ji,jj,jk)        = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch7,Kbb),mfecal*rn_botch3*-1.)
+              tr(ji,jj,jk,jpch7,Kmm)  = tr(ji,jj,jk,jpch7,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch8,Kbb),mfecal*rn_botch3*-1.)
+              tr(ji,jj,jk,jpch8,Kmm)  = tr(ji,jj,jk,jpch8,Kmm)-temch4
+              proch8(ji,jj,jk)        = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch9,Kbb),mfecal*rn_botch3*-10.)
+              tr(ji,jj,jk,jpch9,Kmm)  = tr(ji,jj,jk,jpch9,Kmm)-temch4
+              proch9(ji,jj,jk)        = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch10,Kbb),mfecal*rn_botch3*-10.)
+              tr(ji,jj,jk,jpch10,Kmm) = tr(ji,jj,jk,jpch10,Kmm)-temch4
+              proch10(ji,jj,jk)       = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch11,Kbb),mfecal*rn_botch3*-10.)
+              tr(ji,jj,jk,jpch11,Kmm) = tr(ji,jj,jk,jpch11,Kmm)-temch4
+              proch11(ji,jj,jk)       = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch12,Kbb),mfecal*rn_botch3*-10.)
+              tr(ji,jj,jk,jpch12,Kmm) = tr(ji,jj,jk,jpch12,Kmm)-temch4
+              proch12(ji,jj,jk)       = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch13,Kbb),mfecal*rn_botch3*-10.)
+              tr(ji,jj,jk,jpch13,Kmm) = tr(ji,jj,jk,jpch13,Kmm)-temch4
+              proch13(ji,jj,jk)       = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch14,Kbb),mfecal*rn_botch2*-2.)
+              tr(ji,jj,jk,jpch14,Kmm) = tr(ji,jj,jk,jpch14,Kmm)-temch4
+              proch14(ji,jj,jk)       = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch15,Kbb),mfecal*rn_botch2*-2.)
+              tr(ji,jj,jk,jpch15,Kmm) = tr(ji,jj,jk,jpch15,Kmm)-temch4
+              proch7(ji,jj,jk)        = -temch4*1e3*rfactr
+              temch4 = min(tr(ji,jj,jk,jpch16,Kbb),mfecal*rn_botch2*-2.)
+              tr(ji,jj,jk,jpch16,Kmm) = tr(ji,jj,jk,jpch16,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch17,Kbb),mfecal*rn_botch2*-1.)
+              tr(ji,jj,jk,jpch17,Kmm) = tr(ji,jj,jk,jpch17,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch18,Kbb),mfecal*rn_botch2*-1.)
+              tr(ji,jj,jk,jpch18,Kmm) = tr(ji,jj,jk,jpch18,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch19,Kbb),mfecal*rn_botch2*-1.5)
+              tr(ji,jj,jk,jpch19,Kmm) = tr(ji,jj,jk,jpch19,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch20,Kbb),mfecal*rn_botch2*-0.5)
+              tr(ji,jj,jk,jpch20,Kmm) = tr(ji,jj,jk,jpch20,Kmm)-temch4
+              temch4 = min(tr(ji,jj,jk,jpch21,Kbb),mfecal*rn_botch2*-2.)
+              tr(ji,jj,jk,jpch21,Kmm) = tr(ji,jj,jk,jpch21,Kmm)-temch4
+              tr(ji,jj,jk,jpch22,Kmm) = tr(ji,jj,jk,jpch22,Kmm)+mfecal*rn_botch1*5./6.
+              tr(ji,jj,jk,jpch23,Kmm) = tr(ji,jj,jk,jpch23,Kmm)+mfecal*rn_botch1*5./6.
+!             tr(ji,jj,jk,jpch24,Kmm) = tr(ji,jj,jk,jpch24,Kmm)+mfecal*rn_botch5*0.8379
+!             tr(ji,jj,jk,jpch25,Kmm) = tr(ji,jj,jk,jpch25,Kmm)+mfecal*rn_botch5*0.8379
           END DO
         ENDIF
       END_2D
@@ -656,14 +658,13 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
       DO_3D( 0, 0, 0, 0, nn_deun2s, jpkm1 )
         dumn2s = delo2(ji,jj,jk)
         ppt(ji,jj,jk) = dumn2s*rn_aoun2s
-        lo2n2s = dumn2s*rn_betn2s*exp(rn_decn2s*(trn(ji,jj,jk,jpoxy)-rn_omxn2s)/rn_omxn2s)
-        trn(ji,jj,jk,jpn2s) = trn(ji,jj,jk,jpn2s)+ppt(ji,jj,jk)+lo2n2s
+        lo2n2s = dumn2s*rn_betn2s*exp(rn_decn2s*(tr(ji,jj,jk,jpoxy,Kbb)-rn_omxn2s)/rn_omxn2s)
+        tr(ji,jj,jk,jpn2s,Krhs) = tr(ji,jj,jk,jpn2s,Krhs)+(ppt(ji,jj,jk)+lo2n2s)*rfactr
         out3d(ji,jj,jk)     = lo2n2s*1e3*rfactr
       END_3D
 !
       IF( iom_use('N2SprodB') ) CALL iom_put( "N2SprodB", out3d )
-      out3d = ppt*1e3*rfactr
-      IF( iom_use('N2SprodA') ) CALL iom_put( "N2SprodA", out3d )
+      IF( iom_use('N2SprodA') ) CALL iom_put( "N2SprodA", ppt*1e3*rfactr )
       ppt=0.
 # endif
 !!
@@ -671,145 +672,112 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !! Save biological diagnostics
 !! ---------------------------
 !!
-      IF(lwp) WRITE(numout,*) 'bgcbio before exp'
-      out3d(:,:,:) = (snkhoc(:,:,:)+snkgoc(:,:,:)+snkpoc(:,:,:))*1e3*rfactr
-      IF( iom_use('EXP') ) CALL iom_put("EXP", out3d )
+      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+        DO jl = jpdia, jpdia+jppft-1
+          ppt(ji,jj,jk)  = ppt(ji,jj,jk) + prophy(ji,jj,jk,jl,1) * rfactr * 1e3
+          tchl(ji,jj,jk) = tchl(ji,jj,jk)+ tr(ji,jj,jk,jl+2*jppft,Kbb)
 !
-      out3d = grazoc(:,:,:,1)*1e3*rfactr
-      IF( iom_use('GRAPRO') ) CALL iom_put("GRAPRO", out3d(:,:,:) )
-!
-      IF(lwp) WRITE(numout,*) 'bgcbio before ppt/tchl/grazing calc'
-      DO jl = jpdia, jpdia+jppft-1
-        ppt(2:jpi-1,2:jpj-1,1:jpk-1) =                                  &
-      &     ppt(2:jpi-1,2:jpj-1,1:jpk-1)+                               &
-      &     prophy(2:jpi-1,2:jpj-1,1:jpk-1,jl,1)*rfactr*1e3
-        tchl(2:jpi-1,2:jpj-1,1:jpk-1) =                                 &
-      &     tchl(2:jpi-1,2:jpj-1,1:jpk-1)+                              &
-      &     trn(2:jpi-1,2:jpj-1,1:jpk-1,jl+2*jppft)
-        grazing(2:jpi-1,2:jpj-1,1:jpk-1,1) =                            &
-      &     grazing(2:jpi-1,2:jpj-1,1:jpk-1,1)+                         &
-      &     grazoo(2:jpi-1,2:jpj-1,1:jpk-1,1,jl)*rfactr*1e3
+          grazing(ji,jj,jk,1) = grazing(ji,jj,jk,1) + grazoo(ji,jj,jk,1,jl) * rfactr * 1e3
 # if defined key_trc_foram
-        grazing(2:jpi-1,2:jpj-1,1:jpk-1,2) =                            &
-      &     grazing(2:jpi-1,2:jpj-1,1:jpk-1,2) +                        &
-      &     grazoo(2:jpi-1,2:jpj-1,1:jpk-1,4,jl)*rfactr*1e3
-        grazing(2:jpi-1,2:jpj-1,1:jpk-1,3) =                            &
-      &     grazing(2:jpi-1,2:jpj-1,1:jpk-1,3) +                        &
-      &     grazoo(2:jpi-1,2:jpj-1,1:jpk-1,5,jl)*rfactr*1e3
+          grazing(ji,jj,jk,2) = grazing(ji,jj,jk,2) + grazoo(ji,jj,jk,4,jl) * rfactr * 1e3
+          grazing(ji,jj,jk,3) = grazing(ji,jj,jk,3) + grazoo(ji,jj,jk,5,jl) * rfactr * 1e3
 # else
-        grazing(2:jpi-1,2:jpj-1,1:jpk-1,2) =                            &
-      &     grazing(2:jpi-1,2:jpj-1,1:jpk-1,2) +                        &
-      &     grazoo(2:jpi-1,2:jpj-1,1:jpk-1,2,jl)*rfactr*1e3
-        grazing(2:jpi-1,2:jpj-1,1:jpk-1,3) =                            &
-      &     grazing(2:jpi-1,2:jpj-1,1:jpk-1,3) +                        &
-      &     grazoo(2:jpi-1,2:jpj-1,1:jpk-1,3,jl)*rfactr*1e3
-        grazing(2:jpi-1,2:jpj-1,1:jpk-1,4) =                            &
-      &     grazing(2:jpi-1,2:jpj-1,1:jpk-1,4) +                        &
-      &     grazoo(2:jpi-1,2:jpj-1,1:jpk-1,4,jl)*rfactr*1e3
-        grazing(2:jpi-1,2:jpj-1,1:jpk-1,5) =                            &
-      &     grazing(2:jpi-1,2:jpj-1,1:jpk-1,5) +                        &
-      &     grazoo(2:jpi-1,2:jpj-1,1:jpk-1,5,jl)*rfactr*1e3
+          grazing(ji,jj,jk,2) = grazing(ji,jj,jk,2) + grazoo(ji,jj,jk,2,jl) * rfactr * 1e3
+          grazing(ji,jj,jk,3) = grazing(ji,jj,jk,3) + grazoo(ji,jj,jk,3,jl) * rfactr * 1e3
+          grazing(ji,jj,jk,4) = grazing(ji,jj,jk,4) + grazoo(ji,jj,jk,4,jl) * rfactr * 1e3
+          grazing(ji,jj,jk,5) = grazing(ji,jj,jk,5) + grazoo(ji,jj,jk,5,jl) * rfactr * 1e3
 # endif
-      END DO
+        END DO
+      END_3D
 !
-!      IF( iom_use('PPT') ) CALL iom_put("PPT", ppt(:,:,:) )
-!      IF( iom_use('PPTDOC') ) CALL iom_put("PPTDOC",pptdoc)
-!      IF( iom_use('TChl') ) CALL iom_put("TChl",tchl)
+! CHLOROPHYLL
+      IF( iom_use('TChl') )   CALL iom_put("TChl", tchl )
 !
-!      IF( iom_use('PPT_DIA') ) CALL iom_put("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3   )
-!      IF( iom_use('PPT_MIX') ) CALL iom_put("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3 )
-!      IF( iom_use('PPT_COC') ) CALL iom_put("PPT_COC", prophy(:,:,:,jpdia+2,1)*rfactr*1e3 )
-!      IF( iom_use('PPT_PIC') ) CALL iom_put("PPT_PIC", prophy(:,:,:,jpdia+3,1)*rfactr*1e3 )
-!      IF( iom_use('PPT_PHA') ) CALL iom_put("PPT_PHA", prophy(:,:,:,jpdia+4,1)*rfactr*1e3 )
-!      IF( iom_use('PPT_FIX') ) CALL iom_put("PPT_FIX", prophy(:,:,:,jpdia+5,1)*rfactr*1e3 )
+! PRIMARY PRODUCTION
+      IF( iom_use('PPT') )    CALL iom_put("PPT",    ppt    )
+      IF( iom_use('PPINT') )  CALL iom_put("PPINT",  ppint  )
+      IF( iom_use('PPTDOC') ) CALL iom_put("PPTDOC", pptdoc )
 !
-!      IF( iom_use('Detrit') ) CALL iom_put("Detrit", trophic(:,:,:,1)*rfactr*1.e3 )
-!      IF( iom_use('Carniv') ) CALL iom_put("Carniv", trophic(:,:,:,2)*rfactr*1.e3 )
-!      IF( iom_use('Herbiv') ) CALL iom_put("Herbiv", trophic(:,:,:,3)*rfactr*1.e3 )
+      IF( iom_use('PPT_DIA') ) CALL iom_put("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3   )
+      IF( iom_use('PPT_MIX') ) CALL iom_put("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3 )
+      IF( iom_use('PPT_COC') ) CALL iom_put("PPT_COC", prophy(:,:,:,jpdia+2,1)*rfactr*1e3 )
+      IF( iom_use('PPT_PIC') ) CALL iom_put("PPT_PIC", prophy(:,:,:,jpdia+3,1)*rfactr*1e3 )
+      IF( iom_use('PPT_PHA') ) CALL iom_put("PPT_PHA", prophy(:,:,:,jpdia+4,1)*rfactr*1e3 )
+      IF( iom_use('PPT_FIX') ) CALL iom_put("PPT_FIX", prophy(:,:,:,jpdia+5,1)*rfactr*1e3 )
 !
-!      IF( iom_use('GRAPROPHY') ) CALL iom_put("GRAPROPHY", grazing(:,:,:,1) )
-!      IF( iom_use('GRAPTEPHY') ) CALL iom_put("GRAPTEPHY", grazing(:,:,:,2) )
-!      IF( iom_use('GRAMESPHY') ) CALL iom_put("GRAMESPHY", grazing(:,:,:,3) )
-!      IF( iom_use('GRAGELPHY') ) CALL iom_put("GRAGELPHY", grazing(:,:,:,4) )
-!      IF( iom_use('GRACRUPHY') ) CALL iom_put("GRACRUPHY", grazing(:,:,:,5) )
+! TROPHIC LEVELS
+      IF( iom_use('Detrit') ) CALL iom_put("Detrit", trophic(:,:,:,1)*rfactr*1.e3 )
+      IF( iom_use('Carniv') ) CALL iom_put("Carniv", trophic(:,:,:,2)*rfactr*1.e3 )
+      IF( iom_use('Herbiv') ) CALL iom_put("Herbiv", trophic(:,:,:,3)*rfactr*1.e3 )
 !
-      IF(lwp) WRITE(numout,*) 'bgcbio before out3d'
+! GRAZING
+      IF( iom_use('GRAPROPHY') ) CALL iom_put("GRAPROPHY", grazing(:,:,:,1) )
+      IF( iom_use('GRAPTEPHY') ) CALL iom_put("GRAPTEPHY", grazing(:,:,:,2) )
+      IF( iom_use('GRAMESPHY') ) CALL iom_put("GRAMESPHY", grazing(:,:,:,3) )
+      IF( iom_use('GRAGELPHY') ) CALL iom_put("GRAGELPHY", grazing(:,:,:,4) )
+      IF( iom_use('GRACRUPHY') ) CALL iom_put("GRACRUPHY", grazing(:,:,:,5) )
+!
+      IF( iom_use('GRAPRO') ) CALL iom_put("GRAPRO", grazoc(:,:,:,1)*1e3*rfactr )
+!
+# if defined key_trc_foram
+      IF( iom_use('GRAFOR') ) CALL iom_put("GRAFOR", grazoc(:,:,:,2)*1e3*rfactr )
+      IF( iom_use('GRAPTE') ) CALL iom_put("GRAPTE", grazoc(:,:,:,3)*1e3*rfactr )
+      IF( iom_use('GRAMES') ) CALL iom_put("GRAMES", grazoc(:,:,:,4)*1e3*rfactr )
+!
+      IF( iom_use('profor') ) CALL iom_put("profor", rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)*1e3*rfactr )
+# else
+      IF( iom_use('GRAPTE') ) CALL iom_put("GRAPTE", grazoc(:,:,:,2)*1e3*rfactr )
+      IF( iom_use('GRAMES') ) CALL iom_put("GRAMES", grazoc(:,:,:,3)*1e3*rfactr )
+      IF( iom_use('GRAGEL') ) CALL iom_put("GRAGEL", grazoc(:,:,:,4)*1e3*rfactr )
+# endif
+      IF( iom_use('GRACRU') ) CALL iom_put("GRACRU", grazoc(:,:,:,5)*1e3*rfactr )
+!
       out3d = (prophy(:,:,:,jpfix,1)+docphy(:,:,:,jpfix))*ratn2c                &
-      &  *(1.-dinpft(:,:,:,jpfix))*rfactr*1.e3
-!      IF( iom_use('nitrfix') ) CALL iom_put("nitrfix", out3d)
+              &  *(1.-dinpft(:,:,:,jpfix))*rfactr*1.e3
+      IF( iom_use('nitrfix') ) CALL iom_put("nitrfix", out3d )
 !
-      out3d = denitr(:,:,:)*rfactr*1e3
-!      IF( iom_use('denitr') ) CALL iom_put("denitr", out3d )
+      IF( iom_use('denitr') ) CALL iom_put("denitr", denitr(:,:,:)*rfactr*1e3 )
+      IF( iom_use('DELO2')  ) CALL iom_put("DELO2",  delo2(:,:,:)*1e3*rfactr  )
 !
-      out3d = delo2(:,:,:)*1e3*rfactr
-!      IF( iom_use('DELO2') ) CALL iom_put("DELO2", out3d)
-      out3d = snkdsi(:,:,:)*1e3*rfactr
-!      IF( iom_use('sinksil') ) CALL iom_put("sinksil", out3d)
-      out3d = (snkcal(:,:,:)+snkara(:,:,:))*1e3*rfactr
-!      IF( iom_use('ExpCO3') ) CALL iom_put("ExpCO3", out3d )
-      out3d = snkara(:,:,:)*1e3*rfactr
-!      IF( iom_use('ExpARA') ) CALL iom_put("ExpARA", out3d )
-      out3d = grazoc(:,:,:,5)*1e3*rfactr
-!      IF( iom_use('GRACRU') ) CALL iom_put("GRACRU", out3d(:,:,:) )
-      out3d = proara(:,:,:)*rfactr*1e3
-!      IF( iom_use('proara') ) CALL iom_put("proara", out3d )
-!
-# if defined key_trc_foram
-      out3d = grazoc(:,:,:,2)*1e3*rfactr
-!      IF( iom_use('GRAFOR') ) CALL iom_put("GRAFOR", out3d )
-      out3d = grazoc(:,:,:,3)*1e3*rfactr
-!      IF( iom_use('GRAPTE') ) CALL iom_put("GRAPTE", out3d )
-      out3d = grazoc(:,:,:,4)*1e3*rfactr
-!      IF( iom_use('GRAMES') ) CALL iom_put("GRAMES", out3d(:,:,:) )
-      out3d = rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)*1e3*rfactr
-!      IF( iom_use('profor') ) CALL iom_put("profor", out3d )
-# else
-      out3d = grazoc(:,:,:,2)*1e3*rfactr
-!      IF( iom_use('GRAPTE') ) CALL iom_put("GRAPTE", out3d )
-      out3d = grazoc(:,:,:,3)*1e3*rfactr
-!      IF( iom_use('GRAMES') ) CALL iom_put("GRAMES", out3d(:,:,:) )
-      out3d = grazoc(:,:,:,4)*1e3*rfactr
-!      IF( iom_use('GRAGEL') ) CALL iom_put( "GRAGEL", out3d(:,:,:) )
-# endif
-!
-      out3d = rn_coccal*prophy(:,:,:,jpcoc,1)*rfactr*1e3
-!      IF( iom_use('prococ') ) CALL iom_put("prococ", out3d )
-!      IF( iom_use('probsi') ) CALL iom_put("probsi", prorca3*rfactr*1e3)
-!      IF( iom_use('losbsi') ) CALL iom_put("losbsi", losbsi*rfactr*1e3)
-!      IF( iom_use('remdsi') ) CALL iom_put("remdsi", remdsi*rfactr*1e3)
+! EXPORT
+      IF( iom_use('EXP') )     CALL iom_put("EXP",     (snkpoc(:,:,:)+snkgoc(:,:,:)+snkhoc(:,:,:))*1e3*rfactr )
+      IF( iom_use('sinksil') ) CALL iom_put("sinksil", snkdsi(:,:,:)*1e3*rfactr )
+      IF( iom_use('ExpCO3') )  CALL iom_put("ExpCO3",  (snkcal(:,:,:)+snkara(:,:,:))*1e3*rfactr )
+      IF( iom_use('ExpARA') )  CALL iom_put("ExpARA",  snkara(:,:,:)*1e3*rfactr )
+      IF( iom_use('proara') )  CALL iom_put("proara",  proara(:,:,:)*rfactr*1e3 )
+      IF( iom_use('prococ') )  CALL iom_put("prococ",  rn_coccal*prophy(:,:,:,jpcoc,1)*rfactr*1e3 )
+      IF( iom_use('probsi') )  CALL iom_put("probsi",  prorca3*rfactr*1e3 )
+      IF( iom_use('losbsi') )  CALL iom_put("losbsi",  losbsi*rfactr*1e3  )
+      IF( iom_use('remdsi') )  CALL iom_put("remdsi",  remdsi*rfactr*1e3  )
 !
 # if defined key_trc_dms
-!      IF( iom_use('dmspp') )  CALL iom_put("dmspp", dmspp(:,:,:) )
-!      IF( iom_use('degdms') ) CALL iom_put("degdms", degdms(:,:,:) )
-!      IF( iom_use('prodms') ) CALL iom_put("prodms", prodms(:,:,:) )
+      IF( iom_use('dmspp')  ) CALL iom_put("dmspp",  dmspp(:,:,:)  )
+      IF( iom_use('degdms') ) CALL iom_put("degdms", degdms(:,:,:) )
+      IF( iom_use('prodms') ) CALL iom_put("prodms", prodms(:,:,:) )
 # endif
 !
 # if defined key_trc_ch4
-      IF( iom_use('PROCH1') )  CALL iom_put("PROCH1", proch1)
-      IF( iom_use('PROCH2') )  CALL iom_put("PROCH2", proch2)
-      IF( iom_use('PROCH3') )  CALL iom_put("PROCH3", proch3)
-      IF( iom_use('PROCH4') )  CALL iom_put("PROCH4", proch4)
-      IF( iom_use('PROCH5') )  CALL iom_put("PROCH5", proch5)
-      IF( iom_use('PROCH6') )  CALL iom_put("PROCH6", proch6)
-      IF( iom_use('PROCH7') )  CALL iom_put("PROCH7", proch7)
-      IF( iom_use('PROCH8') )  CALL iom_put("PROCH8", proch8)
-      IF( iom_use('PROCH9') )  CALL iom_put("PROCH9", proch9)
-      IF( iom_use('PROCH10') ) CALL iom_put("PROCH10", proch10)
-      IF( iom_use('PROCH11') ) CALL iom_put("PROCH11", proch11)
-      IF( iom_use('PROCH12') ) CALL iom_put("PROCH12", proch12)
-      IF( iom_use('PROCH13') ) CALL iom_put("PROCH13", proch13)
-      IF( iom_use('PROCH14') ) CALL iom_put("PROCH14", proch14)
+      IF( iom_use('PROCH1')  ) CALL iom_put("PROCH1",  proch1  )
+      IF( iom_use('PROCH2')  ) CALL iom_put("PROCH2",  proch2  )
+      IF( iom_use('PROCH3')  ) CALL iom_put("PROCH3",  proch3  )
+      IF( iom_use('PROCH4')  ) CALL iom_put("PROCH4",  proch4  )
+      IF( iom_use('PROCH5')  ) CALL iom_put("PROCH5",  proch5  )
+      IF( iom_use('PROCH6')  ) CALL iom_put("PROCH6",  proch6  )
+      IF( iom_use('PROCH7')  ) CALL iom_put("PROCH7",  proch7  )
+      IF( iom_use('PROCH8')  ) CALL iom_put("PROCH8",  proch8  )
+      IF( iom_use('PROCH9')  ) CALL iom_put("PROCH9",  proch9  )
+      IF( iom_use('PROCH10') ) CALL iom_put("PROCH10", proch10 )
+      IF( iom_use('PROCH11') ) CALL iom_put("PROCH11", proch11 )
+      IF( iom_use('PROCH12') ) CALL iom_put("PROCH12", proch12 )
+      IF( iom_use('PROCH13') ) CALL iom_put("PROCH13", proch13 )
+      IF( iom_use('PROCH14') ) CALL iom_put("PROCH14", proch14 )
 # endif
 !
 # if defined key_c14b
-      IF( iom_use('D14PRO') ) CALL iom_put("D14PRO", d14pro)
-      IF( iom_use('D14RES') ) CALL iom_put("D14RES", d14res)
+      IF( iom_use('D14PRO') ) CALL iom_put("D14PRO", d14pro )
+      IF( iom_use('D14RES') ) CALL iom_put("D14RES", d14res )
 # endif
 !
-      IF(lwp) WRITE(numout,*) 'bgcbio before PPINT'
-      IF( iom_use('PPINT') ) CALL iom_put("PPINT", ppint)
-!
-      IF(lwp) WRITE(numout,*) 'bgcbio end' 
 #endif
 !
    RETURN

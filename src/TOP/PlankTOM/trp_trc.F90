@@ -2,7 +2,7 @@ MODULE trp_trc
    !!======================================================================
    !!                        ***  trp_trc  ***
    !!
-   !! TOP :
+   !! TOP : PlankTOM ecosystem model
    !!
    !!======================================================================
    !!
@@ -10,13 +10,16 @@ MODULE trp_trc
    !! Software governed by the CeCILL license (see ./LICENSE)
    !!
    !!----------------------------------------------------------------------
+   !!
+   !!   Purpose     :  ...
+   !!
+   !!----------------------------------------------------------------------
 !
-!#if defined key_planktom
-   ! passive tracers fields
+! passive tracers fields
    USE trc , ONLY : &
-      tr      =>  tr      !  tracer field (after)
-
-   ! non-centered advection scheme (smolarkiewicz)
+      tr      =>  tr      !  tracer field
+!
+! non-centered advection scheme (smolarkiewicz)
    USE trc , ONLY : &
       rtrn    =>  rtrn    !  value for truncation (NAMELIST)
 
@@ -26,6 +29,5 @@ MODULE trp_trc
    IMPLICIT NONE(EXTERNAL)
    PUBLIC
 !
-!#endif
    !!======================================================================
 END MODULE trp_trc

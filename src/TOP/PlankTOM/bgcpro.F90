@@ -1,4 +1,4 @@
-SUBROUTINE bgcpro( kt )
+SUBROUTINE bgcpro( kt, Kbb )
    !!======================================================================
    !!                       ***  ROUTINE bgcpro  ***
    !!
@@ -16,8 +16,8 @@ SUBROUTINE bgcpro( kt )
    !!
    !!   External    :  etot used here is calculated in traqsr.F90
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!                  Manizza et al. 2005 (doi:10.1029/2004GL020778)
    !!
@@ -29,16 +29,17 @@ SUBROUTINE bgcpro( kt )
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc
-   USE trp_trc
+   USE trc                        !  TOP variables
+   USE trp_trc                    !  passive tracers
    USE sms_planktom               !  sms trends
    USE oce_trc                    !  ocean variables
-   USE traqsr, ONLY : ln_qsr_sms  !
-   USE iom
+   USE traqsr, ONLY : ln_qsr_sms  !  light penetration
+   USE iom                        !  I/O manager
 !
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
+   INTEGER :: Kbb
    INTEGER :: ji, jj, jk, jl, kt
    REAL    :: silpot1, silpot2, silfac, ysopt
    REAL    :: dinlim, docpro, pctnut
@@ -59,7 +60,7 @@ SUBROUTINE bgcpro( kt )
    REAL    :: rhochl(jpdia:jpdia+jppft-1), vcfer(jpdia:jpdia+jppft-1)
    REAL    :: perfrm(jpdia:jpdia+jppft-1)
 !
-   LOGICAL ln_lop  !  calculate limits of phytoplankton
+   LOGICAL :: ln_lop  !  calculate limits of phytoplankton
    NAMELIST/namtrc_lop/ln_lop
 !
 #  include "do_loop_substitute.h90"
@@ -73,7 +74,7 @@ SUBROUTINE bgcpro( kt )
       READ_NML_REF(numnat,namtrc_lop)
 !
 ! output on first timestep only
-      IF ( kt .EQ. nit000 ) THEN
+      IF ( kt == nit000 ) THEN
         IF (lwp) THEN
           WRITE(numout,*)
           WRITE(numout,*) 'limits of phytoplankton'
@@ -124,13 +125,13 @@ SUBROUTINE bgcpro( kt )
         jl = jpdia
 !
 ! michaelis menten P
-        xlim4(jl) = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpphy(jl))
+        xlim4(jl) = tr(ji,jj,jk,jppo4,Kbb)/(tr(ji,jj,jk,jppo4,Kbb)+rn_kmpphy(jl))
 !
 ! michaelis menten Si
-        xlim5(jl) = trn(ji,jj,jk,jpsil)/(trn(ji,jj,jk,jpsil)+rn_sildia)
+        xlim5(jl) = tr(ji,jj,jk,jpsil,Kbb)/(tr(ji,jj,jk,jpsil,Kbb)+rn_sildia)
 !
 ! michaelis menten N
-        xlim6(jl) = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
+        xlim6(jl) = tr(ji,jj,jk,jpdin,Kbb)/(tr(ji,jj,jk,jpdin,Kbb)+rn_kmnphy(jl))
 !
         IF(ln_lop) THEN
           lim4po4(ji,jj,jk,jl-jpcru) = xlim4(jl)
@@ -144,10 +145,10 @@ SUBROUTINE bgcpro( kt )
         DO jl = jpdia+1, jpdia+jppft-2
 !
 ! michaelis menten P
-              xlim4(jl) = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpphy(jl))
+          xlim4(jl) = tr(ji,jj,jk,jppo4,Kbb)/(tr(ji,jj,jk,jppo4,Kbb)+rn_kmpphy(jl))
 !
 ! michaelis menten N
-          xlim6(jl) = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
+          xlim6(jl) = tr(ji,jj,jk,jpdin,Kbb)/(tr(ji,jj,jk,jpdin,Kbb)+rn_kmnphy(jl))
 !
           IF(ln_lop) THEN
             lim4po4(ji,jj,jk,jl-jpcru) = xlim4(jl)
@@ -156,9 +157,9 @@ SUBROUTINE bgcpro( kt )
         END DO
 !
 ! Michaelis-Menten limitation term for nutrients for bacteria - for use in degradation of DMS
-        xlimb1 = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpbac)
-        xlimb2 = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfbac)
-        xlimb3 = trn(ji,jj,jk,jpdoc)/(trn(ji,jj,jk,jpdoc)+rn_kmobac)
+        xlimb1 = tr(ji,jj,jk,jppo4,Kbb)/(tr(ji,jj,jk,jppo4,Kbb)+rn_kmpbac)
+        xlimb2 = tr(ji,jj,jk,jpfer,Kbb)/(tr(ji,jj,jk,jpfer,Kbb)+rn_kmfbac)
+        xlimb3 = tr(ji,jj,jk,jpdoc,Kbb)/(tr(ji,jj,jk,jpdoc,Kbb)+rn_kmobac)
         xlimbac(ji,jj,jk) = min(xlimb1,xlimb2,xlimb3)
 !
 ! N2 fixers (FIX)
@@ -167,8 +168,8 @@ SUBROUTINE bgcpro( kt )
         jl = jpfix
 !
 ! michaelis menten P
-        xlim4(jl) = trn(ji,jj,jk,jppo4)/(trn(ji,jj,jk,jppo4)+rn_kmpphy(jl))
-        dinlim    = trn(ji,jj,jk,jpdin)/(trn(ji,jj,jk,jpdin)+rn_kmnphy(jl))
+        xlim4(jl) = tr(ji,jj,jk,jppo4,Kbb)/(tr(ji,jj,jk,jppo4,Kbb)+rn_kmpphy(jl))
+        dinlim    = tr(ji,jj,jk,jpdin,Kbb)/(tr(ji,jj,jk,jpdin,Kbb)+rn_kmnphy(jl))
 !
 ! michaelis menten N
         xlim6(jl) = dinlim +rn_munfix*(1.-dinlim)
@@ -187,13 +188,13 @@ SUBROUTINE bgcpro( kt )
 ! quota model for Fe-light (based on Buitenhuis and Geider, L&O 2010)
 ! -------------------------------------------------------------------
 !
-          stofoo(ji,jj,jk,jl,2) = trn(ji,jj,jk,jl+jppft)/(trn(ji,jj,jk,jl)+rtrn)
-          stofoo(ji,jj,jk,jl,3) = trn(ji,jj,jk,jl+2*jppft)/(trn(ji,jj,jk,jl)+rtrn)
+          stofoo(ji,jj,jk,jl,2) = tr(ji,jj,jk,jl+jppft,Kbb)/(tr(ji,jj,jk,jl,Kbb)+rtrn)
+          stofoo(ji,jj,jk,jl,3) = tr(ji,jj,jk,jl+2*jppft,Kbb)/(tr(ji,jj,jk,jl,Kbb)+rtrn)
           quopfe(jl) = max(min(stofoo(ji,jj,jk,jl,2),rn_qmaphy(jl)),rn_qmiphy(jl))
 !
-          xlim1 = (rn_rhfphy(jl)*rn_qmaphy(jl)-rn_qmaphy(jl))*                      &
+          xlim1 = (rn_rhfphy(jl)*rn_qmaphy(jl)-rn_qmaphy(jl))*                          &
       &     (rn_qmaphy(jl)-quopfe(jl))/(rn_qmaphy(jl)-rn_qmiphy(jl))+rn_qmaphy(jl)
-          xlim2(jl) = trn(ji,jj,jk,jpfer)/(trn(ji,jj,jk,jpfer)+rn_kmfphy(jl))
+          xlim2(jl) = tr(ji,jj,jk,jpfer,Kbb)/(tr(ji,jj,jk,jpfer,Kbb)+rn_kmfphy(jl))
           xlim3 = min((quopfe(jl)-rn_qmiphy(jl))/(rn_qopphy(jl)-rn_qmiphy(jl)),1.)
 !
           IF(ln_lop) THEN
@@ -203,7 +204,7 @@ SUBROUTINE bgcpro( kt )
           xlimpft(ji,jj,jk,jl) = min(xlim4(jl),xlim5(jl),xlim6(jl),xlim3)
 !
 ! Fe uptake rate
-          vcfer(jl) = rn_mumpft(jl)*(1.+rn_resphy(jl))*xlim1                        &
+          vcfer(jl) = rn_mumpft(jl)*(1.+rn_resphy(jl))*xlim1                            &
       &     *min(xlim4(jl),xlim5(jl),xlim6(jl),xlim2(jl))
 !
 ! 4.6 micromol photons/J at 550 nm
@@ -221,10 +222,10 @@ SUBROUTINE bgcpro( kt )
           END IF
 !
 ! synthesis rates
-          prophy(ji,jj,jk,jl,3) = rhochl(jl)*pcphot(jl)*trn(ji,jj,jk,jl)*rfact
-          prophy(ji,jj,jk,jl,2) = vcfer(jl)*xlim8*tgfunc(ji,jj,jk,jl)               &
-      &     *trn(ji,jj,jk,jl)*rfact/rjjss
-          prophy(ji,jj,jk,jl,1) = pcphot(jl)*trn(ji,jj,jk,jl)*rfact
+          prophy(ji,jj,jk,jl,3) = rhochl(jl)*pcphot(jl)*tr(ji,jj,jk,jl,Kbb)*rfact
+          prophy(ji,jj,jk,jl,2) = vcfer(jl)*xlim8*tgfunc(ji,jj,jk,jl)                   &
+      &     *tr(ji,jj,jk,jl,Kbb)*rfact/rjjss
+          prophy(ji,jj,jk,jl,1) = pcphot(jl)*tr(ji,jj,jk,jl,Kbb)*rfact
           docphy(ji,jj,jk,jl)   = prophy(ji,jj,jk,jl,1)*docpro
         END DO
 !
@@ -246,9 +247,9 @@ SUBROUTINE bgcpro( kt )
 !
 ! -------------------------------------------------------------------
 !
-        silpot1 = 1.+rn_ferbsi*min(1.,trn(ji,jj,jk,jpsil)/rn_sildia)*               &
-      &   (1.-min(trn(ji,jj,jk,jpfer)/rn_kmfphy(jpdia),1.))
-        silpot2 = rn_silbsi*trn(ji,jj,jk,jpsil)/(trn(ji,jj,jk,jpsil)+rn_kmsbsi)
+        silpot1 = 1.+rn_ferbsi*min(1.,tr(ji,jj,jk,jpsil,Kbb)/rn_sildia)*                &
+      &   (1.-min(tr(ji,jj,jk,jpfer,Kbb)/rn_kmfphy(jpdia),1.))
+        silpot2 = rn_silbsi*tr(ji,jj,jk,jpsil,Kbb)/(tr(ji,jj,jk,jpsil,Kbb)+rn_kmsbsi)
         silfac  = max(silpot1,silpot2)
         ysopt   = rn_bsidia*silfac
         prorca3(ji,jj,jk) = prophy(ji,jj,jk,jpdia,1)*ysopt*tmask(ji,jj,jk)
@@ -259,35 +260,35 @@ SUBROUTINE bgcpro( kt )
 ! --------------------------------------------
 !
       IF(ln_lop) THEN
-        CALL iom_put("lim2mmfe_dia",  lim2mmfe(:,:,:,1) )
-        CALL iom_put("lim2mmfe_mix",  lim2mmfe(:,:,:,2) )
-        CALL iom_put("lim2mmfe_coc",  lim2mmfe(:,:,:,3) )
-        CALL iom_put("lim2mmfe_pic",  lim2mmfe(:,:,:,4) )
-        CALL iom_put("lim2mmfe_pha",  lim2mmfe(:,:,:,5) )
-        CALL iom_put("lim2mmfe_fix",  lim2mmfe(:,:,:,6) )
+        CALL iom_put("lim2mmfe_dia",  lim2mmfe(:,:,:,1)  )
+        CALL iom_put("lim2mmfe_mix",  lim2mmfe(:,:,:,2)  )
+        CALL iom_put("lim2mmfe_coc",  lim2mmfe(:,:,:,3)  )
+        CALL iom_put("lim2mmfe_pic",  lim2mmfe(:,:,:,4)  )
+        CALL iom_put("lim2mmfe_pha",  lim2mmfe(:,:,:,5)  )
+        CALL iom_put("lim2mmfe_fix",  lim2mmfe(:,:,:,6)  )
 !
-        CALL iom_put("lim3fe_dia",    lim3fe(:,:,:,1) )
-        CALL iom_put("lim3fe_mix",    lim3fe(:,:,:,2) )
-        CALL iom_put("lim3fe_coc",    lim3fe(:,:,:,3) )
-        CALL iom_put("lim3fe_pic",    lim3fe(:,:,:,4) )
-        CALL iom_put("lim3fe_pha",    lim3fe(:,:,:,5) )
-        CALL iom_put("lim3fe_fix",    lim3fe(:,:,:,6) )
+        CALL iom_put("lim3fe_dia",    lim3fe(:,:,:,1)    )
+        CALL iom_put("lim3fe_mix",    lim3fe(:,:,:,2)    )
+        CALL iom_put("lim3fe_coc",    lim3fe(:,:,:,3)    )
+        CALL iom_put("lim3fe_pic",    lim3fe(:,:,:,4)    )
+        CALL iom_put("lim3fe_pha",    lim3fe(:,:,:,5)    )
+        CALL iom_put("lim3fe_fix",    lim3fe(:,:,:,6)    )
 !
-        CALL iom_put("lim4po4_dia",   lim4po4(:,:,:,1) )
-        CALL iom_put("lim4po4_mix",   lim4po4(:,:,:,2) )
-        CALL iom_put("lim4po4_coc",   lim4po4(:,:,:,3) )
-        CALL iom_put("lim4po4_pic",   lim4po4(:,:,:,4) )
-        CALL iom_put("lim4po4_pha",   lim4po4(:,:,:,5) )
-        CALL iom_put("lim4po4_fix",   lim4po4(:,:,:,6) )
+        CALL iom_put("lim4po4_dia",   lim4po4(:,:,:,1)   )
+        CALL iom_put("lim4po4_mix",   lim4po4(:,:,:,2)   )
+        CALL iom_put("lim4po4_coc",   lim4po4(:,:,:,3)   )
+        CALL iom_put("lim4po4_pic",   lim4po4(:,:,:,4)   )
+        CALL iom_put("lim4po4_pha",   lim4po4(:,:,:,5)   )
+        CALL iom_put("lim4po4_fix",   lim4po4(:,:,:,6)   )
 !
-        CALL iom_put("lim5si_dia",    lim5si(:,:,:,1) )
+        CALL iom_put("lim5si_dia",    lim5si(:,:,:,1)    )
 !
-        CALL iom_put("lim6din_dia",   lim6din(:,:,:,1) )
-        CALL iom_put("lim6din_mix",   lim6din(:,:,:,2) )
-        CALL iom_put("lim6din_coc",   lim6din(:,:,:,3) )
-        CALL iom_put("lim6din_pic",   lim6din(:,:,:,4) )
-        CALL iom_put("lim6din_pha",   lim6din(:,:,:,5) )
-        CALL iom_put("lim6din_fix",   lim6din(:,:,:,6) )
+        CALL iom_put("lim6din_dia",   lim6din(:,:,:,1)   )
+        CALL iom_put("lim6din_mix",   lim6din(:,:,:,2)   )
+        CALL iom_put("lim6din_coc",   lim6din(:,:,:,3)   )
+        CALL iom_put("lim6din_pic",   lim6din(:,:,:,4)   )
+        CALL iom_put("lim6din_pha",   lim6din(:,:,:,5)   )
+        CALL iom_put("lim6din_fix",   lim6din(:,:,:,6)   )
 !
         CALL iom_put("lim8light_dia", lim8light(:,:,:,1) )
         CALL iom_put("lim8light_mix", lim8light(:,:,:,2) )

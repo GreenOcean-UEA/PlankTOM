@@ -1,4 +1,4 @@
-SUBROUTINE bgclys
+SUBROUTINE bgclys( Kbb, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgclys  ***
    !!
@@ -18,8 +18,8 @@ SUBROUTINE bgclys
    !!   Method      :  [H+] and [CO3--] for the actual time step are calculated by Newton-Raphson
    !!                  iteration (e.g. Scarborough, 1958)
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!                  Scarborough, J. (1958) Numerical Mathematial Analysis.
    !!                  Oxford University Press, London, 4th Ed., 576 pp..
@@ -52,16 +52,16 @@ SUBROUTINE bgclys
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trp_trc
-   USE sms_planktom    ! sms trends
-   USE oce_trc         ! Ocean variables
-
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  Ocean variables
+!
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
-   INTEGER :: Kmm
+   INTEGER :: Kbb, Krhs
    INTEGER :: ji, jj, jk, jn, kitter
-   REAL    :: a, ah2, alka, bot, c, delco3, h, omeara, omecal, remara, remco3
+   REAL    :: a, ah2, ah3, alka, bot, c, delco3, h, omeara, omecal, remara, remco3
 !
 #  include "do_loop_substitute.h90"
 !!
@@ -88,33 +88,34 @@ SUBROUTINE bgclys
         DO_3D( 0, 0, 0, 0, 1, jpkm1 )
           bot  = borat(ji,jj,jk)             !  set dummy variable for total borate
           h    = amax1(hi(ji,jj,jk),1.E-10)  !  set dummy variable for [H+]
-          alka = trn(ji,jj,jk,jptal)         !  set dummy variable for [ALK]GIVEN
-          c    = trn(ji,jj,jk,jpdic)         !                and [SUM(CO2)]GIVEN
+          alka = tr(ji,jj,jk,jptal,Kbb)      !  set dummy variable for [ALK]GIVEN
+          c    = tr(ji,jj,jk,jpdic,Kbb)      !                and [SUM(CO2)]GIVEN
 !
 ! calculate carbonate alkalinity
 ! ------------------------------
 !
-          A = alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk)))
+          a = MAX(alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk))),1.E-3)
 !
 ! calculate [H+]
 ! --------------
 !
           ah2 = sqrt((c-a)**2+4.*(a*ak23(ji,jj,jk)/ak13(ji,jj,jk))*(2*c-a))
-          ah2 = 0.5*ak13(ji,jj,jk)/a*((c-a)+ah2)
+          ah3 = 0.5*ak13(ji,jj,jk)/a*((c-a)+ah2)
 !
-          hi(ji,jj,jk) = ah2
+          hi(ji,jj,jk) = ah3
+!
 # if defined key_trc_piic
 !
 ! calculate the pre-industrial component of H+ concentration
 ! ----------------------------------------------------------
 !
           h   = amax1(pihi(ji,jj,jk),1.E-10)
-          c   = trn(ji,jj,jk,jppiic)
-          A   = alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk)))
+          c   = tr(ji,jj,jk,jppiic,Kbb)
+          a   = alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk)))
           ah2 = sqrt((c-a)**2+4.*(a*ak23(ji,jj,jk)/ak13(ji,jj,jk))*(2*c-a))
-          ah2 = 0.5*ak13(ji,jj,jk)/a*((c-a)+ah2)
+          ah3 = 0.5*ak13(ji,jj,jk)/a*((c-a)+ah2)
 !
-          pihi(ji,jj,jk) = ah2
+          pihi(ji,jj,jk) = ah3
 # endif
         END_3D
       END DO
@@ -124,7 +125,7 @@ SUBROUTINE bgclys
 !
       DO_3D( 0, 0, 0, 0, 1, jpkm1 )
         bot = borat(ji,jj,jk)
-        A   = trn(ji,jj,jk,jptal)-(akw3(ji,jj,jk)/hi(ji,jj,jk)   &
+        a   = tr(ji,jj,jk,jptal,Kbb)-(akw3(ji,jj,jk)/hi(ji,jj,jk)       &
       &      -hi(ji,jj,jk)+bot/(1.+hi(ji,jj,jk)/akb3(ji,jj,jk)))
 !
         co3(ji,jj,jk)  = a/(2.+hi(ji,jj,jk)/ak23(ji,jj,jk))
@@ -143,27 +144,27 @@ SUBROUTINE bgclys
 !   WHEN YOU CHANGE THIS CHANGE THE SEDIMENT MODEL IN BGCBIO AS WELL
 ! --------------------------------------------------------------
 !
-        remco3 = max(trn(ji,jj,jk,jpcal)*rn_lyscal/rjjss*(1.-omecal),0.)**rn_lyoco3
-        remco3 = min(trn(ji,jj,jk,jpcal)*rfactr,remco3)
+        remco3 = max(tr(ji,jj,jk,jpcal,Kbb)*rn_lyscal/rjjss*(1.-omecal),0.)**rn_lyoco3
+        remco3 = min(tr(ji,jj,jk,jpcal,Kbb)*rfactr,remco3)
 !
 ! change of [ALK], particulate [CaCO3], and DIC due to CaCO3 dissolution
 ! (note the absense of rfact/raajj)
 ! ----------------------------------------------------------------
 !
-        trn(ji,jj,jk,jpcal) = trn(ji,jj,jk,jpcal)-remco3*rfact
+        tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)-remco3
 !
         omeara = co3(ji,jj,jk)*calcon/aksara(ji,jj,jk)
-        remara = max(trn(ji,jj,jk,jpara)*rn_lysara/rjjss*(1.-omeara),0.)**rn_lyoco3
-        remara = min(trn(ji,jj,jk,jpara)*rfactr,remara)
+        remara = max(tr(ji,jj,jk,jpara,Kbb)*rn_lysara/rjjss*(1.-omeara),0.)**rn_lyoco3
+        remara = min(tr(ji,jj,jk,jpara,Kbb)*rfactr,remara)
 !
-        trn(ji,jj,jk,jpara) = trn(ji,jj,jk,jpara)-remara*rfact
-        trn(ji,jj,jk,jptal) = trn(ji,jj,jk,jptal)+2.*(remco3+remara)*rfact
-        trn(ji,jj,jk,jpdic) = trn(ji,jj,jk,jpdic)+(remco3+remara)*rfact
+        tr(ji,jj,jk,jpara,Krhs) = tr(ji,jj,jk,jpara,Krhs)-remara
+        tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+2.*(remco3+remara)
+        tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)+(remco3+remara)
 # if defined key_trc_piic
 !
 ! ignore the fact that preindustrial dissolution is slightly lower because including it would
 ! necessitate including preindustrial state variables for jptal, jpcal, and jpara
-        trn(ji,jj,jk,jppiic) = trn(ji,jj,jk,jppiic)+(remco3+remara)*rfact
+        tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)+(remco3+remara)
 # endif
         discarb(ji,jj,jk) = (remco3+remara)*1e3
       END_3D

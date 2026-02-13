@@ -39,18 +39,17 @@ MODULE trcnam_planktom
    !!                     &natadd  :  additional diagnostics
    !!                  &natbiodts  :  temperature diagnostic
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
-   !!                            https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
    !!   trc_nam_planktom   :     PlankTOM model namelist read
    !!----------------------------------------------------------------------
-   USE oce_trc             !  Ocean variables
+   USE oce_trc             !  ocean variables
    USE par_trc             !  TOP parameters
    USE trc                 !  TOP variables
    USE sms_planktom        !  PlankTOM Source Minus Sinks variables
-   USE trdtrc_oce
-   USE iom                 !  I/O manager
+   USE trdtrc_oce          !  set tracer and momentum trend variables
 
    IMPLICIT NONE(EXTERNAL)
    PRIVATE
@@ -88,10 +87,10 @@ CONTAINS
       &               rn_bmspft,rn_prfzoo
       namelist/natzoo/nn_gonmin,nn_gonmax,nn_morsqu,nn_sizzoo,rn_ggebac,rn_ggtbac,rn_ggezoo,     &
       &               rn_sigzoo,rn_unazoo,rn_grabac,rn_gramin,rn_grazoo,rn_kmobac,rn_grkzoo,     &
-      &               rn_kmfbac,rn_kmpbac,rn_denno3,rn_morcru,rn_motcru,rn_rembac,rn_resbac,     &
-      &               rn_reszoo,rn_retbac,rn_retzoo,rn_icecru
+      &               rn_kmfbac,rn_kmpbac,rn_denno3,rn_morcru,rn_motcru,rn_mokcru,rn_rembac,     &
+      &               rn_resbac,rn_reszoo,rn_retbac,rn_retzoo,rn_icecru
 # if ! defined key_trc_foram
-      namelist/natzoo/rn_morgel,rn_motgel
+      namelist/natzoo/rn_morgel,rn_motgel,rn_mokgel
 # endif
       namelist/natphy/rn_bsidia,rn_coccal,rn_discal,rn_ferbsi,rn_kmsbsi,rn_silbsi,rn_lyoco3,     &
       &               rn_lyscal,rn_sildia,rn_munfix,rn_resphy,rn_docphy,rn_domphy,rn_kmnphy,     &
@@ -330,11 +329,15 @@ CONTAINS
           & rn_morcru
         WRITE(numout,*) ' temp. dep. crustacean macrozoo mortality rate        (rn_motcru) =', &
           & rn_motcru
+        WRITE(numout,*) ' crustacean macrozoo k-half for mortality             (rn_mokcru) =', &
+          & rn_mokcru
 # if ! defined key_trc_foram
-        WRITE(numout,*) ' gelatinouszooplankton mortality rate                 (rn_morgel) =', &
+        WRITE(numout,*) ' gelatinous zooplankton mortality rate                (rn_morgel) =', &
           & rn_morgel
         WRITE(numout,*) ' temp. dep. gelatinouszooplankton mortality rate      (rn_motgel) =', &
           & rn_motgel
+        WRITE(numout,*) ' gelatinous zooplankton k-half for mortality          (rn_mokgel) =', &
+          & rn_mokgel
 # endif
         WRITE(numout,*) ' crustacean macrozoo growth enhancement under ice     (rn_icecru) =', &
           & rn_icecru

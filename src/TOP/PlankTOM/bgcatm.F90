@@ -13,16 +13,16 @@ SUBROUTINE bgcatm
    !!
    !!   Purpose     :  interpolate the atmospheric concentration in time
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. 2023
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
 #if defined key_planktom
 !
 ! parameters and commons
-   USE trp_trc
-   USE sms_planktom    ! sms trends
-   USE oce_trc         ! Ocean variables
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ccean variables
 
    IMPLICIT NONE(EXTERNAL)
 !
@@ -42,7 +42,7 @@ SUBROUTINE bgcatm
         WRITE(numout,*) ' zyr, zyr(min), zyr(max) = ', zyr, yrco2(1), yrco2(nmaxrec)
         WRITE(numout,*) ' approximate pCO2'
 !
-        pco2at = 278+0.00009 * max(zyr-1870.,0.)**2.847
+        pco2at = 278 + 0.00009 * max(zyr-1870.,0.)**2.847
 # if defined key_trc_ch4
         CALL FLUSH(numout)
         STOP 'bgcatm pCH4'

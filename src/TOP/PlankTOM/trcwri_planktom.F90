@@ -16,9 +16,9 @@ MODULE trcwri_planktom
    !!---------------------------------------------------------------------
    !!   trc_wri_planktom  :  output tracer concentrations
    !!----------------------------------------------------------------------
-   USE trc           !  passive tracers common variables
-   USE sms_planktom  !  PlankTOM variables
-   USE iom           !  I/O manager
+   USE trc                !  passive tracers common variables
+   USE sms_planktom       !  PlankTOM variables
+   USE iom                !  I/O manager
 
    IMPLICIT NONE(EXTERNAL)
    PRIVATE
@@ -40,8 +40,8 @@ CONTAINS
       !!
       !!---------------------------------------------------------------------
       !
-      INTEGER, INTENT(in)  :: kt    ! time step
-      INTEGER, INTENT(in)  :: Kmm   ! time level indices
+      INTEGER, INTENT(in)  :: kt   !  time step
+      INTEGER, INTENT(in)  :: Kmm  !  time level indices
       !
       INTEGER              :: jn
       !

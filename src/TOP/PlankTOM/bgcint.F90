@@ -1,4 +1,4 @@
-SUBROUTINE bgcint( kt, Kmm )
+SUBROUTINE bgcint( kt, Kbb )
    !!======================================================================
    !!                       ***  ROUTINE bgcint  ***
    !!
@@ -17,8 +17,8 @@ SUBROUTINE bgcint( kt, Kmm )
    !!                  - calculate the temperature dependence of growth/grazing
    !!                  - assign susceptibility to advection for crustaceans (unused)
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!                  Wiedenmann et al., Limnology and Oceanography (2009)
    !!
@@ -26,10 +26,10 @@ SUBROUTINE bgcint( kt, Kmm )
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc
-   USE trp_trc
-   USE sms_planktom    ! sms trends
-   USE oce_trc         ! Ocean variables
+   USE trc             !  TOP variables
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ocean variables
 !
    USE dom_oce, ONLY : gphit   =>  gphit   !  latitude of t-point (degrees)
    USE dom_oce, ONLY : nmonth  =>  nmonth  !  current month
@@ -38,7 +38,7 @@ SUBROUTINE bgcint( kt, Kmm )
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
-   INTEGER :: kt, Kmm
+   INTEGER :: kt, Kbb
    INTEGER :: ji, jj, jk, jl
    INTEGER :: icvit, nvit1t, nvit2t
    REAL    :: zdemi, zpdtmo, dt
@@ -73,7 +73,7 @@ SUBROUTINE bgcint( kt, Kmm )
       nvit1t = MOD (nvit1t-1, icvit)+1
       nvit2t = MOD (nvit2t-1, icvit)+1
 !
-      IF (nvit1t.eq.0) nvit1t=12 ! adjustment for lower month
+      IF (nvit1t == 0) nvit1t = 12 ! adjustment for lower month
 !
 ! interpolate dust at specific time
       DO_2D( 0, 0, 0, 0 )
@@ -93,16 +93,16 @@ SUBROUTINE bgcint( kt, Kmm )
 !
       SELECT CASE ( nn_biodts )
         CASE ( 0 )  !  nn_biodts = 0 : using default modelled T and S
-          tsnbio(:,:,:,:) = ts(:,:,:,:,Kmm)
-          tsnche(:,:,:,:) = ts(:,:,:,:,Kmm)
+          tsnbio(:,:,:,:) = ts(:,:,:,:,Kbb)
+          tsnche(:,:,:,:) = ts(:,:,:,:,Kbb)
 
         CASE ( 1 )  !  nn_biodts = 1 : biological subroutines use obs T and S
           tsnbio(:,:,:,1) = obstemp
           tsnbio(:,:,:,2) = obssal
-          tsnche(:,:,:,:) = ts(:,:,:,:,Kmm)
+          tsnche(:,:,:,:) = ts(:,:,:,:,Kbb)
 
         CASE ( 2 )  !  nn_biodts = 2 : chemical subroutines use obs T and S
-          tsnbio(:,:,:,:) = ts(:,:,:,:,Kmm)
+          tsnbio(:,:,:,:) = ts(:,:,:,:,Kbb)
           tsnche(:,:,:,1) = obstemp
           tsnche(:,:,:,2) = obssal
 

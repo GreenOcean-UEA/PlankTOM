@@ -1,4 +1,4 @@
-SUBROUTINE bgcnul
+SUBROUTINE bgcnul( Kbb )
    !!======================================================================
    !!                       ***  ROUTINE bgcnul  ***
    !!
@@ -20,27 +20,28 @@ SUBROUTINE bgcnul
    !!                    - variables using xcond are based on 0 or 1 multiplying factor
    !!                    - variables using zprotec are based on a gradual multiplying factor
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trp_trc
-   USE sms_planktom               ! sms trends
-   USE oce_trc                    ! ocean variables
+   USE trp_trc         !  passive tracers
+   USE sms_planktom    !  sms trends
+   USE oce_trc         !  ocean variables
 !
    IMPLICIT NONE(EXTERNAL)
 !
 ! local variables
+   INTEGER :: Kbb
    INTEGER :: ji, jj, jk, jl, jm, jn
    REAL    :: xcond, phosph2, zoo2, dsil2, doc212
    REAL    :: bac212, bsil2, din2, iron2, phyto2, poc2(0:3), piron2(0:2)
    REAL    :: consum, consump, nitrfac, zlosss, zprotec, zminc, zloszoo(jpzft)
    REAL    :: zlosfe(0:2), zprzoo(jpzft), gongoc, dgongoc
 # if defined key_trc_dms
-   REAL dmd212, dms212
+   REAL    :: dmd212, dms212
 # endif
 !
 #  include "do_loop_substitute.h90"
@@ -70,7 +71,7 @@ SUBROUTINE bgcnul
         consum  = consum+(1.-bactge(ji,jj,jk))*remgoc(ji,jj,jk)
 !
 ! calculate the fraction of remineralisation that is supported by nitrate
-        nitrfac = max(-0.5,(rn_denno3-trn(ji,jj,jk,jpoxy))/(2.*rn_denno3+trn(ji,jj,jk,jpoxy)))
+        nitrfac = max(-0.5,(rn_denno3-tr(ji,jj,jk,jpoxy,Kbb))/(2.*rn_denno3+tr(ji,jj,jk,jpoxy,Kbb)))
         nitrfac = (sin(nitrfac*rpi)+1.)/2.
 !
 ! C122N16H120 + 172 O2 -> 122 CO2 + 52 H2O + 16 HNO3
@@ -87,7 +88,7 @@ SUBROUTINE bgcnul
           zlosss = zlosss +prophy(ji,jj,jk,jl,1)+docphy(ji,jj,jk,jl)
         END DO
 !
-        phosph2 = trn(ji,jj,jk,jppo4)+consump+deppo4(ji,jj,jk)
+        phosph2 = tr(ji,jj,jk,jppo4,Kbb)+consump+deppo4(ji,jj,jk)
 !
 ! Nullity test for PO4
 ! --------------------
@@ -102,7 +103,7 @@ SUBROUTINE bgcnul
 ! Evolution of DIN
 ! ----------------
 !
-        din2 = trn(ji,jj,jk,jpdin)+consump*ratn2c+depnit(ji,jj,jk)+atmdin(ji,jj,jk)-1e-10
+        din2 = tr(ji,jj,jk,jpdin,Kbb)+consump*ratn2c+depnit(ji,jj,jk)+atmdin(ji,jj,jk)-1e-10
 !
         zlosss = max(bactge(ji,jj,jk)*(remgoc(ji,jj,jk)*ratn2c-remgon(ji,jj,jk)),0.)
         DO jl = jpdia, jpdia+jppft-1
@@ -121,7 +122,7 @@ SUBROUTINE bgcnul
 !
 ! if denitr > din2 + consum, decrease consum of (O2 + macronutrient)
         xcond = (0.5+sign(0.5,din2-zlosss*zprotec-denitr(ji,jj,jk)))
-        din2  = trn(ji,jj,jk,jpdin)+depnit(ji,jj,jk)+atmdin(ji,jj,jk)-zlosss*zprotec-1e-10
+        din2  = tr(ji,jj,jk,jpdin,Kbb)+depnit(ji,jj,jk)+atmdin(ji,jj,jk)-zlosss*zprotec-1e-10
         zprotec = max(xcond,min(1.,din2*(0.8*rato2c)/               &
       &   ((0.8*rato2c*ratc2n-1.)*denitr(ji,jj,jk)+rtrn)))
 !
@@ -148,7 +149,7 @@ SUBROUTINE bgcnul
 ! Evolution of dissolved iron
 ! ---------------------------
 !
-        iron2 = trn(ji,jj,jk,jpfer)+remsfe(ji,jj,jk)+rembfe(ji,jj,jk)+rbafer(ji,jj,jk)      &
+        iron2 = tr(ji,jj,jk,jpfer,Kbb)+remsfe(ji,jj,jk)+rembfe(ji,jj,jk)+rbafer(ji,jj,jk)       &
       &   +irondep(ji,jj,jk)+depfer(ji,jj,jk)
         DO jl = jpdia, jpdia+jppft-1
           iron2 = iron2 + resphy(ji,jj,jk,jl,2)
@@ -177,7 +178,7 @@ SUBROUTINE bgcnul
 !
         DO jl = jpdia, jpdia+jppft-1
           DO jm = 1, 3
-            phyto2 = trn(ji,jj,jk,jl+(jm-1)*jppft)+prophy(ji,jj,jk,jl,jm)         &
+            phyto2 = tr(ji,jj,jk,jl+(jm-1)*jppft,Kbb)+prophy(ji,jj,jk,jl,jm)    &
       &       -resphy(ji,jj,jk,jl,jm)
             DO jn = 1, jpzft
               phyto2 = phyto2-grazoo(ji,jj,jk,jn,jl)*stofoo(ji,jj,jk,jl,jm)
@@ -197,7 +198,7 @@ SUBROUTINE bgcnul
 ! Nullity test for SiO3
 ! ---------------------
 !
-        dsil2 = trn(ji,jj,jk,jpsil)+remdsi(ji,jj,jk)+depsil(ji,jj,jk)+sidep(ji,jj,jk)
+        dsil2 = tr(ji,jj,jk,jpsil,Kbb)+remdsi(ji,jj,jk)+depsil(ji,jj,jk)+sidep(ji,jj,jk)
         zlosss = prorca3(ji,jj,jk)
         zprotec = max(0.,min(1.,(dsil2-1e-10)/(zlosss+rtrn)))
         prorca3(ji,jj,jk) = prorca3(ji,jj,jk)*zprotec
@@ -205,7 +206,7 @@ SUBROUTINE bgcnul
 ! Evolution of biogenic silica in diatoms
 ! ---------------------------------------
 !
-        bsil2 = trn(ji,jj,jk,jpbsi)+prorca3(ji,jj,jk)-losbsi(ji,jj,jk)
+        bsil2 = tr(ji,jj,jk,jpbsi,Kbb)+prorca3(ji,jj,jk)-losbsi(ji,jj,jk)
 !
 ! Nullity test for biogenic silica in diatoms
 ! -------------------------------------------
@@ -222,7 +223,7 @@ SUBROUTINE bgcnul
 # endif
         zloszoo(jpzft) = torcru(ji,jj,jk)
         DO jm = 1, jpzft
-          zoo2 = trn(ji,jj,jk,jpbac+jm)+mgezoo(ji,jj,jk,jm)*grazoc(ji,jj,jk,jm)
+          zoo2 = tr(ji,jj,jk,jpbac+jm,Kbb)+mgezoo(ji,jj,jk,jm)*grazoc(ji,jj,jk,jm)
           zloszoo(jm) = zloszoo(jm)+reszoo(ji,jj,jk,jm)
 # if defined key_trc_foram
           DO jn = jm+1, jpzft
@@ -253,7 +254,7 @@ SUBROUTINE bgcnul
 ! Nullity test for DOC
 ! --------------------
 !
-        doc212 = trn(ji,jj,jk,jpdoc)+depdoc(ji,jj,jk)+resbac(ji,jj,jk)/3.0
+        doc212 = tr(ji,jj,jk,jpdoc,Kbb)+depdoc(ji,jj,jk)+resbac(ji,jj,jk)/3.0
         DO jm = 1, jpzft
           doc212 = doc212+grarem(ji,jj,jk,jm)*(1.-rn_sigzoo(jm))
         END DO
@@ -267,7 +268,7 @@ SUBROUTINE bgcnul
 !
 ! Nullity test for bacteria
 ! -------------------------
-        bac212 = trn(ji,jj,jk,jpbac)+bactge(ji,jj,jk)*(remdoc(ji,jj,jk)+rempoc(ji,jj,jk)    &
+        bac212 = tr(ji,jj,jk,jpbac,Kbb)+bactge(ji,jj,jk)*(remdoc(ji,jj,jk)+rempoc(ji,jj,jk)     &
       &   +remgoc(ji,jj,jk)+remhoc(ji,jj,jk))
 !
         zlosss = resbac(ji,jj,jk)
@@ -284,17 +285,17 @@ SUBROUTINE bgcnul
 ! Evolution of all POC
 ! --------------------
 !
-        poc2(0) = trn(ji,jj,jk,jppoc)-rempoc(ji,jj,jk)-xagg(ji,jj,jk)+xaggdoc(ji,jj,jk)     &
-      &   +deppoc(ji,jj,jk)+(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)           &
+        poc2(0) = tr(ji,jj,jk,jppoc,Kbb)-rempoc(ji,jj,jk)-xagg(ji,jj,jk)+xaggdoc(ji,jj,jk)      &
+      &   +deppoc(ji,jj,jk)+(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)               &
       &   +resbac(ji,jj,jk)/3.0
 !
         xcond = xagg(ji,jj,jk)+xaggdoc2(ji,jj,jk)
-        poc2(1) = trn(ji,jj,jk,jpgoc)-remgoc(ji,jj,jk)+xcond                &
+        poc2(1) = tr(ji,jj,jk,jpgoc,Kbb)-remgoc(ji,jj,jk)+xcond                 &
       &   +(snkgoc(ji,jj,jk)-snkgoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)
-        poc2(2) = trn(ji,jj,jk,jphoc)+snkhoc(ji,jj,jk)/e3t_0(ji,jj,jk)
-        poc2(ngochoc) = poc2(ngochoc)                                       &
+        poc2(2) = tr(ji,jj,jk,jphoc,Kbb)+snkhoc(ji,jj,jk)/e3t_0(ji,jj,jk)
+        poc2(ngochoc) = poc2(ngochoc)                                           &
 # if ! defined key_trc_foram
-      &   +torgel(ji,jj,jk)                                                 &
+      &   +torgel(ji,jj,jk)                                                     &
 # endif
       &   +torcru(ji,jj,jk)
         DO jm = 1, jpzft
@@ -336,13 +337,13 @@ SUBROUTINE bgcnul
 ! Evolution of GON
 ! ----------------
 !
-        poc2(3) = trn(ji,jj,jk,jpgon)-remgon(ji,jj,jk)+xcond*ratn2c+(snkgon(ji,jj,jk)       &
+        poc2(3) = tr(ji,jj,jk,jpgon,Kbb)-remgon(ji,jj,jk)+xcond*ratn2c+(snkgon(ji,jj,jk)        &
       &   -snkgon(ji,jj,jk+1))/e3t_0(ji,jj,jk)
-        gongoc  = trn(ji,jj,jk,jpgon)/max(trn(ji,jj,jk,jpgoc),rtrn)
+        gongoc  = tr(ji,jj,jk,jpgon,Kbb)/max(tr(ji,jj,jk,jpgoc,Kbb),rtrn)
         dgongoc = gongoc-ratn2c
 !
         DO jm = nn_gonmin, nn_gonmax
-          poc2(3) = poc2(3)+float(nn_sizzoo(jm))*(grapoc(ji,jj,jk,jm)*ratn2c                &
+          poc2(3) = poc2(3)+float(nn_sizzoo(jm))*(grapoc(ji,jj,jk,jm)*ratn2c                    &
       &     +grazoo(ji,jj,jk,jm,jpgoc)*rn_unazoo(jm)*dgongoc)
         END DO
         DO jm = 1, jpzft
@@ -369,14 +370,14 @@ SUBROUTINE bgcnul
 ! Evolution of small biogenic iron
 ! --------------------------------
 !
-        piron2(0) = trn(ji,jj,jk,jpsfe)+ferat3*deppoc(ji,jj,jk)-remsfe(ji,jj,jk)            &
+        piron2(0) = tr(ji,jj,jk,jpsfe,Kbb)+ferat3*deppoc(ji,jj,jk)-remsfe(ji,jj,jk)             &
       &   -xaggfe(ji,jj,jk)+(snksfe(ji,jj,jk)-snksfe(ji,jj,jk+1))/e3t_0(ji,jj,jk)
-        piron2(1) = trn(ji,jj,jk,jpbfe)-rembfe(ji,jj,jk)+xaggfe(ji,jj,jk)                   &
+        piron2(1) = tr(ji,jj,jk,jpbfe,Kbb)-rembfe(ji,jj,jk)+xaggfe(ji,jj,jk)                    &
       &   +(snkbfe(ji,jj,jk)-snkbfe(ji,jj,jk+1))/e3t_0(ji,jj,jk)
-        piron2(2) = trn(ji,jj,jk,jpufe)+snkufe(ji,jj,jk)/e3t_0(ji,jj,jk)
-        piron2(ngochoc) = piron2(ngochoc)                                                   &
+        piron2(2) = tr(ji,jj,jk,jpufe,Kbb)+snkufe(ji,jj,jk)/e3t_0(ji,jj,jk)
+        piron2(ngochoc) = piron2(ngochoc)                                                       &
 # if ! defined key_trc_foram
-      &   +ferat3*torgel(ji,jj,jk)                                                          &
+      &   +ferat3*torgel(ji,jj,jk)                                                              &
 # endif
       &   +ferat3*torcru(ji,jj,jk)
         zlosfe(2) = remufe(ji,jj,jk)+snkufe(ji,jj,jk+1)/e3t_0(ji,jj,jk)
@@ -428,7 +429,7 @@ SUBROUTINE bgcnul
 ! Evolution of sinking biogenic silica
 ! ------------------------------------
 !
-        dsil2  = trn(ji,jj,jk,jpdsi)+losbsi(ji,jj,jk)+snkdsi(ji,jj,jk)/e3t_0(ji,jj,jk)
+        dsil2  = tr(ji,jj,jk,jpdsi,Kbb)+losbsi(ji,jj,jk)+snkdsi(ji,jj,jk)/e3t_0(ji,jj,jk)
         zlosss = remdsi(ji,jj,jk)+snkdsi(ji,jj,jk+1)/e3t_0(ji,jj,jk)
 !
 ! Nullity test for sinking biogenic silica
@@ -441,16 +442,16 @@ SUBROUTINE bgcnul
 ! Protection of CaCO3 concentration
 ! ---------------------------------
 !
-        snkcal(ji,jj,jk+1) = min(trn(ji,jj,jk,jpcal),snkcal(ji,jj,jk+1)/e3t_0(ji,jj,jk+1))  &
+        snkcal(ji,jj,jk+1) = min(tr(ji,jj,jk,jpcal,Kbb),snkcal(ji,jj,jk+1)/e3t_0(ji,jj,jk+1))   &
       &   *e3t_0(ji,jj,jk+1)
-        snkara(ji,jj,jk+1) = min(trn(ji,jj,jk,jpara),snkara(ji,jj,jk+1)/e3t_0(ji,jj,jk+1))  &
+        snkara(ji,jj,jk+1) = min(tr(ji,jj,jk,jpara,Kbb),snkara(ji,jj,jk+1)/e3t_0(ji,jj,jk+1))   &
       &   *e3t_0(ji,jj,jk+1)
 # if defined key_trc_dms
 !
 ! Protection of DMS(Pd)
 ! ---------------------
 !
-        dmd212  = trn(ji,jj,jk,jpdmd)+prodmd(ji,jj,jk)
+        dmd212  = tr(ji,jj,jk,jpdmd,Kbb)+prodmd(ji,jj,jk)
         zlosss  = degdmd(ji,jj,jk)
         zprotec = max(0.,min(1.,(dmd212-1.e-12)/(zlosss+rtrn)))
 !
@@ -459,7 +460,7 @@ SUBROUTINE bgcnul
         degdmd(ji,jj,jk) = degdmd(ji,jj,jk)*zprotec
         dmddms(ji,jj,jk) = dmddms(ji,jj,jk)*zprotec
 !
-        dms212  = trn(ji,jj,jk,jpdms)+prodms(ji,jj,jk)+dmddms(ji,jj,jk)
+        dms212  = tr(ji,jj,jk,jpdms,Kbb)+prodms(ji,jj,jk)+dmddms(ji,jj,jk)
         zlosss  = degdms(ji,jj,jk)
         zprotec = max(0.,min(1.,(dms212-1.e-12)/(zlosss+rtrn)))
         degdms(ji,jj,jk) = degdms(ji,jj,jk)*zprotec

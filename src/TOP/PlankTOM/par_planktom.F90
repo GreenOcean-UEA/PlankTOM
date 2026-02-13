@@ -33,8 +33,8 @@ MODULE par_planktom
    !!                    - gases
    !!                    - isotopes
    !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2023)
-   !!                  https://zenodo.org/records/8388158
+   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
    IMPLICIT NONE(EXTERNAL)
