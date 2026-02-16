@@ -61,7 +61,6 @@ MODULE traqsr
    LOGICAL , PUBLIC ::   ln_qsr_2bd   !  2 band         light absorption flag
    LOGICAL , PUBLIC ::   ln_qsr_5bd   !  5 bands        light absorption flag
    LOGICAL , PUBLIC ::   ln_qsr_bio   !  bio-model      light absorption flag
-   LOGICAL , PUBLIC ::   ln_qsr_sms   !  PlankTOM       light absorption flag
    !
    INTEGER , PUBLIC ::   nn_chldta    !: use Chlorophyll data 3D/Surface (=2/1) or not (=0)
    REAL(wp), PUBLIC ::   rn_abs       !: fraction absorbed in the very near surface (RGB, 2 bands & 5 bands)
@@ -200,16 +199,6 @@ CONTAINS
         elired(ji,jj,jk+1) = elired(ji,jj,jk)*exp(-ekr*e3t_0(ji,jj,jk))
       END_3D
 !
-      IF( ln_qsr_sms ) THEN
-        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-          eliird            = (qsr(ji,jj)*rn_abs)*exp(-gdepw_3d(ji,jj,jk)/rn_si0)
-          etot3(ji,jj,jk+1) = eliird+eliblu(ji,jj,jk+1)+elired(ji,jj,jk+1)
-          zta               = r1_rho0_rcp/e3t_0(ji,jj,jk)*(etot3(ji,jj,jk)*tmask(ji,jj,jk)    &
-        &                     -etot3(ji,jj,jk+1)*tmask(ji,jj,jk+1) )
-!
-          pts(ji,jj,jk,jp_tem,Krhs) = pts(ji,jj,jk,jp_tem,Krhs) + zta
-        END_3D
-      ENDIF
       IF( iom_use('qsr3d') ) CALL iom_put( 'qsr3d', etot )   ! Shortwave Radiation 3D distribution
 #endif
       !                       !----------------------------!

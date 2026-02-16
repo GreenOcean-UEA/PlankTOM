@@ -56,8 +56,6 @@ CONTAINS
       CHARACTER(LEN=50)   ::   clpname  ! trc output restart file name including AGRIF
       !!----------------------------------------------------------------------
       !
-      IF (lwp) WRITE(numout,*) 'trc_rst_opn start'
-      IF (lwp) CALL FLUSH(numout)
       IF( l_offline ) THEN
          IF( kt == nittrc000 ) THEN
             lrst_trc = .FALSE.
@@ -113,8 +111,7 @@ CONTAINS
          ENDIF
          lrst_trc = .TRUE.
       ENDIF
-      IF (lwp) WRITE(numout,*) 'trc_rst_opn end'
-      IF (lwp) CALL FLUSH(numout)
+      !
    END SUBROUTINE trc_rst_opn
 
    SUBROUTINE trc_rst_read( Kbb, Kmm )
@@ -168,8 +165,7 @@ CONTAINS
       !!
       INTEGER  :: jn
       !!----------------------------------------------------------------------
-      IF (lwp) WRITE(numout,*) 'trc_rst_wri start'
-      IF (lwp) CALL FLUSH(numout)
+      !
       CALL iom_rstput( kt, nitrst, numrtw, 'rdttrc1', rn_Dt )   ! passive tracer time step (= ocean time step)
       ! prognostic variables 
       ! --------------------
@@ -204,8 +200,7 @@ CONTAINS
              nitrst = nn_stocklist( nrst_lst )
           ENDIF
       ENDIF
-      IF (lwp) WRITE(numout,*) 'trc_rst_wri end'
-      IF (lwp) CALL FLUSH(numout)
+      !
    END SUBROUTINE trc_rst_wri 
 
 
@@ -277,7 +272,6 @@ CONTAINS
                CASE ( 2 )   ;   WRITE(numout,*) ' nn_rsttr = 2 : calendar parameters read in restart'
                END SELECT
                WRITE(numout,*)
-               CALL FLUSH(numout)
             ENDIF
             ! Control of date 
             IF( nittrc000  - NINT( zkt ) /= 1 .AND.  nn_rsttr /= 0 )                                  &

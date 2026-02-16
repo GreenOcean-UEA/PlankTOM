@@ -33,7 +33,6 @@ SUBROUTINE bgcpro( kt, Kbb )
    USE trp_trc                    !  passive tracers
    USE sms_planktom               !  sms trends
    USE oce_trc                    !  ocean variables
-   USE traqsr, ONLY : ln_qsr_sms  !  light penetration
    USE iom                        !  I/O manager
 !
    IMPLICIT NONE(EXTERNAL)
