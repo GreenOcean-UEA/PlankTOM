@@ -120,21 +120,21 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! ------------------------------------------------------------------------------------------
 !
       IF ( kt .EQ. nit000 ) CALL tra_qsr(kt, Kbb, ts, Krhs)
-      IF (lwp) WRITE(numout,*) '  call bgcpro'
+      IF (lwp) WRITE(numout,*) '      call bgcpro : compute phytoplankton growth rate'
       CALL bgcpro(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Calculate loss rates
 ! --------------------
 !
-      IF (lwp) WRITE(numout,*) '  call bgclos'
+      IF (lwp) WRITE(numout,*) '      call bgclos : calculate loss rates'
       CALL bgclos(Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Call subroutine for computation of the vertical flux of particulate organic matter
 ! ----------------------------------------------------------------------------------
 !
-      IF (lwp) WRITE(numout,*) '  call bgcsnk'
+      IF (lwp) WRITE(numout,*) '      call bgcsnk : compute vertical sinking'
       CALL bgcsnk(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
@@ -142,7 +142,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! below 0
 ! ------------------------------------------------------------------------------------------
 !
-      IF (lwp) WRITE(numout,*) '  call bgcnul'
+      IF (lwp) WRITE(numout,*) '      call bgcnul : prevent passive tracers from going negative'
       CALL bgcnul(Kbb)
       IF (lwp) CALL FLUSH(numout)
 !!
@@ -230,11 +230,11 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 ! calculate the N2O production
 !        prbn2s = denitr(ji,jj,jk)*rn_denn2o
-!        tr(ji,jj,jk,jpn2o,Krhs)= tr(ji,jj,jk,jpn2o,Krhs)+prbn2s*rfactr
-!        denno3=max(-0.5,(rn_doxn2o-trno2(ji,jj,jk))/(2.*rn_doxn2o+trno2(ji,jj,jk)))
-!        denno3=(sin(denno3*rpi)+1.)/2.
-!        degn2o=min(tr(ji,jj,jk,jpn2o,Kbb),0.8*rato2c*consum*denno3*rn_degn2o)
-!        tr(ji,jj,jk,jpn2o,Krhs)= tr(ji,jj,jk,jpn2o,Krhs)-degn2o*rfactr
+!        tr(ji,jj,jk,jpn2o,Krhs) = tr(ji,jj,jk,jpn2o,Krhs)+prbn2s*rfactr
+!        denno3 = max(-0.5,(rn_doxn2o-trno2(ji,jj,jk))/(2.*rn_doxn2o+trno2(ji,jj,jk)))
+!        denno3 = (sin(denno3*rpi)+1.)/2.
+!        degn2o = min(tr(ji,jj,jk,jpn2o,Kbb),0.8*rato2c*consum*denno3*rn_degn2o)
+!        tr(ji,jj,jk,jpn2o,Krhs) = tr(ji,jj,jk,jpn2o,Krhs)-degn2o*rfactr
 !!
 !! ---------------------------------------------------------
 !! Apply the sources and sinks terms to the tracer evolution
@@ -245,9 +245,9 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
 ! add to oxygen the consumption by nitrogen fixation, which follows the reaction:
 ! 0.5 N2 + 1.25 O2 + 0.5 H2O -> HNO3
-        tr(ji,jj,jk,jpoxy,Krhs) = tr(ji,jj,jk,jpoxy,Krhs)-(delo2(ji,jj,jk)      &
-      &   +(prophy(ji,jj,jk,jpfix,1)+docphy(ji,jj,jk,jpfix))*ratn2c*            &
-      &   (1.-dinpft(ji,jj,jk,jpfix))*1.25)*rfactr
+        tr(ji,jj,jk,jpoxy,Krhs) = tr(ji,jj,jk,jpoxy,Krhs)-delo2(ji,jj,jk)*rfactr        &
+      &   -(prophy(ji,jj,jk,jpfix,1)+docphy(ji,jj,jk,jpfix))*ratn2c*                    &
+      &   (1.-dinpft(ji,jj,jk,jpfix))*1.25*rfactr
 !
         prodt(ji,jj,jk) = 0.
 !
@@ -282,7 +282,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
           tr(ji,jj,jk,jpoxy,Krhs) = tr(ji,jj,jk,jpoxy,Krhs)+rato2c*(prophy(ji,jj,jk,jl,1)       &
       &     +docphy(ji,jj,jk,jl))*rfactr
           tr(ji,jj,jk,jpfer,Krhs) = tr(ji,jj,jk,jpfer,Krhs)                                     &
-      &     -(prophy(ji,jj,jk,jl,2)-resphy(ji,jj,jk,jl,2))*rfactr
+      &     +(resphy(ji,jj,jk,jl,2)-prophy(ji,jj,jk,jl,2))*rfactr
         END DO
 !
 ! Evolution of Calcite
@@ -357,16 +357,16 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! ----------------
 !
         tr(ji,jj,jk,jppo4,Krhs) = tr(ji,jj,jk,jppo4,Krhs)+(consump+deppo4(ji,jj,jk))*rfactr
-        tr(ji,jj,jk,jpdin,Krhs) = tr(ji,jj,jk,jpdin,Krhs)-(denitr(ji,jj,jk)-consump*ratn2c      &
-      &   -depnit(ji,jj,jk)-atmdin(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpdin,Krhs) = tr(ji,jj,jk,jpdin,Krhs)+(consump*ratn2c+depnit(ji,jj,jk)      &
+      &   +atmdin(ji,jj,jk)-denitr(ji,jj,jk))*rfactr
         prodt(ji,jj,jk) = prodt(ji,jj,jk)-consum
 !
 ! Evolution of zooplankton
 ! ------------------------
 !
         DO jm = 1, jpzft
-          tr(ji,jj,jk,jpbac+jm,Krhs) = tr(ji,jj,jk,jpbac+jm,Krhs)-(reszoo(ji,jj,jk,jm)          &
-      &     -mgezoo(ji,jj,jk,jm)*grazoc(ji,jj,jk,jm))*rfactr
+          tr(ji,jj,jk,jpbac+jm,Krhs) = tr(ji,jj,jk,jpbac+jm,Krhs)+(mgezoo(ji,jj,jk,jm)          &
+        &   *grazoc(ji,jj,jk,jm)-reszoo(ji,jj,jk,jm))*rfactr
         END DO
 # if defined key_trc_foram
         DO jm = 0, jpzft-1
@@ -441,24 +441,24 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! Evolution of small POC
 ! ----------------------
 !
-        tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)-(rempoc(ji,jj,jk)                     &
-      &   -resbac(ji,jj,jk)/3.0-(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)           &
-      &   +xagg(ji,jj,jk)-xaggdoc(ji,jj,jk)-deppoc(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)+(resbac(ji,jj,jk)/3.0                 &
+      &   -rempoc(ji,jj,jk)+(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)               &
+      &   -xagg(ji,jj,jk)+xaggdoc(ji,jj,jk)+deppoc(ji,jj,jk))*rfactr
 !
 ! Evolution of big POC
 ! --------------------
 !
         zgrdmp = zgochoc(1)+xagg(ji,jj,jk)+xaggdoc2(ji,jj,jk)
-        tr(ji,jj,jk,jpgoc,Krhs) = tr(ji,jj,jk,jpgoc,Krhs)-(remgoc(ji,jj,jk)-zgrdmp              &
-      &   -(snkgoc(ji,jj,jk)-snkgoc(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
-        tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs)-(remgon(ji,jj,jk)-zgrdmp*ratn2c       &
-      &   -(snkgon(ji,jj,jk)-snkgon(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpgoc,Krhs) = tr(ji,jj,jk,jpgoc,Krhs)+(zgrdmp-remgoc(ji,jj,jk)              &
+      &   +(snkgoc(ji,jj,jk)-snkgoc(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs)+(zgrdmp*ratn2c-remgon(ji,jj,jk)       &
+      &   +(snkgon(ji,jj,jk)-snkgon(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 !
 ! Evolution of huge POC
 ! --------------------
 !
-        tr(ji,jj,jk,jphoc,Krhs) = tr(ji,jj,jk,jphoc,Krhs)-(remhoc(ji,jj,jk)-zgochoc(2)          &
-      &   -(snkhoc(ji,jj,jk)-snkhoc(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jphoc,Krhs) = tr(ji,jj,jk,jphoc,Krhs)+(zgochoc(2)-remhoc(ji,jj,jk)          &
+      &   +(snkhoc(ji,jj,jk)-snkhoc(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 !
 ! Evolution of dissolved Iron
 ! ---------------------------
@@ -469,8 +469,9 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! Evolution of small biogenic Iron
 ! --------------------------------
 !
-        tr(ji,jj,jk,jpsfe,Krhs) = tr(ji,jj,jk,jpsfe,Krhs)-(remsfe(ji,jj,jk)+xaggfe(ji,jj,jk)    &
-      &   -(snksfe(ji,jj,jk)-snksfe(ji,jj,jk+1))/e3t_0(ji,jj,jk)-deppoc(ji,jj,jk)*ferat3)*rfactr
+        tr(ji,jj,jk,jpsfe,Krhs) = tr(ji,jj,jk,jpsfe,Krhs)+(deppoc(ji,jj,jk)*ferat3              &
+      &   -remsfe(ji,jj,jk)-xaggfe(ji,jj,jk)                                                    &
+      &   +(snksfe(ji,jj,jk)-snksfe(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
 !
 ! Evolution of big biogenic Iron
 ! ------------------------------
@@ -499,8 +500,8 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! Evolution of dissolved Silica
 ! -----------------------------
 !
-        tr(ji,jj,jk,jpsil,Krhs) = tr(ji,jj,jk,jpsil,Krhs)-(prorca3(ji,jj,jk)-remdsi(ji,jj,jk)   &
-      &   -depsil(ji,jj,jk)-sidep(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpsil,Krhs) = tr(ji,jj,jk,jpsil,Krhs)+(remdsi(ji,jj,jk)-prorca3(ji,jj,jk)   &
+      &   +depsil(ji,jj,jk)+sidep(ji,jj,jk))*rfactr
 # if defined key_trc_dms
 !
 ! Evolution of DMS,DMD
@@ -515,12 +516,12 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! Consumption of Total (12C)O2
 ! ----------------------------
 !
-        tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)-(prodt(ji,jj,jk)+prcaca(ji,jj,jk)     &
-      &   -rn_discal*loscal(ji,jj,jk)-depdic(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)+(depdic(ji,jj,jk)-prodt(ji,jj,jk)     &
+      &   -prcaca(ji,jj,jk)+rn_discal*loscal(ji,jj,jk))*rfactr
 !
 # if defined key_trc_piic
-        tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)-(prodt(ji,jj,jk)+prcaca(ji,jj,jk)   &
-      &   -rn_discal*loscal(ji,jj,jk)-depdic(ji,jj,jk))*rfactr
+        tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)+(depdic(ji,jj,jk)-prodt(ji,jj,jk)   &
+      &   -prcaca(ji,jj,jk)+rn_discal*loscal(ji,jj,jk))*rfactr
 # endif
 !
 ! Consumption of alkalinity due to ca++ uptake and increase of alkalinity due to nitrate
@@ -550,13 +551,9 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
           DO jk = 1, 24
             STOP 'implement CH4 in TOM12'
               tr(ji,jj,jk,jpch1,Kmm)  = tr(ji,jj,jk,jpch1,Kmm)+mfecal*rn_proch2*0.5
-              proch1(ji,jj,jk)        = mfecal*rn_proch1*1e3*rfactr
               tr(ji,jj,jk,jpch2,Kmm)  = tr(ji,jj,jk,jpch2,Kmm)+mfecal*rn_proch2
-              proch2(ji,jj,jk)        = mfecal*rn_proch2*1e3*rfactr
               tr(ji,jj,jk,jpch3,Kmm)  = tr(ji,jj,jk,jpch3,Kmm)+mfecal*rn_proch2*1.5
-              proch3(ji,jj,jk)        = mfecal*rn_proch3*1e3*rfactr
               tr(ji,jj,jk,jpch4,Kmm)  = tr(ji,jj,jk,jpch4,Kmm)+mfecal*rn_proch3
-              proch4(ji,jj,jk)        = mfecal*rn_proch4*1e3*rfactr
               tr(ji,jj,jk,jpch5,Kmm)  = tr(ji,jj,jk,jpch5,Kmm)+mfecal*rn_proch2*0.5
               tr(ji,jj,jk,jpch6,Kmm)  = tr(ji,jj,jk,jpch6,Kmm)+mfecal*rn_proch2*1.5
               tr(ji,jj,jk,jpch7,Kmm)  = tr(ji,jj,jk,jpch7,Kmm)+mfecal*rn_proch2*0.5
@@ -578,6 +575,11 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
               tr(ji,jj,jk,jpch23,Kmm) = tr(ji,jj,jk,jpch23,Kmm)+mfecal*rn_proch2*1.5
               tr(ji,jj,jk,jpch24,Kmm) = tr(ji,jj,jk,jpch24,Kmm)+mfecal*rn_proch2*0.5
               tr(ji,jj,jk,jpch25,Kmm) = tr(ji,jj,jk,jpch25,Kmm)+mfecal*rn_proch2*1.5
+!
+              proch1(ji,jj,jk)        = mfecal*rn_proch1*1e3*rfactr
+              proch2(ji,jj,jk)        = mfecal*rn_proch2*1e3*rfactr
+              proch3(ji,jj,jk)        = mfecal*rn_proch3*1e3*rfactr
+              proch4(ji,jj,jk)        = mfecal*rn_proch4*1e3*rfactr
           END DO
         ELSE
           DO jk = 1, 24
@@ -656,11 +658,12 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
       END_3D
 !
       DO_3D( 0, 0, 0, 0, nn_deun2s, jpkm1 )
-        dumn2s = delo2(ji,jj,jk)
+        dumn2s        = delo2(ji,jj,jk)
         ppt(ji,jj,jk) = dumn2s*rn_aoun2s
-        lo2n2s = dumn2s*rn_betn2s*exp(rn_decn2s*(tr(ji,jj,jk,jpoxy,Kbb)-rn_omxn2s)/rn_omxn2s)
+        lo2n2s        = dumn2s*rn_betn2s*exp(rn_decn2s*(tr(ji,jj,jk,jpoxy,Kbb)-rn_omxn2s)/rn_omxn2s)
+!
         tr(ji,jj,jk,jpn2s,Krhs) = tr(ji,jj,jk,jpn2s,Krhs)+(ppt(ji,jj,jk)+lo2n2s)*rfactr
-        out3d(ji,jj,jk)     = lo2n2s*1e3*rfactr
+        out3d(ji,jj,jk)         = lo2n2s*1e3*rfactr
       END_3D
 !
       IF( iom_use('N2SprodB') ) CALL iom_put( "N2SprodB", out3d )
