@@ -212,7 +212,7 @@ if [ ! -f breakdown_parms ]; then
 fi
 
 # Get monitor scripts and files
-cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorNew/* .
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitor/* .
 
 # Save parameters needed for creating html file
 echo $id $codeVersion $(date '+%d-%b-%Y') $yearStart $yearEnd ${CO2,,} $forcing ${type,,} $TR $SR > html_parms
@@ -230,7 +230,7 @@ echo "Exporting " $yearToRun $yearEnd $basedir $modelDir $simulation $Model
 export yearToRun yearStart yearEnd basedir modelDir simulation Model
 
 # ----- Output runtime estimate -----
-# Uses a standard runtime of (~25) mins for a one year run with rdt = 5400 on 48 cores
+# Uses a standard runtime of ~25 mins for a one year run with rdt = 5400 on 48 cores
 
 CORES=$( grep "#SBATCH --ntasks=" dgom | head -1 | awk -F'=' '{print $2}' )
 ITEND=$( grep "nn_itend" namelist_ref | head -1 | awk -F' ' '{print $3}' )
@@ -239,8 +239,9 @@ hRTME=$( awk -v m="$mRTME" 'BEGIN { printf "%.2f", m / 60 }' </dev/null )
 dRTME=$( awk -v m="$mRTME" 'BEGIN { printf "%.2f", m / 1440 }' </dev/null )
 
 echo ""
-printf ">> Estimated runtime (hrs)  : %6.2f\n" $hRTME
-printf ">> Estimated runtime (days) : %6.2f\n" $dRTME
+printf ">> Estimated runtime (mins) : %7.2f\n" $mRTME
+printf ">> Estimated runtime (hrs)  : %7.2f\n" $hRTME
+printf ">> Estimated runtime (days) : %7.2f\n" $dRTME
 echo ""
 
 read -p "Press any key to continue (CTRL+C otherwise)"

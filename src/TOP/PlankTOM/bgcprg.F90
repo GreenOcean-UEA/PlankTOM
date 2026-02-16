@@ -121,9 +121,13 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         END IF
       END IF
 !
-      IF(lwp) WRITE(numout,*) 'start bgcprg'
+      IF (lwp) THEN
+        WRITE(numout,*) ''
+        WRITE(numout,*) 'PlankTOM ecosystem model'
+        WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~'
+        WRITE(numout,*) 'run PlankTOM subroutines at timestep kt = ', kt
+      END IF
       IF(lwp) CALL FLUSH(numout)
-!
 !
 ! Store tracer concentrations before running PlankTOM (cf. PISCES)
 ! ----------------------------------------------------------------
@@ -135,35 +139,35 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Interpolate chemical variables
 ! ------------------------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcint'
+      IF(lwp) WRITE(numout,*) '      call bgcint : interpolate chemical variables'
       CALL bgcint(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute chemical variables
 ! --------------------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcche'
+      IF(lwp) WRITE(numout,*) '      call bgcche : compute chemical variables'
       CALL bgcche
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute CaCO3 saturation
 ! ------------------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgclys'
+      IF(lwp) WRITE(numout,*) '      call bgclys : compute CaCO3 saturation'
       CALL bgclys(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute biology (ecosystem sources and sinks)
 ! ---------------------------------------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcbio'
+      IF(lwp) WRITE(numout,*) '      call bgcbio : compute biology'
       CALL bgcbio(kt, Kbb, Kmm, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Close budgets
 ! -------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcsed'
+      IF(lwp) WRITE(numout,*) '      call bgcsed : close budgets'
       CALL bgcsed(kt, Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
@@ -174,19 +178,25 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !
 ! print the applied correction
         units = rfact/raass*100.
-        IF(lwp) WRITE(numout,*)' bottom water correction lacked ',              &
-          &        sedcor,' mol Si, C, Fe, DOC, Alk, N, which is ',             &
-          &        (sedcor(ji)/extinp(ji)*units,ji=1,6),'% of external inputs.'
+        IF(lwp) THEN
+          WRITE(numout,31) 'bottom water cor. lacked [mol]', sedcor
+          WRITE(numout,31) ' which is % of external inputs', (sedcor(ji)/extinp(ji)*units, ji=1,7)
+          WRITE(numout,*)  ''
+          31 FORMAT(a43, 7f20.5)
+        END IF
 # if defined key_trc_dms
-        IF(lwp) WRITE(numout,*)' dms sinks converted to sources ', dms_snkcount, ' times'
-        IF(lwp) WRITE(numout,*)' dmd sinks converted to sources ', dmd_snkcount, ' times'
+        IF(lwp) THEN
+          WRITE(numout,*) '            dms sinks converted to sources ', dms_snkcount, ' times'
+          WRITE(numout,*) '            dmd sinks converted to sources ', dmd_snkcount, ' times'
+          WRITE(numout,*) '' 
+        END IF
 # endif
       ENDIF
 !
 ! Compute surface fluxes
 ! ----------------------
 !
-      IF(lwp) WRITE(numout,*) 'call bgcflx'
+      IF(lwp) WRITE(numout,*) '      call bgcflx : compute surface fluxes'
       CALL bgcflx(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
@@ -205,9 +215,6 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
       DO jn = 1, jp_planktom
         qcumul(jn) = qcumul(jn)+totaf(jn)-total(jn)
       END DO
-!
-      IF(lwp) WRITE(numout,*) 'end bgcprg'
-      IF(lwp) CALL FLUSH(numout)
 !
       IF (kt == nitend) THEN
 !
