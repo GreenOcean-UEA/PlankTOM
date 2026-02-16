@@ -100,9 +100,9 @@
     <field id="CH25"          long_name="CH25 Concentration"                        unit="mol/L"      />
 
     <!-- C14 concentration --> 
-    <field id="B14B"          long_name="Bomb C14 Concentration"                    unit="ration"     />
-    <field id="C14B"          long_name="C14 Concentration"                         unit="ration"     />
-    <field id="D14B"          long_name="Bomb + Biology C14 Concentration"          unit="ration"     />
+    <field id="B14B"          long_name="Bomb C14 Concentration"                    unit="ratio"      />
+    <field id="C14B"          long_name="C14 Concentration"                         unit="ratio"      />
+    <field id="D14B"          long_name="Bomb + Biology C14 Concentration"          unit="ratio"      />
   </field_group>
 
   <!-- PlankTOM additional diagnostics on T grid -->
@@ -112,14 +112,14 @@
       <field id="DOCTRP"        long_name="Dissolved Inorganic Carbon transport"      unit="mol/m3/s"   />
       <field id="CARBTRP"       long_name="Total Carbon transport"                    unit="mol/m3/s"   />
       <field id="CAPITRP"       long_name="Total Pre-Industrial Carbon transport"     unit="mol/m3/s"   />
-      <field id="ALKTRP"        long_name="Total Alkalinity transport"                unit="mol/m3/s"   />
+      <field id="ALKTRP"        long_name="Total Alkalinity transport"                unit="eq/m3/s"    />
 
       <!-- Export -->
       <field id="EXP"           long_name="Sinking of POC+GOC+HOC"                    unit="mol/m2/s"   />
       <field id="ExpGOC"        long_name="Sinking of GOC"                            unit="mol/m2/s"   />
       <field id="ExpGON"        long_name="Sinking of GON"                            unit="mol/m2/s"   />
       <field id="ExpHOC"        long_name="Sinking of HOC"                            unit="mol/m2/s"   />
-      <field id="ExpCO3"        long_name="Sinking of CaCO3"                          unit="mol/m2/s"   />
+      <field id="ExpCO3"        long_name="Sinking of Calcite"                        unit="mol/m2/s"   />
       <field id="ExpARA"        long_name="Sinking of Aragonite"                      unit="mol/m2/s"   />
       <field id="vsink"         long_name="Sinking speed of big particles"            unit="m/s"        />
       <field id="sinksil"       long_name="Silica flux"                               unit="mol/m2/s"   />
@@ -134,17 +134,17 @@
       <field id="DELO2"         long_name="O2 consumption"                            unit="mol/m3/s"   />
  
       <!-- Grazing -->
-      <field id="GRAPRO"        long_name="Grazing rate of PRO on food sources"       unit="mol/m3/s"   />
-      <field id="GRAMES"        long_name="Grazing rate of MES on food sources"       unit="mol/m3/s"   />
-      <field id="GRACRU"        long_name="Grazing rate of CRU on food sources"       unit="mol/m3/s"   />
-      <field id="GRAFOR"        long_name="Grazing rate of FOR on food sources"       unit="mol/m3/s"   />
-      <field id="GRAGEL"        long_name="Grazing rate of GEL on food sources"       unit="mol/m3/s"   />
-      <field id="GRAPTE"        long_name="Grazing rate of PTE on food sources"       unit="mol/m3/s"   />
-      <field id="GRAPROPHY"     long_name="Grazing of PRO on Phytoplankton"           unit="molC/m3/s"  />
-      <field id="GRAPTEPHY"     long_name="Grazing of PTE on Phytoplankton"           unit="molC/m3/s"  />
-      <field id="GRAMESPHY"     long_name="Grazing of MES on Phytoplankton"           unit="molC/m3/s"  />
-      <field id="GRAGELPHY"     long_name="Grazing of GEL on Phytoplankton"           unit="molC/m3/s"  />
-      <field id="GRACRUPHY"     long_name="Grazing of CRU on Phytoplankton"           unit="molC/m3/s"  />
+      <field id="GRAPRO"        long_name="Grazing of PRO on food sources"            unit="mol/m3/s"   />
+      <field id="GRAMES"        long_name="Grazing of MES on food sources"            unit="mol/m3/s"   />
+      <field id="GRACRU"        long_name="Grazing of CRU on food sources"            unit="mol/m3/s"   />
+      <field id="GRAFOR"        long_name="Grazing of FOR on food sources"            unit="mol/m3/s"   />
+      <field id="GRAGEL"        long_name="Grazing of GEL on food sources"            unit="mol/m3/s"   />
+      <field id="GRAPTE"        long_name="Grazing of PTE on food sources"            unit="mol/m3/s"   />
+      <field id="GRAPROPHY"     long_name="Grazing of PRO on phytoplankton"           unit="molC/m3/s"  />
+      <field id="GRAPTEPHY"     long_name="Grazing of PTE on phytoplankton"           unit="molC/m3/s"  />
+      <field id="GRAMESPHY"     long_name="Grazing of MES on phytoplankton"           unit="molC/m3/s"  />
+      <field id="GRAGELPHY"     long_name="Grazing of GEL on phytoplankton"           unit="molC/m3/s"  />
+      <field id="GRACRUPHY"     long_name="Grazing of CRU on phytoplankton"           unit="molC/m3/s"  />
       <field id="Detrit"        long_name="Detritivory + Bacterivory"                 unit="molC/m3/s"  />
       <field id="Carniv"        long_name="Carnivory"                                 unit="molC/m3/s"  />
       <field id="Herbiv"        long_name="Herbivory"                                 unit="molC/m3/s"  /> 
@@ -242,9 +242,9 @@
       <field id="qintC14b"      long_name="Cumulative air-sea flux of C14"            unit="mol/m2"     />
 
       <!-- Air/sea fluxes -->
-      <field id="Cflx"          long_name="CO2 flux"                                  unit="mol/m2/s"   />
+      <field id="Cflx"          long_name="Air-sea CO2 flux"                          unit="mol/m2/s"   />
       <field id="PICflx"        long_name="Pre-Industrial CO2 flux"                   unit="mol/m2/s"   />
-      <field id="Oflx"          long_name="Oxygen flux"                               unit="mol/m2/s"   />
+      <field id="Oflx"          long_name="Air-sea oxygen flux"                       unit="mol/m2/s"   />
       <field id="dpCO2"         long_name="Air-sea difference in pCO2"                unit="ppm"        />
       <field id="pCO2"          long_name="Partial pressure of CO2"                   unit="ppm"        />
       <field id="N2Sflux"       long_name="Diagnostic N2O flux"                       unit="mol/m2/s"   />
