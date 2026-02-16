@@ -94,7 +94,7 @@ SUBROUTINE bgclys( Kbb, Krhs )
 ! calculate carbonate alkalinity
 ! ------------------------------
 !
-          a = MAX(alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk))),1.E-3)
+          a = alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk)))
 !
 ! calculate [H+]
 ! --------------
