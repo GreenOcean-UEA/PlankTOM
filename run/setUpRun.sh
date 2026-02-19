@@ -139,6 +139,14 @@ done < $dataFileFullPath
 # ----- Copy in compiler key -----
 cp $compKey .
 
+grep key_trc_piic $compKey > tmp
+if [ -s tmp ]; then
+	PIIC=piic
+fi
+
+rm tmp
+echo ${PIIC^^}
+
 # ----- Process flags -----
 # CO2
 rm -f atmco2.dat
@@ -212,7 +220,13 @@ if [ ! -f breakdown_parms ]; then
 fi
 
 # Get monitor scripts and files
-cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitor/* .
+if [ $Model == "OFF" ]; then
+	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorOFF/* .
+else
+	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitor/* .
+	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorNew/* .
+	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorLong/* .
+fi
 
 # Save parameters needed for creating html file
 echo $id $codeVersion $(date '+%d-%b-%Y') $yearStart $yearEnd ${CO2,,} $forcing ${type,,} $TR $SR > html_parms
@@ -251,7 +265,6 @@ sbatch -J${simulation}${yearToRun} < dgom
 echo "To check status of job 'squeue | grep <you user name>' "
 
 # ----- Save model details -----
-PIIC="-"
 C14="-"
 
 echo -e $2 "\t"$(date '+%d %b %T %Y') "\t"$codeVersion "\t\t"$yearStart "\t\t"$yearEnd "\t\t"${PIIC^^} "\t\t"${C14^^} "\t\t"$CO2 "\t"$forcing "\t\t"$type "\t"$TR "\t\t"$SR >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelTable.txt

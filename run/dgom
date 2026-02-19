@@ -42,14 +42,14 @@ yearToRun=$(( yearToRun+1 ))
 timestep=`awk '{printf "%.8d\n", $0}' time.step`
 mv time.step old.time.step
 
-if [ -f ORCA2_${timestep}_restart_0000.nc ]; then
+if [ -f ORCA2_${timestep}_restart_0000.nc ] || [ -f ORCA2_${timestep}_restart_trc_0000.nc ]; then
 	mv restart_trc.nc restart_trc_first_year.nc
 	# mv EMPave.dat EMPave_${yearPrevious}.dat
 
 	# Link namelist so it continues after the first year, set this each subsequent year
 	ln -fs namelist_ref_era namelist_ref
 
-	# Link the restart file to used for the next year to the one just completed
+	# Link the restart files for the next year to the one just completed
 	for (( i=0; i<$cpus; i++ )); do
 		if (( i < 10 )); then
 			proc=0$i
@@ -57,14 +57,15 @@ if [ -f ORCA2_${timestep}_restart_0000.nc ]; then
 			proc=$i
 		fi
 
-		ln -fs ORCA2_${timestep}_restart_00${proc}.nc restart_00${proc}.nc
-		ln -fs ORCA2_${timestep}_restart_ice_00${proc}.nc restart_ice_00${proc}.nc
-		ln -fs ORCA2_${timestep}_restart_trc_00${proc}.nc restart_trc_00${proc}.nc
+		# Check if the restarts exist to avoid symlinking to non-existent files
+		if [ -f ORCA2_${timestep}_restart_0000.nc ];     then ln -fs ORCA2_${timestep}_restart_00${proc}.nc restart_00${proc}.nc; fi
+		if [ -f ORCA2_${timestep}_restart_ice_0000.nc ]; then ln -fs ORCA2_${timestep}_restart_ice_00${proc}.nc restart_ice_00${proc}.nc; fi
+		if [ -f ORCA2_${timestep}_restart_trc_0000.nc ]; then ln -fs ORCA2_${timestep}_restart_trc_00${proc}.nc restart_trc_00${proc}.nc; fi
 	done
 
 	# ln -fs EMPave_${yearPrevious}.dat EMPave_old.dat
 
-	# Create copies of ocean.output and plankTOM-ER.log as they get overwritten
+	# Create copies of ocean.output and planktom-ER.log as they get overwritten
 	cp ocean.output ocean.output_${yearPrevious}
 	cp planktom-ER.log planktom-ER_${yearPrevious}.log
 
