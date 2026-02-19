@@ -265,9 +265,7 @@ sbatch -J${simulation}${yearToRun} < dgom
 echo "To check status of job 'squeue | grep <you user name>' "
 
 # ----- Save model details -----
-C14="-"
-
-echo -e $2 "\t"$(date '+%d %b %T %Y') "\t"$codeVersion "\t\t"$yearStart "\t\t"$yearEnd "\t\t"${PIIC^^} "\t\t"${C14^^} "\t\t"$CO2 "\t"$forcing "\t\t"$type "\t"$TR "\t\t"$SR >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelTable.txt
+echo -e $2 "\t"$(date '+%d %b %T %Y') "\t"$codeVersion "\t\t"$yearStart "\t\t"$yearEnd "\t\t"${PIIC^^} "\t\t"$CO2 "\t"$forcing "\t\t"$type "\t"$TR "\t\t"$SR >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelTable.txt
 
 if [ $Model == "OFF" ]; then
 	echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRunsOFF.txt

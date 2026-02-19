@@ -98,11 +98,6 @@
     <field id="CH23"          long_name="CH23 Concentration"                        unit="molC/L"       />
     <field id="CH24"          long_name="CH24 Concentration"                        unit="molC/L"       />
     <field id="CH25"          long_name="CH25 Concentration"                        unit="molC/L"       />
-
-    <!-- C14 concentration --> 
-    <field id="B14B"          long_name="Bomb C14 Concentration"                    unit="ratio"        />
-    <field id="C14B"          long_name="C14 Concentration"                         unit="ratio"        />
-    <field id="D14B"          long_name="Bomb + Biology C14 Concentration"          unit="ratio"        />
   </field_group>
 
   <!-- PlankTOM additional diagnostics on T grid -->
@@ -189,13 +184,6 @@
       <field id="PROCH13"       long_name="Production of CH13"                        unit="mol/m3/s"        />
       <field id="PROCH14"       long_name="Production of CH14"                        unit="mol/m3/s"        />
 
-      <!-- C14 diagnostics -->
-      <field id="D14PRO"        long_name="Production of D14"                         unit="mol/m2/s"        />
-      <field id="D14RES"        long_name="Remineralisation of D14"                   unit="mol/m2/s"        />
-      <field id="bdecay"        long_name="Radiocactive decay of B14"                 unit="mol/m3"          />
-      <field id="fdecay"        long_name="Radiocactive decay of C14"                 unit="mol/m3"          /> 
-      <field id="ddecay"        long_name="Radiocactive decay of D14"                 unit="mol/m3"          />
-
       <!-- Light limitation -->
       <field id="lim2mmfe_dia"  long_name="Fe limitation uptake DIA"                  unit="-"               />
       <field id="lim2mmfe_mix"  long_name="Fe limitation uptake MIX"                  unit="-"               />
@@ -235,12 +223,6 @@
     </field_group>
 
     <field_group id="group_T_2D_inner" grid_ref="grid_T_2D_inner" > <!-- Start of grid_T_2D_inner -->
-      <!-- C14 diagnostics -->
-      <field id="qtrC14b"       long_name="Air-sea flux of C14"                       unit="mol/m2/s"   />
-      <field id="qtrB14b"       long_name="Air-sea flux of B14"                       unit="mol/m2/s"   />
-      <field id="qtrD14b"       long_name="Air-sea flux of D14"                       unit="mol/m2/s"   />
-      <field id="qintC14b"      long_name="Cumulative air-sea flux of C14"            unit="mol/m2"     />
-
       <!-- Air/sea fluxes -->
       <field id="Cflx"          long_name="Air-sea CO2 flux"                          unit="mol/m2/s"   />
       <field id="PICflx"        long_name="Pre-Industrial CO2 flux"                   unit="mol/m2/s"   />

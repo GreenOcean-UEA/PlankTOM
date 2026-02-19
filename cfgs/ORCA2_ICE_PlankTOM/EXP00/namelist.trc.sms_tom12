@@ -257,11 +257,3 @@
                           ! = 2 : chemical                subroutines use observed clim. T and S
                           ! = 3 : biological and chemical subroutines use observed clim. T and S
 /
-!
-!-----------------------------------------------------------------------
-&natc14      !   CH4 parameters (with key_trc_ch4 only)
-!-----------------------------------------------------------------------
-!
-   rn_bfrd14 = 75.        ! C14 fractionation during primary production
-/
-

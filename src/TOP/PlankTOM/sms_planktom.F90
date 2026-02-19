@@ -15,7 +15,6 @@ MODULE sms_planktom
    !!   'key_trc_n2o'   :  calculates N2O fluxes
    !!   'key_trc_ch4'   :  calculates CH4 fluxes
    !!   'key_trc_dms'   :  includes the DMS cycles and fluxes
-   !!   'key_c14b'      :  calculate 14C fluxes and concentration
    !!   'key_trc_piic'  :  addtional tracer with pre-industrical DIC
    !!
    !!----------------------------------------------------------------------
@@ -343,14 +342,6 @@ MODULE sms_planktom
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: proch6, proch7, proch8, proch9, proch10
       REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: proch11, proch12, proch13, proch14
 # endif
-# if defined key_c14b
-!!
-!!-----------------------------------------------------------------
-!! Variables for the C14 model
-!!-----------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: d14pro,d14res
-# endif
 
 CONTAINS
 
@@ -362,7 +353,7 @@ CONTAINS
       !!
       !!-------------------------------------------------------------------
       USE lib_mpp, ONLY : ctl_stop  !  distributed memory computing library
-      INTEGER :: ierr(11)           !  local variables
+      INTEGER :: ierr(10)           !  local variables
 
       ierr(:) = 0
 
@@ -471,10 +462,6 @@ CONTAINS
              &  proch8(A2D(0),jpk) , proch9(A2D(0),jpk) ,                                     &
              &  proch10(A2D(0),jpk), proch11(A2D(0),jpk), proch12(A2D(0),jpk),                &
              &  proch13(A2D(0),jpk), proch14(A2D(0),jpk),                       STAT=ierr(10) )
-# endif
-# if defined key_c14b
-      ! variables for the C14 model
-      ALLOCATE( d14pro(A2D(0),jpk), d14res(A2D(0),jpk),                         STAT=ierr(11) )
 # endif
       sms_planktom_alloc = MAXVAL( ierr )
 

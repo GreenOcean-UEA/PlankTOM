@@ -12,7 +12,6 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
    !!----------------------------------------------------------------------
    !!
    !!   'key_planktom'   :  use the PlankTOM ecosystem model
-   !!   'key_c14b'       :  calculate 14C fluxes and concentration
    !!   'key_trc_n2o'    :  calculates N2O fluxes
    !!   'key_trc_dms'    :  includes the DMS cycles and fluxes
    !!   'key_trc_foram'  :  includes zooplankton calcifiers (foram)
@@ -52,9 +51,6 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
    USE lib_mpp         !  distributed memory computing library
    USE iom             !  I/O manager
    USE traqsr          !  light penetration
-# if defined key_c14b
-   USE trcsms_c14b, ONLY : rn_bfrd14
-# endif
 !
    IMPLICIT NONE
 !
@@ -345,13 +341,6 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
         tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)+((1.-rn_discal)*loscal(ji,jj,jk)      &
       &   +(snkcal(ji,jj,jk)-snkcal(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
-# if defined key_c14b
-        d14pro(ji,jj,jk) = rn_bfrd14/10.*prodt(ji,jj,jk)/max(tr(ji,jj,jk,jpdic,Kbb),rtrn)
-        d14res(ji,jj,jk) = (tr(ji,jj,jk,jpd14,Kbb)-(tr(ji,jj,1,jpd14,Kbb)-rn_bfrd14/10.))       &
-      &   *consum/max(tr(ji,jj,jk,jpdic,Kbb),rtrn)
-        tr(ji,jj,jk,jpd14,Krhs) = tr(ji,jj,jk,jpd14,Krhs)+(d14pro(ji,jj,jk)                     &
-      &   -d14res(ji,jj,jk))*tmask(ji,jj,jk)*rfactr
-# endif
 !
 ! Evolution of PO4
 ! ----------------
@@ -774,11 +763,6 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
       IF( iom_use('PROCH12') ) CALL iom_put("PROCH12", proch12 )
       IF( iom_use('PROCH13') ) CALL iom_put("PROCH13", proch13 )
       IF( iom_use('PROCH14') ) CALL iom_put("PROCH14", proch14 )
-# endif
-!
-# if defined key_c14b
-      IF( iom_use('D14PRO') ) CALL iom_put("D14PRO", d14pro )
-      IF( iom_use('D14RES') ) CALL iom_put("D14RES", d14res )
 # endif
 !
 #endif
