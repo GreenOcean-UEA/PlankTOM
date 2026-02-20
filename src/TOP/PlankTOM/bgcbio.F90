@@ -23,6 +23,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
    !!   Purpose     :  computes all ecosystem sources and sinks
    !!
    !!   Action      :  1) calls subroutines
+   !!                     bgcqsr  :  compute temperature trend due to solar radiation
    !!                     bgcpro  :  compute the phytoplankton production
    !!                     bgclos  :  calculate loss terms
    !!                     bgcsnk  :  compute vertical flux (sink) of particular matter
@@ -111,11 +112,19 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !! Call biological production and loss terms
 !! ---------------------------------------------------------------------
 !!
+! Compute temperature trend due to solar radiation penetration at first time step only
+! ------------------------------------------------------------------------------------
+!
+      IF ( kt .EQ. nit000 ) THEN
+        IF (lwp) WRITE(numout,*) '      call bgcqsr : compute temperature trend due to solar radiation'
+        CALL bgcqsr(kt, Kbb, ts, Krhs)
+      ENDIF
+      IF (lwp) CALL FLUSH(numout)
+!
 ! Call optical/production routine to compute phytoplankton growth rate over the global ocean
 ! Growth rates for each element are computed (C, Si, Fe, Chl)
 ! ------------------------------------------------------------------------------------------
 !
-      IF ( kt .EQ. nit000 ) CALL tra_qsr(kt, Kbb, ts, Krhs)
       IF (lwp) WRITE(numout,*) '      call bgcpro : compute phytoplankton growth rate'
       CALL bgcpro(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
