@@ -57,6 +57,12 @@ for (( y=$yearFrom; y<=$yearTo; y++ )); do
 		if [[ -f $baseDir$model/ORCA2_${freq}_${y}0101_${y}1231_ptrc_T.nc || $keepPtrc -eq 0 ]];   then rm -f ORCA2_${freq}_${y}0101_${y}1231_ptrc_T.nc; fi
 		if [[ -f $baseDir$model/ORCA2_${freq}_${y}0101_${y}1231_icemod.nc || $keepIce -eq 0 ]];    then rm -f ORCA2_${freq}_${y}0101_${y}1231_icemod.nc; fi
 		if [[ -f $baseDir$model/ORCA2_${freq}_${y}0101_${y}1231_grid_V.nc || $keepGrid_V -eq 0 ]]; then rm -f ORCA2_${freq}_${y}0101_${y}1231_grid_V.nc; fi
+
+		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_grid_T.nc
+		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_diad_T.nc
+		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_ptrc_T.nc
+		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_icemod.nc
+		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_grid_V.nc
 	fi
 done
 

@@ -16,9 +16,10 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    !!                  PlankTOM4     !  2002  (E.T. Buitenhuis) improved zooplankton
    !!                  PlankTOM5     !  2006  (E.T. Buitenhuis, M. Vogt, M. Manizza) 5 PFTs
    !!                  PlankTOM10    !  2016  (E.T. Buitenhuis, C. Le Quere) 10 PFTs
+   !!                  PlankTOM11    !  2021  (R. Wright) addition of jellyfish PFT
    !!                  PlankTOM12    !  2024  (E.T. Buitenhuis, R. Wright, J. Guest) 12 PFTs consolidated
    !!                  -             !  2025  (E.T. Buitenhuis, C. Le Quere) code review and documentation
-   !!                  -             !  2026  (E.T. Buitenhuis, C. Le Quere, P. Townsend) migrated to NEMO V5
+   !!                  -             !  2026  (P. Townsend, E.T. Buitenhuis, C. Le Quere) migrated to NEMO 5
    !!
    !!----------------------------------------------------------------------
    !!
