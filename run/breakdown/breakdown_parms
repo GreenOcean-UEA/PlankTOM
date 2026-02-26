@@ -3,8 +3,8 @@
 # Last edited: 23/09/2025
 
 # # The masks, containing volume and areas for each pixel
-BasinMask:/gpfs/home/avd22gnu/scratch/nemo/resources/basin_mask_v5.nc
-Meshmask:/gpfs/home/avd22gnu/scratch/nemo/resources/mesh_mask_v5.nc
+BasinMask:/gpfs/data/greenocean/software/resources/NEMO5/basin_mask.v5.nc
+Meshmask:/gpfs/data/greenocean/software/resources/NEMO5/meshmask.v5.nc
 
 ## List of variables to be totalled over globe
 #  Unit options: PgCarbonPerYr, TgCarbonPerYr, TmolPerYr, TgPerYr, PgPerYr, PerYr, u/L, PgCarbon, Conc->PgCarbon

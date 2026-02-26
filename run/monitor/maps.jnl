@@ -3,7 +3,7 @@
 ! FERRET script for creating annual mean maps for the last year of the run
 ! The first parameter passed to the script is the directory, second is the run identifier, third is the year
 
-use /gpfs/home/avd22gnu/scratch/nemo/resources/basin_mask_v5.nc
+use /gpfs/data/greenocean/software/resources/NEMO5/basin_mask.v5.nc
 use ($1)/($2)/ORCA2_7d_($3)0101_($3)1231_diad_T.nc
 use ($1)/($2)/ORCA2_7d_($3)0101_($3)1231_ptrc_T.nc
 use ($1)/($2)/ORCA2_7d_($3)0101_($3)1231_grid_T.nc
