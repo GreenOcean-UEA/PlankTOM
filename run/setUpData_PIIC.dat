@@ -20,7 +20,7 @@ type:DYNAMIC
 forcing:ERA5
 
 # Base directory to save the model run
-basedir:/gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/
+basedir:/gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/
 
 # Location of file with compiler keys for the configuration
 compilerKey:/gpfs/home/avd22gnu/scratch/nemo/KRF12/cfgs/ORCA2_PIIC_PlankTOM/cpp_ORCA2_PIIC_PlankTOM.fcm
