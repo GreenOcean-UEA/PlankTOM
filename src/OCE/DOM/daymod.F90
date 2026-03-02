@@ -329,8 +329,6 @@ CONTAINS
                WRITE(numout,*)
             ENDIF
             ! Control of date
-            ! PT [20/02/25] : edit to fix restart nrstdt /= 0 -> nrstdt == 1
-            ! PT [02/03/26] : edit to fix iteration of timestep
             IF( nit000 - NINT( zkt ) /= 1 .AND. nrstdt == 1 )                                         &
                  &   CALL ctl_stop( ' ===>>>> : problem with nit000 for the restart',                 &
                  &                  ' verify the restart file or rerun with nrstdt = 0 (namelist)' )
