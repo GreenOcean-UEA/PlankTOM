@@ -93,13 +93,10 @@ MODULE trcini_planktom
 
    PUBLIC trc_ini_planktom  !  called by trcini.F90 module
 
+#if defined key_planktom
+
 CONTAINS
    SUBROUTINE trc_ini_planktom( Kbb )
-!
-      ! local variables
-      INTEGER, INTENT(in)  ::  Kbb   !  time level indices
-!
-#if defined key_planktom
       !!---------------------------------------------------------------------
       !!                 ***  ROUTINE trc_ini_planktom  ***
       !!
@@ -123,6 +120,9 @@ CONTAINS
 
 #     include "domzgr_substitute.h90"
 #     include "do_loop_substitute.h90"
+
+      ! local variables
+      INTEGER, INTENT(in)  ::  Kbb   !  time level indices
 
       INTEGER              ::  ierr, ik, ji, jj, jk, jl, jm, jn, kitter, mo, yearrc
       INTEGER              ::  numdust, numbath, numriv, numatm, numtemp, numsal
@@ -867,7 +867,15 @@ CONTAINS
       IF(lwp) CALL FLUSH(numout)
 !
       RETURN
-#endif
    END SUBROUTINE trc_ini_planktom
+#else
+   !!----------------------------------------------------------------------
+   !!  Dummy module :
+   !!----------------------------------------------------------------------
+CONTAINS
+  SUBROUTINE trc_ini_planktom( Kbb )  !  empty routine
+    INTEGER, INTENT(in)  ::  Kbb
+  END SUBROUTINE trc_ini_planktom
+#endif
    !!======================================================================
 END MODULE trcini_planktom
