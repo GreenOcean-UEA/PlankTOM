@@ -69,7 +69,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
  !
         tr(:,:,:,jpufe,Kbb)  = 0.
         tr(:,:,:,jpufe,Kmm)  = 0.
-        tr(:,:,:,jpufe,Krhs) = 0. 
+        tr(:,:,:,jpufe,Krhs) = 0.
       ENDIF
 !
       IF (kt == nit000) THEN
@@ -189,7 +189,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         IF(lwp) THEN
           WRITE(numout,*) '            dms sinks converted to sources ', dms_snkcount, ' times'
           WRITE(numout,*) '            dmd sinks converted to sources ', dmd_snkcount, ' times'
-          WRITE(numout,*) '' 
+          WRITE(numout,*) ''
         END IF
 # endif
       ENDIF
@@ -293,7 +293,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !      DO jn = 1, jp_planktom
 !        tr(:,:,:,jn,Krhs) = 0._wp
 !      END DO
-!     
+!
 !      DO jn = 1, jp_planktom
 !        tr(:,:,:,jn,Krhs) = ( tr(:,:,:,jn,Kbb) - ztrb(:,:,:,jn) ) * rfactr
 !        tr(:,:,:,jn,Kbb)  = ztrb(:,:,:,jn)
