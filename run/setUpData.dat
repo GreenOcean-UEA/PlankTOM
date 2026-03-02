@@ -29,6 +29,8 @@ compilerKey:/gpfs/home/avd22gnu/scratch/nemo/KRF12/cfgs/ORCA2_ICE_PlankTOM/cpp_O
 # ========== INPUT RESOURCES ==========
 # Restart files
 restart_trc.nc:/gpfs/data/greenocean/software/resources/NEMO5/restart_trc_v5.nc
+restart.nc:/gpfs/home/avd22gnu/scratch/nemo/restart/restart_19191231_opa_v5.nc
+restart_ice.nc:/gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/TOM12_PT_KF28/ORCA2_00005840_restart_ice.nc
 
 # Datafiles
 atmco2.dat.variable:/gpfs/data/greenocean/software/resources/SOZONE_atmo/atmco2_ssp1-26.dat
@@ -37,7 +39,6 @@ atmco2.dat.static:/gpfs/data/greenocean/software/resources/ModelResources/AtmosC
 atmco2cfc.dat:/gpfs/data/greenocean/software/resources/ModelResources/AtmosCO2/atmco2cfc_NEEDS_WORK.dat
 atmb14.dat:/gpfs/data/greenocean/software/resources/SOZONE_atmo/atmb14_TJ_hm.dat
 atmc14.dat:/gpfs/data/greenocean/software/resources/SOZONE_atmo/atmc14_TJ_hm.dat
-# EMPaveFile:/gpfs/home/hnb15vcu/scratch/ModelRuns/setup_y1948_WG01/EMPave_1947.dat
 
 # NetCDF files
 ahmcoef.nc:/gpfs/data/greenocean/software/resources/NEMO5/ahmcoef.nc
