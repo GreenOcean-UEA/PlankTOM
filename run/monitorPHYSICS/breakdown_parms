@@ -1,0 +1,40 @@
+# Parameters for breaking down the run into outputs (NEMO V5)
+# If a breakdown_parms file exists (exact name used), it will be used; otherwise the default file in analyseRun will be copied in
+# Last edited: 23/09/2025
+
+# # The masks, containing volume and areas for each pixel
+BasinMask:/gpfs/data/greenocean/software/resources/NEMO5/basin_mask.v5.nc
+Meshmask:/gpfs/data/greenocean/software/resources/NEMO5/meshmask.v5.nc
+
+## List of variables to be totalled over globe
+#  Unit options: PgCarbonPerYr, TgCarbonPerYr, TmolPerYr, TgPerYr, PgPerYr, PerYr, u/L, PgCarbon, Conc->PgCarbon
+#  Units act as multipliers
+
+#  Surface:<var>,<units>,<-lon:+lon>,<-lat:+lat>,<key>
+#  Level:<var>,<index of level>,<units>,<-lon:+lon>,<-lat:+lat>,<key>
+#  Volume:<var>,<start level>,<stop level (inc)>,<units>,<-lon:+lon>,<-lat:+lat>,<key>
+#  Integration:<var>,<units>,<-lon:+lon>,<-lat:+lat>,<key>
+#  Average:<var>,<start level>,<stop level (inc)>,<units>,<-lon:+lon>,<-lat:+lat>,<key>
+#  Observations:<obs data>,<obs var>,<model var>,<depth obs>,<depth model>,<-lon:+lon>,<-lat:+lat>,<key>
+#  Map:<var>,<level, 0-30 or 'all'>
+
+## To run for a predefined region, replace lon/lats with "Region" and the number:
+#  <class>:<var>,<units>,Region,<number>,<key>
+#  Regions: 0 (Arctic), 1 (North Atlantic), 2 (North Pacific), 3 (North Equatorial), 4 (Equatorial)
+#           5 (South Equatorial), 6 (Southern Ocean Atlantic), 7 (SO Pacific), 8 (SO Indian)
+
+## SURFACE ##
+
+## AVERAGE ##
+### Physics ###
+Avg:tos,0,0,1,-180;180,-90;90,total
+Avg:sos,0,0,1,-180;180,-90;90,total
+Avg:mldr10_1,0,0,1,-180;180,-90;90,total
+
+### Ice variables ###
+Avg:icethic,0,0,1,-180;180,-90;90,total
+Avg:snwthic,0,0,1,-180;180,-90;90,total
+
+## VOLUME ##
+## INTEGRATION ##
+## LEVEL ##

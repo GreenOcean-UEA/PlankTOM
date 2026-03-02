@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {font-family: Arial;}
+
+/* Style the tab */
+.tab {
+  overflow: hidden;
+  border: 1px solid #ccc;
+  background-color: #f1f1f1;
+}
+
+/* Style the buttons inside the tab */
+.tab button {
+  background-color: inherit;
+  float: left;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  transition: 0.3s;
+  font-size: 17px;
+}
+
+/* Change background color of buttons on hover */
+.tab button:hover {
+  background-color: #ddd;
+}
+
+/* Create an active/current tablink class */
+.tab button.active {
+  background-color: #ccc;
+}
+
+/* Add a background color to the button if it is clicked on (add the .active class with JS), and when you move the mouse over it (hover) */
+.active, .collapsible:hover {
+  background-color: #ccc;
+}
+
+/* Style the collapsible content */
+.content {
+  overflow: hidden;
+  padding: 8px 0px 0px 0px
+}
+
+/* Style the collapsible content */
+.contentH {
+  display: none;
+  overflow: hidden;
+  padding: 8px 0px 0px 0px
+}
+
+/* Style the tab content */
+.tabcontent {
+  display: none;
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  border-top: none;
+  overflow: auto;
+}
+
+/* Style the buttons inside the tab */
+.button1 {
+  padding: 8px;
+  border-radius: 6px;
+}
+
+/* Add some padding to table rows */
+td {
+  padding-right:15px
+}
+
+/* Add some padding to bullet lists */
+li {
+  margin: 0px 0px 10px 0px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>{{identifier}}</h2>
+<table>
+  <tr>
+    <td><b>Version</b></td>
+    <td>{{version}} - NEMO V5</td>
+  </tr>  
+  <tr>
+    <td><b>Date</b></td>
+    <td>{{date}}</td>
+  </tr>
+  <tr>
+    <td><b>Period</b></td>
+    <td>{{start_year}} - {{end_year}}</td>
+  </tr>
+  <tr>
+    <td><b>CO2</b></td>
+    <td>{{co2}}</td>
+  </tr>
+  <tr>
+    <td><b>Forcing</b></td>
+    <td>{{forcing}}</td>
+  </tr>
+  <tr>
+    <td><b>Type</b></td>
+    <td>{{type}}</td>
+  </tr>
+  <tr>
+    <td><b>Temp. restoring</b></td>
+    <td>{{temperature_restoring}}</td>
+  </tr>
+  <tr>
+    <td><b>Salinity restoring</b></td>
+    <td>{{salinity_restoring}}</td>
+  </tr>
+</table>
+
+<p>Use the tabs below to view details on this model run.</p>
+
+<div class="tab">
+  <button class="tablinks" onclick="openCity(event, 'physics')" id="default">Physics</button>
+  <button class="tablinks" onclick="openCity(event, 'ice')">Ice</button>
+  <button class="tablinks" onclick="openCity(event, 'references')">References</button>
+</div>
+
+<!-- PHYSICS -->
+<div id="physics" class="tabcontent">
+<h3>Physics global summary</h3>
+<IMG SRC="{{identifier}}_summary_annual_physics.jpg" WIDTH="100%">
+
+<h3>Physics maps</h3>
+<table>
+  <tr>
+    <td style="width:33%"><IMG SRC="{{identifier}}_{{end_year}}_temp.png" WIDTH="100%"></td>
+    <td style="width:33%"><IMG SRC="{{identifier}}_{{end_year}}_salin.png" WIDTH="100%"></td>
+    <td style="width:33%"><IMG SRC="{{identifier}}_{{end_year}}_mld.png" WIDTH="100%"></td>
+  </tr>
+</table>
+</div>
+
+
+<!-- ICE -->
+<div id="ice" class="tabcontent">
+<h3>Ice global summary</h3>
+<IMG SRC="{{identifier}}_summary_annual_ice.jpg" WIDTH="75%">
+
+<h3>Ice maps</h3>
+<table>
+  <tr>
+    <td style="width:33%"><IMG SRC="{{identifier}}_{{end_year}}_ice.png" WIDTH="100%"></td>
+    <td style="width:33%"><IMG SRC="{{identifier}}_{{end_year}}_snow.png" WIDTH="100%"></td>
+    <td style="width:33%"><IMG SRC="{{identifier}}_{{end_year}}_snowpre.png" WIDTH="100%"></td>
+  </tr>
+</table>
+</div>
+
+
+<!-- REFERENCES -->
+<div id="references" class="tabcontent">
+<h3>Observation data</h3>
+  <ul>
+    <li>The observation value for total chlorohpyll is determined by calculating a global average from the OCCCI version 5 monthly climatology dataset.</li>
+    <li>The observation range for primary production is taken from the paper <a href="https://bg.copernicus.org/articles/13/4111/2016/bg-13-4111-2016.html" target="_blank"><i>Role of zooplankton dynamics for Southern Ocean phytoplankton biomass and global biogeochemical cycles</i></a> (2016).</li>
+    <li>The observation range for export is taken from the paper <a href="https://iopscience.iop.org/article/10.1088/1748-9326/ad1e7f" target="_blank"><i>Effect of sampling bias on global estimates of ocean carbon export</i></a> (2024).</li>
+    <li>The biomass ranges for all plankton functional types (PFTs) except for GEL are taken from the paper <a href="https://bg.copernicus.org/articles/13/4111/2016/bg-13-4111-2016.html" target="_blank"><i>Role of zooplankton dynamics for Southern Ocean phytoplankton biomass and global biogeochemical cycles</i></a> (2016).</li>
+    <li>The biomass range for GEL is taken from the paper <a href="https://bg.copernicus.org/articles/18/1291/2021/" target="_blank"><i>Role of jellyfish in the plankton ecosystem revealed using a global ocean biogeochemical model</i></a> (2021).</li>
+    <li>The observation values for nutrients (phosphate, nitrates, silica, and oxygen) are determined by calculating a global average from the <a href="https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:NCEI-WOA18" target="_blank"><i>World Ocean Atlas 2018</i></a> annual datasets.</li>
+  </ul>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+function openCity(evt, cityName) {
+  var i, tabcontent, tablinks;
+  tabcontent = document.getElementsByClassName("tabcontent");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].style.display = "none";
+  }
+  tablinks = document.getElementsByClassName("tablinks");
+  for (i = 0; i < tablinks.length; i++) {
+    tablinks[i].className = tablinks[i].className.replace(" active", "");
+  }
+  document.getElementById(cityName).style.display = "block";
+  evt.currentTarget.className += " active";
+}
+</script>
+
+<script>
+// Get the element with id="defaultOpen" and click on it
+document.getElementById("default").click();
+</script>
+
+<script>
+var coll = document.getElementsByClassName("collapsible");
+var i;
+
+for (i = 0; i < coll.length; i++) {
+  coll[i].addEventListener("click", function() {
+    this.classList.toggle("active");
+    var content = this.nextElementSibling;
+    if (content.style.display === "block") {
+      content.style.display = "none";
+    } else {
+      content.style.display = "block";
+    }
+  });
+}
+</script>
+
+</body>
+</html> 
