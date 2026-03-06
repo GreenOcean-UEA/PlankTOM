@@ -31,8 +31,6 @@ Surface:Cflx,PgCarbonPerYr,-180;180,-15;15,Reg_3
 Surface:Cflx,PgCarbonPerYr,-180;180,-45;-15,Reg_4
 Surface:Cflx,PgCarbonPerYr,-180;180,-90;-45,Reg_5
 
-Surface:PPINT,PgCarbonPerYr,-180;180,-90;90,total
-
 ## AVERAGE ##
 ### Ecosystem ###
 Avg:TChl,0,0,u/L,-180;180,-90;90,total
@@ -66,24 +64,35 @@ Avg:Fer,0,0,u/L,-180;180,-90;90,total
 Avg:Si,0,0,u/L,-180;180,-90;90,total
 Avg:O2,0,0,u/L,-180;180,-90;90,total
 
-### PFTs ###
-Avg:COC,0,0,u/L,-180;180,-90;90,total
-Avg:DIA,0,0,u/L,-180;180,-90;90,total
-Avg:FIX,0,0,u/L,-180;180,-90;90,total
-Avg:MIX,0,0,u/L,-180;180,-90;90,total
-Avg:PHA,0,0,u/L,-180;180,-90;90,total
-Avg:PIC,0,0,u/L,-180;180,-90;90,total
-
-Avg:BAC,0,0,u/L,-180;180,-90;90,total
-Avg:GEL,0,0,u/L,-180;180,-90;90,total
-Avg:CRU,0,0,u/L,-180;180,-90;90,total
-Avg:MES,0,0,u/L,-180;180,-90;90,total
-Avg:PRO,0,0,u/L,-180;180,-90;90,total
-Avg:PTE,0,0,u/L,-180;180,-90;90,total
-
 ## VOLUME ##
+Volume:PPT,PgCarbonPerYr,-180;180,-90;90,total
+
+Volume:proara,PgCarbonPerYr,-180;180,-90;90,total
+Volume:prococ,PgCarbonPerYr,-180;180,-90;90,total
+Volume:probsi,PgCarbonPerYr,-180;180,-90;90,total
+
+Volume:GRAGEL,PgCarbonPerYr,-180;180,-90;90,total
+Volume:GRACRU,PgCarbonPerYr,-180;180,-90;90,total
+Volume:GRAMES,PgCarbonPerYr,-180;180,-90;90,total
+Volume:GRAPRO,PgCarbonPerYr,-180;180,-90;90,total
+Volume:GRAPTE,PgCarbonPerYr,-180;180,-90;90,total
+
 ## INTEGRATION ##
+Integration:BAC,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:COC,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:DIA,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:FIX,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:GEL,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:CRU,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:MES,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:MIX,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:PHA,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:PIC,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:PRO,0,15,Conc->PgCarbon,-180;180,-90;90,global
+Integration:PTE,0,15,Conc->PgCarbon,-180;180,-90;90,global
 
 ## LEVEL ##
 Level:EXP,10,PgCarbonPerYr,-180;180,-90;90,total
-
+Level:ExpARA,10,PgCarbonPerYr,-180;180,-90;90,total
+Level:ExpCO3,10,PgCarbonPerYr,-180;180,-90;90,total
+Level:sinksil,10,PgCarbonPerYr,-180;180,-90;90,total

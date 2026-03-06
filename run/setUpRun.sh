@@ -126,26 +126,15 @@ while IFS= read -r line; do
 	fi
 done < $dataFileFullPath
 
-# Link EMP file
-#if [ ! -f EMPave_${prevYear}.dat ]; then
-#	rm -f EMPave_${prevYear}.dat
-#	ln -fs $EMPaveFile EMPave_${prevYear}.dat
-#	ln -fs EMPave_${prevYear}.dat EMPave_old.dat
-#else
-#	echo "EMPave exists, using existing file!!!"
-#	ln -fs EMPave_${prevYear}.dat EMPave_old.dat
-#fi
-
 # ----- Copy in compiler key -----
 cp $compKey .
 
 grep key_trc_piic $compKey > tmp
 if [ -s tmp ]; then
 	PIIC=piic
+	echo ${PIIC^^}
 fi
-
 rm tmp
-echo ${PIIC^^}
 
 # ----- Process flags -----
 # CO2
@@ -162,9 +151,12 @@ fi
 echo $forcing
 
 echo $type
-if [ $type == "BIAS" ];then
+if [ $type == "BIAS" ]; then
+	rm -f namelist_ref_era_first_year
+	ln -fs namelist_ref_era_looping_first_year namelist_ref_era_first_year
+
 	rm -f namelist_ref_era
-	ln -sf namelist_ref_era_looping namelist_ref_era
+	ln -fs namelist_ref_era_looping namelist_ref_era
 fi
 
 # Initial year; if a CPU based restart file does not exist, then this is the first year
@@ -220,13 +212,7 @@ if [ ! -f breakdown_parms ]; then
 fi
 
 # Get monitor scripts and files
-if [ $Model == "OFF" ]; then
-	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorOFF/* .
-else
-	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitor/* .
-	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorNew/* .
-	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorLong/* .
-fi
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitor/* .
 
 # Save parameters needed for creating html file
 echo $id $codeVersion $(date '+%d-%b-%Y') $yearStart $yearEnd ${CO2,,} $forcing ${type,,} $TR $SR > html_parms
@@ -265,12 +251,7 @@ sbatch -J${simulation}${yearToRun} < dgom
 echo "To check status of job 'squeue | grep <you user name>' "
 
 # ----- Save model details -----
-echo -e $2 "\t"$(date '+%d %b %T %Y') "\t"$codeVersion "\t\t"$yearStart "\t\t"$yearEnd "\t\t"${PIIC^^} "\t\t"$CO2 "\t"$forcing "\t\t"$type "\t"$TR "\t\t"$SR >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelTable.txt
+echo -e $2 "\t"$(date '+%d %b %T %Y') "\t"$codeVersion "\t\t"$yearStart "\t\t"$yearEnd "\t\t"${PIIC^^} "\t\t"$CO2 "\t"$forcing "\t\t"$type "\t"$TR "\t\t"$SR >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelTable.txt
 
-if [ $Model == "OFF" ]; then
-	echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRunsOFF.txt
-	vi /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRunsOFF.txt
-else
-	echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRuns.txt
-	vi /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO_V5/modelRuns.txt
-fi
+echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelRuns.txt
+vi /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelRuns.txt
