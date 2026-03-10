@@ -159,8 +159,6 @@ SUBROUTINE bgcche
         bor = bor1*rrr*cl*bor2
         chemc(ji,jj,2) = bor
       END_2D
-!     IF(lwp) WRITE(numout,*) '  bgcche surface'
-      IF(lwp) CALL FLUSH(numout)
 !
 ! chemical constants - deep ocean
       DO_3D( 0, 0, 0, 0, 1, jpk )

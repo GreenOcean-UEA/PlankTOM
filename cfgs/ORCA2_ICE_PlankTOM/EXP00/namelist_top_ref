@@ -31,14 +31,14 @@
 
    ln_pisces     =  .false.     !  Run PISCES BGC model
    ln_my_trc     =  .false.     !  Run MY_TRC BGC model
-   ln_planktom   =  .true.      !  Run PlankTOM mdoel
+   ln_planktom   =  .true.      !  Run PlankTOM model
    ln_age        =  .false.     !  Run the sea water age tracer
    ln_cfc11      =  .false.     !  Run the CFC11 passive tracer
    ln_cfc12      =  .false.     !  Run the CFC12 passive tracer
    ln_sf6        =  .false.     !  Run the SF6 passive tracer
    ln_c14        =  .false.     !  Run the Radiocarbon passive tracer
 
-   ln_trcdta     =  .true.      !  Initialisation from data input file (T) or not (F)
+   ln_trcdta     =  .false.     !  Initialisation from data input file (T) or not (F)
    ln_trcdmp     =  .false.     !  add a damping termn (T) or not (F)
    ln_trcdmp_clo =  .false.     !  damping term (T) or not (F) on closed seas
    ln_trcbc      =  .false.     !  Surface, Lateral or Open Boundaries conditions
@@ -114,7 +114,7 @@
    sn_trcdta(7)  = 'data_FER_nomask.nc' ,        -1         ,  'Fer'    ,    .true.    , .true. , 'yearly'  , 'weights_3D_r360x180_bilin.nc' ,    ''    ,      ''
    sn_trcdta(8)  = 'data_DOC_nomask.nc' ,        -1         ,  'DOC'    ,    .true.    , .true. , 'yearly'  , 'weights_3D_r360x180_bilin.nc' ,    ''    ,      ''
 
-   cn_dir        = '/gpfs/home/avd22gnu/scratch/nemo/resources/'        !  root directory for the location of the data files
+   cn_dir        = './'          !  root directory for the location of the data files
 
    rn_trfac(1)   =   1.028e-06   !  multiplicative factor
    rn_trfac(2)   =  44.6e-06     !  -      -      -     -
@@ -241,7 +241,7 @@
    sn_trcsbc(5)  = 'dust.orca.new'   ,       -1          , 'dustsi'     ,    .true.    , .true. , 'yearly'  , ''       , ''       , '' 
    sn_trcsbc(6)  = 'dust.orca.new'   ,       -1          , 'dustpo4'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
    sn_trcsbc(7)  = 'dust.orca.new'   ,       -1          , 'dustfer'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
-   cn_dir_sbc    = '/gpfs/home/avd22gnu/scratch/nemo/resources/'        !  root directory for the location of SURFACE data files
+   cn_dir_sbc    = '/gpfs/data/greenocean/software/resources/NEMO5/'    !  root directory for the location of SURFACE data files
 
    rn_trsfac(4)  = 5.2232143e-01     !  ( From kgN m-2 s-1 to molC l-1 ====> zfact = 7.3125/14 )
    rn_trsfac(5)  = 9.572954e-03      !  ( 0.269 / 28.1 )
@@ -257,7 +257,7 @@
    sn_trccbc(6)  = 'river.orca'      ,    120            , 'riverdip'    ,  .true.     , .true. , 'yearly'  , ''       , ''       , ''
    sn_trccbc(7)  = 'river.orca'      ,    120            , 'riverdic'    ,  .true.     , .true. , 'yearly'  , ''       , ''       , ''
    sn_trccbc(8)  = 'river.orca'      ,    120            , 'riverdoc'    ,  .true.     , .true. , 'yearly'  , ''       , ''       , ''
-   cn_dir_cbc    = '/gpfs/home/avd22gnu/scratch/nemo/resources/'         !  root directory for the location of COASTAL data files
+   cn_dir_cbc    = '/gpfs/data/greenocean/software/resources/NEMO5/'     !  root directory for the location of COASTAL data files
 
    rn_trcfac(1)  = 8.333333e+01      !  ( data in Mg/yr : 1e3/12 )
    rn_trcfac(3)  = 8.333333e+01      !  ( 1e3 /12 )
@@ -268,7 +268,7 @@
    rn_trcfac(8)  = 8.333333e+01      !  ( 1e3 / 12 )
    rn_cbc_time   = 3.1536e+7         !  Time scaling factor for CBC data (seconds in a year)
 
-   cn_dir_obc    = '/gpfs/home/avd22gnu/scratch/nemo/resources/'         !  root directory for the location of OPEN data files
+   cn_dir_obc    = './'              !  root directory for the location of OPEN data files
    ln_rnf_ctl    = .false.           !  Remove runoff dilution on tracers with absent river load
 /
 !----------------------------------------------------------------------

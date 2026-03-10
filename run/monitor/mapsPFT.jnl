@@ -3,7 +3,7 @@
 ! FERRET script for creating annual mean maps for PFTs
 ! The first parameter passed to the script is the directory, second is the run identifier, third is the year
 
-use /gpfs/home/avd22gnu/scratch/nemo/resources/basin_mask_v5.nc
+use /gpfs/data/greenocean/software/resources/NEMO5/basin_mask.v5.nc
 use ($1)/($2)/ORCA2_7d_($3)0101_($3)1231_ptrc_T.nc
 
 let land_mask = IF area[d=1] GT 0 THEN 1

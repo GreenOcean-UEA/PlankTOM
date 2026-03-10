@@ -44,7 +44,8 @@ mv time.step old.time.step
 
 if [ -f ORCA2_${timestep}_restart_0000.nc ] || [ -f ORCA2_${timestep}_restart_trc_0000.nc ]; then
 	mv restart_trc.nc restart_trc_first_year.nc
-	# mv EMPave.dat EMPave_${yearPrevious}.dat
+	mv restart.nc restart_first_year.nc
+	mv restart_ice.nc restart_ice_first_year.nc
 
 	# Link namelist so it continues after the first year, set this each subsequent year
 	ln -fs namelist_ref_era namelist_ref

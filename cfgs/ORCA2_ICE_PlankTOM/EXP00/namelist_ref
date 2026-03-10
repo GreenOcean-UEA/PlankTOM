@@ -40,7 +40,7 @@
    nn_time0    =       0   !  initial time of day in hhmm
    nn_leapy    =       0   !  Leap year calendar (1) or not (0)
    ln_rstart   =  .true.   !  start from rest (F) or from a restart file (T)
-      ln_1st_euler = .false.  !  =T force a start with forward time step (ln_rstart=T)
+      ln_1st_euler = .true.   !  =T force a start with forward time step (ln_rstart=T)
       nn_rstctl    =    2     !  restart control ==> activated only if ln_rstart=T
       !                          !    = 0 nn_date0 read in namelist ; nn_it000 : read in namelist
       !                          !    = 1 nn_date0 read in namelist ; nn_it000 : check consistancy between namelist and restart
@@ -442,24 +442,27 @@
 !-----------------------------------------------------------------------
 &namsbc_ssr    !   surface boundary condition : sea surface restoring   (ln_ssr =T)
 !-----------------------------------------------------------------------
-   nn_sstr     =     0     !  add a retroaction term to the surface heat flux (=1) or not (=0)
-      rn_dqdt     = -40.      !  magnitude of the retroaction on temperature   [W/m2/K]
-   nn_sssr     =     2     !  add a damping term to the surface freshwater flux (=2)
-      !                    !  or to SSS only (=1) or no damping term (=0)
-      rn_deds     =  -166.67  !  magnitude of the damping on salinity   [mm/day]
-      ln_sssr_bnd =  .true.   !  flag to bound erp term (associated with nn_sssr=2)
-      rn_sssr_bnd =   4.e0    !  ABS(Max/Min) value of the damping erp term [mm/day]
-      nn_sssr_ice =   1       ! control of sea surface restoring under sea-ice
-                              ! 0 = no restoration under ice : * (1-icefrac)
-                              ! 1 = restoration everywhere 
-                              ! >1 = enhanced restoration under ice : 1+(nn_icedmp-1)*icefrac
+   nn_sstr     =     1     !  add a retroaction term to the surface heat flux (=1) or not (=0)
+   rn_dqdt     =   -40.    !  magnitude of the retroaction on temperature   [W/m2/K]
 
-   cn_dir      = '/gpfs/home/avd22gnu/scratch/nemo/resources/'      !  root directory for the SST/SSS data location
-   !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!
-   !           !  file name              ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
-   !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
-   sn_sst      = 'sst_data'              ,        24.        ,  'sst'    ,    .false.  , .false., 'yearly'  ,    ''            ,    ''    ,     ''
-   sn_sss      = 'sss_data'              ,        -1.        ,  'sss'    ,    .true.   , .true. , 'yearly'  ,    ''            ,    ''    ,     ''
+   nn_sssr     =     1     !  add a damping term to the surface freshwater flux (=2)
+                           !  or to SSS only (=1) or no damping term (=0)
+   rn_deds     =  -166.67  !  magnitude of the damping on salinity   [mm/day]
+
+   ln_sssr_bnd =  .true.   !  flag to bound erp term (associated with nn_sssr=2)
+   rn_sssr_bnd =   4.e0    !  ABS(Max/Min) value of the damping erp term [mm/day]
+   nn_sssr_ice =   1       ! control of sea surface restoring under sea-ice
+                           ! 0 = no restoration under ice : * (1-icefrac)
+                           ! 1 = restoration everywhere
+                           ! >1 = enhanced restoration under ice : 1+(nn_icedmp-1)*icefrac
+
+   cn_dir      = '/gpfs/data/greenocean/software/products/NEMO5/restoring/'              !  root directory for the SST/SSS data location
+
+   !___________!_________________________!___________________!___________!______________!_________!___________!__________________!__________!_______________!
+   !           !  file name              ! frequency (hours) ! variable  ! time interp. !  clim   ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
+   !           !                         !  (if <0  months)  !   name    !   (logical)  !  (T/F)  ! 'monthly' !                  ! pairing  !    filename   !
+   sn_sst      = 'sst_data'              ,        -1.        ,  'sst'    ,    .true.    , .false. , 'yearly'  ,    ''            ,    ''    ,     ''
+   sn_sss      = 'sss_data'              ,        -1.        ,  'sss'    ,    .true.    , .false. , 'yearly'  ,    ''            ,    ''    ,     ''
 /
 !-----------------------------------------------------------------------
 &namsbc_rnf    !   runoffs                                              (ln_rnf =T)
@@ -477,7 +480,7 @@
       rn_dep_max  = 150.       !  depth over which runoffs is spread ( ln_rnf_depth_ini = .true )
       nn_rnf_depth_file = 0    !  create (=1) a runoff depth file or not (=0)
 
-   cn_dir       = '/gpfs/home/avd22gnu/scratch/nemo/resources/'           !  root directory for the runoff data location
+   cn_dir       = '/gpfs/data/greenocean/software/resources/NEMO5/'       !  root directory for the runoff data location
    !___________!_________________________!___________________!____________!_____________!________!___________!__________________!__________!_______________!
    !           !  file name              ! frequency (hours) !  variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !    name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
@@ -592,7 +595,7 @@
    ln_vortex_force = .false.   !  Vortex Force term 
    ln_stshear  = .false.       !  include stokes shear in EKE computation
 !
-   cn_dir      = '/gpfs/home/avd22gnu/scratch/nemo/resources/'      !  root directory for the waves data location
+   cn_dir      = '/gpfs/data/greenocean/software/resources/NEMO5/'       !  root directory for the waves data location
    !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!
    !           !  file name              ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
@@ -649,7 +652,7 @@
    ln_M2016                = .false. ! use Merino et al. (2016) modification (use of 3d ocean data instead of only sea surface data)
       ln_icb_grd           = .false. ! ground icb when icb bottom level hit oce bottom level (need ln_M2016 to be activated)
    !
-   cn_dir      = '/gpfs/home/avd22gnu/scratch/nemo/resources/'      !  root directory for the calving data location
+   cn_dir      = '/gpfs/data/greenocean/software/resources/NEMO5/'       !  root directory for the calving data location
    !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!
    !           !  file name              ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
@@ -843,7 +846,7 @@
       !                       !                        = 2 read variable flux [mW/m2]
       rn_geoflx_cst = 86.4e-3 !  Constant value of geothermal heat flux       [mW/m2]
 
-   cn_dir      = '/gpfs/home/avd22gnu/scratch/nemo/resources/'           !  root directory for the geothermal data location
+   cn_dir      = '/gpfs/data/greenocean/software/resources/NEMO5/'       !  root directory for the geothermal data location
    !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!
    !           !      file name          ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
@@ -1337,7 +1340,7 @@
    ln_mevar    = .false.   !  variable (T) or constant (F) mixing efficiency
    ln_tsdiff   = .true.    !  account for differential T/S mixing (T) or not (F)
 
-   cn_dir      = '/gpfs/home/avd22gnu/scratch/nemo/resources/'      !  root directory for the iwm data location                                                                           
+   cn_dir      = '/gpfs/data/greenocean/software/resources/NEMO5/'         !  root directory for the iwm data location
    !___________!_________________________!___________________!_____________!______________!________!___________!__________________!__________!_______________!
    !           !       file name         ! frequency (hours) !  variable   ! time interp. !  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !    name     !   (logical)  !  (T/F) ! 'monthly' !                  ! pairing  !   filename    !

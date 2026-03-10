@@ -725,7 +725,8 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
       IF( iom_use('GRAPTE') ) CALL iom_put("GRAPTE", grazoc(:,:,:,3)*1e3*rfactr )
       IF( iom_use('GRAMES') ) CALL iom_put("GRAMES", grazoc(:,:,:,4)*1e3*rfactr )
 !
-      IF( iom_use('profor') ) CALL iom_put("profor", rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)*1e3*rfactr )
+      IF( iom_use('profor') ) CALL iom_put("profor", rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)  &
+        &                                            *1e3*rfactr )
 # else
       IF( iom_use('GRAPTE') ) CALL iom_put("GRAPTE", grazoc(:,:,:,2)*1e3*rfactr )
       IF( iom_use('GRAMES') ) CALL iom_put("GRAMES", grazoc(:,:,:,3)*1e3*rfactr )
@@ -741,7 +742,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
       IF( iom_use('DELO2')  ) CALL iom_put("DELO2",  delo2(:,:,:)*1e3*rfactr  )
 !
 ! EXPORT
-      IF( iom_use('EXP') )     CALL iom_put("EXP",     (snkpoc(:,:,:)+snkgoc(:,:,:)+snkhoc(:,:,:))*1e3*rfactr )
+      IF( iom_use('EXP') )     CALL iom_put("EXP",     (snkpoc+snkgoc+snkhoc)*1e3*rfactr )
       IF( iom_use('sinksil') ) CALL iom_put("sinksil", snkdsi(:,:,:)*1e3*rfactr )
       IF( iom_use('ExpCO3') )  CALL iom_put("ExpCO3",  (snkcal(:,:,:)+snkara(:,:,:))*1e3*rfactr )
       IF( iom_use('ExpARA') )  CALL iom_put("ExpARA",  snkara(:,:,:)*1e3*rfactr )
