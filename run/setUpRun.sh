@@ -212,7 +212,13 @@ if [ ! -f breakdown_parms ]; then
 fi
 
 # Get monitor scripts and files
-cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitor/* .
+if [ $Model == "OFF" ]; then
+	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorOFF/* .
+	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorOFFLong/* .
+else
+	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitor/* .
+	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorLong/* .
+fi
 
 # Save parameters needed for creating html file
 echo $id $codeVersion $(date '+%d-%b-%Y') $yearStart $yearEnd ${CO2,,} $forcing ${type,,} $TR $SR > html_parms
@@ -222,6 +228,12 @@ cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/setUpRun.sh .
 
 # Copy in PlankTOM code for reference
 cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/src/TOP/PlankTOM/*.F90 .
+
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/src/OCE/TRA/traqsr.F90 .
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/src/OCE/stpmlf.F90 .
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/src/OCE/stprk3_stg.F90 .
+cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/src/OCE/nemogcm.F90 .
+
 
 # ----- Export parameters the dgom file will need -----
 yearToRun=$yearStart
@@ -253,5 +265,10 @@ echo "To check status of job 'squeue | grep <you user name>' "
 # ----- Save model details -----
 echo -e $2 "\t"$(date '+%d %b %T %Y') "\t"$codeVersion "\t\t"$yearStart "\t\t"$yearEnd "\t\t"${PIIC^^} "\t\t"$CO2 "\t"$forcing "\t\t"$type "\t"$TR "\t\t"$SR >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelTable.txt
 
-echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelRuns.txt
-vi /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelRuns.txt
+if [ $Model == "OFF" ]; then
+	echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelRunsOFF.txt
+	vi /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelRunsOFF.txt
+else
+	echo $2 "("$(date '+%a %d %b %T %Z %Y')")" >> /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelRuns.txt
+	vi /gpfs/home/avd22gnu/scratch/ModelRuns/NEMO5/modelRuns.txt
+fi
