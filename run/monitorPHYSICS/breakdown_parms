@@ -1,4 +1,4 @@
-# Parameters for breaking down the run into outputs (NEMO V5)
+# Parameters for breaking down the run into outputs (NEMO 5)
 # If a breakdown_parms file exists (exact name used), it will be used; otherwise the default file in analyseRun will be copied in
 # Last edited: 23/09/2025
 
