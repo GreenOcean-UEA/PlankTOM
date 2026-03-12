@@ -39,8 +39,8 @@
    nn_date0    =19480101   !  date at nit_0000 (format yyyymmdd) used if ln_rstart=F or (ln_rstart=T and nn_rstctl=0 or 1)
    nn_time0    =       0   !  initial time of day in hhmm
    nn_leapy    =       0   !  Leap year calendar (1) or not (0)
-   ln_rstart   = .false.   !  start from rest (F) or from a restart file (T)
-      ln_1st_euler = .false.  !  =T force a start with forward time step (ln_rstart=T)
+   ln_rstart   =  .true.   !  start from rest (F) or from a restart file (T)
+      ln_1st_euler = .true.   !  =T force a start with forward time step (ln_rstart=T)
       nn_rstctl    =    0     !  restart control ==> activated only if ln_rstart=T
       !                          !    = 0 nn_date0 read in namelist ; nn_it000 : read in namelist
       !                          !    = 1 nn_date0 read in namelist ; nn_it000 : check consistancy between namelist and restart
@@ -117,8 +117,8 @@
 &namtsd        !    Temperature & Salinity Data  (init/dmp)             (default: OFF)
 !-----------------------------------------------------------------------
    !                       ! read T-S fields for:
-   ln_tsd_init = .true.    !   : ocean initialisation
-   ln_tsd_dmp  = .true.    !   : T-S restoring   (see namtra_dmp)
+   ln_tsd_init = .false.   !   : ocean initialisation
+   ln_tsd_dmp  = .false.   !   : T-S restoring   (see namtra_dmp)
 
    cn_dir      = './'      !  root directory for the T-S data location
    !___________!_________________________!___________________!____________!______________!________!___________!__________________!__________!_______________!
