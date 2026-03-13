@@ -112,13 +112,13 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !! Call biological production and loss terms
 !! ---------------------------------------------------------------------
 !!
-! Compute temperature trend due to solar radiation penetration at first time step only
-! ------------------------------------------------------------------------------------
+! Compute temperature trend due to solar radiation penetration
+! ------------------------------------------------------------
 !
-      IF ( kt .EQ. nit000 ) THEN
-        IF (lwp) WRITE(numout,*) '      call bgcqsr : compute temperature trend due to solar radiation'
-        CALL bgcqsr(kt, Kbb, ts, Krhs)
-      ENDIF
+      !IF ( kt .EQ. nit000 ) THEN
+      IF (lwp) WRITE(numout,*) '      call bgcqsr : compute temperature trend due to solar radiation'
+      CALL bgcqsr(kt, Kbb, ts, Krhs)
+      !ENDIF
       IF (lwp) CALL FLUSH(numout)
 !
 ! Call optical/production routine to compute phytoplankton growth rate over the global ocean
