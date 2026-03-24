@@ -29,7 +29,7 @@ compilerKey:/gpfs/scratch/avd22gnu/nemo/KRF12/cfgs/ORCA2_ICE/cpp_ORCA2_ICE.fcm
 # ========== INPUT RESOURCES ==========
 # Restart files
 restart.nc:/gpfs/scratch/avd22gnu/nemo/restart/restart_19191231_opa_v5.nc
-restart_ice.nc:/gpfs/scratch/avd22gnu/ModelRuns/NEMO5/TOM12_PT_KF28/ORCA2_00005840_restart_ice.nc
+restart_ice.nc:/gpfs/scratch/avd22gnu/nemo/restart/ORCA2_00005840_restart_ice.nc
 
 # Datafiles
 atmco2.dat.variable:/gpfs/data/greenocean/software/resources/SOZONE_atmo/atmco2_ssp1-26.dat
