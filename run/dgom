@@ -49,6 +49,7 @@ if [ -f ORCA2_${timestep}_restart_0000.nc ] || [ -f ORCA2_${timestep}_restart_tr
 
 	# Link namelist so it continues after the first year, set this each subsequent year
 	ln -fs namelist_ref_era namelist_ref
+	ln -fs namelist_top_ref_era namelist_top_ref
 
 	# Link the restart files for the next year to the one just completed
 	for (( i=0; i<$cpus; i++ )); do

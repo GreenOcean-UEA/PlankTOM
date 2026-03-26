@@ -160,10 +160,18 @@ if [ $type == "BIAS" ]; then
 fi
 
 # Initial year; if a CPU based restart file does not exist, then this is the first year
-if [ ! -f restart_0000.nc  ]; then
+if [ ! -f restart_0000.nc ]; then
 	ln -s namelist_ref_era_first_year namelist_ref
+
+	if [ $Model == "OFF" ]; then
+		ln -s namelist_top_ref_era_first_year namelist_top_ref
+	fi
 else
 	ln -s namelist_ref_era namelist_ref
+	
+	if [ $Model == "OFF" ]; then
+		ln -s namelist_top_ref_era namelist_top_ref
+	fi
 fi
 
 # Temperature and salinity restoring
@@ -213,8 +221,8 @@ fi
 
 # Get monitor scripts and files
 if [ $Model == "OFF" ]; then
-	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorOFF/* .
-	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorOFFLong/* .
+	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorOFF/* .
+	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorOFFLong/* .
 else
 	# cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitor/* .
 	cp /gpfs/home/avd22gnu/scratch/nemo/KRF12/run/monitorLong/* .
