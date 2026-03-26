@@ -274,7 +274,7 @@ CONTAINS
                WRITE(numout,*)
             ENDIF
             ! Control of date 
-            IF( nittrc000  - NINT( zkt ) /= 1 .AND.  nn_rsttr /= 0 )                                  &
+            IF( nittrc000  - NINT( zkt ) /= 1 .AND.  nn_rsttr == 1 )                                   &
                &   CALL ctl_stop( ' ===>>>> : problem with nittrc000 for the restart',                 &
                &                  ' verify the restart file or rerun with nn_rsttr = 0 (namelist)' )
          ENDIF
@@ -309,6 +309,9 @@ CONTAINS
                ENDIF           
                nn_time0 = nhour * 100 + nminute
                adatrj = INT(adatrj)                    ! adatrj set to integer as nn_time0 updated            
+!
+               nitend    = zkt + nitend - nittrc000 + 1
+               nittrc000 = zkt + 1
              ELSE
                ndt05 = NINT( 0.5 * rn_Dt  )   !  --- WARNING --- not defined yet are we did not go through day_init
                ! parameters corresponding to nit000 - 1 (as we start the step
