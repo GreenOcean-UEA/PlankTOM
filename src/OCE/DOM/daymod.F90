@@ -329,7 +329,6 @@ CONTAINS
                WRITE(numout,*)
             ENDIF
             ! Control of date
-            ! PT [20/02/25] : edit to fix restart nrstdt /= 0 -> nrstdt == 1
             IF( nit000 - NINT( zkt ) /= 1 .AND. nrstdt == 1 )                                         &
                  &   CALL ctl_stop( ' ===>>>> : problem with nit000 for the restart',                 &
                  &                  ' verify the restart file or rerun with nrstdt = 0 (namelist)' )
@@ -363,6 +362,9 @@ CONTAINS
 	       ENDIF
 	       nn_time0 = nhour * 100 + nminute
                adatrj = REAL(INT(adatrj), wp)                    ! adatrj set to integer as nn_time0 updated
+!
+               nitend = zkt + nitend - nit000 + 1
+               nit000 = zkt + 1
             ELSE
                ! parameters corresponding to nit000 - 1 (as we start the step loop with a call to day)
                ndastp = ndate0        ! ndate0 read in the namelist in dom_nam
