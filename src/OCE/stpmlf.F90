@@ -340,7 +340,7 @@ CONTAINS
          IF(  lk_asminc .AND. ln_asmiau .AND. &
             & ln_trainc )                   CALL tra_asm_inc( kstp, Nbb, Nnn, ts, Nrhs )  ! apply tracer assimilation increment
                                             CALL tra_sbc    ( kstp,      Nnn, ts, Nrhs )  ! surface boundary condition
-         IF( ln_traqsr .OR. ln_planktom )   CALL tra_qsr    ( kstp,      Nnn, ts, Nrhs )  ! penetrative solar radiation qsr
+         IF( ln_traqsr )                    CALL tra_qsr    ( kstp,      Nnn, ts, Nrhs )  ! penetrative solar radiation qsr
          IF( ln_isf    )                    CALL tra_isf    ( kstp,      Nnn, ts, Nrhs )  ! ice shelf heat flux
          IF( ln_trabbc )                    CALL tra_bbc    ( kstp,      Nnn, ts, Nrhs )  ! bottom heat flux
          IF( ln_trabbl )                    CALL tra_bbl    ( kstp, Nbb, Nnn, ts, Nrhs )  ! advective (and/or diffusive) bottom boundary layer scheme

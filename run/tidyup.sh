@@ -26,7 +26,6 @@ if [ ! -d $baseDir$model ] && [ $cleanFiles == 1 ]; then
 fi
 
 echo "Running breakdown and creating maps"
-# Run the breakdown and create FERRET maps
 for (( y=$yearFrom; y<=$yearTo; y++ )); do
 
 	# Python based totalling
@@ -37,6 +36,7 @@ for (( y=$yearFrom; y<=$yearTo; y++ )); do
 
 	if [ $cleanFiles == 1 ]; then
 
+		# Process model outputs
 		echo "Copying output $y to central location"
 		cp ORCA2_${freq}_${y}0101_${y}1231_grid_T.nc $baseDir$model
 		cp ORCA2_${freq}_${y}0101_${y}1231_diad_T.nc $baseDir$model
@@ -63,6 +63,21 @@ for (( y=$yearFrom; y<=$yearTo; y++ )); do
 		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_ptrc_T.nc
 		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_icemod.nc
 		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_grid_V.nc
+
+		# Process restarts files
+		yr=$yearStart
+		since=$(( y-yr ))
+
+		## this is concerned with the previous year's restart files
+		points=$(( pointsPerYear * since ))
+		printf -v timestep "%08d" $points
+
+		echo $points $timestep $since
+		echo "Copying restart $y to central location"
+
+		cp ORCA2_*${timestep}_restart_*.nc $baseDir$model
+		rm -f ORCA2_*${timestep}_restart_*.nc
+		ls -1 ${baseDir}${model}/ORCA2_*${timestep}_restart_*.nc | awk '{print "ln -s "$1 }' | bash
 	fi
 done
 

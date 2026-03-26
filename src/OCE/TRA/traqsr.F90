@@ -44,24 +44,18 @@ MODULE traqsr
    USE lbclnk         ! ocean lateral boundary conditions (or mpp link)
    USE timing         ! Timing
 
-#if defined key_planktom
-   USE trc 
-   USE sms_planktom
-#endif
-
    IMPLICIT NONE
    PRIVATE
 
    PUBLIC   tra_qsr       ! routine called by step.F90 (ln_traqsr=T)
    PUBLIC   tra_qsr_init  ! routine called by nemogcm.F90
 
-   !                                  !  Namelist namtra_qsr: penetrative solar radiation
-   LOGICAL , PUBLIC ::   ln_traqsr    !  light absorption (qsr) flag
-   LOGICAL , PUBLIC ::   ln_qsr_rgb   !  Red-Green-Blue light absorption flag
-   LOGICAL , PUBLIC ::   ln_qsr_2bd   !  2 band         light absorption flag
-   LOGICAL , PUBLIC ::   ln_qsr_5bd   !  5 bands        light absorption flag
-   LOGICAL , PUBLIC ::   ln_qsr_bio   !  bio-model      light absorption flag
-   !
+   !                                 !!* Namelist namtra_qsr: penetrative solar radiation
+   LOGICAL , PUBLIC ::   ln_traqsr    !: light absorption (qsr) flag
+   LOGICAL , PUBLIC ::   ln_qsr_rgb   !: Red-Green-Blue light absorption flag
+   LOGICAL , PUBLIC ::   ln_qsr_2bd   !: 2 band         light absorption flag
+   LOGICAL , PUBLIC ::   ln_qsr_5bd   !: 5 bands        light absorption flag
+   LOGICAL , PUBLIC ::   ln_qsr_bio   !: bio-model      light absorption flag
    INTEGER , PUBLIC ::   nn_chldta    !: use Chlorophyll data 3D/Surface (=2/1) or not (=0)
    REAL(wp), PUBLIC ::   rn_abs       !: fraction absorbed in the very near surface (RGB, 2 bands & 5 bands)
    REAL(wp), PUBLIC ::   rn_si0       !: very near surface depth of extinction      (RGB, 2 bands & 5 bands)
@@ -123,13 +117,9 @@ CONTAINS
       INTEGER,                                   INTENT(in   ) ::   kt, Kmm, Krhs   ! ocean time-step and time-level indices
       REAL(wp), DIMENSION(jpi,jpj,jpk,jpts,jpt), INTENT(inout) ::   pts             ! active tracers and RHS of tracer equation
       !
-      INTEGER  ::   ji, jj, jk                     ! dummy loop indices
+      INTEGER  ::   ji, jj, jk               ! dummy loop indices
       REAL(wp) ::   z1_2, ze3t                     ! local scalars
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) ::   ztrdt, zetot
-#if defined key_planktom
-      INTEGER  ::   jl
-      REAL(wp) ::   eliird, parlux, ekg, ekr, zta
-#endif
       !!----------------------------------------------------------------------
       !
       IF( ln_timing )   CALL timing_start('tra_qsr')
@@ -173,34 +163,7 @@ CONTAINS
          END_3D
       ENDIF
 #endif
-#if defined key_planktom
-      parlux = (1.-rn_abs)/2.
-!
-      DO_2D( 0, 0, 0, 0 )
-        eliblu(ji,jj,1) = parlux*qsr(ji,jj)
-        elired(ji,jj,1) = eliblu(ji,jj,1)
-        etot3(ji,jj,1)  = qsr(ji,jj)
-      END_2D
-!
-      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-        ekr = rn_ekwred
-        ekg = rn_ekwgrn
-!
-        DO jl = jpdia, jpdia+jppft-1
-          ekr = ekr + (tr(ji,jj,jk,jl+2*jppft,Kmm)*rn_krdphy(jl)*1.E6)
-          ekg = ekg + (tr(ji,jj,jk,jl+2*jppft,Kmm)*rn_kgrphy(jl)*1.E6)
-        END DO
-!
-! values from Manizza et al. 2005
-        eliblu(ji,jj,jk+1) = eliblu(ji,jj,jk)*exp(-ekg*e3t_0(ji,jj,jk)/2.)
-        elired(ji,jj,jk+1) = elired(ji,jj,jk)*exp(-ekr*e3t_0(ji,jj,jk)/2.)
-        etot(ji,jj,jk)     = eliblu(ji,jj,jk+1)+elired(ji,jj,jk+1)
-        eliblu(ji,jj,jk+1) = eliblu(ji,jj,jk)*exp(-ekg*e3t_0(ji,jj,jk))
-        elired(ji,jj,jk+1) = elired(ji,jj,jk)*exp(-ekr*e3t_0(ji,jj,jk))
-      END_3D
-!
-      IF( iom_use('qsr3d') ) CALL iom_put( 'qsr3d', etot )   ! Shortwave Radiation 3D distribution
-#endif
+
       !                       !----------------------------!
       SELECT CASE( nqsr )     !  qsr induced heat content  !
       !                       !----------------------------!
