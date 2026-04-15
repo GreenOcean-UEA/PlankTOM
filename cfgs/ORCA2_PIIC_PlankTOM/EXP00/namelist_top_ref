@@ -102,7 +102,7 @@
    rn_age_kill_rate  = -0.000138888  !      = -1/7200 recip of relaxation timescale (s) for age tracer shallower than age_depth
 /
 !-----------------------------------------------------------------------
-&namtrc_dta      !    Initialisation from data input file
+&namtrc_dta      !   Initialisation from data input file
 !-----------------------------------------------------------------------
 !                !      file name       ! frequency (hours) ! variable  ! time interp. !  clim  ! 'yearly'/ !        weights filename        ! rotation ! land/sea mask !
 !                !                      !  (if <0  months)  !   name    !   (logical)  !  (T/F) ! 'monthly' !                                ! pairing  !   filename    !
@@ -159,12 +159,12 @@
    rn_fact_lap   =  1.       !       Equatorial enhanced zonal eddy diffusivity (lap only)
 /
 !-----------------------------------------------------------------------
-&namtrc_rad      !  treatment of negative concentrations
+&namtrc_rad      !   treatment of negative concentrations
 !-----------------------------------------------------------------------
    ln_trcrad     =  .true.   !  artificially correct negative concentrations (T) or not (F)
 /
 !-----------------------------------------------------------------------
-&namtrc_snk      !  Sedimentation of particles
+&namtrc_snk      !   Sedimentation of particles
 !-----------------------------------------------------------------------
    ln_sink_mus   = .true.    ! MUSCL sinking scheme
    nitermax      =  2        !      number of iterations for sedimentation
@@ -175,7 +175,7 @@
                              !      2 - Neumann condition
 /
 !-----------------------------------------------------------------------
-&namtrc_dcy      !  Diurnal cycle
+&namtrc_dcy      !   Diurnal cycle
 !-----------------------------------------------------------------------
    ln_trcdc2dm   =  .false.  !  Diurnal cycle for TOP
 /
@@ -201,7 +201,7 @@
    cn_resto_tr   = 'resto_tr.nc'    !  create a damping.coeff NetCDF file (=1) or not (=0)
 /
 !-----------------------------------------------------------------------
-&namtrc_ice      !    Representation of sea ice growth & melt effects
+&namtrc_ice      !   Representation of sea ice growth & melt effects
 !-----------------------------------------------------------------------
    nn_ice_tr     =  -1       !  tracer concentration in sea ice
                              !       = -1 (no vvl: identical cc in ice and ocean / vvl: cc_ice = 0)
@@ -286,7 +286,7 @@
                              !  automatically defined to T if the number of vertical levels in bdy dta /= jpk
 /
 !-----------------------------------------------------------------------
-&namtrc_ais      !  Representation of Antarctic Ice Sheet tracers supply
+&namtrc_ais      !   Representation of Antarctic Ice Sheet tracers supply
 !-----------------------------------------------------------------------
    nn_ais_tr     =  1        !  tracer concentration in iceberg and ice shelf
                              !       = 0 (null concentrations)
@@ -294,7 +294,7 @@
    rn_icbdep     =  120.     !  Mean underwater depth of iceberg (m)
 /
 !-----------------------------------------------------------------------
-&namtrc_lop      !  Turn on/off limits of phytoplankton code
+&namtrc_lop      !   Turn on/off limits of phytoplankton code
 !-----------------------------------------------------------------------
    ln_lop        = .false.   !  calculate limits of phytoplankton code
 /

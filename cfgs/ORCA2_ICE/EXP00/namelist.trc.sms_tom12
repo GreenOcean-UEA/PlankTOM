@@ -16,8 +16,8 @@
 !!            &natch4           : CH4 parameters (with key_trc_ch4 only)
 !!
 !! parameters referring to all plankton functional types (PFTs) in PlankTOM12 use the following order: BAC, PRO, PTE, MES, GEL, CRU, DIA, MIX, COC, PIC, PHA, FIX
-!! parameters referring to all zooplankton PFTs (zPFTs) in PlankTOM12 use the following order: PRO, PTE, MES, GEL, CRU
-!! parameters referring to all phytoplankton PFTs (pPFTs) in PlankTOM12 use the following order: DIA, MIX, COC, PIC, PHA, FIX
+!! parameters referring to all zooplankton PFTs         (zPFTs) in PlankTOM12 use the following order: PRO, PTE, MES, GEL, CRU
+!! parameters referring to all phytoplankton PFTs       (pPFTs) in PlankTOM12 use the following order: DIA, MIX, COC, PIC, PHA, FIX
 !! 
 !!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 !
@@ -139,8 +139,8 @@
 !
    rn_morgel =     0.06,                                        ! gelatinous zooplankton mortality rate (1/d)
    rn_morcru =     0.006,                                       ! crustacean zooplankton mortality rate (1/d)
-   rn_mokgel =    20.0e-6,                                      ! k-half for gelatinous zooplanktom mortality (mol/L)
-   rn_mokcru =    20.0e-6,                                      ! k-half for crustacean zooplanktom mortality (mol/L)
+   rn_mokgel =    20.0e-6,                                      ! k-half for gelatinous zooplankton mortality (mol/L)
+   rn_mokcru =    20.0e-6,                                      ! k-half for crustacean zooplankton mortality (mol/L)
    rn_motgel =     1.0184,                                      ! T dependence of gelatinous zooplankton mortality (no units)  
    rn_motcru =     1.1161,                                      ! T dependence of crustacean zooplankton mortality (no units)
    rn_reszoo =     0.050 ,  0.008 ,  0.008 ,  0.0293,  0.0121,  ! respiration rate of zooplankton at 0C (1/d)
@@ -160,7 +160,7 @@
    rn_silbsi =     6.,                                          ! silicate saturated multiplier of Si:C
    rn_kmsbsi =    20.0e-6,                                      ! silicate half saturation constant for Si:C of DIA (mol/L) 
    rn_lyoco3 =     2.,                                          ! exponent for calcite dissolution rate
-   rn_lyscal =     0.253,                                       ! subsaturated max calcite dissolution rate (1/d) (mol/L)^(1-rn_lyoco3))
+   rn_lyscal =     0.253,                                       ! subsaturated max calcite dissolution rate (1/d) (mol/L)^(1-rn_lyoco3)
    rn_sildia =     0.42e-6,                                     ! silicate half saturation constant diatoms (mol/L)
    rn_munfix =     0.56,                                        ! fraction of growth rate during N2fix
 !
