@@ -275,24 +275,25 @@
    ln_Cx_ice_LU12  = .false.  !  (Lupkes et al. 2012)
    ln_Cx_ice_LG15  = .false.  !  (Lupkes & Gryanik 2015)
    !
-   cn_dir      = '/gpfs/home/avd22gnu/scratch/nemo/resources/'      !  root directory for the bulk data location
-   !___________!_________________________!___________________!___________!_____________!________!___________!_______________________________________!__________!_______________!
-   !           !  file name              ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ !       weights filename                ! rotation ! land/sea mask !
-   !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                                       ! pairing  !    filename   !
-   sn_wndi     = 'u_10.15JUNE2009_fill'       ,    6.        , 'U_10_MOD',   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bicub'           , 'Uwnd'   , ''
-   sn_wndj     = 'v_10.15JUNE2009_fill'       ,    6.        , 'V_10_MOD',   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bicub'           , 'Vwnd'   , ''
-   sn_qsr      = 'ncar_rad.15JUNE2009_fill'   ,   24.        , 'SWDN_MOD',   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , ''       , ''
-   sn_qlw      = 'ncar_rad.15JUNE2009_fill'   ,   24.        , 'LWDN_MOD',   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , ''       , ''
-   sn_tair     = 't_10.15JUNE2009_fill'       ,    6.        , 'T_10_MOD',   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , ''       , ''
-   sn_humi     = 'q_10.15JUNE2009_fill'       ,    6.        , 'Q_10_MOD',   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , ''       , ''
-   sn_prec     = 'ncar_precip.15JUNE2009_fill',   -1.        , 'PRC_MOD1',   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , ''       , ''
-   sn_snow     = 'ncar_precip.15JUNE2009_fill',   -1.        , 'SNOW'    ,   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , ''       , ''
-   sn_slp      = 'slp.15JUNE2009_fill'        ,    6.        , 'SLP'     ,   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , ''       , ''
-   sn_uoatm    = 'NOT USED'                   ,    6.        , 'UOATM'   ,   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , 'Uoceatm', ''
-   sn_voatm    = 'NOT USED'                   ,    6.        , 'VOATM'   ,   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , 'Voceatm', ''
-   sn_cc       = 'NOT USED'                   ,   24.        , 'CC'      ,   .false.   , .true. , 'yearly'  , 'weights_core2_orca2_bilin'           , ''       , ''
-   sn_hpgi     = 'NOT USED'                   ,   24.        , 'uhpg'    ,   .false.   , .false., 'monthly' , 'weights_ERAI3D_F128_2_ORCA2_bicubic' , 'UG'     , ''
-   sn_hpgj     = 'NOT USED'                   ,   24.        , 'vhpg'    ,   .false.   , .false., 'monthly' , 'weights_ERAI3D_F128_2_ORCA2_bicubic' , 'VG'     , ''
+   cn_dir      = '/gpfs/data/greenocean/software/products/NEMO5/forcing/'       !  root directory for the bulk data location
+   !
+   !___________!__________________!___________________!___________!_____________!_________!___________!__________________!__________!_______________!
+   !           !  file name       ! frequency (hours) ! variable  ! time interp.!  clim   ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
+   !           !                  !  (if <0  months)  !   name    !  (logical)  !  (T/F)  ! 'monthly' !                  ! pairing  !   filename    !
+   sn_wndi     = 'taux_1d'        ,        24.        , 'uflx'    ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_wndj     = 'tauy_1d'        ,        24.        , 'vflx'    ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_qsr      = 'era5_bulk_11'   ,        24.        , 'rsds'    ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_qlw      = 'era5_bulk_12'   ,        24.        , 'rlds'    ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_tair     = 'era5_bulk_8'    ,        24.        , 'air'     ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_humi     = 'era5_bulk_9'    ,        24.        , 'shum'    ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_prec     = 'era5_bulk_13'   ,        24.        , 'prra'    ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_snow     = 'era5_bulk_14'   ,        24.        , 'prsn'    ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_slp      = 'era5_bulk_23'   ,        24.        , 'mslp'    ,   .true.    , .false. , 'yearly'  , ''               , ''       , ''
+   sn_uoatm    = 'NOT USED'       ,         6.        , 'UOATM'   ,   .false.   , .false. , 'yearly'  , ''               , ''       , ''
+   sn_voatm    = 'NOT USED'       ,         6.        , 'VOATM'   ,   .false.   , .false. , 'yearly'  , ''               , ''       , ''
+   sn_cc       = 'NOT USED'       ,        24.        , 'CC'      ,   .false.   , .false. , 'yearly'  , ''               , ''       , ''
+   sn_hpgi     = 'NOT USED'       ,        24.        , 'uhpg'    ,   .false.   , .false. , 'monthly' , ''               , ''       , ''
+   sn_hpgj     = 'NOT USED'       ,        24.        , 'vhpg'    ,   .false.   , .false. , 'monthly' , ''               , ''       , ''
 /
 !-----------------------------------------------------------------------
 &namsbc_abl    !   Atmospheric Boundary Layer formulation           (ln_abl = T)
@@ -456,8 +457,8 @@
                            ! 1 = restoration everywhere
                            ! >1 = enhanced restoration under ice : 1+(nn_icedmp-1)*icefrac
 
-   cn_dir      = '/gpfs/data/greenocean/software/products/NEMO5/restoring/'              !  root directory for the SST/SSS data location
-
+   cn_dir      = '/gpfs/data/greenocean/software/products/NEMO5/restoring/'             !  root directory for the SST/SSS data location
+   !
    !___________!_________________________!___________________!___________!______________!_________!___________!__________________!__________!_______________!
    !           !  file name              ! frequency (hours) ! variable  ! time interp. !  clim   ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !   name    !   (logical)  !  (T/F)  ! 'monthly' !                  ! pairing  !    filename   !
@@ -481,6 +482,7 @@
       nn_rnf_depth_file = 0    !  create (=1) a runoff depth file or not (=0)
 
    cn_dir       = '/gpfs/data/greenocean/software/resources/NEMO5/'       !  root directory for the runoff data location
+   !
    !___________!_________________________!___________________!____________!_____________!________!___________!__________________!__________!_______________!
    !           !  file name              ! frequency (hours) !  variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !    name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
