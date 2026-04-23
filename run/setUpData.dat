@@ -8,13 +8,13 @@ model:DEV
 
 # Start and end years for the run
 yearStart:1948
-yearEnd:2024
+yearEnd:1948
 
 # CO2 (VARIABLE or STATIC)
 CO2:VARIABLE
 
 # Type (DYNAMIC or BIAS)
-type:BIAS
+type:DYNAMIC
 
 # Forcing (ERA5)
 forcing:ERA5
@@ -85,6 +85,7 @@ namelist_top_cfg:/gpfs/home/avd22gnu/scratch/nemo/KRF12/cfgs/ORCA2_ICE_PlankTOM/
 # Reference namelists
 namelist_ref_era_first_year:/gpfs/home/avd22gnu/scratch/nemo/KRF12/cfgs/ORCA2_ICE_PlankTOM/EXP00/namelist_ref_first_year
 namelist_ref_era:/gpfs/home/avd22gnu/scratch/nemo/KRF12/cfgs/ORCA2_ICE_PlankTOM/EXP00/namelist_ref
+
 namelist_ref_era_looping_first_year:/gpfs/home/avd22gnu/scratch/nemo/KRF12/cfgs/ORCA2_ICE_PlankTOM/EXP00/namelist_ref_looping_first_year
 namelist_ref_era_looping:/gpfs/home/avd22gnu/scratch/nemo/KRF12/cfgs/ORCA2_ICE_PlankTOM/EXP00/namelist_ref_looping
 
