@@ -226,11 +226,11 @@ echo "Exporting " $yearToRun $yearEnd $basedir $modelDir $simulation $Model
 export yearToRun yearStart yearEnd basedir modelDir simulation Model
 
 # ----- Output runtime estimate -----
-# Uses a standard runtime of ~25 mins for a one year run with rdt = 5400 on 48 cores
+# Uses a standard runtime of ~5 mins for a one year run with rdt = 5400 on 48 cores
 
 CORES=$( grep "#SBATCH --ntasks=" dgom | head -1 | awk -F'=' '{print $2}' )
 ITEND=$( grep "nn_itend" namelist_ref | head -1 | awk -F' ' '{print $3}' )
-mRTME=$( awk -v c="$CORES" -v i="$ITEND" -v e="$yearEnd" -v s="$yearStart" 'BEGIN { printf "%.2f", 25 * (48 / c) * (i / 5840) * (e - s + 1) }' </dev/null )
+mRTME=$( awk -v c="$CORES" -v i="$ITEND" -v e="$yearEnd" -v s="$yearStart" 'BEGIN { printf "%.2f", 5 * (48 / c) * (i / 5840) * (e - s + 1) }' </dev/null )
 hRTME=$( awk -v m="$mRTME" 'BEGIN { printf "%.2f", m / 60 }' </dev/null )
 dRTME=$( awk -v m="$mRTME" 'BEGIN { printf "%.2f", m / 1440 }' </dev/null )
 
