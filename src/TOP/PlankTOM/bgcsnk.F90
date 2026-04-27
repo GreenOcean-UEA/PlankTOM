@@ -42,10 +42,11 @@ SUBROUTINE bgcsnk( Kbb, Krhs )
    INTEGER :: Kbb, Krhs
    INTEGER :: ji, jj, jk, jl
    REAL    :: bacfer, omeara, omecal
-   REAL    :: remik, sedflx, siremin, snkspd(jpdsi:jphoc), totprt
+   REAL    :: remara, remco3, remik, sedflx, siremin, snkspd(jpdsi:jphoc), totprt
    REAL    :: xagg1, xagg2, xagg3, xagg4, xdens, xfeequi, xkeq, xlam1b
    REAL    :: zdenom
    REAL    :: xlibad, xlibas, zbldmd, xcldmd
+   REAL    :: zsi_eq, zsi_sat, zlambda_psi
 !
 #  include "do_loop_substitute.h90"
 #  include "domzgr_substitute.h90"
@@ -196,11 +197,18 @@ SUBROUTINE bgcsnk( Kbb, Krhs )
       &   /rjjss*rfact*max(tr(ji,jj,jk,jpbac,Kbb)-1e-10,0.)*tmask(ji,jj,jk)
 !
 ! Remineralisation rate of BSi dependent on T and O2
+! New PISCES-v2 dissolution scheme
 ! --------------------------------------------------
 !
-        siremin = min(rn_remdsi*exp(rn_retdsi/(273.15+tsnbio(ji,jj,jk,1)))      &
-      &   ,rn_readsi)/rjjss*rfact*tmask(ji,jj,jk) &
-      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))
+        zsi_eq = 10**(6.44 - 968.0/(tsnbio(ji,jj,jk,1) + 273.15))
+!
+! make sure zsi_sat is always non-negative
+! jpsil is in mol/L but zsi_eq is in umol/L
+        zsi_sat     = max(0.0, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1E6) / zsi_eq )
+        zlambda_psi = rn_remdsi * (0.225 * (1 + tsnbio(ji,jj,jk,1) / 15.0) * zsi_sat    &
+      &   + 0.775 * ((1 + tsnbio(ji,jj,jk,1) / 400.0)**4.0 * zsi_sat)**9)
+!
+        siremin = zlambda_psi / rjjss * rfact * tmask(ji,jj,jk)
         remdsi(ji,jj,jk) = siremin*tr(ji,jj,jk,jpdsi,Kbb)
 !
 ! Scavenging rate of iron based on Parekh et al., GBC 2005
@@ -270,12 +278,17 @@ SUBROUTINE bgcsnk( Kbb, Krhs )
 ! First calculate the remineralisation rate for carbon and iron (both remid) and silica (siremin)
 ! -----------------------------------------------------------------------------------------------
 !
-        remik = rn_grabac/rjjss*tmask(ji,jj,jk)*tgfunc(ji,jj,jk,jpbac)          &
-      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))       &
+        remik = rn_grabac/rjjss*tmask(ji,jj,jk)*tgfunc(ji,jj,jk,jpbac)                  &
+      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))               &
       &   *max(tr(ji,jj,jk,jpbac,Kbb),rn_rembac)
-        siremin = min(rn_remdsi*exp(rn_retdsi/(273.15+tsnbio(ji,jj,jk,1)))      &
-      &   ,rn_readsi)/rjjss*tmask(ji,jj,jk)                                     &
-      &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))
+!
+! use the water column remineralisation rate for sediment too
+        zsi_eq      = 10**(6.44 - 968.0/(tsnbio(ji,jj,jk,1) + 273.15))
+        zsi_sat     = max( 0.0, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1E6) / zsi_eq )
+        zlambda_psi = rn_remdsi * (0.225 * (1 + tsnbio(ji,jj,jk,1) / 15.0) * zsi_sat    &
+      &   + 0.775 * ((1 + tsnbio(ji,jj,jk,1) / 400.0)**4.0 * zsi_sat)**9)
+!
+        siremin = zlambda_psi / rjjss * rfact * tmask(ji,jj,jk)
 !
 ! Then apply remineralisation rate to all POM pools in the sediment
 ! There is no DOC in the sediment

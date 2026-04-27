@@ -246,11 +246,11 @@ SUBROUTINE bgcpro( kt, Kbb )
 !
 ! -------------------------------------------------------------------
 !
-        silpot1 = 1.+rn_ferbsi*min(1.,tr(ji,jj,jk,jpsil,Kbb)/rn_sildia)*                &
+        silpot1 = rn_ferbsi*min(1.,tr(ji,jj,jk,jpsil,Kbb)/rn_sildia)*                   &
       &   (1.-min(tr(ji,jj,jk,jpfer,Kbb)/rn_kmfphy(jpdia),1.))
         silpot2 = rn_silbsi*tr(ji,jj,jk,jpsil,Kbb)/(tr(ji,jj,jk,jpsil,Kbb)+rn_kmsbsi)
         silfac  = max(silpot1,silpot2)
-        ysopt   = rn_bsidia*silfac
+        ysopt   = min(rn_bsidia*silfac, 0.5)
         prorca3(ji,jj,jk) = prophy(ji,jj,jk,jpdia,1)*ysopt*tmask(ji,jj,jk)
       END_3D
       IF (lwp) CALL FLUSH(numout)
