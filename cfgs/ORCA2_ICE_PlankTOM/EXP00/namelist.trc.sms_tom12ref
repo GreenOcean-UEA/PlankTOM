@@ -1,5 +1,5 @@
 !!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-!! PlankTOM (key_planktom) reference namelist 
+!! PlankTOM (key_planktom) reference namelist
 !!
 !!            &natdet           : particulate aggregation parameters
 !!            &natriv           : river elemental input parameters
@@ -18,7 +18,7 @@
 !! parameters referring to all plankton functional types (PFTs) in PlankTOM12 use the following order: BAC, PRO, PTE, MES, GEL, CRU, DIA, MIX, COC, PIC, PHA, FIX
 !! parameters referring to all zooplankton PFTs         (zPFTs) in PlankTOM12 use the following order: PRO, PTE, MES, GEL, CRU
 !! parameters referring to all phytoplankton PFTs       (pPFTs) in PlankTOM12 use the following order: DIA, MIX, COC, PIC, PHA, FIX
-!! 
+!!
 !!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 !
 !-----------------------------------------------------------------------
@@ -114,20 +114,20 @@
 !            !   zPFT order: PRO PTE MES GEL CRU
 !-----------------------------------------------------------------------
 !
-   nn_gonmin =              2     ,                             ! smallest zPFT that feed into GON 
-   nn_gonmax =                                         3     ,  ! largest  zPFT that feed into GON 
+   nn_gonmin =              2     ,                             ! smallest zPFT that feed into GON
+   nn_gonmax =                                         3     ,  ! largest  zPFT that feed into GON
    nn_morsqu =     0     ,                                      ! use squared mortality (1) or total biomass as a proxy for top-predator (0)
    nn_sizzoo =     0     ,  1     ,  1     ,  2     ,  2     ,  ! losses go to POC = 0, GOC = 1, or HOC = 2, for each zooplankton PFT
    rn_ggezoo =     0.29  ,  0.25  ,  0.25  ,  0.30  ,  0.30  ,  ! gross growth efficiency (no units)
    rn_sigzoo =     0.66  ,  0.68  ,  0.68  ,  0.70  ,  0.70  ,  ! inorganic fraction of excretion (no units)
    rn_unazoo =     0.50  ,  0.50  ,  0.50  ,  0.50  ,  0.50  ,  ! unassimilated fraction of grazing as fecal pellets (no units)
    rn_grabac =     4.76  ,                                      ! optimum BAC uptake rate (1/d)
-   rn_gramin =     1e-10 ,                                      ! minimum food for grazing  (mol/L)  
+   rn_gramin =     1e-10 ,                                      ! minimum food for grazing  (mol/L)
    rn_grazoo =     3.86  ,  1.20  ,  2.84  ,  1.20  ,  0.53  ,  ! zPFT optimal grazing rate (1/d)
    rn_grkzoo =     8.0e-6, 20.0e-6, 10.0e-6, 15.0e-6, 15.0e-6,  ! half saturation grazing (mol/L)
 !
    rn_ggebac =     0.21 ,                                       ! bacteria growth efficiency at 0C (no units)
-   rn_ggtbac =     0.0 ,                                        ! T dependence of bacteria growth efficiency (1/Celsius)  
+   rn_ggtbac =     0.0 ,                                        ! T dependence of bacteria growth efficiency (1/Celsius)
    rn_kmobac =    45.0e-6 ,                                     ! half saturation         in DOC remineralisation by bacteria (mol/L)
    rn_kmfbac =     2.5e-9 ,                                     ! half saturation for Fe  in DOC remineralisation by bacteria (mol/L)
    rn_kmpbac =     1.0e-7 ,                                     ! half saturation for PO4 in DOC remineralisation by bacteria (mol/L; PO4 in C-equivalent)
@@ -141,7 +141,7 @@
    rn_morcru =     0.015 ,                                      ! crustacean zooplankton mortality rate (1/d)
    rn_mokgel =    20.0e-6,                                      ! k-half for gelatinous zooplankton mortality (mol/L)
    rn_mokcru =    20.0e-6,                                      ! k-half for crustacean zooplankton mortality (mol/L)
-   rn_motgel =     1.0184,                                      ! T dependence of gelatinous zooplankton mortality (no units)  
+   rn_motgel =     1.0184,                                      ! T dependence of gelatinous zooplankton mortality (no units)
    rn_motcru =     1.1161,                                      ! T dependence of crustacean zooplankton mortality (no units)
    rn_reszoo =     0.008 ,  0.015 ,  0.008 ,  0.0293,  0.0121,  ! respiration rate of zooplankton at 0C (1/d)
    rn_retzoo =     1.0897,  1.0748,  1.0887,  1.0654,  1.0942,  ! T dependence of zooplankton respiration (no units)
@@ -158,13 +158,13 @@
    rn_discal =     0.75 ,                                       ! fraction of calcite dissolution with coc loss
    rn_ferbsi =     1.0 ,                                        ! max. additional Si:C in open-ocean (multiplier)
    rn_silbsi =     4.0 ,                                        ! max. additional Si:C in HNLC (multiplier)
-   rn_kmsbsi =   100.0e-6 ,                                     ! silicate half saturation constant for Si:C of DIA (mol/L) 
+   rn_kmsbsi =   100.0e-6 ,                                     ! silicate half saturation constant for Si:C of DIA (mol/L)
    rn_lyoco3 =     2. ,                                         ! exponent for calcite dissolution rate
    rn_lyscal =     0.253 ,                                      ! subsaturated max calcite dissolution rate (1/d) (mol/L)^(1-rn_lyoco3)
    rn_sildia =     2.0e-6 ,                                     ! silicate half saturation constant diatoms (mol/L)
    rn_munfix =     0.56 ,                                       ! fraction of growth rate during N2fix
 !
-   rn_resphy =     0.12   ,  0.15   ,  0.15   ,  0.15    ,  0.15   ,  0.15   , ! phyto respiration as a fraction of growth 
+   rn_resphy =     0.12   ,  0.15   ,  0.15   ,  0.15    ,  0.15   ,  0.15   , ! phyto respiration as a fraction of growth
    rn_docphy =     0.05   ,  0.05   ,  0.05   ,  0.05    ,  0.05   ,  0.05   , ! excretion ratio
    rn_domphy =     0.45   ,  0.45   ,  0.45   ,  0.45    ,  0.45   ,  0.45   , ! maximum DOC excretion ratio
    rn_kmnphy =     0.2e-6 ,  0.2e-6 ,  0.2e-6 ,  0.15e-6 ,  0.2e-6 ,  1.3e-6 , ! half saturation concentration for NO3 (mol/L)
