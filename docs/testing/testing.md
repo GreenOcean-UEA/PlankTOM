@@ -64,7 +64,7 @@ ctest --verbose
 
 Create a new pFUnit test file `test_myfeature.pf`:
 
-```fortran
+```text
 @test
 subroutine test_my_function()
     use funit

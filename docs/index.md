@@ -8,10 +8,8 @@ PlankTOM is a biogeochemical ocean model integrated with NEMO (Nucleus for Europ
 :maxdepth: 2
 
 README
-build
-configuration
 running_simulations
 testing/testing
-testing/machines.md
+testing/machines
 api/index
 ```
