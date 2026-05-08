@@ -40,9 +40,10 @@ myst_enable_extensions = [
     "deflist",
 ]
 
-fortran_src = ['../NEMO/TOP_SRC/PlankTOM/']
+fortran_src = ['../src/TOP/PlankTOM/']
 
-## sphinx_fortran_domain setup that we don't use
-# fortran_sources = ['../NEMO/TOP_SRC/PlankTOM/']
+## sphinx_fortran_domain setup that we don't use; basically
+# an alternate effort to support Fortran autodoc.
+# fortran_sources = ['../src/TOP/PlankTOM/']
 # fortran_lexer = "regex"
 # fortran_doc_chars = [">", "!"]
