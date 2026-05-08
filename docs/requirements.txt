@@ -1,0 +1,6 @@
+sphinx
+sphinx-rtd-theme
+sphinx-fortran
+myst-parser
+numpy
+six
