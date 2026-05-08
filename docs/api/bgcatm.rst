@@ -1,4 +1,0 @@
-bgcatm
-======
-
-.. f:automodule:: bgcatm
