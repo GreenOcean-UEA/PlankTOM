@@ -86,7 +86,7 @@ do
 		exit 1
 	fi
 done
-modelDir=${SCRATCH}/$RUN_NAME
+modelDir="${SCRATCH}/$RUN_NAME"
 
 # Move up and capture core directories
 cd ../../
