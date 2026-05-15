@@ -226,35 +226,10 @@ else
 	echo "NO SALINITY RESTORING"
 fi
 
-# Check that files for LIMPHY are set correctly
 if [ $LP = ".true." ]; then
-	echo "LIMPHY TRUE"
-
-	IO=$( grep "^iodef.xml:" $setUpDatafile | awk -F'/' '{print $NF}' )
-	if [ $IO != iodef_tom12limphy.xml ]; then
-		echo -e "\e[1;31mWARNING\e[0m : IODEF file does not match"
-		exit 2
-	fi
-
-	KP=$( grep "^keepLimPhy:" $setUpDatafile | awk -F':' '{print $NF}' )
-	if [ $KP != 1 ]; then
-		echo -e "\e[1;31mWARNING\e[0m : KEEP value for LimPhy not set to 1"
-		exit 2
-	fi
+	echo "LIGHT PENETRATION TRUE"
 else
-	echo "LIMPHY FALSE"
-
-	IO=$( grep "^iodef.xml:" $setUpDatafile | awk -F'/' '{print $NF}' )
-	if [ $IO != iodef_tom12${PIIC}${C14}.xml ]; then
-		echo -e "\e[1;31mWARNING\e[0m : IODEF file does not match"
-		exit 2
-	fi
-
-	KP=$( grep "^keepLimPhy:" $setUpDatafile | awk -F':' '{print $NF}' )
-	if [ $KP != 0 ]; then
-		echo -e "\e[1;31mWARNING\e[0m : KEEP value for LimPhy not set to 0"
-		exit 2
-	fi
+	echo "LIGHT PENETRATION FALSE"
 fi
 
 # Get code version
