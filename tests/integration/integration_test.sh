@@ -141,7 +141,8 @@ if [ -n "$RUN" ]; then
     fi
     cp $DATA_PATH/Forcing_1948/* $modelDir/
 
-    # Trigger the run
+    cd $modelDir
+    # Set up the run directory
     ./setUpTest.sh $DAT_FILE $RUN_NAME
 
     TIMESTEP_FILES=("namelist_ref" "namelist_ref_all_years" "namelist_ref_era" "namelist_ref_era_first_year" "namelist_ref_era_looping" "namelist_ref_first_year" "namelist_ref_loop")
@@ -152,7 +153,6 @@ if [ -n "$RUN" ]; then
         sed -i "/nn_itend/c\nn_itend = $TIMESTEPS" $modelDir/$file
     done
 
-    cd ${SCRATCH}/$RUN_NAME
     mpirun -n $NCPUS $CONTAINER ./opa
 
 fi
