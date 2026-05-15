@@ -45,7 +45,7 @@ MODEL_DATA=""
 MODEL_CODE=""
 XIOS_PATH=""
 CONFIG_NAME="ORCA2_LIM_PlankTOM"  # Default value
-IODEF="iodef_tom12piicc14.xml"
+IODEF="field_def_nemo-planktom.xml"
 
 # Check if template file exists
 TEMPLATE_FILE="setUpData_TEMPLATE.dat"
@@ -116,8 +116,8 @@ if [[ "$1" =~ ^-- ]]; then
     done
 else
     # Positional arguments
-    if [[ $# -lt 6 || $# -gt 7 ]]; then
-        echo "ERROR: Expected 6 or 7 positional arguments, got $#"
+    if [[ $# -lt 6 || $# -gt 8 ]]; then
+        echo "ERROR: Expected 6 or 8 positional arguments, got $#"
         usage
         exit 1
     fi
@@ -128,8 +128,11 @@ else
     MODEL_DATA="$4"
     MODEL_CODE="$5"
     XIOS_PATH="$6"
-    if [[ $# -eq 7 ]]; then
+    if [[ $# -gt 6 ]]; then
         CONFIG_NAME="$7"
+    fi
+    if [[ $# -gt 7 ]]; then
+        IODEF="$8"
     fi
 fi
 
