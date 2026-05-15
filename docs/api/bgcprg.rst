@@ -1,0 +1,4 @@
+bgcprg
+======
+
+.. f:autosubroutine:: bgcprg

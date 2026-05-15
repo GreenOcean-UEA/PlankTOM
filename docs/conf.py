@@ -1,0 +1,49 @@
+# Configuration file for the Sphinx documentation builder.
+#
+# For the full list of built-in configuration values, see the documentation:
+# https://www.sphinx-doc.org/en/master/usage/configuration.html
+
+# -- Project information -----------------------------------------------------
+# https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
+
+project = 'PlankTOM'
+copyright = '2025, PlankTOM Contributors'
+author = 'PlankTOM Contributors'
+release = '12.2'
+
+# -- General configuration ---------------------------------------------------
+# https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
+
+extensions = [
+    'sphinx.ext.autodoc',
+    'sphinx.ext.napoleon',
+    'sphinx.ext.viewcode',
+    'sphinx.ext.githubpages',
+    #'sphinx_fortran_domain', # an alternate effort that we aren't use right now
+    'sphinxfortran.fortran_domain',
+    'sphinxfortran.fortran_autodoc',
+    'myst_parser'
+]
+
+templates_path = ['_templates']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'venv']
+
+# -- Options for HTML output -------------------------------------------------
+# https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
+
+html_theme = 'sphinx_rtd_theme'
+html_static_path = ['_static']
+
+# -- MyST configuration ------------------------------------------------------
+myst_enable_extensions = [
+    "colon_fence",
+    "deflist",
+]
+
+fortran_src = ['../src/TOP/PlankTOM/']
+
+## sphinx_fortran_domain setup that we don't use; basically
+# an alternate effort to support Fortran autodoc.
+# fortran_sources = ['../src/TOP/PlankTOM/']
+# fortran_lexer = "regex"
+# fortran_doc_chars = [">", "!"]
