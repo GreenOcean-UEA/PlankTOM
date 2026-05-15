@@ -23,7 +23,7 @@ forcing:ERA5
 basedir:$BASEDIR
 
 # Location of file with compiler keys for the configuration
-compilerKey:$MODEL_CODE/CONFIG/$CONFIG_NAME/cpp_$CONFIG_NAME.fcm
+compilerKey:$MODEL_CODE/cfgs/$CONFIG_NAME/cpp_$CONFIG_NAME.fcm
 
 # ========== INPUT RESOURCES ==========
 # Restart files
