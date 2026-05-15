@@ -93,10 +93,10 @@ cd ../../
 BASEDIR=`pwd`
 
 # Default iodef, monthly outputs
-IODEF="iodef_tom12piicc14.xml"
+IODEF="field_def_nemo-planktom.xml"
 if [ $TIMESTEPS == 15 ]; then
     # If doing a short run, want output daily
-    IODEF="iodef_daily.xml"
+    IODEF="field_def_nemo-planktom.xml"
 fi
 
 if [ -n "$RUN" ]; then
@@ -126,7 +126,14 @@ if [ -n "$RUN" ]; then
     echo "Build completed!"
     cd run
     echo "Creating setup data for integration test"
-    $CONTAINER ./create_setup_data.sh integration ${SCRATCH} ${BASEDIR}/run ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME} --iodef_file $IODEF
+    echo "integration ${SCRATCH} ${BASEDIR}/run ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME}"
+
+    $CONTAINER ./create_setup_data.sh integration ${SCRATCH} ${BASEDIR}/run ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME} $IODEF
+
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Failed to create a setUpData file!"
+	exit 1
+    fi
 
     echo "Copy across the 1948 data"
     if [ ! -d $modelDir ]; then
