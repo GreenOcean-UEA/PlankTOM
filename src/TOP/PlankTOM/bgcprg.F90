@@ -1,4 +1,7 @@
 SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
+! This module orchestrates calls into chemistry, biology, sediment, and flux components.
+! It includes initialisation, calculation of inventories, and per-step execution.
+
    !!======================================================================
    !!                     ***  ROUTINE bgcprg  ***
    !!

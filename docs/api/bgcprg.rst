@@ -1,4 +1,4 @@
 bgcprg
 ======
 
-.. f:automodule:: planktom
+.. f:autosubroutine:: bgcprg
