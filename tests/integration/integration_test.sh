@@ -4,7 +4,7 @@
 # Fixed Variables
 DAT_FILE=setUpData_integration.dat
 RUN_NAME=integration
-CONFIG_NAME=ORCA2_LIM_PlankTOM_test
+CONFIG_NAME=ORCA2_ICE_PlankTOM_test
 
 # Arguments
 ARCH=""
@@ -86,7 +86,7 @@ do
 		exit 1
 	fi
 done
-modelDir=`realpath ${SCRATCH}/$RUN_NAME`
+modelDir=${SCRATCH}/$RUN_NAME
 
 # Move up and capture core directories
 cd ../../
@@ -132,7 +132,7 @@ if [ -n "$RUN" ]; then
     if [ ! -d $modelDir ]; then
       mkdir $modelDir
     fi
-    cp $DATA_PATH/Forcing_1948/* $modelDir/.
+    cp $DATA_PATH/Forcing_1948/* $modelDir/
 
     # Trigger the run
     ./setUpTest.sh $DAT_FILE $RUN_NAME
