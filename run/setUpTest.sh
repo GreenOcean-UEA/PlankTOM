@@ -1,11 +1,12 @@
 #!/bin/bash 
 
 date
-echo "To use: setUpTest <setUpData.dat> <Full Run ID> [--no-slurm]"
+echo "To use: setUpTest <Setup Path> <setUpData.dat> <Full Run ID>"
 
 # Input variables read from command line
-setUpDatafile=$1
-id=$2
+setupBase=$1
+setUpDatafile=$2
+id=$3
 
 # ----- Meta variables -----
 version=$(echo $id | awk -F'_' '{print $1}')
@@ -16,8 +17,7 @@ echo "Setting up:                  " $version $initials $simulation
 echo "Reading run parameters from: " $setUpDatafile
 
 # ----- Read setup data -----
-dataFileFullPath=$(pwd)"/"$setUpDatafile
-setupBase=$(pwd)
+dataFileFullPath=`realpath $setupBase/$setUpDatafile`
 
 while IFS= read -r line; do
 	if [ ! ${line:0:1} == "#" ]; then

@@ -143,7 +143,7 @@ if [ -n "$RUN" ]; then
 
     cd $modelDir
     # Set up the run directory
-    ./setUpTest.sh $DAT_FILE $RUN_NAME
+    $BASEDIR/run/setUpTest.sh $BASEDIR/run $DAT_FILE $RUN_NAME
 
     TIMESTEP_FILES=("namelist_ref" "namelist_ref_all_years" "namelist_ref_era" "namelist_ref_era_first_year" "namelist_ref_era_looping" "namelist_ref_first_year" "namelist_ref_loop")
 
