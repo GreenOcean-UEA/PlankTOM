@@ -1,204 +1,119 @@
-
-# -------------------------
-# 
-# This file contains all the paths and parameter needed for a run of planktom on ADA.
-#
-# This file is read in by setUpRun.sh.
-#
-# Lines with a preceding # will be ignored.
-#
-# Links and parameters are set by the name preceding the colon and the path after and each will have an explanation as to what you're changing.
-#
-# All runs will be on ADA and use NEMO v3.6 (including planktom5 runs), no compilation of code is required as versioned copies of the code will be kept in a source directory.
-#
-# For development code, the option to replace the location of compiled code is available
-# 
-# Not all variables and paths will be used by all versions of the planktom.
-# 
-# This setup script is yours and you should make copies of it depending on how you want to run your models. e.g. setUpData_climatology.dat or setUpData_TOM5_JRA55_staticCO2.dat
-# 
-# The structure of each path or variable is as follows
-# name:value
-#
-# Any name containing a "." will be a link to a file, otherwise it is a path or value
-#
-# -------------------------
+# -----------------------------
+# NEMO Version 5 setup datafile
+# -----------------------------
 
 # ========== RUN COMPONENTS ==========
-# Model version to run (options: TOM5, TOM10, TOM12, dev)
+# Model version
 model:DEV
 
-# Starting year of the run
-# - forcing data starts in 1948 (NCEP) and 1940 (ERA5) so data before then will be a looping year of 1990 for spin-up purposes
+# Start and end years for the run
 yearStart:1948
 yearEnd:1948
 
 # CO2 (VARIABLE or STATIC)
 CO2:VARIABLE
 
-# Dynamic or bias run (DYNAMIC or BIAS) 
+# Type (DYNAMIC or BIAS)
 type:DYNAMIC
 
-# Forcing (NCEP or ERA)
-forcing:ERA
+# Forcing (ERA5)
+forcing:ERA5
 
-# Tidyup options
-# Period where we don't want to keep outputs/restarts
-spinupStart:1750
-spinupEnd:1948
-
-# Keep restarts and output frequency (years)
-spinupRestartKeepFrequency:1
-spinupOutputKeepFrequency:1
-runRestartKeepFrequency:1
-runOutputKeepFrequency:1
-
-# Flags for keeping respective files (0 = delete, 1 = keep)
-keepGrid_T:1
-keepGrid_U:0
-keepGrid_V:0
-keepGrid_W:0
-keepDiad:1
-keepPtrc:1
-keepIce:0
-keepLimPhy:0
-
-# Location of breakdown parameter file (if not specified, will use default)
-breakdown_parms:$BREAKDOWN_PARMS
-
-# Base directory for saving model run data (clean up scripts will copy data to central area [specified in tidyup.sh])
+# Base directory to save the model run
 basedir:$BASEDIR
 
-# Configuration name (e.g., ORCA2_LIM_PlankTOM)
-config_name:$CONFIG_NAME
-
-# Location of file with compiler keys (for checking compiler keys match)
+# Location of file with compiler keys for the configuration
 compilerKey:$MODEL_CODE/CONFIG/$CONFIG_NAME/cpp_$CONFIG_NAME.fcm
 
-
 # ========== INPUT RESOURCES ==========
-# Restart files (files from which the model is started, can be generic)
-
-# Passive tracers
+# Restart files
 restart_trc.nc:$MODEL_DATA/RestartFiles/restart_trc.nc
-
-# Ice
-restart_ice_in.nc:$MODEL_DATA/RestartFiles/restart_ice_in.nc
-
-# Restart for the physics parameters
 restart.nc:$MODEL_DATA/RestartFiles/restart.nc
+restart_ice.nc:$MODEL_DATA/RestartFiles/restart_ice.nc
 
-# Evaporation and precipitation balancing file (this needs to be for previous year, if using restarts)
-EMPaveFile:$MODEL_DATA/RestartFiles/EMPaveFile
-
-# A file, a 2D integer used to increase the horizontal eddy viscosity along western boundary in the equatorial strip 20S-20N
-ahmcoef.nc:$MODEL_DATA/EddyViscCoeff/ahmcoef.nc
-
-# Atmospheric CO2 levels updated yearly, file used is controlled by the CO2 variable
-# - SSP1 : $MODEL_DATA/SOZONE_atmo/atmco2_ssp1-26.dat
-# - SSP3 : $MODEL_DATA/SOZONE_atmo/atmco2_ssp3-70.dat
-# - GCB  : $MODEL_DATA/GCB2023_atmco2/gcbco2_2023_4200_v2_padding.dat
-# - constant CO2 from 1750 (278ppm) : $MODEL_DATA/AtmosCO2/atmco2_dw_edit_4200_v3_CONSTANT_1750.dat
+# Datafiles
 atmco2.dat.variable:$MODEL_DATA/SOZONE_atmo/atmco2.dat.variable
 atmco2.dat.static:$MODEL_DATA/AtmosCO2/atmco2.dat.static
 
-# cfcs
 atmco2cfc.dat:$MODEL_DATA/AtmosCO2/atmco2cfc.dat
-
 # Atmospheric C14
 atmb14.dat:$MODEL_DATA/SOZONE_atmo/atmb14.dat
 atmc14.dat:$MODEL_DATA/SOZONE_atmo/atmc14.dat
 
-# Bathmetry files (in meter)
-# - this is referenced by the model but the data is not used
-# - the bathymetry in levels is used in setting up the domains and defining the coastal masks and combining with dust input
-bathy_level.nc:$MODEL_DATA/Bathymetry/bathy_level.nc
-bathy_meter.nc:$MODEL_DATA/Bathymetry/bathy_meter.nc
+# NetCDF files
+
+# A file, a 2D integer used to increase the horizontal eddy viscosity along western boundary in the equatorial strip 20S-20N
+ahmcoef.nc:$MODEL_DATA/EddyViscCoeff/ahmcoef.nc
+
 bathy.orca.nc:$MODEL_DATA/Bathymetry/bathy.orca.nc
+basin_mask.nc:$MODEL_DATA/Bathymetry/basin_mask.v5.nc
+chlorophyll.nc:$MODEL_DATA/Chlorophyll/chlorophyll.nc
 
-# Scale factors e[123][tuvwf] and geographical glam[tuvwf] and gphi[tuvwf] location of each grid points T- U- V- W- and F-
-coordinates.nc:$MODEL_DATA/GridCoordinates/coordinates.nc
-
-# NODC (Levitus) World Ocean Atlas interpolated on ORCA grid
-# - Atlas (Levitus) of potenial temperature (temperature fluid would attain if brought to standard Pressure [1000hPa]) and salinity
 data_1m_potential_temperature_nomask.nc:$MODEL_DATA/Atlas/data_1m_potential_temperature_nomask.nc
 data_1m_salinity_nomask.nc:$MODEL_DATA/Atlas/data_1m_salinity_nomask.nc
 
-# Surface dust deposition - source of Fe
 dust.orca.nc:$MODEL_DATA/Dust/dust.orca.nc
+ndeposition.nc:$MODEL_DATA/Dust/
+river.nc:$MODEL_DATA/Dust/
 
-# Atmospheric input of nitrogen
-ndeposition.nc:$MODEL_DATA/Dust/ndeposition.nc
+eddy_viscosity_2D.nc:$MODEL_DATA/EddyVisc/eddy_viscosity_2D.nc
+eddy_viscosity_3D.nc:$MODEL_DATA/EddyVisc/eddy_viscosity_3D.nc
 
-# River run off, source of C and nutrients
-# - looks to have been calculated from code run in here /gpfs/data/greenocean/ClareE/river/, origin of data to be investigated
-river.nc:$MODEL_DATA/River/river.nc 
+hydrofe.orca.nc:$MODEL_DIR/hydrofe.orca.nc
+mask_itf.nc:$MODEL_DIR/Masks/mask_itf.nc
+K1rowdrg.nc:$MODEL_DIR/Heatflow/K1rowdrg.nc
+M2rowdrg.nc:$MODEL_DIR/Heatflow/M2rowdrg.nc
+par.orca.nc:$MODEL_DIR/par.orca.nc
+resto.nc:$MODEL_DIR/resto.nc
 
-# Runoff (possibly created from data_1m_salinity_nomask file, origin of data to be investigated)
-runoff_core_monthly.nc:$MODEL_DATA/River/runoff_core_monthly.nc
-
-# Geothermal heating - constant geothermal heat flux (mW/m2)
-geothermal_heating.nc:$MODEL_DATA/Geothermal/geothermal_heating.nc 
-
-# Tides files / heat flow
-K1rowdrg.nc:$MODEL_DATA/Tides/K1rowdrg.nc
-M2rowdrg.nc:$MODEL_DATA/Tides/M2rowdrg.nc
-
-# Chlorophyll data taken with seawifs project (more at /gpfs/data/greenocean/seawifs/)
-chlorophyll.nc:$MODEL_DATA/Chlorophyll/chlorophyll.nc
-
-# A mask file for indonesian pacific region
-mask_itf.nc:$MODEL_DATA/Masks/mask_itf.nc
+sali_ref_clim_monthly.nc:$MODEL_DIR/sali_ref_clim_monthly.nc
+weights_3D_r360x180_bilin.nc:$MODEL_DIR/weights_3D_r360x180_bilin.nc
 
 
 # ========== MODEL COMPONENTS ==========
+# XIOS 2.0 executable
+xios_server.exe:$XIOS_PATH/xios_server.exe
 
-# The xios server that handles the input-output-manager
-xios_server.exe:$XIOS_PATH/xios_server.exe 
+# Executable for the model
+opa_DEV:$MODEL_CODE/cfgs/$CONFIG_NAME/BLD/bin/nemo.exe
 
-# Executeable for the model (compiled, to use your own just replace this path with the location)
-opa_DEV:$MODEL_CODE/CONFIG/$CONFIG_NAME/BLD/bin/nemo.exe 
+# ORCA2 domain configuration NetCDF file
+ORCA_R2_zps_domcfg.nc:$MODEL_DIR/ORCA_R2_zps_domcfg.nc
 
 # ----- NAMELISTS -----
-# The NAMELIST of variables that control the run (e.g. how the model starts, defined by the restart file?)
-# Config nameslist (PlankTOM independent)
-namelist_cfg:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_cfg
+# Config namelists
+namelist_cfg:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_cfg
+namelist_top_cfg:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_top_cfg
 
-# Tracers included in the model (sn_tracer)
-namelist_top_ref:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_top_ref_tom12piicc14
+# Reference namelists
+namelist_ref_era_first_year:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ref_first_year
+namelist_ref_era:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ref
 
-# The namelist that has variables more specific to the run, eg forcing 
-namelist_ref_era:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_ref_era
+namelist_ref_era_looping_first_year:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ref_looping_first_year
+namelist_ref_era_looping:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ref_looping
 
-# Namelist versions with the parameter change for SPINNING UP
-# - first year needs to be run with the date set in the namelist_ref variable nn_date0 and the nn_rstctl flag set to 0
-# - run one year and then copy the namelist above in place
-# - nn_rstctl flag then set to 2, taking date from existing file
+namelist_top_ref:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_top_ref
 
-namelist_ref_era_first_year:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_ref_era_start
+# Ice namelists
+namelist_ice_cfg:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ice_cfg
+namelist_ice_ref:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ice_ref
 
-# For bias runs we need the model to use forcing data that is a loop of a single year (currently set to 1990)
-namelist_ref_era_looping:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_ref_era_looping
-
-# Short namelist of config namelist IDs
-namelist_top_cfg:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_top_cfg
-
-# Namelist of passive tracer information specific to PlankTOM
-namelist.trc.sms:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist.trc.sms_tom12
-
-# Namelist for information specific to ice
-namelist_ice_cfg:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_ice_cfg 
-namelist_ice_ref:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_ice_ref 
-
-# Namelist for atmospheric C14
-namelist_c14b:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/namelist_c14b
+# Tracer parameter values
+namelist.trc.sms:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist.trc.sms_tom12
 
 # ----- XML -----
-# Definition of all the fields used
-field_def.xml:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/field_def.xml
+# Context xml files
+context_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/context_nemo.xml
+iodef.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/iodef.xml
 
-# Fields output by the model
-iodef.xml:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/$IODEF
+# Definition xml files
+axis_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/axis_def_nemo.xml
+domain_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/domain_def_nemo.xml
+grid_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/grid_def_nemo.xml
 
-# How the domains (each area that a CPU calculates) are defined
-domain_def.xml:$MODEL_CODE/CONFIG/$CONFIG_NAME/EXP00/domain_def.xml
+field_def_nemo-ice.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/field_def_nemo-ice.xml
+field_def_nemo-oce.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/field_def_nemo-oce.xml
+field_def_nemo-planktom.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/field_def_nemo-planktom.xml
+
+# Output xml files
+file_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/file_def_nemo.xml

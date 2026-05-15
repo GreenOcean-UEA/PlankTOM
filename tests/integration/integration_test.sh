@@ -107,7 +107,7 @@ if [ -n "$RUN" ]; then
             echo "Deleting previous model run directory at $modelDir"
             rm -rf $modelDir
             echo "Cleaning the build"
-            $CONTAINER CONFIG/makenemo -n $CONFIG_NAME clean
+            $CONTAINER makenemo -n $CONFIG_NAME clean
         else
             echo "Keeping previous model run directory at $modelDir and the build"
             echo "WARNING: This may cause issues with integration test checks."
@@ -115,7 +115,6 @@ if [ -n "$RUN" ]; then
     fi
 
     # Run build
-    cd CONFIG
     echo "Building with the config: $CONFIG_NAME"
     $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4
     # Run setup
@@ -125,18 +124,17 @@ if [ -n "$RUN" ]; then
         exit 1
     fi
     echo "Build completed!"
-    cd ../SETUP
+    cd run
     echo "Creating setup data for integration test"
-    $CONTAINER ./create_setup_data.sh integration ${SCRATCH} ${BASEDIR}/SETUP ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME} --iodef_file $IODEF
+    $CONTAINER ./create_setup_data.sh integration ${SCRATCH} ${BASEDIR}/run ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME} --iodef_file $IODEF
 
     echo "Copy across the 1948 data"
     if [ ! -d $modelDir ]; then
       mkdir $modelDir
     fi
-    cp $DATA_PATH/*1948.nc $modelDir/.
+    cp $DATA_PATH/Forcing_1948/* $modelDir/.
 
     # Trigger the run
-    cd ../SETUP
     ./setUpTest.sh $DAT_FILE $RUN_NAME
 
     TIMESTEP_FILES=("namelist_ref" "namelist_ref_all_years" "namelist_ref_era" "namelist_ref_era_first_year" "namelist_ref_era_looping" "namelist_ref_first_year" "namelist_ref_loop")
