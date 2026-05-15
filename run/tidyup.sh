@@ -8,7 +8,7 @@ homeDir=$4
 
 # Get parameters as specified in setUpData.dat file
 
-pointsPerYear=5840
+pointsPerYear=8760
 freq=7d
 cleanFiles=1
 
