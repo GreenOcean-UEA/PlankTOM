@@ -39,10 +39,16 @@ FINISH=`date`
 yearPrevious=$yearToRun
 yearToRun=$(( yearToRun+1 ))
 
-timestep=`awk '{printf "%.8d\n", $0}' time.step`
+# use 1750 as the baseline year for calculating the timestep value
+since=$(( $yearToRun - 1750 ))
+pointsPerYr=`awk '{printf "%d\n", $0}' time.step`
+points=$(( pointsPerYr * since ))
+printf -v timestep "%08d" $points
+
+pointsPerYr=`awk '{printf "%.8d\n", $0}' time.step`
 mv time.step old.time.step
 
-if [ -f ORCA2_${timestep}_restart_0000.nc ] || [ -f ORCA2_${timestep}_restart_trc_0000.nc ]; then
+if [ -f ORCA2_${pointsPerYr}_restart_out_0000.nc ] || [ -f ORCA2_${pointsPerYr}_restart_trc_out_0000.nc ]; then
 	mv restart_trc.nc restart_trc_first_year.nc
 	mv restart.nc restart_first_year.nc
 	mv restart_ice.nc restart_ice_first_year.nc
@@ -58,13 +64,22 @@ if [ -f ORCA2_${timestep}_restart_0000.nc ] || [ -f ORCA2_${timestep}_restart_tr
 			proc=$i
 		fi
 
-		# Check if the restarts exist to avoid symlinking to non-existent files
-		if [ -f ORCA2_${timestep}_restart_0000.nc ];     then ln -fs ORCA2_${timestep}_restart_00${proc}.nc restart_00${proc}.nc; fi
-		if [ -f ORCA2_${timestep}_restart_ice_0000.nc ]; then ln -fs ORCA2_${timestep}_restart_ice_00${proc}.nc restart_ice_00${proc}.nc; fi
-		if [ -f ORCA2_${timestep}_restart_trc_0000.nc ]; then ln -fs ORCA2_${timestep}_restart_trc_00${proc}.nc restart_trc_00${proc}.nc; fi
-	done
+		# Check if the restarts exist, move the created restart to the new name and create symlink
+		if [ -f ORCA2_${pointsPerYr}_restart_out_00${proc}.nc ]; then
+			mv ORCA2_${pointsPerYr}_restart_out_00${proc}.nc ORCA2_${timestep}_restart_00${proc}.nc
+			ln -fs ORCA2_${timestep}_restart_00${proc}.nc restart_00${proc}.nc
+		fi
 
-	# ln -fs EMPave_${yearPrevious}.dat EMPave_old.dat
+		if [ -f ORCA2_${pointsPerYr}_restart_ice_out_00${proc}.nc ]; then
+			mv ORCA2_${pointsPerYr}_restart_ice_out_00${proc}.nc ORCA2_${timestep}_restart_ice_00${proc}.nc
+			ln -fs ORCA2_${timestep}_restart_ice_00${proc}.nc restart_ice_00${proc}.nc
+		fi
+
+		if [ -f ORCA2_${pointsPerYr}_restart_trc_out_00${proc}.nc ]; then
+			mv ORCA2_${pointsPerYr}_restart_trc_out_00${proc}.nc ORCA2_${timestep}_restart_trc_00${proc}.nc
+			ln -fs ORCA2_${timestep}_restart_trc_00${proc}.nc restart_trc_00${proc}.nc
+		fi
+	done
 
 	# Create copies of ocean.output and planktom-ER.log as they get overwritten
 	cp ocean.output ocean.output_${yearPrevious}

@@ -35,7 +35,7 @@
    nn_no       =       0   !  Assimilation cycle index
    cn_exp      =  "ORCA2"  !  experience name
    nn_it000    =       1   !  first time step
-   nn_itend    =    8760   !  last  time step (std 5840 for rn_Dt = 5400)
+   nn_itend    =    5840   !  last  time step (std 5840 for rn_Dt = 5400)
    nn_date0    =19480101   !  date at nit_0000 (format yyyymmdd) used if ln_rstart=F or (ln_rstart=T and nn_rstctl=0 or 1)
    nn_time0    =       0   !  initial time of day in hhmm
    nn_leapy    =       0   !  Leap year calendar (1) or not (0)
@@ -45,13 +45,13 @@
       !                          !    = 0 nn_date0 read in namelist ; nn_it000 : read in namelist
       !                          !    = 1 nn_date0 read in namelist ; nn_it000 : check consistancy between namelist and restart
       !                          !    = 2 nn_date0 read in restart  ; nn_it000 : check consistancy between namelist and restart
-      cn_ocerst_in    = "restart"   !  suffix of ocean restart name (input)
-      cn_ocerst_indir = "."         !  directory from which to read input ocean restarts
-      cn_ocerst_out   = "restart"   !  suffix of ocean restart name (output)
-      cn_ocerst_outdir = "."        !  directory in which to write output ocean restarts
+      cn_ocerst_in    = "restart"       !  suffix of ocean restart name (input)
+      cn_ocerst_indir = "."             !  directory from which to read input ocean restarts
+      cn_ocerst_out   = "restart_out"   !  suffix of ocean restart name (output)
+      cn_ocerst_outdir = "."            !  directory in which to write output ocean restarts
    nn_istate   =       0   !  output the initial state (1) or not (0)
    ln_rst_list = .false.   !  output restarts at list of times using nn_stocklist (T) or at set frequency with nn_stock (F)
-   nn_stock    =    8760   !  used only if ln_rst_list = F: output restart freqeuncy (modulo referenced to 1)
+   nn_stock    =    5840   !  used only if ln_rst_list = F: output restart freqeuncy (modulo referenced to 1)
       !                          !    =  0 force to write restart files only at the end of the run
       !                          !    = -1 do not do any restart
    nn_stocklist = 0,0,0,0,0,0,0,0,0,0 ! List of timesteps when a restart file is to be written
@@ -69,7 +69,7 @@
 !-----------------------------------------------------------------------
 &namdom        !   time and space domain
 !-----------------------------------------------------------------------
-   rn_Dt       = 3600.     !  time step for the dynamics and tracer
+   rn_Dt       = 5400.     !  time step for the dynamics and tracer
    rn_atfp     =    0.1    !  asselin time filter parameter
    !
    ln_c1d      = .false.   !  Single column domain (1x1pt)              (T => fill namc1d)
@@ -275,7 +275,7 @@
    ln_Cx_ice_LU12  = .false.  !  (Lupkes et al. 2012)
    ln_Cx_ice_LG15  = .false.  !  (Lupkes & Gryanik 2015)
    !
-   cn_dir      = '/gpfs/data/greenocean/software/products/NEMO5/forcing/looping/'         !  root directory for the bulk data location
+   cn_dir      = '/gpfs/data/greenocean/software/products/NEMO5/forcing/tempCorr/looping/'            !  root directory for the bulk data location
    !
    !___________!__________________!___________________!___________!_____________!_________!___________!__________________!__________!_______________!
    !           !  file name       ! frequency (hours) ! variable  ! time interp.!  clim   ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !

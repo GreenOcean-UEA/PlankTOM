@@ -28,15 +28,15 @@ fi
 echo "Running breakdown and creating maps"
 for (( y=$yearFrom; y<=$yearTo; y++ )); do
 
-	# Python based totalling
+	# python based totalling
 	./breakdown.py breakdown_parms ${y} ${y}
 
-	# Run script to create FERRET maps
+	# run script to create FERRET maps
 	./annualMaps.sh $model ${y} $homeDir
 
 	if [ $cleanFiles == 1 ]; then
 
-		# Process model outputs
+		# process model outputs
 		echo "Copying output $y to central location"
 		cp ORCA2_${freq}_${y}0101_${y}1231_grid_T.nc $baseDir$model
 		cp ORCA2_${freq}_${y}0101_${y}1231_diad_T.nc $baseDir$model
@@ -64,11 +64,10 @@ for (( y=$yearFrom; y<=$yearTo; y++ )); do
 		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_icemod.nc
 		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_grid_V.nc
 
-		# Process restarts files
-		yr=$yearStart
-		since=$(( y-yr ))
+		# process restart files, use 1750 as the baseline year
+		since=$(( y - 1750 ))
 
-		## this is concerned with the previous year's restart files
+		# this is concerned with the previous year's restart files
 		points=$(( pointsPerYear * since ))
 		printf -v timestep "%08d" $points
 
@@ -90,9 +89,9 @@ if [[ $yearTo -eq $yearEnd ]]; then
 		cp breakdown* $baseDir$model
 	fi
 
-	# Run script to generate weekly plots
+	# run script to generate weekly plots
 	./weekly.py $model $homeDir
 
-	# Run script to generate html file
+	# run script to generate html file
 	./createHTML.sh $homeDir
 fi

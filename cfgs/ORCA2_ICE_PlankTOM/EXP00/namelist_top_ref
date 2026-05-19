@@ -19,10 +19,10 @@
                              !                  = 1 do not use the value in the restart file
                              !                  = 2 calendar parameters read in the restart file
 
-   cn_trcrst_in     = "restart_trc"  !  suffix of pass. sn_tracer restart name (input)
-   cn_trcrst_indir  = "."            !  directory from which to read input passive tracer restarts
-   cn_trcrst_out    = "restart_trc"  !  suffix of pass. sn_tracer restart name (output)
-   cn_trcrst_outdir = "."            !  directory to which to write output passive tracer restarts
+   cn_trcrst_in     = "restart_trc"      !  suffix of pass. sn_tracer restart name (input)
+   cn_trcrst_indir  = "."                !  directory from which to read input passive tracer restarts
+   cn_trcrst_out    = "restart_trc_out"  !  suffix of pass. sn_tracer restart name (output)
+   cn_trcrst_outdir = "."                !  directory to which to write output passive tracer restarts
 /
 !-----------------------------------------------------------------------
 &namtrc          !   tracers definition
