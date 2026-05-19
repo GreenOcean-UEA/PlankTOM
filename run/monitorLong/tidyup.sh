@@ -66,8 +66,7 @@ for (( y=$yearFrom; y<=$yearTo; y++ )); do
 		ln -s ${baseDir}${model}/ORCA2_${freq}_${y}0101_${y}1231_grid_V.nc
 
 		# Process restarts files
-		yr=$yearStart
-		since=$(( y-yr ))
+		since=$(( y - 1750 ))
 
 		## this is concerned with the previous year's restart files
 		points=$(( pointsPerYear * since ))

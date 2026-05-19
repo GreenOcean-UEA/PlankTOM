@@ -362,9 +362,6 @@ CONTAINS
 	       ENDIF
 	       nn_time0 = nhour * 100 + nminute
                adatrj = REAL(INT(adatrj), wp)                    ! adatrj set to integer as nn_time0 updated
-!
-               nitend = zkt + nitend - nit000 + 1
-               nit000 = zkt + 1
             ELSE
                ! parameters corresponding to nit000 - 1 (as we start the step loop with a call to day)
                ndastp = ndate0        ! ndate0 read in the namelist in dom_nam
