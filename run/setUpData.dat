@@ -7,8 +7,8 @@
 model:DEV
 
 # Start and end years for the run
-yearStart:1948
-yearEnd:1948
+yearStart:1940
+yearEnd:1940
 
 # CO2 (VARIABLE or STATIC)
 CO2:VARIABLE
@@ -28,9 +28,9 @@ compilerKey:/gpfs/home/avd22gnu/scratch/nemo/KRF12/cfgs/ORCA2_ICE_PlankTOM/cpp_O
 
 # ========== INPUT RESOURCES ==========
 # Restart files
-restart_trc.nc:/gpfs/data/greenocean/software/resources/NEMO5/restart_trc_v5.nc
-restart.nc:/gpfs/home/avd22gnu/scratch/nemo/restart/restart_19191231_opa_v5.nc
-restart_ice.nc:/gpfs/home/avd22gnu/scratch/nemo/restart/ORCA2_00005840_restart_ice.nc
+restart_trc.nc:/gpfs/home/avd22gnu/scratch/nemo/restart/ORCA2_01109600_restart_trc.nc
+restart.nc:/gpfs/home/avd22gnu/scratch/nemo/restart/ORCA2_01109600_restart.nc
+restart_ice.nc:/gpfs/home/avd22gnu/scratch/nemo/restart/ORCA2_01109600_restart_ice.nc
 
 # Datafiles
 atmco2.dat.variable:/gpfs/data/greenocean/software/resources/SOZONE_atmo/atmco2_ssp1-26.dat
