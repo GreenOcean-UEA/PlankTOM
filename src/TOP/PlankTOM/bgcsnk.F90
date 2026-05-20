@@ -203,7 +203,7 @@ SUBROUTINE bgcsnk( Kbb, Krhs )
 ! ------------------------------------------------------------------
 !
 !    - the equations and coefficients for zsi_eq and zlamda_psi come from Ridgwell et al.,
-!      Global Biogeochemical Cycles (2002) (eqs. 6 and 9, resp.)
+!      Global Biogeochemical Cycles (2002) (eqs. 6 and 8, resp.)
 !
 ! ------------------------------------------------------------------
 !
