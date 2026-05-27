@@ -26,6 +26,8 @@ SUBROUTINE bgcsnk( Kbb, Krhs )
    !!
    !!                  Buitenhuis et al. 2013 doi:10.1002/gbc.20074
    !!
+   !!                  Ridgwell et al., Global Biogeochemical Cycles (2002)
+   !!
    !!----------------------------------------------------------------------
 #if defined key_planktom && key_top
 !
@@ -198,7 +200,12 @@ SUBROUTINE bgcsnk( Kbb, Krhs )
 !
 ! Remineralisation rate of BSi dependent on T and O2
 ! New PISCES-v2 dissolution scheme
-! --------------------------------------------------
+! ------------------------------------------------------------------
+!
+!    - the equations and coefficients for zsi_eq and zlamda_psi come from Ridgwell et al.,
+!      Global Biogeochemical Cycles (2002) (eqs. 6 and 8, resp.)
+!
+! ------------------------------------------------------------------
 !
         zsi_eq = 10**(6.44 - 968.0/(tsnbio(ji,jj,jk,1) + 273.15))
 !

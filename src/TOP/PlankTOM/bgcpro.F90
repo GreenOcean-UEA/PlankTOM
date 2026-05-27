@@ -25,6 +25,8 @@ SUBROUTINE bgcpro( kt, Kbb )
    !!
    !!                  Le Quere et al., Biogeosciences (2016)
    !!
+   !!                  Treguer et al., Biogeosciences (2021)
+   !!
    !!----------------------------------------------------------------------
 #if defined key_planktom && key_top
 !
@@ -243,6 +245,8 @@ SUBROUTINE bgcpro( kt, Kbb )
 !    - Si/C increases with iron stress and silicate availability
 !    - Si/C is increased for very high Si concentrations to mimic the very high ratios observed in
 !      the Southern Ocean (silpot2)
+!    - a maximum value of 0.5 is applied to the Si:C ratio based on the higher bound for high
+!      nutrient low chlorophyll regions in Treguer et al., Biogeosciences (2021)
 !
 ! -------------------------------------------------------------------
 !
