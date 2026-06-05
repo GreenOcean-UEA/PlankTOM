@@ -16,7 +16,7 @@ CONTAINER=""
 GOLDEN_DIR=""
 RUN="yes"
 CLEANUP="yes"
-TIMESTEPS=15
+TIMESTEPS=16
 
 # Scratch is assumed to be accessible from the home directory
 
@@ -36,7 +36,7 @@ if [[ "$1" =~ ^-- ]]; then
               ;;       
 	    --long-run)
 	      echo "Long integration test selected"
-	      TIMESTEPS=5475
+	      TIMESTEPS=8760
               shift 1
               ;;
             --arch)
@@ -94,7 +94,7 @@ BASEDIR=`pwd`
 
 # Default iodef, monthly outputs
 IODEF="field_def_nemo-planktom.xml"
-if [ $TIMESTEPS == 15 ]; then
+if [ $TIMESTEPS == 16 ]; then
     # If doing a short run, want output daily
     IODEF="field_def_nemo-planktom.xml"
 fi
