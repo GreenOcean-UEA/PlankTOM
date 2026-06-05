@@ -54,7 +54,7 @@ data_1m_salinity_nomask.nc:$MODEL_DATA/Atlas/data_1m_salinity_nomask.nc
 
 dust.orca.nc:$MODEL_DATA/Dust/dust.orca.nc
 ndeposition.nc:$MODEL_DATA/Dust/ndeposition.nc
-river.nc:$MODEL_DATA/Dust/river.nc
+river.nc:$MODEL_DATA/River/river.nc
 
 eddy_viscosity_2D.nc:$MODEL_DATA/EddyVisc/eddy_viscosity_2D.nc
 eddy_viscosity_3D.nc:$MODEL_DATA/EddyVisc/eddy_viscosity_3D.nc
