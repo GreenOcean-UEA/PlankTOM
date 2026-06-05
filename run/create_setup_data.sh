@@ -45,7 +45,7 @@ MODEL_DATA=""
 MODEL_CODE=""
 XIOS_PATH=""
 CONFIG_NAME="ORCA2_LIM_PlankTOM"  # Default value
-IODEF="field_def_nemo-planktom.xml"
+IODEF="file_def_nemo.xml"
 
 # Check if template file exists
 TEMPLATE_FILE="setUpData_TEMPLATE.dat"

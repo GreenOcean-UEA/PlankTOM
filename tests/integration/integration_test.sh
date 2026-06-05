@@ -16,7 +16,7 @@ CONTAINER=""
 GOLDEN_DIR=""
 RUN="yes"
 CLEANUP="yes"
-TIMESTEPS=16
+TIMESTEPS=24
 
 # Scratch is assumed to be accessible from the home directory
 
@@ -93,10 +93,10 @@ cd ../../
 BASEDIR=`pwd`
 
 # Default iodef, monthly outputs
-IODEF="field_def_nemo-planktom.xml"
-if [ $TIMESTEPS == 16 ]; then
+IODEF="file_def_nemo.xml"
+if [ $TIMESTEPS == 24 ]; then
     # If doing a short run, want output daily
-    IODEF="field_def_nemo-planktom.xml"
+    IODEF="file_def_nemo_daily.xml"
 fi
 
 if [ -n "$RUN" ]; then

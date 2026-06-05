@@ -119,4 +119,4 @@ field_def_nemo-oce.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/field_def_nemo-oce.xm
 field_def_nemo-planktom.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/field_def_nemo-planktom.xml
 
 # Output xml files
-file_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/file_def_nemo.xml
+file_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/$IODEF
