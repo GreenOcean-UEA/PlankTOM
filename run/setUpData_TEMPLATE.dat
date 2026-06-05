@@ -53,8 +53,8 @@ data_1m_potential_temperature_nomask.nc:$MODEL_DATA/Atlas/data_1m_potential_temp
 data_1m_salinity_nomask.nc:$MODEL_DATA/Atlas/data_1m_salinity_nomask.nc
 
 dust.orca.nc:$MODEL_DATA/Dust/dust.orca.nc
-ndeposition.nc:$MODEL_DATA/Dust/
-river.nc:$MODEL_DATA/Dust/
+ndeposition.nc:$MODEL_DATA/Dust/ndeposition.nc
+river.nc:$MODEL_DATA/Dust/river.nc
 
 eddy_viscosity_2D.nc:$MODEL_DATA/EddyVisc/eddy_viscosity_2D.nc
 eddy_viscosity_3D.nc:$MODEL_DATA/EddyVisc/eddy_viscosity_3D.nc
@@ -65,6 +65,9 @@ K1rowdrg.nc:$MODEL_DATA/Heatflow/K1rowdrg.nc
 M2rowdrg.nc:$MODEL_DATA/Heatflow/M2rowdrg.nc
 par.orca.nc:$MODEL_DATA/par.orca.nc
 resto.nc:$MODEL_DATA/resto.nc
+
+# Geothermal heating - constant geothermal heat flux (mW/m2)
+geothermal_heating.nc:$MODEL_DATA/Geothermal/geothermal_heating.nc 
 
 sali_ref_clim_monthly.nc:$MODEL_DATA/sali_ref_clim_monthly.nc
 weights_3D_r360x180_bilin.nc:$MODEL_DATA/weights_3D_r360x180_bilin.nc

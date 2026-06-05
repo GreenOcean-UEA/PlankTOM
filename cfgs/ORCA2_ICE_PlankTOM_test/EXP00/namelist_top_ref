@@ -241,7 +241,7 @@
    sn_trcsbc(5)  = 'dust.orca.new'   ,       -1          , 'dustsi'     ,    .true.    , .true. , 'yearly'  , ''       , ''       , '' 
    sn_trcsbc(6)  = 'dust.orca.new'   ,       -1          , 'dustpo4'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
    sn_trcsbc(7)  = 'dust.orca.new'   ,       -1          , 'dustfer'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
-   cn_dir_sbc    = '/gpfs/data/greenocean/software/resources/NEMO5/'    !  root directory for the location of SURFACE data files
+   cn_dir_sbc    = './'    !  root directory for the location of SURFACE data files
 
    rn_trsfac(4)  = 5.2232143e-01     !  ( From kgN m-2 s-1 to molC l-1 ====> zfact = 7.3125/14 )
    rn_trsfac(5)  = 9.572954e-03      !  ( 0.269 / 28.1 )
@@ -257,7 +257,7 @@
    sn_trccbc(6)  = 'river.orca'      ,    120            , 'riverdip'    ,  .true.     , .true. , 'yearly'  , ''       , ''       , ''
    sn_trccbc(7)  = 'river.orca'      ,    120            , 'riverdic'    ,  .true.     , .true. , 'yearly'  , ''       , ''       , ''
    sn_trccbc(8)  = 'river.orca'      ,    120            , 'riverdoc'    ,  .true.     , .true. , 'yearly'  , ''       , ''       , ''
-   cn_dir_cbc    = '/gpfs/data/greenocean/software/resources/NEMO5/'     !  root directory for the location of COASTAL data files
+   cn_dir_cbc    = './'     !  root directory for the location of COASTAL data files
 
    rn_trcfac(1)  = 8.333333e+01      !  ( data in Mg/yr : 1e3/12 )
    rn_trcfac(3)  = 8.333333e+01      !  ( 1e3 /12 )
