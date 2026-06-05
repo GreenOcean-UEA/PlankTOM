@@ -71,7 +71,7 @@ if [ ! -d $modelDir ]; then
 fi
 
 # Copy the setUpData file to the directory
-cp $setUpDatafile $modelDir
+cp $dataFileFullPath $modelDir
 cd $modelDir
 
 # ----- Output tidy up parameters -----
@@ -184,7 +184,7 @@ if [ $forcing == "NCEP" ]; then
 	ln -s namelist_ref_ncep_first_year namelist_ref_first_year
 	ln -s namelist_ref_ncep namelist_ref_all_years 
 	ln -s namelist_ref_ncep_looping namelist_ref_loop
-elif [ $forcing == "ERA" ]; then
+elif [ $forcing == "ERA5" ]; then
 	ln -s namelist_ref_era_first_year namelist_ref_first_year
 	ln -s namelist_ref_era namelist_ref_all_years 
 	ln -s namelist_ref_era_looping namelist_ref_loop
