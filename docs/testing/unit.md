@@ -24,7 +24,7 @@ From the root directory of PlankTOM:
 cd tests
 mkdir -p build
 cd build
-FC=gfortran cmake -DpFUnit_DIR=/path/to/pFUnit/cmake ..
+cmake .. -DCMAKE_PREFIX_PATH=<path-to-pfunit-install>
 make
 ctest --verbose
 ```
