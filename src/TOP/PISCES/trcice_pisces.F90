@@ -28,7 +28,6 @@ MODULE trcice_pisces
 CONTAINS
 
    SUBROUTINE trc_ice_ini_pisces
-#if ! defined key_planktom
       !!----------------------------------------------------------------------
       !!                   ***  ROUTINE trc_ini_pisces ***
       !!
@@ -337,7 +336,6 @@ CONTAINS
       !
       END DO ! jn
       !
-#endif
    END SUBROUTINE
 
    !!======================================================================

@@ -1,5 +1,4 @@
 MODULE p2zlim
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p2zlim  ***
    !! TOP :   Computes the nutrient limitation terms of phytoplankton
@@ -232,5 +231,4 @@ CONTAINS
    END FUNCTION p2z_lim_alloc
 
    !!======================================================================
-#endif
 END MODULE p2zlim

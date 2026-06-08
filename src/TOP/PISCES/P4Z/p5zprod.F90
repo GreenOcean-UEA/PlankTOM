@@ -1,5 +1,4 @@
 MODULE p5zprod
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p5zprod  ***
    !! TOP :  Growth Rate of the three phytoplanktons groups 
@@ -710,5 +709,4 @@ CONTAINS
    END SUBROUTINE p5z_prod_init
 
    !!======================================================================
-#endif
 END MODULE p5zprod

@@ -14,7 +14,6 @@ MODULE par_trc
    USE par_c14           ! C14 tracer     parameters
    USE par_age           ! AGE tracer     parameters
    USE par_my_trc        ! MY_TRC model   parameters
-   USE par_planktom      ! PlankTOM model parameters
    !
 
    IMPLICIT NONE
@@ -38,7 +37,6 @@ MODULE par_trc
    LOGICAL, PUBLIC             :: ll_cfc          !: CFC flag 
    LOGICAL, PUBLIC             :: ln_c14          !: C14 flag 
    LOGICAL, PUBLIC             :: ln_my_trc       !: MY_TRC flag 
-   LOGICAL, PUBLIC             :: ln_planktom     !: PlankTOM flag 
 
    REAL(wp), PUBLIC            :: rtrn  = 0.5 * EPSILON( 1.e0 )    !: truncation value
 

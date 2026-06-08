@@ -1,5 +1,4 @@
 MODULE seddta
-#if ! defined key_planktom
    !!======================================================================
    !!                     ***  MODULE  seddta  ***
    !! Sediment data  :  read sediment input data from a file
@@ -229,5 +228,4 @@ CONTAINS
       
    END SUBROUTINE sed_dta
 
-#endif
 END MODULE seddta

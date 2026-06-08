@@ -1,5 +1,4 @@
 MODULE p4zopt
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zopt  ***
    !! TOP - PISCES : Compute the light availability in the water column
@@ -565,5 +564,4 @@ CONTAINS
    END FUNCTION p4z_opt_alloc
 
    !!======================================================================
-#endif
 END MODULE p4zopt

@@ -1,5 +1,4 @@
 MODULE p5zmicro
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p5zmicro  ***
    !! TOP :   PISCES Compute the sources/sinks for microzooplankton
@@ -481,5 +480,4 @@ CONTAINS
    END SUBROUTINE p5z_micro_init
 
    !!======================================================================
-#endif
 END MODULE p5zmicro

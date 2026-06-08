@@ -39,7 +39,6 @@ CONTAINS
       !!                Allocation of the dynamic arrays
       !!----------------------------------------------------------------------
       INTEGER, INTENT(in)  ::  Kmm      ! time level indices
-#if ! defined key_planktom
       !
       ! Read the PISCES namelist
       CALL trc_nam_pisces
@@ -326,7 +325,6 @@ CONTAINS
       IF(lwp) WRITE(numout,*) '   ==>>>   Initialization of PISCES tracers done'
       IF(lwp) WRITE(numout,*) 
       !
-#endif
    END SUBROUTINE
 
    !!======================================================================

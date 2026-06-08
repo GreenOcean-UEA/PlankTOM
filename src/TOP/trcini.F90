@@ -160,7 +160,6 @@ CONTAINS
       USE trcini_c14       !  C14      initialisation
       USE trcini_age       !  age      initialisation
       USE trcini_my_trc    !  MY_TRC   initialisation
-      USE trcini_planktom  !  PlankTOM initialisation
       !
       INTEGER, INTENT(in) ::   Kbb ! time level indices
       INTEGER :: jn
@@ -193,7 +192,6 @@ CONTAINS
       IF( ll_cfc      )   CALL trc_ini_cfc     ( Kbb )     !  CFC's
       IF( ln_c14      )   CALL trc_ini_c14     ( Kbb )     !  C14 model
       IF( ln_age      )   CALL trc_ini_age     ( Kbb )     !  AGE
-      IF( ln_planktom )   CALL trc_ini_planktom( Kbb )     !  PlankTOM model
       !
       IF(lwp) THEN                   ! control print
          WRITE(numout,*)

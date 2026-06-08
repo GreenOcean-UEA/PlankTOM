@@ -41,7 +41,6 @@ MODULE p4zbc
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   hydrofe          !: Hydrothermal vent supply of iron
 
    REAL(wp), PUBLIC :: sedsilfrac, sedcalfrac
-#if ! defined key_planktom
    PUBLIC   p4z_bc
    PUBLIC   p4z_bc_init
 
@@ -410,5 +409,4 @@ CONTAINS
    END SUBROUTINE p4z_bc_init
 
    !!======================================================================
-#endif
 END MODULE p4zbc

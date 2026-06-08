@@ -1,5 +1,4 @@
 MODULE p4zint
-#if ! defined key_planktom
    !!=========================================================================
    !!                         ***  MODULE p4zint  ***
    !! TOP :   PISCES interpolation and computation of various accessory fields
@@ -111,5 +110,4 @@ CONTAINS
    END SUBROUTINE p4z_int
 
    !!======================================================================
-#endif
 END MODULE p4zint

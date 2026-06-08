@@ -1,5 +1,4 @@
 MODULE p5zmort
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p5zmort  ***
    !! TOP :   PISCES-QUOTA Compute the mortality terms for phytoplankton
@@ -321,5 +320,4 @@ CONTAINS
    END SUBROUTINE p5z_mort_init
 
    !!======================================================================
-#endif
 END MODULE p5zmort

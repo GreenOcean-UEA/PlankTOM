@@ -1,5 +1,4 @@
 MODULE p4zligand
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zligand  ***
    !! TOP :   PISCES Compute remineralization/dissolution of organic ligands
@@ -153,5 +152,4 @@ CONTAINS
    END SUBROUTINE p4z_ligand_init
 
    !!======================================================================
-#endif
 END MODULE p4zligand

@@ -1,5 +1,4 @@
 MODULE p5zmeso
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p5zmeso  ***
    !! TOP :   PISCES-QUOTA Compute the sources/sinks for mesozooplankton
@@ -766,5 +765,4 @@ CONTAINS
    END FUNCTION p5z_meso_alloc
 
    !!======================================================================
-#endif
 END MODULE p5zmeso

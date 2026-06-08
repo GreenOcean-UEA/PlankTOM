@@ -21,7 +21,6 @@ MODULE trcwri
    USE trcwri_c14
    USE trcwri_age
    USE trcwri_my_trc
-   USE trcwri_planktom
 
    IMPLICIT NONE
    PRIVATE
@@ -118,7 +117,6 @@ CONTAINS
       IF( ln_c14      )   CALL trc_wri_c14      ( kt, Kmm )     !  surface fluxes of C14
       IF( ln_age      )   CALL trc_wri_age      ( kt, Kmm )     !  AGE tracer
       IF( ln_my_trc   )   CALL trc_wri_my_trc   ( kt, Kmm )     !  MY_TRC tracers
-      IF( ln_planktom )   CALL trc_wri_planktom ( kt, Kmm )     !  PlankTOM tracers
       !
       IF( ln_timing )   CALL timing_stop('trc_wri')
       !

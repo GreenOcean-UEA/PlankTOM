@@ -1,5 +1,4 @@
 MODULE p4zmicro
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zmicro  ***
    !! TOP :   PISCES Compute the sources/sinks for microzooplankton
@@ -384,5 +383,4 @@ CONTAINS
    END SUBROUTINE p4z_micro_init
 
    !!======================================================================
-#endif
 END MODULE p4zmicro

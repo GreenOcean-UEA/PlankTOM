@@ -1,5 +1,4 @@
 MODULE p4zlys
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zlys  ***
    !! TOP :   PISCES 
@@ -333,5 +332,4 @@ CONTAINS
    END SUBROUTINE p4z_lys_init
 
    !!======================================================================
-#endif
 END MODULE p4zlys

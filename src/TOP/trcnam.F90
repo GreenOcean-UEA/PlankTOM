@@ -23,7 +23,6 @@ MODULE trcnam
    USE trd_oce        
    USE trdtrc_oce
    USE iom              ! I/O manager
-   USE trcnam_planktom  ! PlankTOM namelist
 
    IMPLICIT NONE
    PRIVATE 
@@ -147,7 +146,7 @@ CONTAINS
       !!---------------------------------------------------------------------
       INTEGER ::   ios, ierr, icfc       ! Local integer
       !!
-      NAMELIST/namtrc/jp_bgc, ln_pisces, ln_my_trc, ln_planktom, ln_age, ln_cfc11, ln_cfc12, ln_sf6, ln_c14, &
+      NAMELIST/namtrc/jp_bgc, ln_pisces, ln_my_trc, ln_age, ln_cfc11, ln_cfc12, ln_sf6, ln_c14, &
          &            sn_tracer, ln_trcdta, ln_trcbc, ln_trcdmp, ln_trcdmp_clo, jp_dia3d, jp_dia2d, &
          &            ln_trcais
       !!---------------------------------------------------------------------
@@ -165,21 +164,17 @@ CONTAINS
       IF(lwm) WRITE( numont, namtrc )
 
       ! Control settings
-      IF( ln_pisces .AND. ln_planktom )   CALL ctl_stop( 'Choose only ONE BGC model - PISCES or PlankTOM' )
-      IF( .NOT. ln_pisces .AND. .NOT. ln_planktom )   jp_bgc = 0
+      IF( ln_pisces .AND. ln_my_trc )   CALL ctl_stop( 'Choose only ONE BGC model - PISCES or MY_TRC' )
+      IF( .NOT. ln_pisces .AND. .NOT. ln_my_trc )   jp_bgc = 0
       ll_cfc = ln_cfc11 .OR. ln_cfc12 .OR. ln_sf6
       !
       jptra       =  0
-#if defined key_planktom
-      jp_bgc      =  jp_planktom
-#else
       jp_pisces   =  0    ;   jp_pcs0  =  0    ;   jp_pcs1  = 0
       IF( ln_pisces )  THEN
          jp_pisces = jp_bgc
          jp_pcs0   = 1
          jp_pcs1   = jp_pisces
       ENDIF
-#endif 
       jp_my_trc   =  0    ;   jp_myt0  =  0    ;   jp_myt1  = 0
       jp_cfc      =  0    ;   jp_cfc0  =  0    ;   jp_cfc1  = 0
       jp_age      =  0    ;   jp_c14   =  0
@@ -217,7 +212,6 @@ CONTAINS
          WRITE(numout,*) '      Total number of BGC tracers                  jp_bgc        = ', jp_bgc
          WRITE(numout,*) '      Simulating PISCES model                      ln_pisces     = ', ln_pisces
          WRITE(numout,*) '      Simulating MY_TRC  model                     ln_my_trc     = ', ln_my_trc
-         WRITE(numout,*) '      Simulating PlankTOM model                    ln_planktom   = ', ln_planktom
          WRITE(numout,*) '      Simulating water mass age                    ln_age        = ', ln_age
          WRITE(numout,*) '      Simulating CFC11 passive tracer              ln_cfc11      = ', ln_cfc11
          WRITE(numout,*) '      Simulating CFC12 passive tracer              ln_cfc12      = ', ln_cfc12

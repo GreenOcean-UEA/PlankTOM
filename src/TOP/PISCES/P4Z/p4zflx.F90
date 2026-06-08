@@ -1,5 +1,4 @@
 MODULE p4zflx
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zflx  ***
    !! TOP :   PISCES CALCULATES GAS EXCHANGE AND CHEMISTRY AT SEA SURFACE
@@ -399,5 +398,4 @@ CONTAINS
    END FUNCTION p4z_flx_alloc
 
    !!======================================================================
-#endif
 END MODULE p4zflx

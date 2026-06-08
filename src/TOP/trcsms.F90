@@ -19,9 +19,7 @@ MODULE trcsms
    USE trcsms_c14         ! C14 
    USE trcsms_age         ! AGE
    USE trcsms_my_trc      ! MY_TRC  tracers
-   USE trcsms_planktom    ! PlankTOM biogeochemical model
    USE prtctl             ! Print control for debbuging
-   USE par_planktom       ! PlankTOM biogeochemical model
 
    IMPLICIT NONE
    PRIVATE
@@ -55,7 +53,6 @@ CONTAINS
       IF( ln_c14      )   CALL trc_sms_c14      ( kt, Kbb, Kmm, Krhs )    !  surface fluxes of C14
       IF( ln_age      )   CALL trc_sms_age      ( kt, Kbb, Kmm, Krhs )    !  Age tracer
       IF( ln_my_trc   )   CALL trc_sms_my_trc   ( kt, Kbb, Kmm, Krhs )    !  MY_TRC tracers
-      IF( ln_planktom )   CALL trc_sms_planktom ( kt, Kbb, Kmm, Krhs )    !  main program of PlankTOM
 
       IF(sn_cfctl%l_prttrc) THEN                       ! print mean trends (used for debugging)
          WRITE(charout, FMT="('sms ')")

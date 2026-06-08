@@ -5,7 +5,7 @@ MODULE trcwri_pisces
    !!======================================================================
    !! History :   1.0  !  2009-05 (C. Ethe)  Original code
    !!----------------------------------------------------------------------
-#if defined key_top && defined key_xios && ! defined key_planktom
+#if defined key_top && defined key_xios
    !!----------------------------------------------------------------------
    !! trc_wri_pisces   :  outputs of concentration fields
    !!----------------------------------------------------------------------
