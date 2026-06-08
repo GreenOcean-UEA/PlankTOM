@@ -31,7 +31,6 @@ MODULE stprk3_stg
 # endif
    !
    USE prtctl         ! print control
-   USE par_trc, only : ln_planktom
 
    IMPLICIT NONE
    PRIVATE

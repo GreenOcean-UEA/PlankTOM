@@ -52,8 +52,6 @@ MODULE stpmlf
    USE icedia         ! ice diagnostics
 #endif
 
-   USE par_trc, only : ln_planktom
-
    IMPLICIT NONE
    PRIVATE
 
