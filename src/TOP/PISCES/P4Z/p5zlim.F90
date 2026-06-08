@@ -1,5 +1,4 @@
 MODULE p5zlim
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p5zlim  ***
    !! TOP :   PISCES-QUOTA : Computes the various nutrient limitation terms
@@ -697,5 +696,4 @@ CONTAINS
       !
    END FUNCTION p5z_lim_alloc
    !!======================================================================
-#endif
 END MODULE p5zlim

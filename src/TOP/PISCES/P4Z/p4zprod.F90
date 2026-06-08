@@ -1,5 +1,4 @@
 MODULE p4zprod
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zprod  ***
    !! TOP :  Growth Rate of the two phytoplankton groups of PISCES 
@@ -493,5 +492,4 @@ CONTAINS
    END FUNCTION p4z_prod_alloc
 
    !!======================================================================
-#endif
 END MODULE p4zprod

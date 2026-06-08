@@ -1,5 +1,4 @@
 MODULE p4zpoc
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zpoc  ***
    !! TOP :   PISCES Compute remineralization of organic particles
@@ -981,5 +980,4 @@ CONTAINS
   END FUNCTION gamain
 
    !!======================================================================
-#endif
 END MODULE p4zpoc

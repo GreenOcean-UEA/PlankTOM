@@ -1,5 +1,4 @@
 MODULE p4zsink
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zsink  ***
    !! TOP :  PISCES  vertical flux of particulate matter due to 
@@ -242,5 +241,4 @@ CONTAINS
    END FUNCTION p4z_sink_alloc
    
    !!======================================================================
-#endif
 END MODULE p4zsink

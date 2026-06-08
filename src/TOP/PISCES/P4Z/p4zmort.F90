@@ -1,5 +1,4 @@
 MODULE p4zmort
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zmort  ***
    !! TOP :   PISCES Compute the mortality terms for phytoplankton
@@ -244,5 +243,4 @@ CONTAINS
    END SUBROUTINE p4z_mort_init
 
    !!======================================================================
-#endif
 END MODULE p4zmort

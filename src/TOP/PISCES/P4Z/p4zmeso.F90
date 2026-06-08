@@ -1,5 +1,4 @@
 MODULE p4zmeso
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zmeso  ***
    !! TOP :   PISCES Compute the sources/sinks for mesozooplankton
@@ -641,5 +640,4 @@ CONTAINS
    END FUNCTION p4z_meso_alloc
 
    !!======================================================================
-#endif
 END MODULE p4zmeso

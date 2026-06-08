@@ -1,5 +1,4 @@
 MODULE p2zprod
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p2zprod  ***
    !! TOP :  Growth Rate of phytoplankton 
@@ -296,5 +295,4 @@ CONTAINS
    END FUNCTION p2z_prod_alloc
 
    !!======================================================================
-#endif
 END MODULE p2zprod

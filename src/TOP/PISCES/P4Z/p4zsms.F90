@@ -1,5 +1,4 @@
 MODULE p4zsms
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zsms  ***
    !! TOP :   PISCES Source Minus Sink manager
@@ -735,5 +734,4 @@ CONTAINS
    END SUBROUTINE p4z_budget
 
    !!======================================================================
-#endif
 END MODULE p4zsms 

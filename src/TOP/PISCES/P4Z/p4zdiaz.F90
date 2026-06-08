@@ -1,5 +1,4 @@
 MODULE p4zdiaz
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zdiaz  ***
    !! TOP :   PISCES Compute Nitrogen Fixation ( Diazotrophy )
@@ -242,5 +241,4 @@ CONTAINS
    END FUNCTION p4z_diaz_alloc
 
    !!======================================================================
-#endif
 END MODULE p4zdiaz

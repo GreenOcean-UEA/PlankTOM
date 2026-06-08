@@ -1,5 +1,4 @@
 MODULE p4zrem
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zrem  ***
    !! TOP :   PISCES Compute remineralization/dissolution of organic compounds
@@ -449,5 +448,4 @@ CONTAINS
    END FUNCTION p4z_rem_alloc
 
    !!======================================================================
-#endif
 END MODULE p4zrem

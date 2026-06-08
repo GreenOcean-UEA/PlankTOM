@@ -1,5 +1,4 @@
 MODULE p4zsed
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4sed  ***
    !! TOP :   PISCES Compute loss of organic matter in the sediments
@@ -253,5 +252,4 @@ CONTAINS
       !
    END FUNCTION p4z_sed_alloc
    !!======================================================================
-#endif
 END MODULE p4zsed

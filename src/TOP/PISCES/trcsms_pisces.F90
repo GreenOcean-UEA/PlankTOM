@@ -36,9 +36,7 @@ CONTAINS
       INTEGER, INTENT( in ) ::   Kbb, Kmm, Krhs   ! time level index
       !!---------------------------------------------------------------------
       !
-#if ! defined key_planktom
       CALL p4z_sms( kt, Kbb, Kmm, Krhs )   !  PISCES
-#endif
       !
    END SUBROUTINE trc_sms_pisces
 

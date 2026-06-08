@@ -1,5 +1,4 @@
 MODULE sedsfc
-#if ! defined key_planktom
    !!======================================================================
    !!              ***  MODULE  sedsfc  ***
    !!    Sediment : Data at sediment surface
@@ -69,5 +68,4 @@ CONTAINS
 
    END SUBROUTINE sed_sfc
 
-#endif
 END MODULE sedsfc

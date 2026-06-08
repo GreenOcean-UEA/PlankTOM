@@ -1,5 +1,4 @@
 MODULE p4zfechem
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zfechem  ***
    !! TOP :   PISCES Compute iron chemistry and scavenging
@@ -300,5 +299,4 @@ CONTAINS
    END SUBROUTINE p4z_fechem_init
    
    !!======================================================================
-#endif
 END MODULE p4zfechem

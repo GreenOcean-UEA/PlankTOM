@@ -1,5 +1,4 @@
 MODULE p4zagg
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zagg  ***
    !! TOP :  PISCES  aggregation of particles (DOC, POC, GOC)
@@ -204,5 +203,4 @@ CONTAINS
    END SUBROUTINE p4z_agg
 
    !!======================================================================
-#endif
 END MODULE p4zagg

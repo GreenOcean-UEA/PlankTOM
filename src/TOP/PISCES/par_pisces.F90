@@ -1,5 +1,4 @@
 MODULE par_pisces
-#if ! defined key_planktom
    !!======================================================================
    !!                        ***  par_pisces  ***
    !! TOP :   set the PISCES parameters
@@ -74,5 +73,4 @@ MODULE par_pisces
    !! NEMO/TOP 5.0, NEMO Consortium (2024)
    !! Software governed by the CeCILL license (see ./LICENSE)
    !!======================================================================
-#endif
 END MODULE par_pisces

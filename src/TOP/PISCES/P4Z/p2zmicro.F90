@@ -1,5 +1,4 @@
 MODULE p2zmicro
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p2zmicro  ***
    !! TOP :   REDUCED PISCES Compute the sources/sinks for microzooplankton
@@ -298,5 +297,4 @@ CONTAINS
    END SUBROUTINE p2z_micro_init
 
    !!======================================================================
-#endif
 END MODULE p2zmicro

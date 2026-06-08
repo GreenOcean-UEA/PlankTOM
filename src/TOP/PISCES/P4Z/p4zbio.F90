@@ -1,5 +1,4 @@
 MODULE p4zbio
-#if ! defined key_planktom
    !!======================================================================
    !!                         ***  MODULE p4zbio  ***
    !! TOP :   PISCES biogeochemical model
@@ -150,5 +149,4 @@ CONTAINS
    END SUBROUTINE p4z_bio
 
    !!======================================================================
-#endif
 END MODULE p4zbio

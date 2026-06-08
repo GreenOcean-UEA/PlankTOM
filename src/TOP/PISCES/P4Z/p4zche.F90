@@ -123,7 +123,6 @@ MODULE p4zche
    ! Bookkeeping variables for each method
    ! - SOLVE_AT_GENERAL
    INTEGER :: niter_atgen    = jp_maxniter_atgen
-#if ! defined key_planktom
    PUBLIC   p4z_che          !
    PUBLIC   p4z_che_alloc    !
    PUBLIC   ahini_for_at     !
@@ -853,5 +852,4 @@ CONTAINS
    END FUNCTION p4z_che_alloc
 
    !!======================================================================
-#endif
 END MODULE p4zche
