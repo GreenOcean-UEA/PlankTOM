@@ -31,9 +31,10 @@ SUBROUTINE bgcpro( kt, Kbb )
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc                        !  TOP variables
+   USE trc, only: numnat_ref, etot!  TOP variables
    USE trp_trc                    !  passive tracers
    USE sms_planktom               !  sms trends
+   use par_planktom
    USE oce_trc                    !  ocean variables
    USE iom                        !  I/O manager
 !

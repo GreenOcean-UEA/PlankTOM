@@ -43,8 +43,9 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc             !  TOP variables
+   !USE trc             !  TOP variables
    USE trp_trc         !  passive tracers
+   use par_planktom
    USE sms_planktom    !  sms trends
    USE oce_trc         !  ocean variables
    USE lib_mpp         !  distributed memory computing library
