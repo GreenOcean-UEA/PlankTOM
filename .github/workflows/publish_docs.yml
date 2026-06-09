@@ -7,7 +7,7 @@ on:
     branches: [ "main" ]
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -25,7 +25,10 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_build/html/
-  
+  deploy:
+    environment:
+      name: PlankTOM-NEMO5-docs
+      url: https://greenocean-uea.github.io/PlankTOM-NEMO5-docs
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
