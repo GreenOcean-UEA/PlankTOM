@@ -26,6 +26,10 @@ jobs:
         with:
           path: docs/_build/html/
   deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: PlankTOM-NEMO5-docs
