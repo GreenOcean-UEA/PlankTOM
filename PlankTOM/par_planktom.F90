@@ -1,4 +1,4 @@
-MODULE par_my_trc
+MODULE par_planktom
    !!======================================================================
    !!                     ***  MODULE par_planktom  ***
    !!
@@ -178,4 +178,4 @@ MODULE par_my_trc
    INTEGER, PUBLIC, PARAMETER :: jp_planktom = 0
 #endif
    !!======================================================================
-END MODULE par_my_trc
+END MODULE par_planktom
