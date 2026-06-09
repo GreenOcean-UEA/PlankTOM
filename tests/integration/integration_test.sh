@@ -107,7 +107,7 @@ if [ -n "$RUN" ]; then
             echo "Deleting previous model run directory at $modelDir"
             rm -rf $modelDir
             echo "Cleaning the build"
-            $CONTAINER ./makenemo -n $CONFIG_NAME clean
+            $CONTAINER ./makenemo -n $CONFIG_NAME --clean -y
         else
             echo "Keeping previous model run directory at $modelDir and the build"
             echo "WARNING: This may cause issues with integration test checks."
