@@ -40,7 +40,7 @@ myst_enable_extensions = [
     "deflist",
 ]
 
-fortran_src = ['../src/TOP/PlankTOM/']
+fortran_src = ['../PlankTOM/']
 
 ## sphinx_fortran_domain setup that we don't use; basically
 # an alternate effort to support Fortran autodoc.
