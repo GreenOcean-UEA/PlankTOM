@@ -26,7 +26,8 @@ SUBROUTINE bgcint( kt, Kbb )
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc             !  TOP variables
+   !USE trc             !  TOP variables
+   use par_planktom
    USE trp_trc         !  passive tracers
    USE sms_planktom    !  sms trends
    USE oce_trc         !  ocean variables

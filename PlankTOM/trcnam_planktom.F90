@@ -45,11 +45,11 @@ MODULE trcnam_planktom
    !!----------------------------------------------------------------------
    !!   trc_nam_planktom   :     PlankTOM model namelist read
    !!----------------------------------------------------------------------
-   USE oce_trc             !  ocean variables
-   USE trc                 !  TOP variables
+   USE lib_mpp, ONLY: ctl_stop
+   USE in_out_manager, ONLY: lwp, numout
+   use trc, only: ctrcnm
    USE sms_planktom        !  PlankTOM Source Minus Sinks variables
-    use par_planktom, only: jpdia, jppft, jpfmx, jpbac, jpzft, jppoc, jphoc, jpdsi
-   USE trdtrc_oce          !  set tracer and momentum trend variables
+   use par_planktom, only: jpdia, jppft, jpfmx, jpbac, jpzft, jppoc, jphoc, jpdsi
 
    IMPLICIT NONE(EXTERNAL)
    PRIVATE
