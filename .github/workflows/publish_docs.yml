@@ -12,7 +12,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Render Docs
         id: build
@@ -22,13 +22,14 @@ jobs:
           make html
 
       - name: Upload static files as artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: docs/_build/html/
   deploy:
     environment:
       name: PlankTOM-NEMO5-docs
       url: https://greenocean-uea.github.io/PlankTOM-NEMO5-docs
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
