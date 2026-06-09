@@ -46,7 +46,7 @@ atmc14.dat:$MODEL_DATA/SOZONE_atmo/atmc14.dat
 ahmcoef.nc:$MODEL_DATA/EddyVisc/ahmcoef.nc
 
 bathy.orca.nc:$MODEL_DATA/Bathymetry/bathy.orca.nc
-basin_mask.nc:$MODEL_DATA/Bathymetry/basin_mask.v5.nc
+basin_mask.nc:$MODEL_DATA/Mask/basin_mask.nc
 chlorophyll.nc:$MODEL_DATA/Chlorophyll/chlorophyll.nc
 
 data_1m_potential_temperature_nomask.nc:$MODEL_DATA/Atlas/data_1m_potential_temperature_nomask.nc
