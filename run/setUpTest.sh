@@ -74,9 +74,6 @@ fi
 cp $dataFileFullPath $modelDir
 cd $modelDir
 
-# ----- Output tidy up parameters -----
-echo $spinupStart $spinupEnd $spinupRestartKeepFrequency $spinupOutputKeepFrequency $runRestartKeepFrequency $runOutputKeepFrequency $keepGrid_T $keepDiad $keepPtrc $keepIce $keepGrid_V $keepGrid_U $keepGrid_W $keepLimPhy > tidy_parms
-
 # ----- Create links -----
 rm -f opa
 
@@ -111,15 +108,6 @@ while IFS= read -r line; do
 		
 		# Copy xml files in a way so changes can be made
 		if [[ $name == *".xml" ]]; then
-			if [ -f $name ]; then
-				echo $name " exists so no fresh copy made "
-			else
-				cp $val $name
-			fi
-		fi
-
-		# Copy breakdown_parms in a way so changes can be made
-		if [[ $name == "breakdown_parms" ]]; then
 			if [ -f $name ]; then
 				echo $name " exists so no fresh copy made "
 			else
@@ -235,35 +223,7 @@ fi
 # Get code version
 codeVersion=$( grep "opa_*$Model" $setUpDatafile | awk -F'/' '{print$(NF-5)}' )
 
-# ----- Create copies of files used for run -----
-# Get dgom file
-echo "Copying in dgom file"
-cp $setupBase/dgom_test dgom
-chmod +x dgom
-
-# Get tidying up scripts
-cp -n $setupBase/tidyup.sh .
-cp -n $setupBase/tidyupJob .
-
-# Get breakdown scripts
-cp $setupBase/breakdown/breakdown*.py .
-
-# If breakdown_parms does not exist (as specified in setUpData file) copy in default
-if [ ! -f breakdown_parms ]; then
-	echo "Copying in default script for breakdown_parms"
-	cp $setupBase/breakdown_parms breakdown_parms
-fi
-
-# Get monitor scripts and files
-cp $setupBase/monitor/* .
-
-# Save parameters needed for creating html file
-echo $id $codeVersion $(date '+%d-%b-%Y') $yearStart $yearEnd "$(echo "$CO2" | tr '[:upper:]' '[:lower:]')" $forcing "$(echo "$type" | tr '[:upper:]' '[:lower:]')" $TR $SR > html_parms
-
-# Get setUpRun script
-cp $setupBase/setUpRun.sh .
-
-# ----- Export parameters the dgom file will need -----
+# ----- Export parameters -----
 yearToRun=$yearStart
 
 echo "Exporting " $yearToRun $yearEnd $basedir $modelDir $simulation $Model
