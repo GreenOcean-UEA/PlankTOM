@@ -1,4 +1,5 @@
 import argparse
+import sys
 import pathlib
 
 import numpy as np
@@ -73,11 +74,18 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    golden_file = pathlib.PurePath(args.golden_dir, args.filename)
-    golden_ds = xarray.open_dataset(golden_file)
+    golden_file = pathlib.Path(args.golden_dir, args.filename).resolve()
+    if golden_file.exists():
+        golden_ds = xarray.open_dataset(golden_file)
+    else:
+        sys.exit("Could not find golden file at: {}".format(golden_file))
 
-    test_file = pathlib.PurePath(args.test_dir, args.filename)
-    test_ds = xarray.open_dataset(test_file)
+
+    test_file = pathlib.Path(args.test_dir, args.filename).resolve()
+    if test_file.exists():
+        test_ds = xarray.open_dataset(test_file)
+    else:
+        sys.exit("Could not find test file at: {}".format(test_file))
 
     error_log = []
 
