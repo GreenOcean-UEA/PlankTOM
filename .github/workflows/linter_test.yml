@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
     steps:
        - name: Checkout code
-         uses: actions/checkout@v4
+         uses: actions/checkout@v6
        - name: Install Fortitude (Linter)
          run: pip3 install fortitude-lint
        - name: Linting with Fortitude
