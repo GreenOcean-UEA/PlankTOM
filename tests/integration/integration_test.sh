@@ -116,7 +116,7 @@ if [ -n "$RUN" ]; then
 
     # Run build
     echo "Building with the config: $CONFIG_NAME"
-    $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4
+    $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4 -e $(realpath ./PlankTOM)
     # Run setup
 
     if [ $? -ne 0 ]; then
