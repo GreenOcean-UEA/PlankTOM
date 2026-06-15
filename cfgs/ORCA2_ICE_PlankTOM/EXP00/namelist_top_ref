@@ -30,8 +30,7 @@
    jp_bgc        =  43          !  Number of passive tracers of the BGC model
 
    ln_pisces     =  .false.     !  Run PISCES BGC model
-   ln_my_trc     =  .false.     !  Run MY_TRC BGC model
-   ln_planktom   =  .true.      !  Run PlankTOM model
+   ln_my_trc     =  .true.      !  Run MY_TRC BGC model
    ln_age        =  .false.     !  Run the sea water age tracer
    ln_cfc11      =  .false.     !  Run the CFC11 passive tracer
    ln_cfc12      =  .false.     !  Run the CFC12 passive tracer
