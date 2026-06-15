@@ -27,7 +27,7 @@ MODULE sms_planktom
    !!----------------------------------------------------------------------
 !
 ! parameters and commons
-   USE par_oce, only: jpi, jpj, jpk         !  ocean parameters
+   USE par_oce, only: jpi, jpj, jpk, Nis0, Nie0, Njs0, Nje0         !  ocean parameters
    USE par_trc, only: jptra         !  tracer parameters
    USE par_planktom, only: jp_planktom, jpdia, jppft, jpfmx, jpbac, jpzft, jppoc, jphoc, jpdsi
 
