@@ -54,7 +54,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
    USE iom             !  I/O manager
    USE traqsr          !  light penetration
 !
-   IMPLICIT NONE
+   implicit none(type, external)
 !
 ! local variables
    INTEGER  :: kt, Kbb, Kmm, Krhs

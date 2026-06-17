@@ -32,7 +32,7 @@ SUBROUTINE bgclos( Kbb )
    USE sms_planktom    !  sms trends
    USE oce_trc         !  ocean variables
 !
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
 !
 ! local variables
    INTEGER :: Kbb

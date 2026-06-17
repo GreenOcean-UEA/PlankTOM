@@ -38,7 +38,7 @@ SUBROUTINE bgcpro( kt, Kbb )
    USE oce_trc                    !  ocean variables
    USE iom                        !  I/O manager
 !
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
 !
 ! local variables
    INTEGER :: Kbb

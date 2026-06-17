@@ -51,7 +51,7 @@ MODULE trcnam_planktom
    USE sms_planktom        !  PlankTOM Source Minus Sinks variables
    use par_planktom, only: jpdia, jppft, jpfmx, jpbac, jpzft, jppoc, jphoc, jpdsi
 
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
    PRIVATE
 
    PUBLIC trc_nam_planktom   ! called by trcnam.F90 module

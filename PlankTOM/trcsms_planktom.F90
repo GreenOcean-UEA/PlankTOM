@@ -31,7 +31,7 @@ CONTAINS
       !!---------------------------------------------------------------------
       !
       USE trp_trc
-      IMPLICIT NONE
+      implicit none(type, external)
 
       INTEGER, INTENT( in ) ::   kt               ! ocean time-step index
       INTEGER, INTENT( in ) ::   Kbb, Kmm, Krhs   ! time level index

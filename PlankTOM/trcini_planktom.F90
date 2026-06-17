@@ -89,7 +89,7 @@ MODULE trcini_planktom
    !!----------------------------------------------------------------------
    !!   trc_ini_planktom   :  PlankTOM model namelist read
    !!----------------------------------------------------------------------
-   IMPLICIT NONE
+   implicit none(type, external)
 
    PUBLIC trc_ini_planktom  !  called by trcini.F90 module
 
@@ -117,7 +117,7 @@ CONTAINS
       USE in_out_manager     !  I/O manager
       USE lib_mpp            !  distributed memory computing library
 
-      IMPLICIT NONE
+      implicit none(type, external)
 
 #     include "domzgr_substitute.h90"
 #     include "do_loop_substitute.h90"

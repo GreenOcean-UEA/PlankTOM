@@ -36,7 +36,7 @@ SUBROUTINE bgcint( kt, Kbb )
    USE dom_oce, ONLY : nmonth  =>  nmonth  !  current month
    USE sbc_oce, ONLY : fr_i    =>  fr_i    !  ice fraction (betwene 0 and 1)
 !
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
 !
 ! local variables
    INTEGER :: kt, Kbb

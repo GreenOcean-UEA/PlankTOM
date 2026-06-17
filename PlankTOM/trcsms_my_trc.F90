@@ -11,7 +11,7 @@ MODULE trcsms_my_trc
    !!----------------------------------------------------------------------
   use trcsms_planktom, only: trc_sms_planktom
 
-   IMPLICIT NONE
+   implicit none(type, external)
    PRIVATE
 
    PUBLIC   trc_sms_my_trc       ! called by trcsms.F90 module

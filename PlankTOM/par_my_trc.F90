@@ -10,7 +10,7 @@ MODULE par_my_trc
    !!----------------------------------------------------------------------
 
   use par_planktom, only: jp_planktom
-  IMPLICIT NONE
+  implicit none(type, external)
 
   ! Starting/ending PISCES do-loop indices (N.B. no PISCES : jpl_pcs < jpf_pcs the do-loop are never done)
   INTEGER, PUBLIC ::   jp_myt0 = 1             !: First index of MY_TRC passive tracers

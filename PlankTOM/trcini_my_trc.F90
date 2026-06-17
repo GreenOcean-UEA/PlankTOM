@@ -11,7 +11,7 @@ MODULE trcini_my_trc
 
   use trcini_planktom, only: trc_ini_planktom
 
-   IMPLICIT NONE
+   implicit none(type, external)
    PRIVATE
 
    PUBLIC   trc_ini_my_trc   ! called by trcini.F90 module
