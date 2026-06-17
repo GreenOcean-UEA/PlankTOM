@@ -29,7 +29,7 @@ SUBROUTINE bgcqsr( kt, Kbb, ts, Krhs )
    USE oce_trc                    !  ocean variables
    USE iom                        !  I/O manager
 !
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
 !
 ! local variables
    INTEGER :: kt, Kbb, Krhs       !  ocean time-step and time-level indices

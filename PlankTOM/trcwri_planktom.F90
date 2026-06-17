@@ -20,7 +20,7 @@ MODULE trcwri_planktom
    USE sms_planktom       !  PlankTOM variables
    USE iom                !  I/O manager
 
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
    PRIVATE
 
    PUBLIC trc_wri_planktom  !  called by trcwri.F90 module

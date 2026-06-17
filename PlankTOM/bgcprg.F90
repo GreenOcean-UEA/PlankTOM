@@ -50,7 +50,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    USE oce_trc         !  ocean variables
    USE lib_mpp         !  distributed memory computing library
 
-   IMPLICIT NONE
+   implicit none(type, external)
 !
 ! local variables
    INTEGER  :: kt, Kbb, Kmm, Krhs

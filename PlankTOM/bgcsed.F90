@@ -30,7 +30,7 @@ SUBROUTINE bgcsed( kt, Kbb, Krhs )
 !
    USE dom_oce, ONLY : mbkt => mbkt  !  number of ocean levels (= 0, 1, ..., jpk-1)
 !
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
 !
 ! local variables
    INTEGER :: kt, Kbb, Krhs

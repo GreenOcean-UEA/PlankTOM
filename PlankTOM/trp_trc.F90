@@ -26,7 +26,7 @@ MODULE trp_trc
    USE trc , ONLY : &
       ctrcnm  =>  ctrcnm  !  value for truncation (NAMELIST)
 
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
    PUBLIC
 !
    !!======================================================================

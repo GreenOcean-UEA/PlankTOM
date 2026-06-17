@@ -56,7 +56,7 @@ SUBROUTINE bgclys( Kbb, Krhs )
    USE sms_planktom    !  sms trends
    USE oce_trc         !  Ocean variables
 !
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
 !
 ! local variables
    INTEGER :: Kbb, Krhs

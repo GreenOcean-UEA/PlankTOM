@@ -10,7 +10,7 @@ MODULE trcnam_my_trc
    !!----------------------------------------------------------------------
   use trcnam_planktom, only: trc_nam_planktom
 
-   IMPLICIT NONE
+   implicit none(type, external)
    PRIVATE
 
    PUBLIC   trc_nam_my_trc   ! called by trcnam.F90 module

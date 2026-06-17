@@ -37,7 +37,7 @@ MODULE par_planktom
    !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
    PUBLIC
 
 #if defined key_planktom

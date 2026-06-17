@@ -10,7 +10,7 @@ MODULE trcwri_my_trc
    !!----------------------------------------------------------------------
   use trcwri_planktom, only: trc_wri_planktom
 
-   IMPLICIT NONE
+   implicit none(type, external)
    PRIVATE
 
    PUBLIC trc_wri_my_trc 
@@ -35,7 +35,7 @@ CONTAINS
    END SUBROUTINE trc_wri_my_trc
 
 #else
-   IMPLICIT NONE
+   implicit none(type, external)
 CONTAINS
 
    SUBROUTINE trc_wri_my_trc( Kmm )

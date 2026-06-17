@@ -31,7 +31,7 @@ MODULE sms_planktom
    USE par_trc, only: jptra         !  tracer parameters
    USE par_planktom, only: jp_planktom, jpdia, jppft, jpfmx, jpbac, jpzft, jppoc, jphoc, jpdsi
 
-   IMPLICIT NONE(EXTERNAL)
+   implicit none(type, external)
    PUBLIC
 !
 #  include "do_loop_substitute.h90"
