@@ -31,6 +31,7 @@ CONTAINS
       !!---------------------------------------------------------------------
       !
       USE trp_trc
+      use planktom_prg, only: bgcprg
       implicit none(type, external)
 
       INTEGER, INTENT( in ) ::   kt               ! ocean time-step index

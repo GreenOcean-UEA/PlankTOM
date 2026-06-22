@@ -1,3 +1,9 @@
+module planktom_prg
+    implicit none(type, external)
+
+    public bgcprg
+
+    contains
 SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! This module orchestrates calls into chemistry, biology, sediment, and flux components.
 ! It includes initialisation, calculation of inventories, and per-step execution.
@@ -49,6 +55,10 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    USE sms_planktom    !  sms trends
    USE oce_trc         !  ocean variables
    USE lib_mpp         !  distributed memory computing library
+   use bgcint, only: initialise_planktom
+   use bgcche, only: compute_chemical_variables
+   use bgclys, only: compute_caco3_variables
+   use bgcbio, only: calculate_ecosystem
 
    implicit none(type, external)
 !
@@ -144,36 +154,36 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Interpolate chemical variables
 ! ------------------------------
 !
-      IF(lwp) WRITE(numout,*) '      call bgcint : interpolate chemical variables'
-      CALL bgcint(kt, Kbb)
+      IF(lwp) WRITE(numout,*) '      call initialise_planktom: interpolate chemical variables'
+      CALL initialise_planktom(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute chemical variables
 ! --------------------------
 !
       IF(lwp) WRITE(numout,*) '      call bgcche : compute chemical variables'
-      CALL bgcche
+      CALL compute_chemical_variables
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute CaCO3 saturation
 ! ------------------------
 !
       IF(lwp) WRITE(numout,*) '      call bgclys : compute CaCO3 saturation'
-      CALL bgclys(Kbb, Krhs)
+      CALL compute_caco3_variables(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute biology (ecosystem sources and sinks)
 ! ---------------------------------------------
 !
       IF(lwp) WRITE(numout,*) '      call bgcbio : compute biology'
-      CALL bgcbio(kt, Kbb, Kmm, Krhs)
+      CALL calculate_ecosystem(kt, Kbb, Kmm, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Close budgets
 ! -------------
 !
       IF(lwp) WRITE(numout,*) '      call bgcsed : close budgets'
-      CALL bgcsed(kt, Kbb, Krhs)
+      CALL compute_organic_sediment_loss(kt, Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
       IF ( kt == nitend ) THEN
@@ -308,3 +318,4 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    RETURN
    !!======================================================================
 END SUBROUTINE bgcprg
+end module planktom_prg

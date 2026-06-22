@@ -70,7 +70,7 @@ CONTAINS
       !! ** Purpose  :  read PlankTOM namelist variables from namelist.trc.sms
       !!
       !!----------------------------------------------------------------------
-      INTEGER            ::  jl, jm, jn, numnatpl
+      INTEGER            ::  jl, jm, jn, numnatpl, ios
       CHARACTER(len=39)  ::  clname
 !!
 !!----------------------------------------------------------------------

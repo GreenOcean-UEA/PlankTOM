@@ -1,4 +1,7 @@
-SUBROUTINE bgcqsr( kt, Kbb, ts, Krhs )
+module bgcqsr
+        public
+        contains
+SUBROUTINE compute_solar_radiation( kt, Kbb, pts, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgcqsr  ***
    !!
@@ -74,4 +77,5 @@ SUBROUTINE bgcqsr( kt, Kbb, ts, Krhs )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcqsr
+END SUBROUTINE compute_solar_radiation
+end module bgcqsr

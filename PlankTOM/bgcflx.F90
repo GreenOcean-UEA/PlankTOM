@@ -1,4 +1,8 @@
-SUBROUTINE bgcflx( Kbb, Krhs )
+module bgcflx
+  implicit none(type, external)
+  public
+  contains
+    subroutine calculate_fluxes( Kbb, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgcflx  ***
    !!
@@ -62,7 +66,7 @@ SUBROUTINE bgcflx( Kbb, Krhs )
 #if defined key_planktom && key_top
 !
 ! parameters and commons
-   USE trc             !  TOP variables
+!   USE trc             !  TOP variables
    USE trp_trc         !  passive tracers
    USE sms_planktom    !  sms trends
    USE oce_trc         !  ocean variables
@@ -107,9 +111,9 @@ SUBROUTINE bgcflx( Kbb, Krhs )
       fld    = 0.0
       flu    = 0.0
 !
-      outza  = 0.0
-      outzph = 0.0
-      outah2 = 0.0
+      za  = 0.0
+      zph = 0.0
+      ah2 = 0.0
 !!
 !! ------------------------------------------------------------
 !! Calculate surface chemistry (pCO2 AND [H+] in surface layer)
@@ -458,4 +462,5 @@ SUBROUTINE bgcflx( Kbb, Krhs )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcflx
+END SUBROUTINE calculate_fluxes
+end module bgcflx

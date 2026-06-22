@@ -1,4 +1,9 @@
-SUBROUTINE bgcatm
+module bgcatm
+  implicit none(type, external)
+
+  public
+  contains
+    subroutine interpolate_atmospheric_data
    !!======================================================================
    !!                    ***  ROUTINE bgcatm  ***
    !!
@@ -76,4 +81,5 @@ SUBROUTINE bgcatm
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcatm
+END SUBROUTINE interpolate_atmospheric_data
+module end bgcatm

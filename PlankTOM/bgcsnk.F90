@@ -1,4 +1,9 @@
-SUBROUTINE bgcsnk( Kbb, Krhs )
+module bgcsnk
+  implicit none(type, external)
+
+  public
+  contains
+    SUBROUTINE compute_vertical_sinking( Kbb, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgcsnk  ***
    !!
@@ -391,4 +396,5 @@ SUBROUTINE bgcsnk( Kbb, Krhs )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcsnk
+END SUBROUTINE compute_vertical_sinking
+end module bgcsnk

@@ -1,4 +1,9 @@
-SUBROUTINE bgcsed( kt, Kbb, Krhs )
+module bgcsed
+  implicit none(type, external)
+
+  public
+  contains
+      SUBROUTINE compute_organic_sediment_loss( kt, Kbb, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgcsed  ***
    !!
@@ -162,4 +167,5 @@ SUBROUTINE bgcsed( kt, Kbb, Krhs )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcsed
+END SUBROUTINE compute_organic_sediment_loss
+end module bgcsed
