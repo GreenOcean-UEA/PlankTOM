@@ -1,4 +1,9 @@
-SUBROUTINE bgcche
+module bgcche
+  implicit none(type, external)
+
+  public
+  contains
+    subroutine compute_chemical_variables
    !!======================================================================
    !!                    ***  ROUTINE bgcche  ***
    !!
@@ -246,4 +251,5 @@ SUBROUTINE bgcche
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcche
+    END SUBROUTINE compute_chemical_variables
+end module bgcche

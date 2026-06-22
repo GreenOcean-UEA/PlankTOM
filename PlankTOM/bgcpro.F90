@@ -1,4 +1,7 @@
-SUBROUTINE bgcpro( kt, Kbb )
+module bgcpro
+        public
+        contains
+SUBROUTINE compute_production( kt, Kbb )
    !!======================================================================
    !!                       ***  ROUTINE bgcpro  ***
    !!
@@ -42,7 +45,7 @@ SUBROUTINE bgcpro( kt, Kbb )
 !
 ! local variables
    INTEGER :: Kbb
-   INTEGER :: ji, jj, jk, jl, kt
+   INTEGER :: ji, jj, jk, jl, kt, ios
    REAL    :: silpot1, silpot2, silfac, ysopt
    REAL    :: dinlim, docpro, pctnut
 !
@@ -305,4 +308,5 @@ SUBROUTINE bgcpro( kt, Kbb )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcpro
+END SUBROUTINE compute_production
+end module bgcpro

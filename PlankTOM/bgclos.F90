@@ -1,4 +1,7 @@
-SUBROUTINE bgclos( Kbb )
+module bgclos
+        public
+        contains
+SUBROUTINE compute_loss_terms( Kbb )
    !!======================================================================
    !!                       ***  ROUTINE bgclos  ***
    !!
@@ -240,4 +243,5 @@ SUBROUTINE bgclos( Kbb )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgclos
+END SUBROUTINE compute_loss_terms
+end module bgclos

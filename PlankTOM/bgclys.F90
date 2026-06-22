@@ -1,4 +1,9 @@
-SUBROUTINE bgclys( Kbb, Krhs )
+module bgclys
+  implicit none(type, external)
+
+  public
+  contains
+       SUBROUTINE compute_caco3_variables( Kbb, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgclys  ***
    !!
@@ -172,4 +177,5 @@ SUBROUTINE bgclys( Kbb, Krhs )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgclys
+      END SUBROUTINE compute_caco3_variables
+END module bgclys

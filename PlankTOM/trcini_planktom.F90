@@ -116,6 +116,8 @@ CONTAINS
       USE trcdta             !  passive tracer data
       USE in_out_manager     !  I/O manager
       USE lib_mpp            !  distributed memory computing library
+      use bgcche, only: compute_chemical_variables
+      use bgcatm, only: interpolate_atmospheric_data
 
       implicit none(type, external)
 
@@ -700,7 +702,7 @@ CONTAINS
 ! Calculate chemical tracers
 ! --------------------------
 !
-      CALL bgcche
+      CALL compute_chemical_variables
       IF(lwp) CALL FLUSH(numout)
 !
 ! Read atmospheric trace gas concentrations
@@ -743,7 +745,7 @@ CONTAINS
 ! Interpolate atmospheric CO2 concentrations
 ! ------------------------------------------
 !
-      CALL bgcatm
+      CALL interpolate_atmospheric_data
       IF(lwp) CALL FLUSH(numout)
 !
 ! Calculate the temperature-dependence of PFT growth rates

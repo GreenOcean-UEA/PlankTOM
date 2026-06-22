@@ -1,4 +1,7 @@
-SUBROUTINE bgcnul( Kbb )
+module bgcnul
+        public
+        contains
+      SUBROUTINE prevent_negativity( Kbb )
    !!======================================================================
    !!                       ***  ROUTINE bgcnul  ***
    !!
@@ -472,4 +475,5 @@ SUBROUTINE bgcnul( Kbb )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcnul
+END SUBROUTINE prevent_negativity
+end module bgcnul

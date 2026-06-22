@@ -1,4 +1,9 @@
-SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
+module bgcbio
+  implicit none(type, external)
+
+  public
+  contains
+      SUBROUTINE calculate_ecosystem( kt, Kbb, Kmm, Krhs )
    !!======================================================================
    !!                       ***  ROUTINE bgcbio  ***
    !!
@@ -48,11 +53,17 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
    USE trp_trc         !  passive tracers
    use par_planktom
    USE sms_planktom    !  sms trends
+   use oce, only: ts   ! 4D T-S fields
    USE oce_trc         !  ocean variables
    USE lbclnk          !  ocean lateral boundary conditions
    USE lib_mpp         !  distributed memory computing library
    USE iom             !  I/O manager
    USE traqsr          !  light penetration
+   use bgcqsr, only: compute_solar_radiation
+   use bgcpro, only: compute_production
+   use bgclos, only: compute_loss_terms
+   use bgcnul, only: prevent_negativity
+   use bgcsnk, only: compute_vertical_sinking
 !
    implicit none(type, external)
 !
@@ -117,7 +128,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! ------------------------------------------------------------
 !
       IF (lwp) WRITE(numout,*) '      call bgcqsr : compute temperature trend due to solar radiation'
-      CALL bgcqsr(kt, Kbb, ts, Krhs)
+      CALL compute_solar_radiation(kt, Kbb, ts, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Call optical/production routine to compute phytoplankton growth rate over the global ocean
@@ -125,21 +136,21 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! ------------------------------------------------------------------------------------------
 !
       IF (lwp) WRITE(numout,*) '      call bgcpro : compute phytoplankton growth rate'
-      CALL bgcpro(kt, Kbb)
+      CALL compute_production(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Calculate loss rates
 ! --------------------
 !
       IF (lwp) WRITE(numout,*) '      call bgclos : calculate loss rates'
-      CALL bgclos(Kbb)
+      CALL compute_loss_terms(Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Call subroutine for computation of the vertical flux of particulate organic matter
 ! ----------------------------------------------------------------------------------
 !
       IF (lwp) WRITE(numout,*) '      call bgcsnk : compute vertical sinking'
-      CALL bgcsnk(Kbb, Krhs)
+      CALL compute_vertical_sinking(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Pre-compute concentration changes of the (rapidly varying) tracers to prevent them falling
@@ -147,7 +158,7 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 ! ------------------------------------------------------------------------------------------
 !
       IF (lwp) WRITE(numout,*) '      call bgcnul : prevent passive tracers from going negative'
-      CALL bgcnul(Kbb)
+      CALL prevent_negativity(Kbb)
       IF (lwp) CALL FLUSH(numout)
 !!
 !! --------------------------------------------------------------------
@@ -778,4 +789,5 @@ SUBROUTINE bgcbio( kt, Kbb, Kmm, Krhs )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcbio
+      end subroutine calculate_ecosystem
+end module bgcbio

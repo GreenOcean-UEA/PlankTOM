@@ -1,4 +1,9 @@
-SUBROUTINE bgcint( kt, Kbb )
+module bgcint
+  implicit none(type, external)
+
+  public
+  contains
+SUBROUTINE initialise_planktom( kt, Kbb )
    !!======================================================================
    !!                       ***  ROUTINE bgcint  ***
    !!
@@ -42,7 +47,7 @@ SUBROUTINE bgcint( kt, Kbb )
    INTEGER :: kt, Kbb
    INTEGER :: ji, jj, jk, jl
    INTEGER :: icvit, nvit1t, nvit2t
-   REAL    :: zdemi, zpdtmo, dt
+   REAL    :: zdemi, zpdtmo, zt
    REAL    :: zfactd, zfacti, zfactl, zice1, zice2, zmonth
 !
 #  include "do_loop_substitute.h90"
@@ -158,4 +163,5 @@ SUBROUTINE bgcint( kt, Kbb )
 !
    RETURN
    !!======================================================================
-END SUBROUTINE bgcint
+END SUBROUTINE initialise_planktom
+end module bgcint
