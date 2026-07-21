@@ -1,0 +1,199 @@
+#!/bin/sh
+# Script for setting up run for the integration test
+
+# Fixed Variables
+DAT_FILE=setUpData_integration.dat
+RUN_NAME=integration
+CONFIG_NAME=ORCA2_ICE_PlankTOM_test
+
+# Arguments
+ARCH=""
+NCPUS=1
+SCRATCH=""
+XIOS_PATH=""
+DATA_PATH=""
+CONTAINER=""
+GOLDEN_DIR=""
+RUN="yes"
+CLEANUP="yes"
+TIMESTEPS=24
+
+# Scratch is assumed to be accessible from the home directory
+
+if [[ "$1" =~ ^-- ]]; then
+    # Named arguments
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+           --no-run)
+              echo "Skipping a run and just checking output files"
+              RUN=""
+              shift 1
+              ;;
+           --no-cleanup)
+              echo "Keeping previous model run directory"
+              CLEANUP=""
+              shift 1
+              ;;       
+	    --long-run)
+	      echo "Long integration test selected"
+	      TIMESTEPS=8760
+              shift 1
+              ;;
+            --arch)
+                ARCH="$2"
+                shift 2
+                ;;
+            --ncpus)
+                NCPUS="$2"
+                shift 2
+                ;;
+            --scratch)
+                SCRATCH="$2"
+                shift 2
+                ;;
+            --xios_path)
+                XIOS_PATH="$2"
+                shift 2
+                ;;
+            --data_path)
+                DATA_PATH="$2"
+                shift 2
+                ;;
+            --container_file)
+                CONTAINER_FILE="$2"
+		CONTAINER="apptainer exec $CONTAINER_FILE"
+                shift 2
+                ;;
+            --golden_data_dir)
+                GOLDEN_DIR="$2"
+                shift 2
+                ;;
+        esac
+    done
+fi
+
+
+# Check all necessary variables are set
+
+declare -A IMPORTANT_VARS
+IMPORTANT_VARS=( ["ARCH"]=$ARCH ["SCRATCH"]=$SCRATCH ["XIOS_PATH"]=$XIOS_PATH ["DATA_PATH"]=$DATA_PATH )
+
+for key in "${!IMPORTANT_VARS[@]}"
+do
+	value=${IMPORTANT_VARS[$key]}
+	if [[ "$value" == "" ]]; then
+		echo "'$key' value not set! Cannot run without this"
+		exit 1
+	fi
+done
+modelDir="${SCRATCH}/$RUN_NAME"
+
+# Move up and capture core directories
+cd ../../
+BASEDIR=`pwd`
+
+# Default iodef, monthly outputs
+IODEF="file_def_nemo.xml"
+if [ $TIMESTEPS == 24 ]; then
+    # If doing a short run, want output daily
+    IODEF="file_def_nemo_daily.xml"
+fi
+
+if [ -n "$RUN" ]; then
+
+    # Delete previous modelRun directory if cleanup is enabled and clean build
+    if [ -d $modelDir ]; then
+        if [ -n "$CLEANUP" ]; then
+            echo "Deleting previous model run directory at $modelDir"
+            rm -rf $modelDir
+            echo "Cleaning the build"
+            $CONTAINER ./makenemo -n $CONFIG_NAME --clean -y
+        else
+            echo "Keeping previous model run directory at $modelDir and the build"
+            echo "WARNING: This may cause issues with integration test checks."
+        fi
+    fi
+
+    # Run build
+    echo "Building with the config: $CONFIG_NAME"
+    $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4
+    # Run setup
+
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Build failed!"
+        exit 1
+    fi
+    echo "Build completed!"
+    cd run
+    echo "Creating setup data for integration test"
+    echo "integration ${SCRATCH} ${BASEDIR}/run ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME}"
+
+    $CONTAINER ./create_setup_data.sh integration ${SCRATCH} ${BASEDIR}/run ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME} $IODEF
+
+    if [ $? -ne 0 ]; then
+        echo "ERROR: Failed to create a setUpData file!"
+	exit 1
+    fi
+
+    echo "Copy across the 1948 data"
+    if [ ! -d $modelDir ]; then
+      mkdir $modelDir
+    fi
+    cp $DATA_PATH/Forcing_1948/* $modelDir/
+
+    cd $modelDir
+    # Set up the run directory
+    $BASEDIR/run/setUpTest.sh $BASEDIR/run $DAT_FILE $RUN_NAME
+
+    TIMESTEP_FILES=("namelist_ref" "namelist_ref_all_years" "namelist_ref_era" "namelist_ref_era_first_year" "namelist_ref_era_looping" "namelist_ref_first_year" "namelist_ref_loop")
+
+    # Set number of timesteps
+    for file in "${TIMESTEP_FILES[@]}"
+    do
+        sed -i "/nn_itend/c\nn_itend = $TIMESTEPS" $modelDir/$file
+    done
+
+    mpirun -n $NCPUS $CONTAINER ./opa
+
+fi
+
+# If the golden data dir is not supplied, use the default
+if [[ $GOLDEN_DIR == "" ]]; then
+	GOLDEN_DIR=$BASEDIR/tests/golden
+fi
+RESULT_DIR=$SCRATCH/$RUN_NAME
+
+test_passed=0
+# Diff the scratch file ocean.output and the test fixtures version
+# if it exists
+
+if [ ! -f $RESULT_DIR/ocean.output ]; then
+    echo "Integration test failed: No ocean.output file produced to compare against"
+else
+    echo "Comparing ocean.output against golden reference."
+    diff $GOLDEN_DIR/ocean.output $RESULT_DIR/ocean.output
+fi
+
+if [ $? -eq 0 ]; then
+    echo "ocean.output matches golden reference."
+    test_passed=1
+else
+    echo "Integration test failed: ocean.output differs from golden reference."
+fi
+
+cd $BASEDIR/tests/integration
+
+for file in $RESULT_DIR/*_ptrc_T.nc; do
+    python3 test_output.py $(basename $file) $GOLDEN_DIR $RESULT_DIR -r 1e-14
+    if [ $? -eq 0 ]; then
+        test_passed=1
+    fi
+done
+
+if [ $test_passed -eq 1 ]; then
+    echo "Integration test passed!"
+    exit 0
+else
+    echo "Integration test failed."
+    exit 1
+fi

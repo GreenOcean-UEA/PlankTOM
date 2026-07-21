@@ -1,0 +1,122 @@
+# -----------------------------
+# NEMO Version 5 setup datafile
+# -----------------------------
+
+# ========== RUN COMPONENTS ==========
+# Model version
+model:DEV
+
+# Start and end years for the run
+yearStart:1948
+yearEnd:1948
+
+# CO2 (VARIABLE or STATIC)
+CO2:VARIABLE
+
+# Type (DYNAMIC or BIAS)
+type:DYNAMIC
+
+# Forcing (ERA5)
+forcing:ERA5
+
+# Base directory to save the model run
+basedir:$BASEDIR
+
+# Location of file with compiler keys for the configuration
+compilerKey:$MODEL_CODE/cfgs/$CONFIG_NAME/cpp_$CONFIG_NAME.fcm
+
+# ========== INPUT RESOURCES ==========
+# Restart files
+restart_trc.nc:$MODEL_DATA/RestartFiles/restart_trc.nc
+restart.nc:$MODEL_DATA/RestartFiles/restart.nc
+restart_ice.nc:$MODEL_DATA/RestartFiles/restart_ice.nc
+
+# Datafiles
+atmco2.dat.variable:$MODEL_DATA/SOZONE_atmo/atmco2.dat.variable
+atmco2.dat.static:$MODEL_DATA/AtmosCO2/atmco2.dat.static
+
+atmco2cfc.dat:$MODEL_DATA/AtmosCO2/atmco2cfc.dat
+# Atmospheric C14
+atmb14.dat:$MODEL_DATA/SOZONE_atmo/atmb14.dat
+atmc14.dat:$MODEL_DATA/SOZONE_atmo/atmc14.dat
+
+# NetCDF files
+
+# A file, a 2D integer used to increase the horizontal eddy viscosity along western boundary in the equatorial strip 20S-20N
+ahmcoef.nc:$MODEL_DATA/EddyVisc/ahmcoef.nc
+
+bathy.orca.nc:$MODEL_DATA/Bathymetry/bathy.orca.nc
+basin_mask.nc:$MODEL_DATA/Mask/basin_mask.nc
+chlorophyll.nc:$MODEL_DATA/Chlorophyll/chlorophyll.nc
+
+data_1m_potential_temperature_nomask.nc:$MODEL_DATA/Atlas/data_1m_potential_temperature_nomask.nc
+data_1m_salinity_nomask.nc:$MODEL_DATA/Atlas/data_1m_salinity_nomask.nc
+
+dust.orca.nc:$MODEL_DATA/Dust/dust.orca.nc
+ndeposition.nc:$MODEL_DATA/Dust/ndeposition.nc
+river.nc:$MODEL_DATA/River/river.nc
+
+eddy_viscosity_2D.nc:$MODEL_DATA/EddyVisc/eddy_viscosity_2D.nc
+eddy_viscosity_3D.nc:$MODEL_DATA/EddyVisc/eddy_viscosity_3D.nc
+
+hydrofe.orca.nc:$MODEL_DATA/hydrofe.orca.nc
+mask_itf.nc:$MODEL_DATA/Masks/mask_itf.nc
+K1rowdrg.nc:$MODEL_DATA/Heatflow/K1rowdrg.nc
+M2rowdrg.nc:$MODEL_DATA/Heatflow/M2rowdrg.nc
+par.orca.nc:$MODEL_DATA/par.orca.nc
+resto.nc:$MODEL_DATA/resto.nc
+
+# Geothermal heating - constant geothermal heat flux (mW/m2)
+geothermal_heating.nc:$MODEL_DATA/Geothermal/geothermal_heating.nc 
+
+sali_ref_clim_monthly.nc:$MODEL_DATA/sali_ref_clim_monthly.nc
+weights_3D_r360x180_bilin.nc:$MODEL_DATA/weights_3D_r360x180_bilin.nc
+
+
+# ========== MODEL COMPONENTS ==========
+# XIOS 2.0 executable
+xios_server.exe:$XIOS_PATH/xios_server.exe
+
+# Executable for the model
+opa_DEV:$MODEL_CODE/cfgs/$CONFIG_NAME/BLD/bin/nemo.exe
+
+# ORCA2 domain configuration NetCDF file
+ORCA_R2_zps_domcfg.nc:$MODEL_DATA/ORCA_R2_zps_domcfg.nc
+
+# ----- NAMELISTS -----
+# Config namelists
+namelist_cfg:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_cfg
+namelist_top_cfg:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_top_cfg
+
+# Reference namelists
+namelist_ref_era_first_year:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ref_first_year
+namelist_ref_era:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ref
+
+namelist_ref_era_looping_first_year:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ref_looping_first_year
+namelist_ref_era_looping:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ref_looping
+
+namelist_top_ref:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_top_ref
+
+# Ice namelists
+namelist_ice_cfg:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ice_cfg
+namelist_ice_ref:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist_ice_ref
+
+# Tracer parameter values
+namelist.trc.sms:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/namelist.trc.sms_tom12
+
+# ----- XML -----
+# Context xml files
+context_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/context_nemo.xml
+iodef.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/iodef.xml
+
+# Definition xml files
+axis_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/axis_def_nemo.xml
+domain_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/domain_def_nemo.xml
+grid_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/grid_def_nemo.xml
+
+field_def_nemo-ice.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/field_def_nemo-ice.xml
+field_def_nemo-oce.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/field_def_nemo-oce.xml
+field_def_nemo-planktom.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/field_def_nemo-planktom.xml
+
+# Output xml files
+file_def_nemo.xml:$MODEL_CODE/cfgs/$CONFIG_NAME/EXP00/$IODEF

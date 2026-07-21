@@ -1,0 +1,14 @@
+module test_example
+  ! This module defines an example test using pFUnit
+  use funit
+
+  implicit none
+
+contains
+
+  @test
+  subroutine simple_test()
+    @assertEqual(1 + 1, 2, "1 + 1 should equal 2")
+  end subroutine simple_test
+
+end module test_example
