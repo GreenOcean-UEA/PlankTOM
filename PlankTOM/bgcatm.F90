@@ -1,8 +1,11 @@
 module bgcatm
+
   implicit none(type, external)
 
-  public
+  private
+
   contains
+
     subroutine interpolate_atmospheric_data
    !!======================================================================
    !!                    ***  ROUTINE bgcatm  ***
@@ -24,20 +27,18 @@ module bgcatm
    !!----------------------------------------------------------------------
 !
 ! parameters and commons
-   USE trp_trc         !  passive tracers
-   USE sms_planktom    !  sms trends
-    use par_planktom
-   USE oce_trc         !  ccean variables
+    use sms_planktom, only: nmaxrec, pch4at, pco2at, pn2oat, yrco2, sipco2    !  sms trends
+    use oce_trc, only: wp, lwp, ndastp, nday_year, numout         !  ccean variables
 
 ! local variables
-   INTEGER :: iyy, is
-   REAL    :: zyr, slope, inter
+   integer :: iyy, is
+   real(wp) :: zyr, slope, inter
 !
 ! Initialisation of variables
 ! ----------------------------
 !
       iyy = ndastp/10000
-      zyr = float(iyy) + (float(nday_year)-0.5)/365.
+      zyr = float(iyy) + (float(nday_year)-0.5_wp)/365._wp
 !
 ! verify validity of the period compared to the atmospheric CO2 data read
       IF (zyr < yrco2(1) .OR. zyr > yrco2(nmaxrec)) THEN
@@ -45,7 +46,7 @@ module bgcatm
         WRITE(numout,*) ' zyr, zyr(min), zyr(max) = ', zyr, yrco2(1), yrco2(nmaxrec)
         WRITE(numout,*) ' approximate pCO2'
 !
-        pco2at = 278 + 0.00009 * max(zyr-1870.,0.)**2.847
+        pco2at = 278_wp + 0.00009_wp * max(zyr-1870._wp,0._wp)**2.847_wp
 # if defined key_trc_ch4
         CALL FLUSH(numout)
         STOP 'bgcatm pCH4'
