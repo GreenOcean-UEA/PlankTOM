@@ -92,6 +92,7 @@ module bgcche
 !
 ! parameters and commons
    USE sms_planktom    !  sms trends
+    use par_planktom
    USE oce_trc         !  Ocean variables
 
    implicit none(type, external)
