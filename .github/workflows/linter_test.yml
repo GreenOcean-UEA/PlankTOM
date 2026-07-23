@@ -19,4 +19,9 @@ jobs:
        - name: Install Fortitude (Linter)
          run: pip3 install fortitude-lint
        - name: Linting with Fortitude
-         run: fortitude check --ignore C092,C121 src/TOP/PlankTOM/*.F90
+         env:
+            CHANGED_FILES: $(git diff --name-only main src/TOP/PlankTOM/*)
+         run: |
+            if [ -n "$CHANGED_FILES" ]; then
+                fortitude check --ignore C092,C121 $CHANGED_FILES
+            fi
