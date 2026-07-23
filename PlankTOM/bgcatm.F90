@@ -82,4 +82,4 @@ module bgcatm
    RETURN
    !!======================================================================
 END SUBROUTINE interpolate_atmospheric_data
-module end bgcatm
+end module bgcatm

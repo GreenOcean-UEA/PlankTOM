@@ -58,6 +58,8 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    use bgcint, only: initialise_planktom
    use bgcche, only: compute_chemical_variables
    use bgclys, only: compute_caco3_variables
+   use bgcsed, only: compute_organic_sediment_loss
+   use bgcflx, only: calculate_fluxes
    use bgcbio, only: calculate_ecosystem
 
    implicit none(type, external)
@@ -212,7 +214,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! ----------------------
 !
       IF(lwp) WRITE(numout,*) '      call bgcflx : compute surface fluxes'
-      CALL bgcflx(Kbb, Krhs)
+      CALL calculate_fluxes(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! calculate changes in total passive tracer inventories, to detect coding errors

@@ -10,6 +10,7 @@ MODULE trcsms_my_trc
    !! trc_sms_my_trc_alloc : allocate arrays specific to MY_TRC sms
    !!----------------------------------------------------------------------
   use trcsms_planktom, only: trc_sms_planktom
+  USE lib_mpp, ONLY : ctl_stop  !  distributed memory computing library
 
    implicit none(type, external)
    PRIVATE
