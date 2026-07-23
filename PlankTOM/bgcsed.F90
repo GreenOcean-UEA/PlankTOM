@@ -32,6 +32,7 @@ module bgcsed
    USE oce_trc         !  ccean variables
    USE lib_mpp         !  distributed memory computing library
    USE lbclnk          !  ocean lateral boundary conditions
+    use par_planktom
 !
    USE dom_oce, ONLY : mbkt => mbkt  !  number of ocean levels (= 0, 1, ..., jpk-1)
 !

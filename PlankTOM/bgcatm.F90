@@ -27,6 +27,7 @@ module bgcatm
 ! parameters and commons
    USE trp_trc         !  passive tracers
    USE sms_planktom    !  sms trends
+    use par_planktom
    USE oce_trc         !  ccean variables
 
    implicit none(type, external)
