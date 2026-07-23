@@ -60,16 +60,12 @@ module bgcatm
       if(zyr >= yrco2(is) .and. zyr <= yrco2(is+1)) then
         slope  = (sipco2(is+1) - sipco2(is)) / (yrco2(is+1) - yrco2(is))
         inter  = sipco2(is) - slope*yrco2(is)
-        pco2at = slope*zyr + inter
+        pco2at = linear_interpolate(zyr, yrco2(is), sipco2(is), yrco2(is+1), sipco2(is+1))
         # if defined key_trc_n2o
-        slope  = (sipn2o(is+1) - sipn2o(is)) / (yrco2(is+1) - yrco2(is))
-        inter  = sipn2o(is) - slope*yrco2(is)
-        pn2oat = slope*zyr + inter
+        pn2oat = linear_interpolate(zyr, yrco2(is), sipn2o(is), yrco2(is+1), sipn2o(is+1))
         # endif
         # if defined key_trc_ch4
-        slope  = (sipch4(is+1) - sipch4(is)) / (yrco2(is+1) - yrco2(is))
-        inter  = sipch4(is) - slope*yrco2(is)
-        pch4at = slope*zyr + inter
+        pch4at = linear_interpolate(zyr, yrco2(is), sipch4(is), yrco2(is+1), sipch4(is+1))
         # endif
         exit
       endif
