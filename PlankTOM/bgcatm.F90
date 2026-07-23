@@ -41,21 +41,21 @@ module bgcatm
       zyr = float(iyy) + (float(nday_year)-0.5_wp)/365._wp
 !
 ! verify validity of the period compared to the atmospheric CO2 data read
-      IF (zyr < yrco2(1) .OR. zyr > yrco2(nmaxrec)) THEN
-        WRITE(numout,*) ' Caution: The date is outside tabulated values.'
-        WRITE(numout,*) ' zyr, zyr(min), zyr(max) = ', zyr, yrco2(1), yrco2(nmaxrec)
-        WRITE(numout,*) ' approximate pCO2'
+      if (zyr < yrco2(1) .or. zyr > yrco2(nmaxrec)) then
+        write(numout,*) ' Caution: The date is outside tabulated values.'
+        write(numout,*) ' zyr, zyr(min), zyr(max) = ', zyr, yrco2(1), yrco2(nmaxrec)
+        write(numout,*) ' approximate pCO2'
 !
         pco2at = 278_wp + 0.00009_wp * max(zyr-1870._wp,0._wp)**2.847_wp
 # if defined key_trc_ch4
-        CALL FLUSH(numout)
-        STOP 'bgcatm pCH4'
+        call FLUSH(numout)
+        stop 'bgcatm pCH4'
 # endif
-      ENDIF
+      endif
 !
 ! interpolate the data in time
-      DO is = 1, nmaxrec-1
-        IF(zyr >= yrco2(is) .AND. zyr <= yrco2(is+1)) THEN
+      do is = 1, nmaxrec-1
+        if(zyr >= yrco2(is) .and. zyr <= yrco2(is+1)) then
           slope  = (sipco2(is+1) - sipco2(is)) / (yrco2(is+1) - yrco2(is))
           inter  = sipco2(is) - slope*yrco2(is)
           pco2at = slope*zyr + inter
@@ -69,15 +69,15 @@ module bgcatm
           inter  = sipch4(is) - slope*yrco2(is)
           pch4at = slope*zyr + inter
 # endif
-          EXIT
-        ENDIF
-      END DO
+          exit
+        endif
+      end do
 !
 ! write the output
-      IF(lwp) WRITE(numout,*) ' Atmospheric xCO2 xN2O xCH4 concentration: ', &
+      if(lwp) write(numout,*) ' Atmospheric xCO2 xN2O xCH4 concentration: ', &
         &  ndastp,zyr,pco2at,pn2oat,pch4at
 !
-   RETURN
+   return
    !!======================================================================
-END SUBROUTINE interpolate_atmospheric_data
+end subroutine interpolate_atmospheric_data
 end module bgcatm
