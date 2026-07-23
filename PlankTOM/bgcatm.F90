@@ -100,4 +100,18 @@ module bgcatm
 
   end function approximate_pco2
 
+  pure function linear_interpolate(x, x_0, y_0, x_1, y_1) result(y)
+
+    real(wp), intent(in) :: x, x_0, y_0, x_1, y_1
+    real(wp) :: y
+    real(wp) :: slope, intercept
+
+    ! TODO what to do if x_0 == x_1?
+    slope = (y_1 - y_0) / (x_1 - x_0)
+    intercept = y_0 - slope * x_0
+
+    y = slope * x + intercept
+
+  end function linear_interpolate
+
 end module bgcatm
