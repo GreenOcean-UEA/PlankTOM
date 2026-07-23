@@ -33,6 +33,7 @@ module bgcnul
    USE trp_trc         !  passive tracers
    USE sms_planktom    !  sms trends
    USE oce_trc         !  ocean variables
+    use par_planktom
 !
    implicit none(type, external)
 !
