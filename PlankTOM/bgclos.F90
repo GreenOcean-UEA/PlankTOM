@@ -34,6 +34,7 @@ SUBROUTINE compute_loss_terms( Kbb )
    USE trp_trc         !  passive tracers
    USE sms_planktom    !  sms trends
    USE oce_trc         !  ocean variables
+    use par_planktom, only: jpbsi, jpcru, jpgel, jppro
 !
    implicit none(type, external)
 !
