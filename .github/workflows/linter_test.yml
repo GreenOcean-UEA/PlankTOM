@@ -20,7 +20,7 @@ jobs:
          run: pip3 install fortitude-lint
        - name: Linting with Fortitude
          run: |
-            CHANGED_FILES=$(git diff --name-only main src/TOP/PlankTOM/*)
+            CHANGED_FILES=$(git diff --name-only origin/main src/TOP/PlankTOM/*)
             if [ -n "$CHANGED_FILES" ]; then
                 fortitude check --ignore C092,C121 $CHANGED_FILES
             fi
