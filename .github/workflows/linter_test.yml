@@ -25,8 +25,8 @@ jobs:
          uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
          with:
            files_yaml: |
-         src:
-           - src/TOP/PlankTOM/**
+             src:
+               - src/TOP/PlankTOM/**
 
        - name: Linting changed PlankTOM files with Fortitude
          # NOTE: Ensure all outputs are prefixed by the same key used above e.g. `test_(...)` | `doc_(...)` | `src_(...)` when trying to access the `any_changed` output.
