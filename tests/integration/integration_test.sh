@@ -135,11 +135,11 @@ if [ -n "$RUN" ]; then
 	exit 1
     fi
 
-    echo "Copy across the 1948 data"
+    echo "Copy across the 1940 data"
     if [ ! -d $modelDir ]; then
       mkdir $modelDir
     fi
-    cp $DATA_PATH/Forcing_1948/* $modelDir/
+    cp $DATA_PATH/Forcing_1940/* $modelDir/
 
     cd $modelDir
     # Set up the run directory
