@@ -6,6 +6,8 @@ module bgcatm
 
   private
 
+  public :: interpolate_atmospheric_data
+
   contains
 
   subroutine interpolate_atmospheric_data
