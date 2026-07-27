@@ -16,11 +16,21 @@ jobs:
     steps:
        - name: Checkout code
          uses: actions/checkout@v6
+
        - name: Install Fortitude (Linter)
          run: pip3 install fortitude-lint
-       - name: Linting with Fortitude
-         run: |
-            CHANGED_FILES=$(git diff --name-only origin/main src/TOP/PlankTOM/*)
-            if [ -n "$CHANGED_FILES" ]; then
-                fortitude check --ignore C092,C121 $CHANGED_FILES
-            fi
+
+       - name: Get all PlankTOM files that have changed
+         id: changed-files-yaml
+         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+         with:
+           files_yaml: |
+         src:
+           - src/TOP/PlankTOM/**
+
+       - name: Linting changed PlankTOM files with Fortitude
+         # NOTE: Ensure all outputs are prefixed by the same key used above e.g. `test_(...)` | `doc_(...)` | `src_(...)` when trying to access the `any_changed` output.
+         if: steps.changed-files-yaml.outputs.src_any_changed == 'true'  
+         env:
+           SRC_ALL_CHANGED_FILES: ${{ steps.changed-files-yaml.outputs.src_all_changed_files }}
+         run: fortitude check --ignore C092,C121 $SRC_ALL_CHANGED_FILES
