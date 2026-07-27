@@ -30,8 +30,6 @@ module bgcatm
     use par_planktom
    USE oce_trc         !  ccean variables
 
-   implicit none(type, external)
-!
 ! local variables
    INTEGER :: iyy, is
    REAL    :: zyr, slope, inter

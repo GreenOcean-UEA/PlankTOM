@@ -65,8 +65,6 @@ module bgcbio
    use bgcnul, only: prevent_negativity
    use bgcsnk, only: compute_vertical_sinking
 !
-   implicit none(type, external)
-!
 ! local variables
    INTEGER  :: kt, Kbb, Kmm, Krhs
    INTEGER  :: ikt, ji, jj, jk, jl, jm, jn, level

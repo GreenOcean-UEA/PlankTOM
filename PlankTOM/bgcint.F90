@@ -41,8 +41,6 @@ SUBROUTINE initialise_planktom( kt, Kbb )
    USE dom_oce, ONLY : nmonth  =>  nmonth  !  current month
    USE sbc_oce, ONLY : fr_i    =>  fr_i    !  ice fraction (betwene 0 and 1)
 !
-   implicit none(type, external)
-!
 ! local variables
    INTEGER :: kt, Kbb
    INTEGER :: ji, jj, jk, jl

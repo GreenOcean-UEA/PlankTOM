@@ -95,8 +95,6 @@ module bgcche
     use par_planktom
    USE oce_trc         !  Ocean variables
 
-   implicit none(type, external)
-!
 ! local variables
    INTEGER :: ji, jj, jk
    REAL    :: tkel, qtt2, sal, sal15

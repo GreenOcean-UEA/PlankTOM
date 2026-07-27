@@ -62,7 +62,6 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    use bgcflx, only: calculate_fluxes
    use bgcbio, only: calculate_ecosystem
 
-   implicit none(type, external)
 !
 ! local variables
    INTEGER  :: kt, Kbb, Kmm, Krhs
