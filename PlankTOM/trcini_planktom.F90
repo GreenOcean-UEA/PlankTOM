@@ -11,7 +11,6 @@ MODULE trcini_planktom
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'     :  use the PlankTOM ecosystem model
    !!   'key_trc_n2o'      :  calculates N2O fluxes
    !!   'key_trc_ch4'      :  calculates CH4 fluxes
    !!   'key_trc_piic'     :  additional tracer with pre-industrial DIC
@@ -92,8 +91,6 @@ MODULE trcini_planktom
    implicit none(type, external)
 
    PUBLIC trc_ini_planktom  !  called by trcini.F90 module
-
-#if defined key_planktom
 
 CONTAINS
    SUBROUTINE trc_ini_planktom( Kbb )
@@ -869,14 +866,4 @@ CONTAINS
 !
       RETURN
    END SUBROUTINE trc_ini_planktom
-#else
-   !!----------------------------------------------------------------------
-   !!  Dummy module :
-   !!----------------------------------------------------------------------
-CONTAINS
-  SUBROUTINE trc_ini_planktom( Kbb )  !  empty routine
-    INTEGER, INTENT(in)  ::  Kbb
-  END SUBROUTINE trc_ini_planktom
-#endif
-   !!======================================================================
 END MODULE trcini_planktom

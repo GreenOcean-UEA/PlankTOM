@@ -46,7 +46,6 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    !USE trc             !  TOP variables
@@ -314,7 +313,6 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !        tr(:,:,:,jn,Kbb)  = ztrb(:,:,:,jn)
 !      END DO
 !
-#endif
 !
    RETURN
    !!======================================================================

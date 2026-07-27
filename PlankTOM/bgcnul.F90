@@ -27,8 +27,6 @@ module bgcnul
    !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
-!
 ! parameters and commons
    USE trp_trc         !  passive tracers
    USE sms_planktom    !  sms trends
@@ -472,7 +470,6 @@ module bgcnul
         if ( zprotec > 1.-1.e-12 .or. zprotec < 1.+1.e-12 ) dms_snkcount = dms_snkcount+1
 # endif
       END_3D
-#endif
 !
    RETURN
    !!======================================================================

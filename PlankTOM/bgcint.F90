@@ -28,7 +28,6 @@ SUBROUTINE initialise_planktom( kt, Kbb )
    !!                  Wiedenmann et al., Limnology and Oceanography (2009)
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    !USE trc             !  TOP variables
@@ -157,7 +156,6 @@ SUBROUTINE initialise_planktom( kt, Kbb )
         END DO
       END_2D
 !
-#endif
 !
    RETURN
    !!======================================================================

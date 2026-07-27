@@ -11,7 +11,6 @@ MODULE par_planktom
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'   :  use the PlankTOM ecosystem model
    !!   'key_trc_piic'   :  addtional tracer with pre-industrical DIC
    !!   'key_trc_foram'  :  includes zooplankton calcifiers (foram)
    !!   'key_trc_cfc11'  :  includes the CFC11 fluxes
@@ -40,7 +39,6 @@ MODULE par_planktom
    implicit none(type, external)
    PUBLIC
 
-#if defined key_planktom
    ! fix the number of PFTs
    INTEGER, PUBLIC, PARAMETER :: jpzft=5                                !  no. of zooplankton
    INTEGER, PUBLIC, PARAMETER :: jppft=6                                !  no. of phytoplankton
@@ -174,8 +172,5 @@ MODULE par_planktom
 # else
    INTEGER, PUBLIC, PARAMETER :: jp_planktom = jpn2s
 # endif
-#else
-   INTEGER, PUBLIC, PARAMETER :: jp_planktom = 0
-#endif
    !!======================================================================
 END MODULE par_planktom

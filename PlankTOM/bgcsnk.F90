@@ -34,7 +34,6 @@ module bgcsnk
    !!                  Ridgwell et al., Global Biogeochemical Cycles (2002)
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    !USE trc             !  TOP variables
@@ -390,7 +389,6 @@ module bgcsnk
       IF( iom_use('vsink') )     CALL iom_put("vsink",     xvsink/rjjss)
       IF( iom_use('remdsised') ) CALL iom_put("remdsised", remsed(:,:,jpdsi)*1e3)
 !
-#endif
 !
    RETURN
    !!======================================================================

@@ -15,7 +15,6 @@ module bgcflx
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'   :  use the PlankTOM ecosystem model
    !!   'key_trc_piic'   :  addtional tracer with pre-industrical DIC
    !!   'key_trc_n2o'    :  calculates N2O fluxes
    !!   'key_trc_ch4'    :  calculates CH4 fluxes
@@ -63,7 +62,6 @@ module bgcflx
    !!    rela13          REAL          ratio [sum((13C)O2)]/[sum((12C)O2)] in the atmosphere
    !!
    !!---------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
 !   USE trc             !  TOP variables
@@ -457,7 +455,6 @@ module bgcflx
       IF( iom_use('CH24flux') ) CALL iom_put("CH24flux", fluch24(:,:) )
       IF( iom_use('CH25flux') ) CALL iom_put("CH25flux", fluch25(:,:) )
 # endif
-#endif
 !
    RETURN
    !!======================================================================

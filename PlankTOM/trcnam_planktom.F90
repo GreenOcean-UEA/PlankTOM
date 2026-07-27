@@ -11,7 +11,6 @@ MODULE trcnam_planktom
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'     :     use the PlankTOM ecosystem model
    !!   'key_trc_n2o'      :     calculates N2O fluxes
    !!   'key_trc_ch4'      :     calculates CH4 fluxes
    !!   'key_trc_dms'      :     includes the DMS cycles and fluxes
@@ -55,8 +54,6 @@ MODULE trcnam_planktom
    PRIVATE
 
    PUBLIC trc_nam_planktom   ! called by trcnam.F90 module
-
-#if defined key_planktom
 
    !! * Substitutions
 # include "read_nml_substitute.h90"
@@ -477,6 +474,5 @@ CONTAINS
       ENDIF
 
    END SUBROUTINE trc_nam_planktom
-#endif
    !!======================================================================
 END MODULE trcnam_planktom

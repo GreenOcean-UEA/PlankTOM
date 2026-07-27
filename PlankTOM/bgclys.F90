@@ -54,7 +54,6 @@ module bgclys
    !!                                  the water column
    !!
    !!---------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    USE trp_trc         !  passive tracers
@@ -172,7 +171,6 @@ module bgclys
 # endif
         discarb(ji,jj,jk) = (remco3+remara)*1e3
       END_3D
-#endif
 !
    RETURN
    !!======================================================================
