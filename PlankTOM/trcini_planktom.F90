@@ -119,8 +119,6 @@ CONTAINS
       use bgcche, only: compute_chemical_variables
       use bgcatm, only: interpolate_atmospheric_data
 
-      implicit none(type, external)
-
 #     include "domzgr_substitute.h90"
 #     include "do_loop_substitute.h90"
 
