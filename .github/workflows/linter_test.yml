@@ -3,7 +3,7 @@ name: Fortran Linter
 on:
   push:
     branches:
-      - "**"
+      - "main"
   pull_request:
     branches:
       - "main"
