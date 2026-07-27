@@ -28,7 +28,6 @@ SUBROUTINE compute_loss_terms( Kbb )
    !!                  Le Quere et al., Biogeosciences (2016)
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    USE trp_trc         !  passive tracers
@@ -240,7 +239,6 @@ SUBROUTINE compute_loss_terms( Kbb )
         END_3D
       ENDIF
 !
-#endif
 !
    RETURN
    !!======================================================================

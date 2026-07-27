@@ -88,7 +88,6 @@ module bgcche
    !!    a             REAL          alkalinity [eqv/l] as function of [co3--] and [h+], dummy var
    !!
    !!---------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    USE sms_planktom    !  sms trends
@@ -246,7 +245,6 @@ module bgcche
       END_3D
 !
    IF(lwp) CALL FLUSH(numout)
-#endif
 !
    RETURN
    !!======================================================================

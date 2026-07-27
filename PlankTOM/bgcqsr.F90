@@ -22,7 +22,6 @@ SUBROUTINE compute_solar_radiation( kt, Kbb, pts, Krhs )
    !!                  Manizza et al. 2005 (doi:10.1029/2004GL020778)
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    USE trc, only: etot                        !  TOP variables
@@ -73,7 +72,6 @@ SUBROUTINE compute_solar_radiation( kt, Kbb, pts, Krhs )
       END_3D
 !
       IF( iom_use('qsr3d') ) CALL iom_put( 'qsr3d', etot )
-#endif
 !
    RETURN
    !!======================================================================

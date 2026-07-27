@@ -31,7 +31,6 @@ SUBROUTINE compute_production( kt, Kbb )
    !!                  Treguer et al., Biogeosciences (2021)
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    USE trc, only: numnat_ref, etot!  TOP variables
@@ -304,7 +303,6 @@ SUBROUTINE compute_production( kt, Kbb )
         CALL iom_put("lim8light_pha", lim8light(:,:,:,5) )
         CALL iom_put("lim8light_fix", lim8light(:,:,:,6) )
       END IF
-#endif
 !
    RETURN
    !!======================================================================

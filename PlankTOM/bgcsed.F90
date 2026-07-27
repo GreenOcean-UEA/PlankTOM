@@ -24,7 +24,6 @@ module bgcsed
    !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    USE trp_trc         !  passive tracers
@@ -162,7 +161,6 @@ module bgcsed
 !
         tr(ji,jj,ikt,jpdic,Krhs) = tr(ji,jj,ikt,jpdic,Krhs)*botcor(7)*rfactr
       END_2D
-#endif
 !
    RETURN
    !!======================================================================

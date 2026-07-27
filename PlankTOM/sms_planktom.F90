@@ -11,7 +11,6 @@ MODULE sms_planktom
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'  :  use the PlankTOM ecosystem model
    !!   'key_trc_n2o'   :  calculates N2O fluxes
    !!   'key_trc_ch4'   :  calculates CH4 fluxes
    !!   'key_trc_dms'   :  includes the DMS cycles and fluxes
@@ -36,8 +35,6 @@ MODULE sms_planktom
 !
 #  include "do_loop_substitute.h90"
 !
-#if defined key_planktom && defined key_top
-!!
 !!----------------------------------------------------------------------
 !! Variables for chemistry of the CO2 cycle
 !!----------------------------------------------------------------------

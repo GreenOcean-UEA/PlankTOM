@@ -16,7 +16,6 @@ module bgcbio
    !!
    !!----------------------------------------------------------------------
    !!
-   !!   'key_planktom'   :  use the PlankTOM ecosystem model
    !!   'key_trc_n2o'    :  calculates N2O fluxes
    !!   'key_trc_dms'    :  includes the DMS cycles and fluxes
    !!   'key_trc_foram'  :  includes zooplankton calcifiers (foram)
@@ -46,7 +45,6 @@ module bgcbio
    !!                  Le Quere et al., Biogeosciences (2016)
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom && key_top
 !
 ! parameters and commons
    !USE trc             !  TOP variables
@@ -782,8 +780,6 @@ module bgcbio
       IF( iom_use('PROCH13') ) CALL iom_put("PROCH13", proch13 )
       IF( iom_use('PROCH14') ) CALL iom_put("PROCH14", proch14 )
 # endif
-!
-#endif
 !
    RETURN
    !!======================================================================

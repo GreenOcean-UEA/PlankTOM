@@ -22,7 +22,6 @@ module bgcatm
    !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
-#if defined key_planktom
 !
 ! parameters and commons
    USE trp_trc         !  passive tracers
@@ -76,7 +75,6 @@ module bgcatm
 ! write the output
       IF(lwp) WRITE(numout,*) ' Atmospheric xCO2 xN2O xCH4 concentration: ', &
         &  ndastp,zyr,pco2at,pn2oat,pch4at
-#endif
 !
    RETURN
    !!======================================================================
