@@ -73,8 +73,6 @@ module bgcflx
    USE oce_trc         !  ocean variables
    USE iom             !  I/O manager
 !
-   implicit none(type, external)
-!
 ! local variables
    INTEGER :: Kbb, Krhs
    INTEGER :: ji, jj

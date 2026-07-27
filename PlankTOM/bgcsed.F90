@@ -36,8 +36,6 @@ module bgcsed
 !
    USE dom_oce, ONLY : mbkt => mbkt  !  number of ocean levels (= 0, 1, ..., jpk-1)
 !
-   implicit none(type, external)
-!
 ! local variables
    INTEGER :: kt, Kbb, Krhs
    INTEGER :: ikt, ji, jj, jn

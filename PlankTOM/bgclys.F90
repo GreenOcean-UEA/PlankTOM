@@ -62,8 +62,6 @@ module bgclys
    USE oce_trc         !  Ocean variables
     use par_planktom
 !
-   implicit none(type, external)
-!
 ! local variables
    INTEGER :: Kbb, Krhs
    INTEGER :: ji, jj, jk, jn, kitter
