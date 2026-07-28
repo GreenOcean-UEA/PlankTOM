@@ -446,7 +446,7 @@
    nn_sstr     =     1     !  add a retroaction term to the surface heat flux (=1) or not (=0)
    rn_dqdt     =   -40.    !  magnitude of the retroaction on temperature   [W/m2/K]
 
-   nn_sssr     =     1     !  add a damping term to the surface freshwater flux (=2)
+   nn_sssr     =     2     !  add a damping term to the surface freshwater flux (=2)
                            !  or to SSS only (=1) or no damping term (=0)
    rn_deds     =  -166.67  !  magnitude of the damping on salinity   [mm/day]
 
