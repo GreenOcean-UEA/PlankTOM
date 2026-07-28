@@ -465,6 +465,5 @@ CONTAINS
       IF( sms_planktom_alloc /= 0 )  CALL ctl_stop('STOP', 'sms_planktom_alloc : &
         & failed to allocate arrays')
    END FUNCTION sms_planktom_alloc
-#endif
    !!======================================================================
 END MODULE sms_planktom
