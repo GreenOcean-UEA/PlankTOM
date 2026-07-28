@@ -16,7 +16,7 @@ CONTAINER=""
 GOLDEN_DIR=""
 RUN="yes"
 CLEANUP="yes"
-TIMESTEPS=24
+TIMESTEPS=16
 
 # Scratch is assumed to be accessible from the home directory
 
@@ -36,7 +36,7 @@ if [[ "$1" =~ ^-- ]]; then
               ;;       
 	    --long-run)
 	      echo "Long integration test selected"
-	      TIMESTEPS=8760
+	      TIMESTEPS=5840
               shift 1
               ;;
             --arch)
