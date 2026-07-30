@@ -46,16 +46,16 @@ module bgcatm
     !
     ! verify validity of the period compared to the atmospheric CO2 data read
     if (zyr < yrco2(1) .or. zyr > yrco2(nmaxrec)) then
-      write(numout,*) ' Caution: The date is outside tabulated values.'
-      write(numout,*) ' zyr, zyr(min), zyr(max) = ', zyr, yrco2(1), yrco2(nmaxrec)
-      write(numout,*) ' approximate pCO2'
+      write(numout,*) " Caution: The date is outside tabulated values."
+      write(numout,*) " zyr, zyr(min), zyr(max) = ", zyr, yrco2(1), yrco2(nmaxrec)
+      write(numout,*) " approximate pCO2"
       !
       pco2at = approximate_pco2(zyr)
       # if defined key_trc_ch4
       call FLUSH(numout)
-      stop 'bgcatm pCH4'
+      stop "bgcatm pCH4"
       # endif
-    endif
+    end if
     !
     ! interpolate the data in time
     do is = 1, nmaxrec-1
@@ -70,11 +70,11 @@ module bgcatm
         pch4at = linear_interpolate(zyr, yrco2(is), sipch4(is), yrco2(is+1), sipch4(is+1))
         # endif
         exit
-      endif
+      end if
     end do
     !
     ! write the output
-    if(lwp) write(numout,*) ' Atmospheric xCO2 xN2O xCH4 concentration: ', &
+    if(lwp) write(numout,*) " Atmospheric xCO2 xN2O xCH4 concentration: ", &
       &  ndastp,zyr,pco2at,pn2oat,pch4at
     !
     return
