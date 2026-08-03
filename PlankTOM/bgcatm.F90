@@ -51,10 +51,10 @@ module bgcatm
       write(numout,*) " approximate pCO2"
       !
       pco2at = approximate_pco2(zyr)
-      # if defined key_trc_ch4
+# if defined key_trc_ch4
       call FLUSH(numout)
       stop "bgcatm pCH4"
-      # endif
+# endif
     end if
     !
     ! interpolate the data in time
@@ -63,12 +63,12 @@ module bgcatm
         slope  = (sipco2(is+1) - sipco2(is)) / (yrco2(is+1) - yrco2(is))
         inter  = sipco2(is) - slope*yrco2(is)
         pco2at = linear_interpolate(zyr, yrco2(is), sipco2(is), yrco2(is+1), sipco2(is+1))
-        # if defined key_trc_n2o
+# if defined key_trc_n2o
         pn2oat = linear_interpolate(zyr, yrco2(is), sipn2o(is), yrco2(is+1), sipn2o(is+1))
-        # endif
-        # if defined key_trc_ch4
+# endif
+# if defined key_trc_ch4
         pch4at = linear_interpolate(zyr, yrco2(is), sipch4(is), yrco2(is+1), sipch4(is+1))
-        # endif
+# endif
         exit
       end if
     end do
