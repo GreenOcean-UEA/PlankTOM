@@ -155,11 +155,11 @@ CONTAINS
       !!                     ***  ROUTINE trc_ini_sms  ***
       !! ** Purpose :   SMS initialisation
       !!----------------------------------------------------------------------
-      USE trcini_pisces    !  PISCES   initialisation
-      USE trcini_cfc       !  CFC      initialisation
-      USE trcini_c14       !  C14      initialisation
-      USE trcini_age       !  age      initialisation
-      USE trcini_my_trc    !  MY_TRC   initialisation
+      USE trcini_pisces  ! PISCES   initialisation
+      USE trcini_cfc     ! CFC      initialisation
+      USE trcini_c14     ! C14  initialisation
+      USE trcini_age     ! age initialisation
+      USE trcini_my_trc  ! MY_TRC   initialisation
       !
       INTEGER, INTENT(in) ::   Kbb ! time level indices
       INTEGER :: jn
@@ -187,21 +187,20 @@ CONTAINS
      
       lltrcbc = ( COUNT(ln_trc_sbc) + COUNT(ln_trc_obc) + COUNT(ln_trc_cbc) ) > 0 
       !    
-      IF( ln_pisces   )   CALL trc_ini_pisces  ( Kbb )     !  PISCES model
-      IF( ln_my_trc   )   CALL trc_ini_my_trc  ( Kbb )     !  MY_TRC model
-      IF( ll_cfc      )   CALL trc_ini_cfc     ( Kbb )     !  CFC's
-      IF( ln_c14      )   CALL trc_ini_c14     ( Kbb )     !  C14 model
-      IF( ln_age      )   CALL trc_ini_age     ( Kbb )     !  AGE
+      IF( ln_pisces      )   CALL trc_ini_pisces( Kbb )     !  PISCES model
+      IF( ln_my_trc      )   CALL trc_ini_my_trc( Kbb )     !  MY_TRC model
+      IF( ll_cfc         )   CALL trc_ini_cfc   ( Kbb )     !  CFC's
+      IF( ln_c14         )   CALL trc_ini_c14   ( Kbb )     !  C14 model
+      IF( ln_age         )   CALL trc_ini_age   ( Kbb )     !  AGE
       !
       IF(lwp) THEN                   ! control print
          WRITE(numout,*)
-         WRITE(numout,*) 'trc_ini_sms : Summary for selected passive tracers'
-         WRITE(numout,*) '~~~~~~~~~~~'
+         WRITE(numout,*) 'trc_init_sms : Summary for selected passive tracers'
+         WRITE(numout,*) '~~~~~~~~~~~~'
          WRITE(numout,*) '    ID     NAME     INI  SBC  CBC  OBC  AIS'
          DO jn = 1, jptra
             WRITE(numout,9001) jn, TRIM(ctrcnm(jn)), ln_trc_ini(jn),ln_trc_sbc(jn),ln_trc_cbc(jn),ln_trc_obc(jn),ln_trc_ais(jn)
          END DO
-         CALL FLUSH(numout)
       ENDIF
       IF( lwp .AND. ln_trcbc .AND. lltrcbc ) THEN
          WRITE(numout,*)

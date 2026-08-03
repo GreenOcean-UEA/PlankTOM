@@ -23,6 +23,11 @@ MODULE p4zche
    IMPLICIT NONE
    PRIVATE
 
+   PUBLIC   p4z_che          !
+   PUBLIC   p4z_che_alloc    !
+   PUBLIC   ahini_for_at     !
+   PUBLIC   solve_at_general !
+
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:)   :: sio3eq   ! chemistry of Si
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:)   :: fekeq    ! chemistry of Fe
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:)   :: chemc    ! Solubilities of O2 and CO2
@@ -123,10 +128,6 @@ MODULE p4zche
    ! Bookkeeping variables for each method
    ! - SOLVE_AT_GENERAL
    INTEGER :: niter_atgen    = jp_maxniter_atgen
-   PUBLIC   p4z_che          !
-   PUBLIC   p4z_che_alloc    !
-   PUBLIC   ahini_for_at     !
-   PUBLIC   solve_at_general !
 
    !! * Substitutions
 #  include "do_loop_substitute.h90"

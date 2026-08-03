@@ -582,21 +582,21 @@ CONTAINS
             !
             !           !==  complete the tracers RHS  ==!   except ZDF (implicit)
             !
-            IF( ln_traqsr )   CALL tra_qsr( kstp,      Kmm, ts, Krhs )  ! penetrative solar radiation qsr
-                              CALL tra_ldf( kstp, Kbb, Kmm, ts, Krhs )  ! lateral mixing
-            IF( ln_trabbc )   CALL tra_bbc( kstp,      Kmm, ts, Krhs )  ! bottom heat flux
-            IF( ln_trabbl )   CALL tra_bbl( kstp, Kbb, Kmm, ts, Krhs )  ! advective (and/or diffusive) bottom boundary layer scheme
-            IF( ln_tradmp )   CALL tra_dmp( kstp, Kbb, Kmm, ts, Krhs )  ! internal damping trends
+            IF( ln_traqsr  )   CALL tra_qsr( kstp,      Kmm, ts, Krhs )  ! penetrative solar radiation qsr
+                               CALL tra_ldf( kstp, Kbb, Kmm, ts, Krhs )  ! lateral mixing
+            IF( ln_trabbc  )   CALL tra_bbc( kstp,      Kmm, ts, Krhs )  ! bottom heat flux
+            IF( ln_trabbl  )   CALL tra_bbl( kstp, Kbb, Kmm, ts, Krhs )  ! advective (and/or diffusive) bottom boundary layer scheme
+            IF( ln_tradmp  )   CALL tra_dmp( kstp, Kbb, Kmm, ts, Krhs )  ! internal damping trends
 
-            IF( ln_zdfmfc )   CALL tra_mfc( kstp, Kbb,      ts, Krhs )  ! Mass Flux Convection
-            IF( ln_zdfosm ) THEN
-                              CALL tra_osm( kstp,      Kmm, ts, Krhs )  ! OSMOSIS non-local tracer fluxes ==> RHS
+            IF( ln_zdfmfc  )   CALL tra_mfc( kstp, Kbb,      ts, Krhs )  ! Mass Flux Convection
+            IF( ln_zdfosm  ) THEN
+                               CALL tra_osm( kstp,      Kmm, ts, Krhs )  ! OSMOSIS non-local tracer fluxes ==> RHS
             ENDIF
             !
             !           !== TRA time integration + ZDF  ==!   
             !
                                CALL tra_zdf( kstp, Kbb, Kmm, Krhs, ts    , Kaa  )  ! vertical mixing and after tracer fields
-            IF( ln_zdfnpc )    CALL tra_npc( kstp,      Kmm, Krhs, ts    , Kaa  )  ! update after fields by non-penetrative convection
+            IF( ln_zdfnpc  )   CALL tra_npc( kstp,      Kmm, Krhs, ts    , Kaa  )  ! update after fields by non-penetrative convection
             !
          END DO
          IF( ln_tile ) CALL dom_tile_stop

@@ -325,7 +325,7 @@ CONTAINS
       IF(lwp) WRITE(numout,*) '   ==>>>   Initialization of PISCES tracers done'
       IF(lwp) WRITE(numout,*) 
       !
-   END SUBROUTINE
+   END SUBROUTINE p4z_ini
 
    !!======================================================================
 END MODULE trcini_pisces

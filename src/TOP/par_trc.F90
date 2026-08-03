@@ -9,11 +9,11 @@ MODULE par_trc
    !!             2.0  !  2007-12  (C. Ethe, G. Madec)  revised architecture
    !!----------------------------------------------------------------------
    USE par_kind          ! kind parameters
-   USE par_pisces        ! PISCES model   parameters
-   USE par_cfc           ! CFCs  tracers  parameters
-   USE par_c14           ! C14 tracer     parameters
-   USE par_age           ! AGE tracer     parameters
-   USE par_my_trc        ! MY_TRC model   parameters
+   USE par_pisces        ! PISCES model  parameters
+   USE par_cfc           ! CFCs  tracers parameters
+   USE par_c14           ! C14 tracer    parameters
+   USE par_age           ! AGE tracer    parameters
+   USE par_my_trc        ! MY_TRC model  parameters
    !
 
    IMPLICIT NONE

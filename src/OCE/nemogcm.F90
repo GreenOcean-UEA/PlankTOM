@@ -213,7 +213,6 @@ CONTAINS
       !                            !------------------------!
       IF(lwp) WRITE(numout,cform_aaa)        ! Flag AAAAAAA
       !
-      IF(lwp) CALL FLUSH(numout)
       IF( nstop /= 0 .AND. lwp ) THEN        ! error print
          WRITE(ctmp1,*) '   ==>>>   nemo_gcm: a total of ', nstop, ' errors have been found'
          IF( ngrdstop > 0 ) THEN
@@ -248,7 +247,6 @@ CONTAINS
          ENDIF
       ENDIF
       !
-      IF(lwp) CALL FLUSH(numout)
    END SUBROUTINE nemo_gcm
 
 
@@ -506,7 +504,6 @@ CONTAINS
       IF( lk_asminc    )   CALL asm_inc_init( Nbb, Nnn, Nrhs )   ! Initialize assimilation increments
       !
       IF(lwp) WRITE(numout,cform_aaa)           ! Flag AAAAAAA
-      IF(lwp) CALL FLUSH(numout)
       !
       IF( ln_timing    )   CALL timing_stop( 'nemo_init' )
       !

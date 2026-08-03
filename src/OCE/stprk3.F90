@@ -79,7 +79,6 @@ CONTAINS
 # endif
 #endif
       !
-      IF(lwp) CALL FLUSH(numout)
       IF( ln_timing )   CALL timing_start('stp_RK3')
       !
       !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -299,7 +298,6 @@ CONTAINS
       !
       IF( ln_timing )   CALL timing_stop('stp_RK3')
       !
-      IF(lwp) CALL FLUSH(numout)
    END SUBROUTINE stp_RK3
 
 
