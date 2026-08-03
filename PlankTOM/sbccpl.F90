@@ -296,7 +296,7 @@ CONTAINS
          WRITE(numout,*)
          WRITE(numout,*)'sbc_cpl_init : namsbc_cpl namelist '
          WRITE(numout,*)'~~~~~~~~~~~~'
-      ENDIF
+      END IF
       IF( lwp .AND. ln_cpl ) THEN                        ! control print
          WRITE(numout,*)'  nn_cplmodel                         = ', nn_cplmodel
          WRITE(numout,*)'  ln_usecplmask                       = ', ln_usecplmask
@@ -350,7 +350,7 @@ CONTAINS
          WRITE(numout,*)'                      - referential   = ', sn_snd_crtw%clvref
          WRITE(numout,*)'                      - orientation   = ', sn_snd_crtw%clvor
          WRITE(numout,*)'                      - mesh          = ', sn_snd_crtw%clvgrd
-      ENDIF
+      END IF
       IF( lwp .AND. ln_wave) THEN                        ! control print
          WRITE(numout,*)'      surface waves:'
          WRITE(numout,*)'      Significant wave heigth         = ', TRIM(sn_rcv_hsig%cldes  ), ' (', TRIM(sn_rcv_hsig%clcat  ), ')'
@@ -370,7 +370,7 @@ CONTAINS
          WRITE(numout,*)'                      - referential   = ', sn_snd_crtw%clvref
          WRITE(numout,*)'                      - orientation   = ', sn_snd_crtw%clvor
          WRITE(numout,*)'                      - mesh          = ', sn_snd_crtw%clvgrd
-      ENDIF
+      END IF
       !                                   ! allocate sbccpl arrays
       IF( sbc_cpl_alloc() /= 0 )   CALL ctl_stop( 'STOP', 'sbc_cpl_alloc : unable to allocate arrays' )
 
@@ -415,8 +415,8 @@ CONTAINS
       !
       IF( TRIM( sn_rcv_tau%cldes ) /= 'oce and ice' ) THEN         ! 'oce and ice' case ocean stress on ocean mesh used
          srcv(nmodsbc)%fld(jpr_itx1:jpr_itz1)%laction = .FALSE.    ! ice components not received
-      ENDIF
-      ENDIF
+      END IF
+      END IF
 
       !                                                      ! ------------------------- !
       !                                                      !    freshwater budget      !   E-P
@@ -451,7 +451,7 @@ CONTAINS
          ln_rnf                = nn_components /= jp_iam_sas ! -> force to go through sbcrnf if not sas
          IF(lwp) WRITE(numout,*)
          IF(lwp) WRITE(numout,*) '   runoffs received from oasis -> force ln_rnf = ', ln_rnf
-      ENDIF
+      END IF
       !
       srcv(nmodsbc)%fld(jpr_cal)%clname = 'OCalving'   ;  IF( TRIM( sn_rcv_cal%cldes) == 'coupled' )   srcv(nmodsbc)%fld(jpr_cal)%laction = .TRUE.
       srcv(nmodsbc)%fld(jpr_isf)%clname = 'OIcshelf'   ;  IF( TRIM( sn_rcv_isf%cldes) == 'coupled' )   srcv(nmodsbc)%fld(jpr_isf)%laction = .TRUE.
@@ -461,7 +461,7 @@ CONTAINS
          l_isfoasis = .TRUE.  ! -> isf fwf comes from oasis
          IF(lwp) WRITE(numout,*)
          IF(lwp) WRITE(numout,*) '   iceshelf received from oasis '
-      ENDIF
+      END IF
       !
       !
       !                                                      ! ------------------------- !
@@ -528,7 +528,7 @@ CONTAINS
          IF(lwp) WRITE(numout,*)
          IF(lwp) WRITE(numout,*) '   Atmospheric pco2 received from oasis '
          IF(lwp) WRITE(numout,*)
-      ENDIF
+      END IF
       !
       !                                                      ! ------------------------- !
       !                                                      ! Mean Sea Level Pressure   !
@@ -545,9 +545,9 @@ CONTAINS
             srcv(nmodsbc)%fld(jpr_topm:jpr_botm)%nct = nn_cats_cpl
          ELSE
             CALL ctl_stop( 'sbc_cpl_init: sn_rcv_iceflx%clcat should always be set to yes currently' )
-         ENDIF
+         END IF
          srcv(nmodsbc)%fld(jpr_topm:jpr_botm)%laction = .TRUE.
-      ENDIF
+      END IF
       !                                                      ! --------------------------- !
       !                                                      ! transmitted solar thru ice  !   
       !                                                      ! --------------------------- !
@@ -557,9 +557,9 @@ CONTAINS
             srcv(nmodsbc)%fld(jpr_qtrice)%nct = nn_cats_cpl
          ELSE
            CALL ctl_stop( 'sbc_cpl_init: sn_rcv_qtrice%clcat should always be set to yes currently' )
-         ENDIF
+         END IF
          srcv(nmodsbc)%fld(jpr_qtrice)%laction = .TRUE.
-      ENDIF
+      END IF
       !                                                      ! ------------------------- !
       !                                                      !    ice skin temperature   !
       !                                                      ! ------------------------- !
@@ -572,7 +572,7 @@ CONTAINS
       IF( ln_cndflx .AND. .NOT.ln_cndemulate ) THEN
          IF( .NOT.srcv(nmodsbc)%fld(jpr_ts_ice)%laction )  &
             &   CALL ctl_stop( 'sbc_cpl_init: srcv(nmodsbc)%fld(jpr_ts_ice)%laction should be set to true when ln_cndflx=T' )
-      ENDIF
+      END IF
 #endif
       !                                                      ! ------------------------- !
       !                                                      !      Wave breaking        !
@@ -581,62 +581,62 @@ CONTAINS
       IF( TRIM(sn_rcv_hsig%cldes  ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_hsig)%laction = .TRUE.
          cpl_hsig = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_phioc)%clname = 'O_PhiOce'    ! wave to ocean energy
       IF( TRIM(sn_rcv_phioc%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_phioc)%laction = .TRUE.
          cpl_phioc = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_sdrftx)%clname = 'O_Sdrfx'    ! Stokes drift in the u direction
       IF( TRIM(sn_rcv_sdrfx%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_sdrftx)%laction = .TRUE.
          cpl_sdrftx = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_sdrfty)%clname = 'O_Sdrfy'    ! Stokes drift in the v direction
       IF( TRIM(sn_rcv_sdrfy%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_sdrfty)%laction = .TRUE.
          cpl_sdrfty = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_wper)%clname = 'O_WPer'       ! mean wave period
       IF( TRIM(sn_rcv_wper%cldes  ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_wper)%laction = .TRUE.
          cpl_wper = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_wnum)%clname = 'O_WNum'       ! mean wave number
       IF( TRIM(sn_rcv_wnum%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_wnum)%laction = .TRUE.
          cpl_wnum = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_wstrf)%clname = 'O_WStrf'     ! stress fraction adsorbed by the wave
       IF( TRIM(sn_rcv_wstrf%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_wstrf)%laction = .TRUE.
          cpl_wstrf = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_wdrag)%clname = 'O_WDrag'     ! neutral surface drag coefficient
       IF( TRIM(sn_rcv_wdrag%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_wdrag)%laction = .TRUE.
          cpl_wdrag = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_charn)%clname = 'O_Charn'     ! Chranock coefficient
       IF( TRIM(sn_rcv_charn%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_charn)%laction = .TRUE.
          cpl_charn = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_bhd)%clname = 'O_Bhd'     ! Bernoulli head. waves' induced surface pressure
       IF( TRIM(sn_rcv_bhd%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_bhd)%laction = .TRUE.
          cpl_bhd = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_tusd)%clname = 'O_Tusd'     ! zonal stokes transport
       IF( TRIM(sn_rcv_tusd%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_tusd)%laction = .TRUE.
          cpl_tusd = .TRUE.
-      ENDIF
+      END IF
       srcv(nmodsbc)%fld(jpr_tvsd)%clname = 'O_Tvsd'     ! meridional stokes tranmport
       IF( TRIM(sn_rcv_tvsd%cldes ) == 'coupled' )  THEN
          srcv(nmodsbc)%fld(jpr_tvsd)%laction = .TRUE.
          cpl_tvsd = .TRUE.
-      ENDIF
+      END IF
 
       srcv(nmodsbc)%fld(jpr_twox)%clname = 'O_Twox'     ! wave to ocean momentum flux in the u direction
       srcv(nmodsbc)%fld(jpr_twoy)%clname = 'O_Twoy'     ! wave to ocean momentum flux in the v direction
@@ -648,7 +648,7 @@ CONTAINS
          srcv(nmodsbc)%fld(jpr_tawx)%laction = .TRUE.
          srcv(nmodsbc)%fld(jpr_tawy)%laction = .TRUE.
          cpl_taw = .TRUE.
-      ENDIF
+      END IF
       !
       !                                                      ! ------------------------------- !
       !                                                      !   OCE-SAS coupling - rcv by opa !
@@ -683,8 +683,8 @@ CONTAINS
             WRITE(numout,*)'                  wind stress U,V on local grid and sperical coordinates '
             WRITE(numout,*)'                  wind stress module'
             WRITE(numout,*)
-         ENDIF
-      ENDIF
+         END IF
+      END IF
       !                                                      ! -------------------------------- !
       !                                                      !   OCE-SAS coupling - rcv by sas  !
       !                                                      ! -------------------------------- !
@@ -722,7 +722,7 @@ CONTAINS
                WRITE(numout,*)'  received fields from OCE component '
             ELSE
                WRITE(numout,*)'  Additional received fields from OCE component : '
-            ENDIF
+            END IF
             WRITE(numout,*)'               sea surface temperature (Celsius) '
             WRITE(numout,*)'               sea surface salinity '
             WRITE(numout,*)'               surface currents '
@@ -730,8 +730,8 @@ CONTAINS
             WRITE(numout,*)'               thickness of first ocean T level '
             WRITE(numout,*)'               fraction of solar net radiation absorbed in the first ocean level'
             WRITE(numout,*)
-         ENDIF
-      ENDIF
+         END IF
+      END IF
 
       ! =================================================== !
       ! Allocate all parts of frcv used for received fields !
@@ -750,7 +750,7 @@ CONTAINS
       IF( k_ice /= 0 ) THEN
          IF( .NOT. srcv(nmodsbc)%fld(jpr_itx1)%laction ) ALLOCATE( frcv(jpr_itx1)%z3(A2D(0),srcv(nmodsbc)%fld(jpr_itx1)%nct) )
          IF( .NOT. srcv(nmodsbc)%fld(jpr_ity1)%laction ) ALLOCATE( frcv(jpr_ity1)%z3(A2D(0),srcv(nmodsbc)%fld(jpr_ity1)%nct) )
-      ENDIF
+      END IF
 
       ! ================================ !
       !     Define the send interface    !
@@ -800,7 +800,7 @@ CONTAINS
          CALL oce_alb( zaos, zacs )
          ! Due to lack of information on nebulosity : mean clear/overcast sky
          alb_oce_mix(A2D(0)) = ( zacs(A2D(0)) + zaos(A2D(0)) ) * 0.5
-      ENDIF
+      END IF
       !                                                      ! ------------------------- !
       !                                                      !  Ice fraction & Thickness !
       !                                                      ! ------------------------- !
@@ -817,7 +817,7 @@ CONTAINS
 ! Currently no namelist entry to determine sending of multi-category ice fraction so use the thickness entry for now
          IF( TRIM( sn_snd_thick%clcat  ) == 'yes' ) ssnd(nmodsbc)%fld(jps_fice)%nct  = nn_cats_cpl
          IF( TRIM( sn_snd_thick1%clcat ) == 'yes' ) ssnd(nmodsbc)%fld(jps_fice1)%nct = nn_cats_cpl
-      ENDIF
+      END IF
 
       IF(TRIM( sn_snd_ifrac%cldes )  == 'coupled') ssnd(nmodsbc)%fld(jps_ficet)%laction = .TRUE.
 
@@ -827,7 +827,7 @@ CONTAINS
          ssnd(nmodsbc)%fld(jps_hice:jps_hsnw)%laction = .TRUE.
          IF( TRIM( sn_snd_thick%clcat ) == 'yes' ) THEN
             ssnd(nmodsbc)%fld(jps_hice:jps_hsnw)%nct = nn_cats_cpl
-         ENDIF
+         END IF
       CASE ( 'weighted ice and snow' )
          ssnd(nmodsbc)%fld(jps_hice:jps_hsnw)%laction = .TRUE.
          IF( TRIM( sn_snd_thick%clcat ) == 'yes' ) ssnd(nmodsbc)%fld(jps_hice:jps_hsnw)%nct = nn_cats_cpl
@@ -853,15 +853,15 @@ CONTAINS
          ELSE
             IF( nn_cats_cpl > 1 ) THEN
                CALL ctl_stop( 'sbc_cpl_init: use weighted ice option for sn_snd_mpnd%cldes if not exchanging category fields' )
-            ENDIF
-         ENDIF
+            END IF
+         END IF
       CASE ( 'weighted ice' )
          ssnd(nmodsbc)%fld(jps_a_p)%laction  = .TRUE.
          ssnd(nmodsbc)%fld(jps_ht_p)%laction = .TRUE.
          IF( TRIM( sn_snd_mpnd%clcat ) == 'yes' ) THEN
             ssnd(nmodsbc)%fld(jps_a_p)%nct  = nn_cats_cpl
             ssnd(nmodsbc)%fld(jps_ht_p)%nct = nn_cats_cpl
-         ENDIF
+         END IF
       CASE default   ;   CALL ctl_stop( 'sbc_cpl_init: wrong definition of sn_snd_mpnd%cldes; '//sn_snd_mpnd%cldes )
       END SELECT
 
@@ -881,7 +881,7 @@ CONTAINS
          ssnd(nmodsbc)%fld(jps_ocx1)%clgrid = 'U' ; ssnd(nmodsbc)%fld(jps_ocy1)%clgrid = 'V'
       ELSE IF( sn_snd_crt%clvgrd /= 'T' ) THEN
          CALL ctl_stop( 'sn_snd_crt%clvgrd must be equal to T' )
-      ENDIF
+      END IF
       ssnd(nmodsbc)%fld(jps_ocx1:jps_ivz1)%laction = .TRUE.   ! default: all (ocean and ice, x,y,z components) are send
       IF( TRIM( sn_snd_crt%clvref ) == 'spherical' )   ssnd(nmodsbc)%fld( (/jps_ocz1, jps_ivz1/) )%laction = .FALSE.
       IF( TRIM( sn_snd_crt%clvor ) == 'eastward-northward' ) ssnd(nmodsbc)%fld(jps_ocx1:jps_ivz1)%nsgn = 1.
@@ -900,7 +900,7 @@ CONTAINS
          ssnd(nmodsbc)%fld(jps_ocxw)%clgrid = 'U' ; ssnd(nmodsbc)%fld(jps_ocyw)%clgrid = 'V'
       ELSE IF( sn_snd_crtw%clvgrd /= 'T' ) THEN
          CALL ctl_stop( 'sn_snd_crtw%clvgrd must be equal to T' )
-      ENDIF
+      END IF
       IF( TRIM( sn_snd_crtw%clvor ) == 'eastward-northward' ) ssnd(nmodsbc)%fld(jps_ocxw:jps_ocyw)%nsgn = 1.
       SELECT CASE( TRIM( sn_snd_crtw%cldes ) )
          CASE( 'none'                 )   ; ssnd(nmodsbc)%fld(jps_ocxw:jps_ocyw)%laction = .FALSE.
@@ -938,8 +938,8 @@ CONTAINS
          ELSE
             IF( nn_cats_cpl > 1 ) THEN
                CALL ctl_stop( 'sbc_cpl_init: use weighted ice option for sn_snd_ttilyr%cldes if not exchanging category fields' )
-            ENDIF
-         ENDIF
+            END IF
+         END IF
       CASE ( 'weighted ice' )
          ssnd(nmodsbc)%fld(jps_ttilyr)%laction = .TRUE.
          IF( TRIM( sn_snd_ttilyr%clcat ) == 'yes' ) ssnd(nmodsbc)%fld(jps_ttilyr)%nct = nn_cats_cpl
@@ -957,8 +957,8 @@ CONTAINS
          ELSE
             IF( nn_cats_cpl > 1 ) THEN
                CALL ctl_stop( 'sbc_cpl_init: use weighted ice option for sn_snd_cond%cldes if not exchanging category fields' )
-            ENDIF
-         ENDIF
+            END IF
+         END IF
       CASE ( 'weighted ice' )
          ssnd(nmodsbc)%fld(jps_kice)%laction = .TRUE.
          IF( TRIM( sn_snd_cond%clcat ) == 'yes' ) ssnd(nmodsbc)%fld(jps_kice)%nct = nn_cats_cpl
@@ -999,8 +999,8 @@ CONTAINS
             WRITE(numout,*)'               thickness of first ocean T level '
             WRITE(numout,*)'               fraction of solar net radiation absorbed in the first ocean level'
             WRITE(numout,*)
-         ENDIF
-      ENDIF
+         END IF
+      END IF
       !                                                      ! ------------------------------- !
       !                                                      !   OCE-SAS coupling - snd by sas !
       !                                                      ! ------------------------------- !
@@ -1031,7 +1031,7 @@ CONTAINS
                WRITE(numout,*)'  sent fields to OCE component '
             ELSE
                WRITE(numout,*)'  Additional sent fields to OCE component : '
-            ENDIF
+            END IF
             WRITE(numout,*)'                  ice cover '
             WRITE(numout,*)'                  oce only EMP  '
             WRITE(numout,*)'                  salt flux  '
@@ -1039,8 +1039,8 @@ CONTAINS
             WRITE(numout,*)'                  mixed oce-ice non solar flux  '
             WRITE(numout,*)'                  wind stress U,V components'
             WRITE(numout,*)'                  wind stress module'
-         ENDIF
-      ENDIF
+         END IF
+      END IF
 
       !
       ! ================================ !
@@ -1057,7 +1057,7 @@ CONTAINS
          xcplmask(A2D(0),0) = 1. - SUM( xcplmask(A2D(0),1:nn_cplmodel), dim = 3 )
       ELSE
          xcplmask(A2D(0),:) = 1.
-      ENDIF
+      END IF
       !
    END SUBROUTINE sbc_cpl_init
 
@@ -1137,8 +1137,8 @@ CONTAINS
          IF ( ln_wave .AND. nn_components == 0 ) THEN
             ncpl_qsr_freq = 1;
             WRITE(numout,*) 'ncpl_qsr_freq is set to 1 when coupling NEMO with wave (without SAS) '
-         ENDIF
-      ENDIF
+         END IF
+      END IF
       !
       IF( ln_mixcpl )   zmsk (A2D(0)) = 1. - xcplmask (A2D(0),0)
       !
@@ -1164,7 +1164,7 @@ CONTAINS
                frcv(jpr_otx1)%z3(A2D(0),1) = ztx(A2D(0))   ! overwrite 1st comp. on the 1st grid
                frcv(jpr_oty1)%z3(A2D(0),1) = zty(A2D(0))   ! overwrite 2nd comp. on the 1st grid
                !
-            ENDIF
+            END IF
             !
             IF( TRIM( sn_rcv_tau%clvor ) == 'eastward-northward' ) THEN   ! 2 components oriented along the local grid
                !                                                       ! (geographical to local grid -> rotate the components)
@@ -1172,12 +1172,12 @@ CONTAINS
                CALL rot_rep( frcv(jpr_otx1)%z3(A2D(0),1), frcv(jpr_oty1)%z3(A2D(0),1), 'T', 'en->j', zty )
                frcv(jpr_otx1)%z3(A2D(0),1) = ztx(A2D(0))      ! overwrite 1st component on the 1st grid
                frcv(jpr_oty1)%z3(A2D(0),1) = zty(A2D(0))      ! overwrite 2nd component on the 2nd grid
-            ENDIF
+            END IF
             !
             llnewtx = .TRUE.
          ELSE
             llnewtx = .FALSE.
-         ENDIF
+         END IF
          !                                                   ! ========================= !
       ELSE                                                   !   No dynamical coupling   !
          !                                                   ! ========================= !
@@ -1185,7 +1185,7 @@ CONTAINS
          frcv(jpr_oty1)%z3(A2D(0),1) = 0.e0                               ! an external read in a file can be added instead
          llnewtx = .TRUE.
          !
-      ENDIF
+      END IF
       !                                                      ! ========================= !
       !                                                      !    wind stress module     !   (taum)
       !                                                      ! ========================= !
@@ -1200,14 +1200,14 @@ CONTAINS
             llnewtau = .TRUE.
          ELSE
             llnewtau = .FALSE.
-         ENDIF
+         END IF
       ELSE
          llnewtau = nrcvinfo(jpr_taum) == OASIS_Rcv
          ! Stress module can be negative when received (interpolation problem)
          IF( llnewtau ) THEN
             frcv(jpr_taum)%z3(A2D(0),1) = MAX( 0._wp, frcv(jpr_taum)%z3(A2D(0),1) )
-         ENDIF
-      ENDIF
+         END IF
+      END IF
       !
       !                                                      ! ========================= !
       !                                                      !      10 m wind speed      !   (wndm)
@@ -1219,8 +1219,8 @@ CONTAINS
             DO_2D( 0, 0, 0, 0 )
                frcv(jpr_w10m)%z3(ji,jj,1) = SQRT( frcv(jpr_taum)%z3(ji,jj,1) * zcoef )
             END_2D
-         ENDIF
-      ENDIF
+         END IF
+      END IF
 !!$      !                                                      ! ========================= !
 !!$      SELECT CASE( TRIM( sn_rcv_clouds%cldes ) )             !       cloud fraction      !
 !!$      !                                                      ! ========================= !
@@ -1232,7 +1232,7 @@ CONTAINS
          cloud_fra(A2D(0)) = cloud_fra(A2D(0)) * xcplmask(A2D(0),0) + zcloud_fra(A2D(0))* zmsk(A2D(0))
       ELSE
          cloud_fra(A2D(0)) = zcloud_fra(A2D(0))
-      ENDIF
+      END IF
       !                                                      ! ========================= !
       ! u(v)tau and taum will be modified by ice model
       ! -> need to be reset before each call of the ice/fsbc
@@ -1248,12 +1248,12 @@ CONTAINS
             vtau(A2D(0)) = frcv(jpr_oty1)%z3(A2D(0),1)
             taum(A2D(0)) = frcv(jpr_taum)%z3(A2D(0),1)
             wndm(A2D(0)) = frcv(jpr_w10m)%z3(A2D(0),1)
-         ENDIF
+         END IF
          !
          CALL lbc_lnk( 'sbccpl', utau, 'T', -1.0_wp, vtau, 'T', -1.0_wp, ldfull = .TRUE. )
          !
          CALL iom_put( "taum_oce", taum )   ! output wind stress module
-      ENDIF
+      END IF
 
       !                                                      ! ================== !
       !                                                      ! atmosph. CO2 (ppm) !
@@ -1272,7 +1272,7 @@ CONTAINS
           CALL lbc_lnk( 'sbccpl', ssh_ib, 'T', 1.0_wp, apr, 'T', 1.0_wp, ldfull = .TRUE. )
           
           IF( kt == nit000 ) ssh_ibb(1:jpi,1:jpj) = ssh_ib(1:jpi,1:jpj)  ! correct this later (read from restart if possible)
-      ENDIF
+      END IF
       !
       IF( ln_sdw ) THEN  ! Stokes Drift correction activated
       !                                                      ! ========================= !
@@ -1282,7 +1282,7 @@ CONTAINS
             ut0sd(A2D(0)) = frcv(jpr_sdrftx)%z3(A2D(0),1)
             vt0sd(A2D(0)) = frcv(jpr_sdrfty)%z3(A2D(0),1)
             CALL lbc_lnk( 'sbccpl', ut0sd, 'T', -1.0_wp, vt0sd, 'T', -1.0_wp, ldfull = .TRUE. )
-         ENDIF
+         END IF
       !
       !                                                      ! ========================= !
       !                                                      !      Wave mean period     !
@@ -1290,7 +1290,7 @@ CONTAINS
          IF( srcv(nmodsbc)%fld(jpr_wper)%laction ) THEN
             wmp(A2D(0)) = frcv(jpr_wper)%z3(A2D(0),1)
             CALL lbc_lnk( 'sbccpl', wmp, 'T', 1.0_wp, ldfull = .TRUE. )
-         ENDIF
+         END IF
       !
       !                                                      ! ========================= !
       !                                                      !  Significant wave height  !
@@ -1298,7 +1298,7 @@ CONTAINS
          IF( srcv(nmodsbc)%fld(jpr_hsig)%laction ) THEN
             hsw(A2D(0)) = frcv(jpr_hsig)%z3(A2D(0),1)
             CALL lbc_lnk( 'sbccpl', hsw, 'T', 1.0_wp, ldfull = .TRUE. )
-         ENDIF
+         END IF
       !
       !                                                      ! ========================= !
       !                                                      !    Vertical mixing Qiao   !
@@ -1309,8 +1309,8 @@ CONTAINS
          IF( srcv(nmodsbc)%fld(jpr_sdrftx)%laction .OR. srcv(nmodsbc)%fld(jpr_sdrfty)%laction .OR. &
              srcv(nmodsbc)%fld(jpr_wper)%laction .OR. srcv(nmodsbc)%fld(jpr_hsig)%laction )   THEN
             CALL sbc_stokes( Kmm )
-         ENDIF
-      ENDIF
+         END IF
+      END IF
       !                                                      ! ========================= !
       !                                                      ! Stress adsorbed by waves  !
       !                                                      ! ========================= !
@@ -1349,7 +1349,7 @@ CONTAINS
       IF( srcv(nmodsbc)%fld(jpr_bhd)%laction .AND. ln_bern_srfc ) THEN
          bhd_wave(A2D(0)) = frcv(jpr_bhd)%z3(A2D(0),1)
          CALL lbc_lnk( 'sbccpl', bhd_wave, 'T', 1.0_wp, ldfull = .TRUE. )
-      ENDIF
+      END IF
       !                                                      ! ========================= !
       !                                                      !      Stokes transport     !
       !                                                      ! ========================= !
@@ -1357,7 +1357,7 @@ CONTAINS
          tusd(A2D(0)) = frcv(jpr_tusd)%z3(A2D(0),1)
          tvsd(A2D(0)) = frcv(jpr_tvsd)%z3(A2D(0),1)
          CALL lbc_lnk( 'sbccpl', tusd, 'T', -1.0_wp, tvsd, 'T', -1.0_wp, ldfull = .TRUE. )
-      ENDIF
+      END IF
       !
       !  Fields received by SAS when OASIS coupling
       !  (arrays no more filled at sbcssm stage)
@@ -1368,7 +1368,7 @@ CONTAINS
          sss_m(A2D(0)) = frcv(jpr_soce)%z3(A2D(0),1)
          CALL lbc_lnk( 'sbccpl', sss_m, 'T', 1.0_wp, ldfull = .TRUE. )
          CALL iom_put(  'sss_m', sss_m )
-      ENDIF
+      END IF
       !
       !                                                      ! ================== !
       !                                                      !        SST         !
@@ -1378,10 +1378,10 @@ CONTAINS
             CALL eos_pt_from_ct( frcv(jpr_toce)%z3(A2D(0),1), sss_m(A2D(0)), sst_m(A2D(0)), kbnd=0 )
          ELSE
             sst_m(A2D(0)) = frcv(jpr_toce)%z3(A2D(0),1)
-         ENDIF
+         END IF
          CALL lbc_lnk( 'sbccpl', sst_m, 'T', 1.0_wp, ldfull = .TRUE. )
          CALL iom_put(  'sst_m', sst_m )
-      ENDIF
+      END IF
       !                                                      ! ================== !
       !                                                      !        SSH         !
       !                                                      ! ================== !
@@ -1389,7 +1389,7 @@ CONTAINS
          ssh_m(A2D(0)) = frcv(jpr_ssh )%z3(A2D(0),1)
          CALL lbc_lnk( 'sbccpl', ssh_m, 'T', 1.0_wp, ldfull = .TRUE. )
          CALL iom_put(  'ssh_m', ssh_m )
-      ENDIF
+      END IF
       !                                                      ! ================== !
       !                                                      !  surface currents  !
       !                                                      ! ================== !
@@ -1399,14 +1399,14 @@ CONTAINS
          CALL iom_put(  'ssu_m', ssu_m )
          uu(1:jpi,1:jpj,1,Kbb) = ssu_m(1:jpi,1:jpj)          ! will be used in icestp in the call of ice_update_tau
          uu(1:jpi,1:jpj,1,Kmm) = ssu_m(1:jpi,1:jpj)          ! will be used in sbc_cpl_snd if atmosphere coupling
-      ENDIF
+      END IF
       IF( srcv(nmodsbc)%fld(jpr_ocy1)%laction ) THEN
          ssv_m(A2D(0)) = frcv(jpr_ocy1)%z3(A2D(0),1)
          CALL lbc_lnk( 'sbccpl', ssv_m, 'V', -1.0_wp, ldfull = .TRUE. )
          CALL iom_put(  'ssv_m', ssv_m )
          vv(1:jpi,1:jpj,1,Kbb) = ssv_m(1:jpi,1:jpj)          ! will be used in icestp in the call of ice_update_tau
          vv(1:jpi,1:jpj,1,Kmm) = ssv_m(1:jpi,1:jpj)          ! will be used in sbc_cpl_snd if atmosphere coupling
-      ENDIF
+      END IF
       !                                                      ! ======================== !
       !                                                      !  first T level thickness !
       !                                                      ! ======================== !
@@ -1414,7 +1414,7 @@ CONTAINS
          e3t_m(A2D(0)) = frcv(jpr_e3t1st )%z3(A2D(0),1)
          CALL lbc_lnk( 'sbccpl', e3t_m, 'T', 1.0_wp, ldfull = .TRUE. )
          CALL iom_put(  'e3t_m', e3t_m )
-      ENDIF
+      END IF
       !                                                      ! ================================ !
       !                                                      !  fraction of solar net radiation !
       !                                                      ! ================================ !
@@ -1422,7 +1422,7 @@ CONTAINS
          frq_m(A2D(0)) = frcv(jpr_fraqsr)%z3(A2D(0),1)
          CALL lbc_lnk( 'sbccpl', frq_m, 'T', 1.0_wp, ldfull = .TRUE. )
          CALL iom_put(  'frq_m', frq_m )
-      ENDIF
+      END IF
 
       !                                                      ! ========================= !
       IF( k_ice <= 1 .AND. MOD( kt-1, k_fsbc ) == 0 ) THEN   !  heat & freshwater fluxes ! (Ocean only case)
@@ -1440,7 +1440,7 @@ CONTAINS
             END SELECT
          ELSE
             zemp(A2D(0)) = 0._wp
-         ENDIF
+         END IF
          !
          !                                                        ! runoffs and calving (added in emp)
          IF( srcv(nmodsbc)%fld(jpr_rnf)%laction )     rnf(A2D(0)) = frcv(jpr_rnf)%z3(A2D(0),1)
@@ -1449,7 +1449,7 @@ CONTAINS
          IF( srcv(nmodsbc)%fld(jpr_icb)%laction )  THEN
              fwficb(A2D(0)) = frcv(jpr_icb)%z3(A2D(0),1)
              rnf(A2D(0)) = rnf(A2D(0)) + fwficb(A2D(0))   ! iceberg added to runfofs
-         ENDIF
+         END IF
          !
          ! ice shelf fwf
          IF( srcv(nmodsbc)%fld(jpr_isf)%laction )  THEN
@@ -1458,42 +1458,42 @@ CONTAINS
 
          IF( ln_mixcpl ) THEN   ;   emp(A2D(0)) = emp(A2D(0)) * xcplmask(A2D(0),0) + zemp(A2D(0)) * zmsk(A2D(0))
          ELSE                   ;   emp(A2D(0)) =                                    zemp(A2D(0))
-         ENDIF
+         END IF
          !
          IF(ln_rnf) THEN
             CALL lbc_lnk( 'sbccpl', emp, 'T', 1.0_wp, rnf, 'T', 1.0_wp, ldfull = .TRUE. )  
          ELSE
             CALL lbc_lnk( 'sbccpl', emp, 'T', 1.0_wp, ldfull = .TRUE. )  
-         ENDIF
+         END IF
          !
          !                                                       ! non solar heat flux over the ocean (qns)
          IF(      srcv(nmodsbc)%fld(jpr_qnsoce)%laction ) THEN   ;   zqns(A2D(0)) = frcv(jpr_qnsoce)%z3(A2D(0),1)
          ELSE IF( srcv(nmodsbc)%fld(jpr_qnsmix)%laction ) THEN   ;   zqns(A2D(0)) = frcv(jpr_qnsmix)%z3(A2D(0),1)
          ELSE                                       ;   zqns(A2D(0)) = 0._wp
-         ENDIF
+         END IF
          ! update qns over the free ocean with:
          IF( nn_components /= jp_iam_oce ) THEN
             zqns(A2D(0)) =  zqns(A2D(0)) - zemp(A2D(0)) * sst_m(A2D(0)) * rcp      ! remove heat content due to mass flux (assumed to be at SST)
             IF( srcv(nmodsbc)%fld(jpr_snow  )%laction ) THEN
                zqns(A2D(0)) = zqns(A2D(0)) - frcv(jpr_snow)%z3(A2D(0),1) * rLfus   ! energy for melting solid precipitation over the free ocean
-            ENDIF
-         ENDIF
+            END IF
+         END IF
          !
          IF( srcv(nmodsbc)%fld(jpr_icb)%laction )  zqns(A2D(0)) = zqns(A2D(0)) - frcv(jpr_icb)%z3(A2D(0),1) * rLfus ! remove heat content associated to iceberg melting
          !
          IF( ln_mixcpl ) THEN   ;   qns(A2D(0)) = qns(A2D(0)) * xcplmask(A2D(0),0) + zqns(A2D(0)) * zmsk(A2D(0))
          ELSE                   ;   qns(A2D(0)) =                                    zqns(A2D(0))
-         ENDIF
+         END IF
 
          !                                                       ! solar flux over the ocean          (qsr)
          IF     ( srcv(nmodsbc)%fld(jpr_qsroce)%laction ) THEN   ;   zqsr(A2D(0)) = frcv(jpr_qsroce)%z3(A2D(0),1)
          ELSE IF( srcv(nmodsbc)%fld(jpr_qsrmix)%laction ) then   ;   zqsr(A2D(0)) = frcv(jpr_qsrmix)%z3(A2D(0),1)
          ELSE                                       ;   zqsr(A2D(0)) = 0._wp
-         ENDIF
+         END IF
          IF( ln_dm2dc .AND. ln_cpl )   zqsr(A2D(0)) = sbc_dcy( zqsr )   ! modify qsr to include the diurnal cycle
          IF( ln_mixcpl ) THEN   ;   qsr(A2D(0)) = qsr(A2D(0)) * xcplmask(A2D(0),0) + zqsr(A2D(0)) * zmsk(A2D(0))
          ELSE                   ;   qsr(A2D(0)) =                                    zqsr(A2D(0))
-         ENDIF
+         END IF
          !
          ! salt flux over the ocean (received by opa in case of opa <-> sas coupling)
          IF( srcv(nmodsbc)%fld(jpr_sflx )%laction )   sfx(A2D(0)) = frcv(jpr_sflx  )%z3(A2D(0),1)
@@ -1501,9 +1501,9 @@ CONTAINS
          IF( srcv(nmodsbc)%fld(jpr_fice )%laction ) THEN
             fr_i(A2D(0)) = frcv(jpr_fice )%z3(A2D(0),1)
             CALL lbc_lnk( 'sbccpl', fr_i, 'T', 1.0_wp, ldfull = .TRUE. )
-         ENDIF
+         END IF
          !
-      ENDIF
+      END IF
       !
    END SUBROUTINE sbc_cpl_rcv
 
@@ -1552,7 +1552,7 @@ CONTAINS
       !
       IF( srcv(nmodsbc)%fld(jpr_itx1)%laction ) THEN   ;   itx =  jpr_itx1
       ELSE                                ;   itx =  jpr_otx1
-      ENDIF
+      END IF
 
       ! do something only if we just received the stress from atmosphere
       IF(  nrcvinfo(itx) == OASIS_Rcv ) THEN
@@ -1566,7 +1566,7 @@ CONTAINS
                frcv(jpr_itx1)%z3(A2D(0),1) = ztx(A2D(0))   ! overwrite 1st comp. on the 1st grid
                frcv(jpr_ity1)%z3(A2D(0),1) = zty(A2D(0))   ! overwrite 2nd comp. on the 1st grid
                !
-            ENDIF
+            END IF
             !
             IF( TRIM( sn_rcv_tau%clvor ) == 'eastward-northward' ) THEN   ! 2 components oriented along the local grid
                !                                                       ! (geographical to local grid -> rotate the components)
@@ -1574,21 +1574,21 @@ CONTAINS
                CALL rot_rep( frcv(jpr_itx1)%z3(A2D(0),1), frcv(jpr_ity1)%z3(A2D(0),1), 'T', 'en->j', zty )
                frcv(jpr_itx1)%z3(A2D(0),1) = ztx(A2D(0))      ! overwrite 1st component on the 1st grid
                frcv(jpr_ity1)%z3(A2D(0),1) = zty(A2D(0))      ! overwrite 2nd component on the 1st grid
-            ENDIF
+            END IF
             !                                                   ! ======================= !
          ELSE                                                   !     use ocean stress    !
             !                                                   ! ======================= !
             frcv(jpr_itx1)%z3(A2D(0),1) = frcv(jpr_otx1)%z3(A2D(0),1)
             frcv(jpr_ity1)%z3(A2D(0),1) = frcv(jpr_oty1)%z3(A2D(0),1)
             !
-         ENDIF
+         END IF
          !                                                      ! ======================= !
          !                                                      !     put on ice grid     !
          !                                                      ! ======================= !
          p_taui(A2D(0)) = frcv(jpr_itx1)%z3(A2D(0),1)
          p_tauj(A2D(0)) = frcv(jpr_ity1)%z3(A2D(0),1)
 
-      ENDIF
+      END IF
       !
 #endif
       !
@@ -1678,7 +1678,7 @@ CONTAINS
          IF( .NOT.ALLOCATED(a_i_last_couple) )   ALLOCATE( a_i_last_couple(jpi,jpj,jpl) )
          ! initialize to a_i for the 1st time step
          a_i_last_couple(:,:,:) = a_i(:,:,:)
-      ENDIF
+      END IF
       !
       IF( ln_mixcpl )   zmsk(A2D(0)) = 1. - xcplmask(A2D(0),0)
       ziceld(A2D(0)) = 1._wp - picefr(A2D(0))
@@ -1726,7 +1726,7 @@ CONTAINS
             DO jl = 2, jpl
                zevap_ice(A2D(0),jl) = zevap_ice(A2D(0),1)
             ENDDO
-         ENDIF
+         END IF
       ELSE
          IF( sn_rcv_emp%clcat == 'yes' ) THEN
             zevap_ice(A2D(0),1:jpl) = frcv(jpr_ievp)%z3(A2D(0),1:jpl)
@@ -1739,13 +1739,13 @@ CONTAINS
             DO jl = 2, jpl
                zevap_ice(A2D(0),jl) = zevap_ice(A2D(0),1)
             ENDDO
-         ENDIF
-      ENDIF
+         END IF
+      END IF
 
       IF( TRIM( sn_rcv_emp%cldes ) == 'conservative' ) THEN
          ! For conservative case zemp_ice has not been defined yet. Do it now.
          zemp_ice(A2D(0)) = zevap_ice_total(A2D(0)) * picefr(A2D(0)) - frcv(jpr_snow)%z3(A2D(0),1) * picefr(A2D(0))
-      ENDIF
+      END IF
 
       ! zsnw = snow fraction over ice after wind blowing (=picefr if no blowing)
       zsnw(A2D(0)) = 0._wp   ;   CALL ice_var_snwblow( ziceld, zsnw )
@@ -1764,18 +1764,18 @@ CONTAINS
       ! --- Continental fluxes --- !
       IF( srcv(nmodsbc)%fld(jpr_rnf)%laction ) THEN   ! runoffs (included in emp later on)
          rnf(A2D(0)) = frcv(jpr_rnf)%z3(A2D(0),1)
-      ENDIF
+      END IF
       IF( srcv(nmodsbc)%fld(jpr_cal)%laction ) THEN   ! calving (put in emp_tot and emp_oce)
          zemp_tot(A2D(0)) = zemp_tot(A2D(0)) - frcv(jpr_cal)%z3(A2D(0),1)
          zemp_oce(A2D(0)) = zemp_oce(A2D(0)) - frcv(jpr_cal)%z3(A2D(0),1)
-      ENDIF
+      END IF
       IF( srcv(nmodsbc)%fld(jpr_icb)%laction ) THEN   ! iceberg added to runoffs
          fwficb(A2D(0)) = frcv(jpr_icb)%z3(A2D(0),1)
          rnf(A2D(0)) = rnf(A2D(0)) + fwficb(A2D(0))
-      ENDIF
+      END IF
       IF( srcv(nmodsbc)%fld(jpr_isf)%laction ) THEN   ! iceshelf (fwfisf > 0 mean melting)
         fwfisf_oasis(A2D(0)) = frcv(jpr_isf)%z3(A2D(0),1)
-      ENDIF
+      END IF
 
       IF( ln_mixcpl ) THEN
          emp_tot(A2D(0)) = emp_tot(A2D(0)) * xcplmask(A2D(0),0) + zemp_tot(A2D(0)) * zmsk(A2D(0))
@@ -1797,24 +1797,24 @@ CONTAINS
          DO jl = 1, jpl
             devap_ice(A2D(0),jl) = zdevap_ice(A2D(0))
          END DO
-      ENDIF
+      END IF
 
 !! for CICE ??
 !!$      zsnw(A2D(0)) = picefr(A2D(0))
 !!$      ! --- Continental fluxes --- !
 !!$      IF( srcv(nmodsbc)%fld(jpr_rnf)%laction ) THEN   ! runoffs (included in emp later on)
 !!$         rnf(A2D(0)) = frcv(jpr_rnf)%z3(A2D(0),1)
-!!$      ENDIF
+!!$      END IF
 !!$      IF( srcv(nmodsbc)%fld(jpr_cal)%laction ) THEN   ! calving (put in emp_tot)
 !!$         zemp_tot(A2D(0)) = zemp_tot(A2D(0)) - frcv(jpr_cal)%z3(A2D(0),1)
-!!$      ENDIF
+!!$      END IF
 !!$      IF( srcv(nmodsbc)%fld(jpr_icb)%laction ) THEN   ! iceberg added to runoffs
 !!$         fwficb(A2D(0)) = frcv(jpr_icb)%z3(A2D(0),1)
 !!$         rnf(A2D(0))    = rnf(A2D(0)) + fwficb(A2D(0))
-!!$      ENDIF
+!!$      END IF
 !!$      IF( srcv(nmodsbc)%fld(jpr_isf)%laction ) THEN   ! iceshelf (fwfisf >0 mean melting)
 !!$        fwfisf_oasis(A2D(0)) = frcv(jpr_isf)%z3(A2D(0),1)
-!!$      ENDIF
+!!$      END IF
 !!$      !
 !!$      IF( ln_mixcpl ) THEN
 !!$         emp_tot(A2D(0)) = emp_tot(A2D(0)) * xcplmask(A2D(0),0) + zemp_tot(A2D(0)) * zmsk(A2D(0))
@@ -1826,7 +1826,7 @@ CONTAINS
 !!$         emp_ice(A2D(0)) =                                  zemp_ice(A2D(0))
 !!$         sprecip(A2D(0)) =                                  zsprecip(A2D(0))
 !!$         tprecip(A2D(0)) =                                  ztprecip(A2D(0))
-!!$      ENDIF
+!!$      END IF
       !
       ! outputs
       IF( srcv(nmodsbc)%fld(jpr_cal)%laction )    CALL iom_put( 'calving_cea' , frcv(jpr_cal)%z3(A2D(0),1) * tmask(A2D(0),1)             )  ! calving
@@ -1859,7 +1859,7 @@ CONTAINS
          ELSE
             qml_ice(A2D(0),:) = frcv(jpr_topm)%z3(A2D(0),:)
             qcn_ice(A2D(0),:) = frcv(jpr_botm)%z3(A2D(0),:)
-         ENDIF
+         END IF
       END SELECT
       !
       !                                                      ! ========================= !
@@ -1871,7 +1871,7 @@ CONTAINS
             zqns_ice(A2D(0),:) = qml_ice(A2D(0),:) + qcn_ice(A2D(0),:)
          ELSE
             zqns_ice(A2D(0),:) = 0._wp
-         ENDIF
+         END IF
          ! Calculate the total non solar heat flux. The ocean only non solar heat flux (zqns_oce) will be recalculated after this CASE
          ! statement to be consistent with other coupling methods even though .zqns_oce = frcv(jpr_qnsoce)%z3(A2D(0),1)
          zqns_tot(A2D(0)) = frcv(jpr_qnsoce)%z3(A2D(0),1) + SUM( zqns_ice(A2D(0),:) * a_i(A2D(0),:), dim=3 )
@@ -1883,7 +1883,7 @@ CONTAINS
             DO jl = 1, jpl
                zqns_ice(A2D(0),jl) = frcv(jpr_qnsice)%z3(A2D(0),1) ! Set all category values equal
             END DO
-         ENDIF
+         END IF
       CASE( 'oce and ice' )      ! the total flux is computed from ocean and ice fluxes
          zqns_tot(A2D(0)) =  ziceld(A2D(0)) * frcv(jpr_qnsoce)%z3(A2D(0),1)
          IF( TRIM(sn_rcv_qns%clcat) == 'yes' ) THEN
@@ -1896,7 +1896,7 @@ CONTAINS
             DO jl = 1, jpl
                zqns_ice(A2D(0),jl) = frcv(jpr_qnsice)%z3(A2D(0),1)
             END DO
-         ENDIF
+         END IF
       CASE( 'mixed oce-ice' )    ! the ice flux is cumputed from the total flux, the SST and ice informations
 ! ** NEED TO SORT OUT HOW THIS SHOULD WORK IN THE MULTI-CATEGORY CASE - CURRENTLY NOT ALLOWED WHEN INTERFACE INITIALISED **
          zqns_tot(A2D(0)  ) = frcv(jpr_qnsmix)%z3(A2D(0),1)
@@ -1912,7 +1912,7 @@ CONTAINS
                   &             + frcv(jpr_dqnsdt)%z3(A2D(0), 1) * ( pist(A2D(0),jl) - ( ( rt0 + psst(A2D(0)) ) * ziceld(A2D(0))   &
                   &                                             + pist(A2D(0),jl) * picefr(A2D(0)) ) )
             END DO
-         ENDIF
+         END IF
       END SELECT
       !
       ! --- calving (removed from qns_tot) --- !
@@ -1972,7 +1972,7 @@ CONTAINS
          qprec_ice(A2D(0)  ) = zqprec_ice(A2D(0)  )
          qemp_oce (A2D(0)  ) = zqemp_oce (A2D(0)  )
          qemp_ice (A2D(0)  ) = zqemp_ice (A2D(0)  )
-      ENDIF
+      END IF
 
 !! for CICE ??
 !!$      ! --- non solar flux over ocean --- !
@@ -1994,7 +1994,7 @@ CONTAINS
 !!$      ELSE
 !!$         qns_tot(A2D(0)  ) = zqns_tot(A2D(0)  )
 !!$         qns_ice(A2D(0),:) = zqns_ice(A2D(0),:)
-!!$      ENDIF
+!!$      END IF
 
       ! outputs
       IF ( srcv(nmodsbc)%fld(jpr_cal)%laction ) CALL iom_put('hflx_cal_cea' , - frcv(jpr_cal)%z3(A2D(0),1) * rLfus ) ! latent heat from calving
@@ -2028,7 +2028,7 @@ CONTAINS
             DO jl=1,jpl
                zdqns_ice(A2D(0),jl) = frcv(jpr_dqnsdt)%z3(A2D(0),1)
             ENDDO
-         ENDIF
+         END IF
       CASE( 'none' )
          zdqns_ice(A2D(0),:) = 0._wp
       END SELECT
@@ -2039,7 +2039,7 @@ CONTAINS
          ENDDO
       ELSE
          dqns_ice(A2D(0),:) = zdqns_ice(A2D(0),:)
-      ENDIF
+      END IF
       !                                                      ! ========================= !
       SELECT CASE( TRIM( sn_rcv_qsr%cldes ) )                !      solar heat fluxes    !   (qsr)
       !                                                      ! ========================= !
@@ -2057,7 +2057,7 @@ CONTAINS
             DO jl = 1, jpl
                zqsr_ice(A2D(0),jl) = frcv(jpr_qsrice)%z3(A2D(0),1)
             END DO
-         ENDIF
+         END IF
       CASE( 'oce and ice' )
          zqsr_tot(A2D(0)  ) =  ziceld(A2D(0)) * frcv(jpr_qsroce)%z3(A2D(0),1)
          IF( TRIM(sn_rcv_qsr%clcat) == 'yes' ) THEN
@@ -2070,7 +2070,7 @@ CONTAINS
             DO jl = 1, jpl
                zqsr_ice(A2D(0),jl) = frcv(jpr_qsrice)%z3(A2D(0),1)
             END DO
-         ENDIF
+         END IF
       CASE( 'mixed oce-ice' )
          zqsr_tot(A2D(0)  ) = frcv(jpr_qsrmix)%z3(A2D(0),1)
 ! ** NEED TO SORT OUT HOW THIS SHOULD WORK IN THE MULTI-CATEGORY CASE - CURRENTLY NOT ALLOWED WHEN INTERFACE INITIALISED **
@@ -2088,7 +2088,7 @@ CONTAINS
                   &               / (  1.- ( alb_oce_mix(A2D(0)   ) * ziceld(A2D(0))       &
                   &                        + palbi      (A2D(0),jl) * picefr(A2D(0)) ) )
             END DO
-         ENDIF
+         END IF
       CASE( 'none'      )       ! Not available as for now: needs additional coding
       !                         ! since fields received, here zqsr_tot,  are not defined with none option
          CALL ctl_stop('STOP', 'sbccpl/sbc_cpl_ice_flx: some fields are not defined. Change sn_rcv_qsr value in namelist namsbc_cpl')
@@ -2098,7 +2098,7 @@ CONTAINS
          DO jl = 1, jpl
             zqsr_ice(A2D(0),jl) = sbc_dcy( zqsr_ice(A2D(0),jl) )
          END DO
-      ENDIF
+      END IF
       !                                                      ! ========================= !
       !                                                      !      Transmitted Qsr      !   [W/m2]
       !                                                      ! ========================= !
@@ -2126,7 +2126,7 @@ CONTAINS
             !    It represents the best fit using several sets of observations
             !    It comes with snow conductivities adapted to freezing/melting conditions (see icethd_zdf_bl99.F90)
             zqtr_ice_top(A2D(0),:) = 0.3_wp * zqsr_ice(A2D(0),:)
-         ENDIF
+         END IF
          !
       ELSEIF( ln_cndflx .AND. .NOT.ln_cndemulate ) THEN      !==  conduction flux as surface forcing  ==!
          !
@@ -2143,7 +2143,7 @@ CONTAINS
                ENDWHERE
             ELSE
                zqtr_ice_top(A2D(0),:) = frcv(jpr_qtrice)%z3(A2D(0),:)
-            ENDIF
+            END IF
            
             ! Add retrieved transmitted solar radiation onto the ice and total solar radiation
             zqsr_ice(A2D(0),:) = zqsr_ice(A2D(0),:) + zqtr_ice_top(A2D(0),:)
@@ -2154,7 +2154,7 @@ CONTAINS
             zqtr_ice_top(A2D(0),:) = 0._wp
          END SELECT
             !
-      ENDIF
+      END IF
 
       IF( ln_mixcpl ) THEN
          qsr_tot(A2D(0)) = qsr(A2D(0)) * ziceld(A2D(0)) + SUM( qsr_ice(A2D(0),:) * a_i(A2D(0),:), dim=3 )   ! total flux from blk
@@ -2167,7 +2167,7 @@ CONTAINS
          qsr_tot    (A2D(0)  ) = zqsr_tot    (A2D(0)  )
          qsr_ice    (A2D(0),:) = zqsr_ice    (A2D(0),:)
          qtr_ice_top(A2D(0),:) = zqtr_ice_top(A2D(0),:)
-      ENDIF
+      END IF
       
       ! --- solar flux over ocean --- !
       !         note: ziceld cannot be = 0 since we limit the ice concentration to amax
@@ -2175,7 +2175,7 @@ CONTAINS
       WHERE( ziceld /= 0._wp )  zqsr_oce(A2D(0)) = ( zqsr_tot(A2D(0)) - SUM( a_i(A2D(0),:) * zqsr_ice(A2D(0),:), dim=3 ) ) / ziceld(A2D(0))
 
       IF( ln_mixcpl ) THEN   ;   qsr_oce(A2D(0)) = qsr_oce(A2D(0)) * xcplmask(A2D(0),0) +  zqsr_oce(A2D(0))* zmsk(A2D(0))
-      ELSE                   ;   qsr_oce(A2D(0)) = zqsr_oce(A2D(0))   ;   ENDIF
+      ELSE                   ;   qsr_oce(A2D(0)) = zqsr_oce(A2D(0))   ;   END IF
 
       !                                                      ! ================== !
       !                                                      !   ice skin temp.   !
@@ -2193,9 +2193,9 @@ CONTAINS
             ENDDO
          ELSE
             pist(A2D(0),:) = ztsu(A2D(0),:)
-         ENDIF
+         END IF
          !
-      ENDIF
+      END IF
       !
 #endif
       !
@@ -2238,7 +2238,7 @@ CONTAINS
             ! we must send the surface potential temperature
             IF( l_useCT )  THEN ; CALL eos_pt_from_ct( ts(A2D(0),1,jp_tem,Kmm), ts(A2D(0),1,jp_sal,Kmm), ztmp1(A2D(0)), kbnd=0 )
             ELSE                ; ztmp1(A2D(0)) = ts(A2D(0),1,jp_tem,Kmm)
-            ENDIF
+            END IF
             !
             SELECT CASE( sn_snd_temp%cldes)
             CASE( 'oce only'             )   ;   ztmp1(A2D(0)) =   ztmp1(A2D(0)) + rt0
@@ -2283,11 +2283,11 @@ CONTAINS
                ENDDO
             CASE default                     ;   CALL ctl_stop( 'sbc_cpl_snd: wrong definition of sn_snd_temp%cldes' )
             END SELECT
-         ENDIF
+         END IF
          IF( ssnd(nmodsbc)%fld(jps_toce)%laction )   CALL cpl_snd( nmodsbc, jps_toce, isec, RESHAPE ( ztmp1, (/Ni_0,Nj_0,1/) ), info )
          IF( ssnd(nmodsbc)%fld(jps_tice)%laction )   CALL cpl_snd( nmodsbc, jps_tice, isec, ztmp3, info )
          IF( ssnd(nmodsbc)%fld(jps_tmix)%laction )   CALL cpl_snd( nmodsbc, jps_tmix, isec, RESHAPE ( ztmp1, (/Ni_0,Nj_0,1/) ), info )
-      ENDIF
+      END IF
       !
       !                                                      ! ------------------------- !
       !                                                      ! 1st layer ice/snow temp.  !
@@ -2301,7 +2301,7 @@ CONTAINS
          CASE default                     ;   CALL ctl_stop( 'sbc_cpl_snd: wrong definition of sn_snd_ttilyr%cldes' )
          END SELECT
          IF( ssnd(nmodsbc)%fld(jps_ttilyr)%laction )   CALL cpl_snd( nmodsbc, jps_ttilyr, isec, ztmp3, info )
-      ENDIF
+      END IF
 #endif
       !                                                      ! ------------------------- !
       !                                                      !           Albedo          !
@@ -2341,7 +2341,7 @@ CONTAINS
             CASE( 'no'  )
                CALL cpl_snd( nmodsbc, jps_albice, isec, RESHAPE ( ztmp1, (/Ni_0,Nj_0,1/) ), info )
          END SELECT
-      ENDIF
+      END IF
 
       IF( ssnd(nmodsbc)%fld(jps_albmix)%laction ) THEN                         ! mixed ice-ocean
          ztmp1(A2D(0)) = alb_oce_mix(A2D(0)) * zfr_l(A2D(0))
@@ -2349,7 +2349,7 @@ CONTAINS
             ztmp1(A2D(0)) = ztmp1(A2D(0)) + alb_ice(A2D(0),jl) * a_i(A2D(0),jl)
          END DO
          CALL cpl_snd( nmodsbc, jps_albmix, isec, RESHAPE ( ztmp1, (/Ni_0,Nj_0,1/) ), info )
-      ENDIF
+      END IF
       !                                                      ! ------------------------- !
       !                                                      !  Ice fraction & Thickness !
       !                                                      ! ------------------------- !
@@ -2361,7 +2361,7 @@ CONTAINS
          CASE default    ;   CALL ctl_stop( 'sbc_cpl_snd: wrong definition of sn_snd_thick%clcat' )
          END SELECT
          CALL cpl_snd( nmodsbc, jps_fice, isec, ztmp3, info )
-      ENDIF
+      END IF
 
 #if defined key_si3 || defined key_cice
       ! If this coupling was successful then save ice fraction for use between coupling points.
@@ -2371,8 +2371,8 @@ CONTAINS
          & info == OASIS_SentOut .OR. info == OASIS_ToRestOut ) THEN
          IF ( sn_snd_thick%clcat == 'yes' ) THEN
            a_i_last_couple(A2D(0),1:jpl) = a_i(A2D(0),1:jpl)
-         ENDIF
-      ENDIF
+         END IF
+      END IF
 #endif
 
       IF( ssnd(nmodsbc)%fld(jps_fice1)%laction ) THEN
@@ -2382,13 +2382,13 @@ CONTAINS
          CASE default    ;   CALL ctl_stop( 'sbc_cpl_snd: wrong definition of sn_snd_thick1%clcat' )
          END SELECT
          CALL cpl_snd( nmodsbc, jps_fice1, isec, ztmp3, info )
-      ENDIF
+      END IF
 
       ! Send ice fraction field to OCE (sent by SAS in SAS-OCE coupling)
       IF( ssnd(nmodsbc)%fld(jps_fice2)%laction ) THEN
          ztmp3(A2D(0),1) = fr_i(A2D(0))
          IF( ssnd(nmodsbc)%fld(jps_fice2)%laction )   CALL cpl_snd( nmodsbc, jps_fice2, isec, ztmp3, info )
-      ENDIF
+      END IF
 
       ! Send ice and snow thickness field
       IF( ssnd(nmodsbc)%fld(jps_hice)%laction .OR. ssnd(nmodsbc)%fld(jps_hsnw)%laction ) THEN
@@ -2426,7 +2426,7 @@ CONTAINS
          END SELECT
          IF( ssnd(nmodsbc)%fld(jps_hice)%laction )   CALL cpl_snd( nmodsbc, jps_hice, isec, ztmp3, info )
          IF( ssnd(nmodsbc)%fld(jps_hsnw)%laction )   CALL cpl_snd( nmodsbc, jps_hsnw, isec, ztmp4, info )
-      ENDIF
+      END IF
 
 #if defined key_si3
       !                                                      ! ------------------------- !
@@ -2468,7 +2468,7 @@ CONTAINS
          END SELECT
          IF( ssnd(nmodsbc)%fld(jps_a_p)%laction  )   CALL cpl_snd( nmodsbc, jps_a_p , isec, ztmp3, info )
          IF( ssnd(nmodsbc)%fld(jps_ht_p)%laction )   CALL cpl_snd( nmodsbc, jps_ht_p, isec, ztmp4, info )
-      ENDIF
+      END IF
       !
       !                                                      ! ------------------------- !
       !                                                      !     Ice conductivity      !
@@ -2492,7 +2492,7 @@ CONTAINS
          CASE default      ;   CALL ctl_stop( 'sbc_cpl_snd: wrong definition of sn_snd_cond%cldes' )
          END SELECT
          IF( ssnd(nmodsbc)%fld(jps_kice)%laction )   CALL cpl_snd( nmodsbc, jps_kice, isec, ztmp3, info )
-      ENDIF
+      END IF
 #endif
 
       !                                                      ! ------------------------- !
@@ -2501,7 +2501,7 @@ CONTAINS
       IF( ssnd(nmodsbc)%fld(jps_co2)%laction .AND. l_co2cpl )   THEN
          ztmp1(A2D(0)) = oce_co2(A2D(0)) * 1000.  ! conversion in molC/m2/s
          CALL cpl_snd( nmodsbc, jps_co2, isec, RESHAPE ( ztmp1, (/Ni_0,Nj_0,1/) ) , info )
-      ENDIF
+      END IF
       !
       !                                                      ! ------------------------- !
       IF( ssnd(nmodsbc)%fld(jps_ocx1)%laction ) THEN                      !      Surface current      !
@@ -2549,7 +2549,7 @@ CONTAINS
                END_2D
             END SELECT
             !
-         ENDIF
+         END IF
          !
          !
          IF( TRIM( sn_snd_crt%clvor ) == 'eastward-northward' ) THEN             ! Rotation of the components
@@ -2563,8 +2563,8 @@ CONTAINS
                CALL rot_rep( zitx1, zity1, ssnd(nmodsbc)%fld(jps_ivx1)%clgrid, 'ij->n', ztmp2 )    ! 2nd component
                zitx1(A2D(0)) = ztmp1(A2D(0))                                                ! overwrite the components
                zity1(A2D(0)) = ztmp2(A2D(0))
-            ENDIF
-         ENDIF
+            END IF
+         END IF
          !
          ! spherical coordinates to cartesian -> 2 components to 3 components
          IF( TRIM( sn_snd_crt%clvref ) == 'cartesian' ) THEN
@@ -2576,8 +2576,8 @@ CONTAINS
                ztmp1(A2D(0)) = zitx1(A2D(0))
                ztmp1(A2D(0)) = zity1(A2D(0))
                CALL oce2geo ( ztmp1, ztmp2, 'T', zitx1, zity1, zitz1 )
-            ENDIF
-         ENDIF
+            END IF
+         END IF
          !
          IF( ssnd(nmodsbc)%fld(jps_ocx1)%laction )   CALL cpl_snd( nmodsbc, jps_ocx1, isec, RESHAPE ( zotx1, (/Ni_0,Nj_0,1/) ), info )   ! ocean x current 1st grid
          IF( ssnd(nmodsbc)%fld(jps_ocy1)%laction )   CALL cpl_snd( nmodsbc, jps_ocy1, isec, RESHAPE ( zoty1, (/Ni_0,Nj_0,1/) ), info )   ! ocean y current 1st grid
@@ -2587,7 +2587,7 @@ CONTAINS
          IF( ssnd(nmodsbc)%fld(jps_ivy1)%laction )   CALL cpl_snd( nmodsbc, jps_ivy1, isec, RESHAPE ( zity1, (/Ni_0,Nj_0,1/) ), info )   ! ice   y current 1st grid
          IF( ssnd(nmodsbc)%fld(jps_ivz1)%laction )   CALL cpl_snd( nmodsbc, jps_ivz1, isec, RESHAPE ( zitz1, (/Ni_0,Nj_0,1/) ), info )   ! ice   z current 1st grid
          !
-      ENDIF
+      END IF
       !
       !                                                      ! ------------------------- !
       !                                                      !  Surface current to waves !
@@ -2635,8 +2635,8 @@ CONTAINS
                CALL rot_rep( zitx1, zity1, ssnd(nmodsbc)%fld(jps_ivx1)%clgrid, 'ij->n', ztmp2 )    ! 2nd component
                zitx1(A2D(0)) = ztmp1(A2D(0))                                                ! overwrite the components
                zity1(A2D(0)) = ztmp2(A2D(0))
-            ENDIF
-         ENDIF
+            END IF
+         END IF
          !
          !         ! spherical coordinates to cartesian -> 2 components to 3 components
          !         IF( TRIM( sn_snd_crtw%clvref ) == 'cartesian' ) THEN
@@ -2648,17 +2648,17 @@ CONTAINS
          !               ztmp1(A2D(0)) = zitx1(A2D(0))
          !               ztmp1(A2D(0)) = zity1(A2D(0))
          !               CALL oce2geo ( ztmp1, ztmp2, 'T', zitx1, zity1, zitz1 )
-         !            ENDIF
-         !         ENDIF
+         !            END IF
+         !         END IF
          !
          IF( ssnd(nmodsbc)%fld(jps_ocxw)%laction )   CALL cpl_snd( nmodsbc, jps_ocxw, isec, RESHAPE ( zotx1, (/Ni_0,Nj_0,1/) ), info )   ! ocean x current 1st grid
          IF( ssnd(nmodsbc)%fld(jps_ocyw)%laction )   CALL cpl_snd( nmodsbc, jps_ocyw, isec, RESHAPE ( zoty1, (/Ni_0,Nj_0,1/) ), info )   ! ocean y current 1st grid
          !
-      ENDIF
+      END IF
       !
       IF( ssnd(nmodsbc)%fld(jps_ficet)%laction ) THEN
          CALL cpl_snd( nmodsbc, jps_ficet, isec, RESHAPE ( fr_i(A2D(0)), (/Ni_0,Nj_0,1/) ), info )
-      ENDIF
+      END IF
       !                                                      ! ------------------------- !
       !                                                      !   Water levels to waves   !
       !                                                      ! ------------------------- !
@@ -2668,12 +2668,12 @@ CONTAINS
                ztmp1(A2D(0)) = ssh(A2D(0),Kbb) - 0.5 * ( ssh_ib(A2D(0)) + ssh_ibb(A2D(0)) )
             ELSE
                ztmp1(A2D(0)) = ssh(A2D(0),Kbb)
-            ENDIF
+            END IF
          ELSE
             ztmp1(A2D(0)) = ssh(A2D(0),Kmm)
-         ENDIF
+         END IF
          CALL cpl_snd( nmodsbc, jps_wlev  , isec, RESHAPE ( ztmp1, (/Ni_0,Nj_0,1/) ), info )
-      ENDIF
+      END IF
       !
       !  Fields sent by OCE to SAS when doing OCE<->SAS coupling
       !                                                        ! SSH
@@ -2682,23 +2682,23 @@ CONTAINS
          !                          forcing is used (for sea-ice dynamics)
          IF( ln_apr_dyn ) THEN   ;   ztmp1(A2D(0)) = ssh(A2D(0),Kbb) - 0.5 * ( ssh_ib(A2D(0)) + ssh_ibb(A2D(0)) )
          ELSE                    ;   ztmp1(A2D(0)) = ssh(A2D(0),Kmm)
-         ENDIF
+         END IF
          CALL cpl_snd( nmodsbc, jps_ssh   , isec, RESHAPE ( ztmp1 , (/Ni_0,Nj_0,1/) ), info )
 
-      ENDIF
+      END IF
       !                                                        ! SSS
       IF( ssnd(nmodsbc)%fld(jps_soce  )%laction )  THEN
          CALL cpl_snd( nmodsbc, jps_soce  , isec, RESHAPE ( ts(A2D(0),1,jp_sal,Kmm), (/Ni_0,Nj_0,1/) ), info )
-      ENDIF
+      END IF
       !                                                        ! first T level thickness
       ze3t_i(A2D(0),1) = e3t(Nis0:Nie0,Njs0:Nje0,1,Kmm)
       IF( ssnd(nmodsbc)%fld(jps_e3t1st )%laction )  THEN
          CALL cpl_snd( nmodsbc, jps_e3t1st, isec, RESHAPE ( ze3t_i , (/Ni_0,Nj_0,1/) ), info )
-      ENDIF
+      END IF
       !                                                        ! Qsr fraction
       IF( ssnd(nmodsbc)%fld(jps_fraqsr)%laction )  THEN
          CALL cpl_snd( nmodsbc, jps_fraqsr, isec, RESHAPE ( fraqsr_1lev(A2D(0)) , (/Ni_0,Nj_0,1/) ), info )
-      ENDIF
+      END IF
       !
       !  Fields sent by SAS to OCE when OASIS coupling
       !                                                        ! Solar heat flux

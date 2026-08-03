@@ -5,7 +5,7 @@ MODULE step_oce
    !!                                     (i.e. nemo_init and stp or stp_MLF routines)
    !!======================================================================
    !! History :   3.3  !  2010-08  (C. Ethe)  Original code - reorganisation of the initial phase
-   !!             3.7  !  2014-01  (G. Madec) LDF simplication 
+   !!             3.7  !  2014-01  (G. Madec) LDF simplication
    !!----------------------------------------------------------------------
    USE oce             ! ocean dynamics and tracers variables
    USE dom_oce         ! ocean space and time domain variables
@@ -35,7 +35,7 @@ MODULE step_oce
    USE sshwzv          ! vertical velocity and ssh        (ssh_nxt routine)
    !                                                      (ssh_swp routine)
    !                                                      (wzv     routine)
-   
+
    USE divhor          ! horizontal divergence            (div_hor routine)
    USE dynadv          ! advection                        (dyn_adv routine)
    USE dynvor          ! vorticity term                   (dyn_vor routine)
@@ -61,7 +61,7 @@ MODULE step_oce
    USE eosbn2          ! equation of state                (eos_bn2 routine)
 
    USE stopar          ! Stochastic parametrization       (sto_par routine)
-   USE stopts 
+   USE stopts
 
    USE ldfslp          ! iso-neutral slopes               (ldf_slp routine)
    USE ldfdyn          ! lateral eddy viscosity coef.     (ldf_dyn routine)
@@ -75,8 +75,8 @@ MODULE step_oce
    USE zdfmfc          ! Mass FLux Convection routine used in step.F90
 
    USE diu_layers      ! diurnal SST bulk and coolskin routines
-   USE sbc_oce         ! surface fluxes  
-   
+   USE sbc_oce         ! surface fluxes
+
    USE diawri          ! Standard run outputs             (dia_wri routine)
    USE diaptr          ! poleward transports              (dia_ptr routine)
    USE diadct          ! sections transports              (dia_dct routine)
