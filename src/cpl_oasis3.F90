@@ -89,7 +89,7 @@ MODULE cpl_oasis3
    INTEGER                    ::   ncplmodel    ! Maximum number of models to/from which NEMO is potentialy sending/receiving data
    INTEGER, PUBLIC, PARAMETER ::   nmaxcat=5    ! Maximum number of coupling fields
    INTEGER, PUBLIC, PARAMETER ::   nmaxcpl=5    ! Maximum number of coupling fields
-   INTEGER, PUBLIC, PARAMETER ::   nmodmax=2    ! Maximum number of identified modules   
+   INTEGER, PUBLIC, PARAMETER ::   nmodmax=2    ! Maximum number of identified modules
    INTEGER, PUBLIC, PARAMETER ::   nmodsbc=1    ! module ID #1 : surface boundary condition
    INTEGER, PUBLIC, PARAMETER ::   nmodext=2    ! module ID #2 : demo external communication module
 
@@ -111,7 +111,7 @@ MODULE cpl_oasis3
    TYPE(MOD_FLD_CPL), DIMENSION(:), ALLOCATABLE, PUBLIC ::  srcv, ssnd   !: Coupling field informations
 
    TYPE, PUBLIC ::   DYNARR                           !: Type to create batches of coupled fields
-      REAL(wp), POINTER, DIMENSION(:,:,:) ::   z3 
+      REAL(wp), POINTER, DIMENSION(:,:,:) ::   z3
    END TYPE DYNARR
 
    REAL(wp), DIMENSION(:,:,:), ALLOCATABLE ::   exfld   ! Temporary buffer for receiving
@@ -142,16 +142,18 @@ CONTAINS
       ! 1st Initialize the OASIS system for the application
       !------------------------------------------------------------------
       CALL oasis_init_comp ( ncomp_id, TRIM(cd_modname), nerror )
-      IF( nerror /= OASIS_Ok ) &
-         CALL oasis_abort (ncomp_id, 'cpl_init', 'Failure in oasis_init_comp')
+      IF( nerror /= OASIS_Ok ) then
+        CALL oasis_abort (ncomp_id, "cpl_init", "Failure in oasis_init_comp")
+      end if
 
       !------------------------------------------------------------------
       ! 2nd Get an MPI communicator for OCE local communication
       !------------------------------------------------------------------
 
       CALL oasis_get_localcomm ( kl_comm, nerror )
-      IF( nerror /= OASIS_Ok ) &
-         CALL oasis_abort (ncomp_id, 'cpl_init','Failure in oasis_get_localcomm' )
+      IF( nerror /= OASIS_Ok ) then
+        CALL oasis_abort (ncomp_id, "cpl_init","Failure in oasis_get_localcomm" )
+      end if
 
       !------------------------------------------------------------------
       ! 3rd Initialize coupling information arrays
@@ -184,8 +186,8 @@ CONTAINS
       !
       ALLOCATE(exfld(Ni_0, Nj_0, jpk), stat = nerror)        ! allocate only inner domain (without halos)
       IF( nerror > 0 ) THEN
-         CALL oasis_abort ( ncomp_id, 'cpl_domain', 'Failure in allocating exfld')   ;   RETURN
-      ENDIF
+         CALL oasis_abort ( ncomp_id, "cpl_domain", "Failure in allocating exfld")   ;   RETURN
+      END IF
 
       !
       ! -----------------------------------------------------------------
@@ -199,11 +201,11 @@ CONTAINS
       paral(5) = Ni0glo                                     ! global extent in x, excluding halos
 
       IF( sn_cfctl%l_oasout ) THEN
-         WRITE(numout,*) ' multiexchg: paral (1:5)', paral
-         WRITE(numout,*) ' multiexchg: Ni_0, Nj_0 =', Ni_0, Nj_0
-         WRITE(numout,*) ' multiexchg: Nis0, Nie0, nimpp =', Nis0, Nie0, nimpp
-         WRITE(numout,*) ' multiexchg: Njs0, Nje0, njmpp =', Njs0, Nje0, njmpp
-      ENDIF
+         WRITE(numout,*) " multiexchg: paral (1:5)", paral
+         WRITE(numout,*) " multiexchg: Ni_0, Nj_0 =", Ni_0, Nj_0
+         WRITE(numout,*) " multiexchg: Nis0, Nie0, nimpp =", Nis0, Nie0, nimpp
+         WRITE(numout,*) " multiexchg: Njs0, Nje0, njmpp =", Njs0, Nje0, njmpp
+      END IF
       !
       CALL oasis_def_partition ( nid_part, paral, nerror, Ni0glo*Nj0glo )   ! global number of points, excluding halos
       !
@@ -231,15 +233,15 @@ CONTAINS
 
       IF(lwp) THEN
          WRITE(numout,*)
-         IF( kmod == nmodsbc ) WRITE(numout,*) 'cpl_var : initialization in coupled ocean/atmosphere case'
-         IF( kmod == nmodext ) WRITE(numout,*) 'cpl_var : initialization in external communication module'
-         WRITE(numout,*) '~~~~~~~'
+         IF( kmod == nmodsbc ) WRITE(numout,*) "cpl_var : initialization in coupled ocean/atmosphere case"
+         IF( kmod == nmodext ) WRITE(numout,*) "cpl_var : initialization in external communication module"
+         WRITE(numout,*) "~~~~~~~"
       END IF
 
       ncplmodel = kcplmodel
       IF( kcplmodel > nmaxcpl ) THEN
-         CALL oasis_abort ( ncomp_id, 'cpl_var', 'ncplmodel is larger than nmaxcpl, increase nmaxcpl')   ;   RETURN
-      ENDIF
+         CALL oasis_abort ( ncomp_id, "cpl_var", "ncplmodel is larger than nmaxcpl, increase nmaxcpl")   ;   RETURN
+      END IF
       !
       ! ... Announce send variables.
       !
@@ -250,46 +252,46 @@ CONTAINS
          IF( ssnd(kmod)%fld(ji)%laction ) THEN
 
             IF( ssnd(kmod)%fld(ji)%nct > nmaxcat ) THEN
-               CALL oasis_abort ( ncomp_id, 'cpl_var', 'Number of categories of '//   &
-                  &               TRIM(ssnd(kmod)%fld(ji)%clname)//' is larger than nmaxcat, increase nmaxcat' )
+               CALL oasis_abort ( ncomp_id, "cpl_var", "Number of categories of "//   &
+                  &               TRIM(ssnd(kmod)%fld(ji)%clname)//" is larger than nmaxcat, increase nmaxcat" )
                RETURN
-            ENDIF
+            END IF
 
             DO jc = 1, ssnd(kmod)%fld(ji)%nct
                DO jm = 1, kcplmodel
 
-                  IF( ssnd(kmod)%fld(ji)%nct .GT. 1 ) THEN
-                     WRITE(cli2,'(i2.2)') jc
-                     zclname = TRIM(ssnd(kmod)%fld(ji)%clname)//'_cat'//cli2
+                  IF( ssnd(kmod)%fld(ji)%nct > 1 ) THEN
+                     WRITE(cli2,"(i2.2)") jc
+                     zclname = TRIM(ssnd(kmod)%fld(ji)%clname)//"_cat"//cli2
                   ELSE
                      zclname = ssnd(kmod)%fld(ji)%clname
-                  ENDIF
+                  END IF
                   IF( kcplmodel  > 1 ) THEN
-                     WRITE(cli2,'(i2.2)') jm
-                     zclname = 'model'//cli2//'_'//TRIM(zclname)
-                  ENDIF
+                     WRITE(cli2,"(i2.2)") jm
+                     zclname = "model"//cli2//"_"//TRIM(zclname)
+                  END IF
 #if defined key_agrif
                   IF( agrif_fixed() /= 0 ) THEN
-                     zclname=TRIM(Agrif_CFixed())//'_'//TRIM(zclname)
-                  ENDIF
+                     zclname=TRIM(Agrif_CFixed())//"_"//TRIM(zclname)
+                  END IF
 #endif
                   IF( sn_cfctl%l_oasout ) WRITE(numout,*) "Define", ji, jc, jm, " "//TRIM(zclname), " for ", OASIS_Out
-                  CALL oasis_def_var (ssnd(kmod)%fld(ji)%nid(jc,jm), zclname, nid_part   , (/ 2, ssnd(kmod)%fld(ji)%nlvl /),   &
+                  CALL oasis_def_var (ssnd(kmod)%fld(ji)%nid(jc,jm), zclname, nid_part   , [ 2, ssnd(kmod)%fld(ji)%nlvl ],   &
                      &                OASIS_Out          , nishape , OASIS_REAL, nerror )
                   IF( nerror /= OASIS_Ok ) THEN
-                     WRITE(numout,*) 'Failed to define transient ', ji, jc, jm, " "//TRIM(zclname)
-                     CALL oasis_abort ( ssnd(kmod)%fld(ji)%nid(jc,jm), 'cpl_var', 'Failure in oasis_def_var' )
-                  ENDIF
+                     WRITE(numout,*) "Failed to define transient ", ji, jc, jm, " "//TRIM(zclname)
+                     CALL oasis_abort ( ssnd(kmod)%fld(ji)%nid(jc,jm), "cpl_var", "Failure in oasis_def_var" )
+                  END IF
                   IF( ssnd(kmod)%fld(ji)%nid(jc,jm) /= -1 ) THEN
                      IF( sn_cfctl%l_oasout ) WRITE(numout,*) "Variable defined in the namcouple"
                      isnd = isnd + 1
-                  ELSEIF( ssnd(kmod)%fld(ji)%nid(jc,jm) == -1 ) THEN
+                  ELSE IF( ssnd(kmod)%fld(ji)%nid(jc,jm) == -1 ) THEN
                      IF(lwp) WRITE(numout,*) "   "//TRIM(ssnd(kmod)%fld(ji)%clname)//" NOT defined in the namcouple, coupling disabled"
-                     ssnd(kmod)%fld(ji)%laction = .FALSE. 
-                  ENDIF
+                     ssnd(kmod)%fld(ji)%laction = .FALSE.
+                  END IF
                END DO
             END DO
-         ENDIF
+         END IF
       END DO
       !
       ! ... Announce received variables.
@@ -301,53 +303,53 @@ CONTAINS
          IF( srcv(kmod)%fld(ji)%laction ) THEN
 
             IF( srcv(kmod)%fld(ji)%nct > nmaxcat ) THEN
-               CALL oasis_abort ( ncomp_id, 'cpl_var', 'Number of categories of '//   &
-                  &               TRIM(srcv(kmod)%fld(ji)%clname)//' is larger than nmaxcat, increase nmaxcat' )
+               CALL oasis_abort ( ncomp_id, "cpl_var", "Number of categories of "//   &
+                  &               TRIM(srcv(kmod)%fld(ji)%clname)//" is larger than nmaxcat, increase nmaxcat" )
                RETURN
-            ENDIF
+            END IF
 
             DO jc = 1, srcv(kmod)%fld(ji)%nct
                DO jm = 1, kcplmodel
 
-                  IF( srcv(kmod)%fld(ji)%nct .GT. 1 ) THEN
-                     WRITE(cli2,'(i2.2)') jc
-                     zclname = TRIM(srcv(kmod)%fld(ji)%clname)//'_cat'//cli2
+                  IF( srcv(kmod)%fld(ji)%nct > 1 ) THEN
+                     WRITE(cli2,"(i2.2)") jc
+                     zclname = TRIM(srcv(kmod)%fld(ji)%clname)//"_cat"//cli2
                   ELSE
                      zclname = srcv(kmod)%fld(ji)%clname
-                  ENDIF
+                  END IF
                   IF( kcplmodel  > 1 ) THEN
-                     WRITE(cli2,'(i2.2)') jm
-                     zclname = 'model'//cli2//'_'//TRIM(zclname)
-                  ENDIF
+                     WRITE(cli2,"(i2.2)") jm
+                     zclname = "model"//cli2//"_"//TRIM(zclname)
+                  END IF
 #if defined key_agrif
                   IF( agrif_fixed() /= 0 ) THEN
-                     zclname=TRIM(Agrif_CFixed())//'_'//TRIM(zclname)
-                  ENDIF
+                     zclname=TRIM(Agrif_CFixed())//"_"//TRIM(zclname)
+                  END IF
 #endif
                   IF( sn_cfctl%l_oasout ) WRITE(numout,*) "Define", ji, jc, jm, " "//TRIM(zclname), " for ", OASIS_In
-                  CALL oasis_def_var (srcv(kmod)%fld(ji)%nid(jc,jm), zclname, nid_part   , (/ 2, srcv(kmod)%fld(ji)%nlvl /),   &
+                  CALL oasis_def_var (srcv(kmod)%fld(ji)%nid(jc,jm), zclname, nid_part   , [ 2, srcv(kmod)%fld(ji)%nlvl ],   &
                      &                OASIS_In           , nishape , OASIS_REAL, nerror )
                   IF( nerror /= OASIS_Ok ) THEN
-                     WRITE(numout,*) 'Failed to define transient ', ji, jc, jm, " "//TRIM(zclname)
-                     CALL oasis_abort ( srcv(kmod)%fld(ji)%nid(jc,jm), 'cpl_var', 'Failure in oasis_def_var' )
-                  ENDIF
+                     WRITE(numout,*) "Failed to define transient ", ji, jc, jm, " "//TRIM(zclname)
+                     CALL oasis_abort ( srcv(kmod)%fld(ji)%nid(jc,jm), "cpl_var", "Failure in oasis_def_var" )
+                  END IF
                   IF( srcv(kmod)%fld(ji)%nid(jc,jm) /= -1 ) THEN
                      IF( sn_cfctl%l_oasout ) WRITE(numout,*) "Variable defined in the namcouple"
                      ircv = ircv + 1
-                  ELSEIF( srcv(kmod)%fld(ji)%nid(jc,jm) == -1 ) THEN 
+                  ELSE IF( srcv(kmod)%fld(ji)%nid(jc,jm) == -1 ) THEN
                      IF(lwp) WRITE(numout,*) "   "//TRIM(srcv(kmod)%fld(ji)%clname)//" NOT defined in the namcouple, coupling disabled"
                      srcv(kmod)%fld(ji)%laction = .FALSE.
-                  ENDIF                  
+                  END IF
                END DO
             END DO
-         ENDIF
+         END IF
       END DO
       !
       IF(lwp) THEN
-         WRITE(numout,*) '   Number of variables to receive: ', ircv
-         WRITE(numout,*) '   Number of variables to send: ', isnd
-      END IF  
-      !      
+         WRITE(numout,*) "   Number of variables to receive: ", ircv
+         WRITE(numout,*) "   Number of variables to send: ", isnd
+      END IF
+      !
    END SUBROUTINE cpl_var
 
 
@@ -361,7 +363,7 @@ CONTAINS
       !! ** Method  :   OASIS3 MPI communication
       !!--------------------------------------------------------------------
       LOGICAL :: llenddef       ! should we call xios_oasis_enddef and oasis_enddef?
-      !!--------------------------------------------------------------------           
+      !!--------------------------------------------------------------------
       !
       ! Finish oasis definition phase
       !
@@ -370,7 +372,7 @@ CONTAINS
          llenddef = Agrif_Root_Only()   ! true of no nested grid
       ELSE                      ! Is it the last nested grid?
          llenddef = agrif_fixed() == Agrif_Nb_Fine_Grids()
-      ENDIF
+      END IF
 #else
       llenddef = .TRUE.
 #endif
@@ -379,8 +381,8 @@ CONTAINS
          CALL xios_oasis_enddef()   ! see "Joint_usage_OASIS3-MCT_XIOS.pdf" on XIOS wiki page
 #endif
          CALL oasis_enddef(nerror)
-         IF( nerror /= OASIS_Ok )   CALL oasis_abort ( ncomp_id, 'cpl_define', 'Failure in oasis_enddef')
-      ENDIF
+         IF( nerror /= OASIS_Ok )   CALL oasis_abort ( ncomp_id, "cpl_define", "Failure in oasis_enddef")
+      END IF
       !
    END SUBROUTINE cpl_define
 
@@ -407,8 +409,9 @@ CONTAINS
       IF( ssnd(kmod)%fld(kid)%nlvl > 1 ) ll3D = .TRUE.
 
       ! check size
-      IF( COUNT( SHAPE(pdata(:,:,1)) /= (/Ni_0,Nj_0/) ) > 0 )   &
-         CALL oasis_abort( ncomp_id, 'cpl_snd', TRIM(ssnd(kmod)%fld(kid)%clname)//' array must be given without halo' )
+      IF( COUNT( SHAPE(pdata(:,:,1)) /= [Ni_0,Nj_0] ) > 0 ) then
+        CALL oasis_abort( ncomp_id, "cpl_snd", TRIM(ssnd(kmod)%fld(kid)%clname)//" array must be given without halo" )
+      end if
 
       !
       ! snd data to OASIS3
@@ -420,29 +423,29 @@ CONTAINS
 
                IF( .NOT. ll3D ) THEN   ! send 2D or 3D fields
                   CALL oasis_put ( ssnd(kmod)%fld(kid)%nid(jc,jm), kstep, pdata(1:Ni_0, 1:Nj_0,jc), kinfo )
-               ELSE 
+               ELSE
                   CALL oasis_put ( ssnd(kmod)%fld(kid)%nid(jc,jm), kstep, pdata(1:Ni_0, 1:Nj_0,1:ssnd(kmod)%fld(kid)%nlvl), kinfo )
-               ENDIF
+               END IF
 
                IF ( sn_cfctl%l_oasout ) THEN
                   IF ( kinfo == OASIS_Sent     .OR. kinfo == OASIS_ToRest .OR.   &
                      & kinfo == OASIS_SentOut  .OR. kinfo == OASIS_ToRestOut .OR. kinfo == OASIS_Output ) THEN
-                     WRITE(numout,*) '****************'
-                     WRITE(numout,*) 'oasis_put: Outgoing ', ssnd(kmod)%fld(kid)%clname
-                     WRITE(numout,*) 'oasis_put: ivarid ', ssnd(kmod)%fld(kid)%nid(jc,jm)
-                     WRITE(numout,*) 'oasis_put:  kstep ', kstep
-                     WRITE(numout,*) 'oasis_put:   info ', kinfo
-                     WRITE(numout,*) '     - Minimum value is ', MINVAL(pdata(1:Ni_0,1:Nj_0,jc))
-                     WRITE(numout,*) '     - Maximum value is ', MAXVAL(pdata(1:Ni_0,1:Nj_0,jc))
-                     WRITE(numout,*) '     -     Sum value is ',    SUM(pdata(1:Ni_0,1:Nj_0,jc))
-                     WRITE(numout,*) '****************'
-                  ENDIF
-               ENDIF
+                     WRITE(numout,*) "****************"
+                     WRITE(numout,*) "oasis_put: Outgoing ", ssnd(kmod)%fld(kid)%clname
+                     WRITE(numout,*) "oasis_put: ivarid ", ssnd(kmod)%fld(kid)%nid(jc,jm)
+                     WRITE(numout,*) "oasis_put:  kstep ", kstep
+                     WRITE(numout,*) "oasis_put:   info ", kinfo
+                     WRITE(numout,*) "     - Minimum value is ", MINVAL(pdata(1:Ni_0,1:Nj_0,jc))
+                     WRITE(numout,*) "     - Maximum value is ", MAXVAL(pdata(1:Ni_0,1:Nj_0,jc))
+                     WRITE(numout,*) "     -     Sum value is ",    SUM(pdata(1:Ni_0,1:Nj_0,jc))
+                     WRITE(numout,*) "****************"
+                  END IF
+               END IF
 
-            ENDIF
+            END IF
 
-         ENDDO
-      ENDDO
+         END DO
+      END DO
       !
     END SUBROUTINE cpl_snd
 
@@ -493,13 +496,14 @@ CONTAINS
                   CALL oasis_get ( srcv(kmod)%fld(kid)%nid(jc,jm), kstep, exfld(:,:,1:srcv(kmod)%fld(kid)%nlvl), kinfo )
                   ib = 1
                   iu(:) = srcv(kmod)%fld(kid)%nlvl
-                ENDIF
+                END IF
 
                llaction =  kinfo == OASIS_Recvd   .OR. kinfo == OASIS_FromRest .OR.   &
                   &        kinfo == OASIS_RecvOut .OR. kinfo == OASIS_FromRestOut .OR. kinfo == OASIS_Input
 
-               IF ( sn_cfctl%l_oasout )   &
-                  &  WRITE(numout,*) "llaction, kinfo, kstep, ivarid: " , llaction, kinfo, kstep, srcv(kmod)%fld(kid)%nid(jc,jm)
+               IF ( sn_cfctl%l_oasout ) then
+                 WRITE(numout,*) "llaction, kinfo, kstep, ivarid: " , llaction, kinfo, kstep, srcv(kmod)%fld(kid)%nid(jc,jm)
+               end if
 
                IF( llaction ) THEN   ! data received from oasis do not include halos
 
@@ -511,35 +515,35 @@ CONTAINS
                      ll_1st = .FALSE.
                   ELSE
                      pdata(1:Ni_0,1:Nj_0,ib:iu(2)) = pdata(1:Ni_0,1:Nj_0,ib:iu(2)) + exfld(:,:,1:iu(1))
-                  ENDIF
+                  END IF
 
                   IF ( sn_cfctl%l_oasout ) THEN
-                     WRITE(numout,*) '****************'
-                     WRITE(numout,*) 'oasis_get: Incoming ', srcv(kmod)%fld(kid)%clname
-                     WRITE(numout,*) 'oasis_get: ivarid '  , srcv(kmod)%fld(kid)%nid(jc,jm)
-                     WRITE(numout,*) 'oasis_get:   kstep', kstep
-                     WRITE(numout,*) 'oasis_get:   info ', kinfo
-                     WRITE(numout,*) '     - Minimum value is ', MINVAL(pdata(1:Ni_0,1:Nj_0,jc))
-                     WRITE(numout,*) '     - Maximum value is ', MAXVAL(pdata(1:Ni_0,1:Nj_0,jc))
-                     WRITE(numout,*) '     -     Sum value is ',    SUM(pdata(1:Ni_0,1:Nj_0,jc))
-                     WRITE(numout,*) '****************'
-                  ENDIF
+                     WRITE(numout,*) "****************"
+                     WRITE(numout,*) "oasis_get: Incoming ", srcv(kmod)%fld(kid)%clname
+                     WRITE(numout,*) "oasis_get: ivarid "  , srcv(kmod)%fld(kid)%nid(jc,jm)
+                     WRITE(numout,*) "oasis_get:   kstep", kstep
+                     WRITE(numout,*) "oasis_get:   info ", kinfo
+                     WRITE(numout,*) "     - Minimum value is ", MINVAL(pdata(1:Ni_0,1:Nj_0,jc))
+                     WRITE(numout,*) "     - Maximum value is ", MAXVAL(pdata(1:Ni_0,1:Nj_0,jc))
+                     WRITE(numout,*) "     -     Sum value is ",    SUM(pdata(1:Ni_0,1:Nj_0,jc))
+                     WRITE(numout,*) "****************"
+                  END IF
 
-               ENDIF
+               END IF
 
-            ENDIF
+            END IF
 
-         ENDDO
+         END DO
 
          !--- WARNING: here we have no halos
          !    BUT in some cases of the North Fold, we need to update the last line or half of the last line of the inner domain.
          !    We need to call lbc_lnk (with ldfull = .TRUE.) that is working without halos
          IF( .NOT. ll_1st ) THEN
-            CALL lbc_lnk( 'cpl_oasis3', pdata(:,:,ib:iu(2)), srcv(kmod)%fld(kid)%clgrid, srcv(kmod)%fld(kid)%nsgn, ldfull = .TRUE. )
-         ENDIF
+            CALL lbc_lnk( "cpl_oasis3", pdata(:,:,ib:iu(2)), srcv(kmod)%fld(kid)%clgrid, srcv(kmod)%fld(kid)%nsgn, ldfull = .TRUE. )
+         END IF
          !!clem: mettre T instead of clgrid
 
-      ENDDO
+      END DO
       !
    END SUBROUTINE cpl_rcv
 
@@ -569,11 +573,11 @@ CONTAINS
                   IF( TRIM(cdfieldname) == TRIM(ssnd(kmod)%fld(ji)%clname) ) THEN
                      id = ssnd(kmod)%fld(ji)%nid(1,jm)
                      mop = OASIS_Out
-                  ENDIF
-               ENDIF
-            ENDDO
-         ENDIF
-      ENDDO
+                  END IF
+               END IF
+            END DO
+         END IF
+      END DO
       DO ji = 1, SIZE(srcv)
          IF(srcv(kmod)%fld(ji)%laction ) THEN
             DO jm = 1, ncplmodel
@@ -581,11 +585,11 @@ CONTAINS
                   IF( TRIM(cdfieldname) == TRIM(srcv(kmod)%fld(ji)%clname) ) THEN
                      id = srcv(kmod)%fld(ji)%nid(1,jm)
                      mop = OASIS_In
-                  ENDIF
-               ENDIF
-            ENDDO
-         ENDIF
-      ENDDO
+                  END IF
+               END IF
+            END DO
+         END IF
+      END DO
       !
       IF( id /= -1 ) THEN
 #if ! defined key_oa3mct_v1v2
@@ -594,7 +598,7 @@ CONTAINS
          CALL oasis_get_freqs(id,      1, itmp, info)
 #endif
          cpl_freq = itmp(1)
-      ENDIF
+      END IF
       !
    END FUNCTION cpl_freq
 
@@ -613,7 +617,7 @@ CONTAINS
          CALL oasis_terminate( nerror )
       ELSE
          CALL oasis_abort( ncomp_id, "cpl_finalize", "NEMO ABORT STOP" )
-      ENDIF
+      END IF
       !
    END SUBROUTINE cpl_finalize
 
@@ -627,19 +631,19 @@ CONTAINS
       CHARACTER(*), INTENT(in   ) ::  cd1
       INTEGER     , INTENT(  out) ::  k1,k2
       k1 = -1 ; k2 = -1
-      WRITE(numout,*) 'oasis_init_comp: Error you sould not be there...', cd1
+      WRITE(numout,*) "oasis_init_comp: Error you sould not be there...", cd1
    END SUBROUTINE oasis_init_comp
 
    SUBROUTINE oasis_abort(k1,cd1,cd2)
       INTEGER     , INTENT(in   ) ::  k1
       CHARACTER(*), INTENT(in   ) ::  cd1,cd2
-      WRITE(numout,*) 'oasis_abort: Error you sould not be there...', cd1, cd2
+      WRITE(numout,*) "oasis_abort: Error you sould not be there...", cd1, cd2
    END SUBROUTINE oasis_abort
 
    SUBROUTINE oasis_get_localcomm(k1,k2)
       INTEGER     , INTENT(  out) ::  k1,k2
       k1 = -1 ; k2 = -1
-      WRITE(numout,*) 'oasis_get_localcomm: Error you sould not be there...'
+      WRITE(numout,*) "oasis_get_localcomm: Error you sould not be there..."
    END SUBROUTINE oasis_get_localcomm
 
    SUBROUTINE oasis_def_partition(k1,k2,k3,k4)
@@ -647,7 +651,7 @@ CONTAINS
       INTEGER     , INTENT(in   ) ::  k2(5)
       INTEGER     , INTENT(in   ) ::  k4
       k1 = k2(1) ; k3 = k2(5)+k4
-      WRITE(numout,*) 'oasis_def_partition: Error you sould not be there...'
+      WRITE(numout,*) "oasis_def_partition: Error you sould not be there..."
    END SUBROUTINE oasis_def_partition
 
    SUBROUTINE oasis_def_var(k1,cd1,k2,k3,k4,k5,k6,k7)
@@ -655,13 +659,13 @@ CONTAINS
       INTEGER     , INTENT(in   ) ::  k2,k3(2),k4,k5(2,2),k6
       INTEGER     , INTENT(  out) ::  k1,k7
       k1 = -1 ; k7 = -1
-      WRITE(numout,*) 'oasis_def_var: Error you sould not be there...', cd1
+      WRITE(numout,*) "oasis_def_var: Error you sould not be there...", cd1
    END SUBROUTINE oasis_def_var
 
    SUBROUTINE oasis_enddef(k1)
       INTEGER     , INTENT(  out) ::  k1
       k1 = -1
-      WRITE(numout,*) 'oasis_enddef: Error you sould not be there...'
+      WRITE(numout,*) "oasis_enddef: Error you sould not be there..."
    END SUBROUTINE oasis_enddef
 
    SUBROUTINE oasis_put_2D(k1,k2,p1,k3)
@@ -669,7 +673,7 @@ CONTAINS
       INTEGER                 , INTENT(in   ) ::  k1,k2
       INTEGER                 , INTENT(  out) ::  k3
       k3 = -1
-      WRITE(numout,*) 'oasis_put: Error you sould not be there...'
+      WRITE(numout,*) "oasis_put: Error you sould not be there..."
    END SUBROUTINE oasis_put_2D
 
    SUBROUTINE oasis_put_3D(k1,k2,p1,k3)
@@ -677,7 +681,7 @@ CONTAINS
       INTEGER                   , INTENT(in   ) ::  k1,k2
       INTEGER                   , INTENT(  out) ::  k3
       k3 = -1
-      WRITE(numout,*) 'oasis_put: Error you sould not be there...'
+      WRITE(numout,*) "oasis_put: Error you sould not be there..."
    END SUBROUTINE oasis_put_3D
 
    SUBROUTINE oasis_get_2D(k1,k2,p1,k3)
@@ -685,7 +689,7 @@ CONTAINS
       INTEGER                 , INTENT(in   ) ::  k1,k2
       INTEGER                 , INTENT(  out) ::  k3
       p1(1,1) = -1. ; k3 = -1
-      WRITE(numout,*) 'oasis_get: Error you sould not be there...'
+      WRITE(numout,*) "oasis_get: Error you sould not be there..."
    END SUBROUTINE oasis_get_2D
 
    SUBROUTINE oasis_get_3D(k1,k2,p1,k3)
@@ -693,21 +697,21 @@ CONTAINS
       INTEGER                   , INTENT(in   ) ::  k1,k2
       INTEGER                   , INTENT(  out) ::  k3
       p1(1,1,1) = -1. ; k3 = -1
-      WRITE(numout,*) 'oasis_get: Error you sould not be there...'
-   END SUBROUTINE oasis_get_3D   
+      WRITE(numout,*) "oasis_get: Error you sould not be there..."
+   END SUBROUTINE oasis_get_3D
 
    SUBROUTINE oasis_get_freqs(k1,k5,k2,k3,k4)
       INTEGER              , INTENT(in   ) ::  k1,k2
       INTEGER, DIMENSION(1), INTENT(  out) ::  k3
       INTEGER              , INTENT(  out) ::  k4,k5
       k3(1) = k1 ; k4 = k2 ; k5 = k2
-      WRITE(numout,*) 'oasis_get_freqs: Error you sould not be there...'
+      WRITE(numout,*) "oasis_get_freqs: Error you sould not be there..."
    END SUBROUTINE oasis_get_freqs
 
    SUBROUTINE oasis_terminate(k1)
       INTEGER     , INTENT(  out) ::  k1
       k1 = -1
-      WRITE(numout,*) 'oasis_terminate: Error you sould not be there...'
+      WRITE(numout,*) "oasis_terminate: Error you sould not be there..."
    END SUBROUTINE oasis_terminate
 
 #endif

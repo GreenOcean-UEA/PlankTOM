@@ -126,7 +126,7 @@ CONTAINS
 #endif
 #if defined key_agrif
       ! In case of an agrif zoom, the freshwater water budget is determined by parent:
-      IF (.NOT.Agrif_Root()) nn_fwb = Agrif_Parent(nn_fwb) 
+      IF (.NOT.Agrif_Root()) nn_fwb = Agrif_Parent(nn_fwb)
 #endif
       !
       !
@@ -497,7 +497,7 @@ CONTAINS
       END SELECT
       !==> clem: from here on, the following fields are ok on the halos: snwice_mass, snwice_mass_b, snwice_fmass
       !                        but not utau, vtau, emp (must be done later on)
-      
+
       IF( ln_icebergs    )   CALL icb_stp( kt, Kmm )                   ! compute icebergs
 
       ! Icebergs do not melt over the haloes.
@@ -507,7 +507,7 @@ CONTAINS
       ! (PM) same consideration on qns (no heat flux from iceberg on haloes.
 !!$      IF( ln_icebergs .AND. .NOT. ln_passive_mode )   CALL lbc_lnk( 'sbcmod', emp, 'T', 1.0_wp )
       !clem: not needed anymore since lbc is done afterwards
-      
+
       IF( ln_rnf         )   CALL sbc_rnf( kt )                        ! add runoffs to fresh water fluxes
 
       IF( ln_ssr         )   CALL sbc_ssr( kt )                        ! add SST/SSS damping term
