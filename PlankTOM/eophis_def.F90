@@ -37,7 +37,7 @@ MODULE eophis_def
    ! First eophis variable - can only be modified through Module API
    TYPE(eophis_var), POINTER, PRIVATE :: eophis_list => NULL()
 
-    
+
 CONTAINS
 
    SUBROUTINE build_eophis_list(model_comm)
@@ -81,12 +81,12 @@ CONTAINS
       ! ----------------
       ! Read number of variables
       IF (rank == 0) THEN
-         OPEN(unit=11, file='eophis_nml', status='old', action='read', iostat=ios)
-         IF (ios /= 0) PRINT*, 'Error in opening eophis_nml'
+         OPEN(unit=11, file="eophis_nml", status="old", action="read", iostat=ios)
+         IF (ios /= 0) PRINT*, "Error in opening eophis_nml"
 
          READ(11, nml=nameophis_nb, iostat=ios)
-         IF (ios /= 0) PRINT*, 'Error in reading nameophis_nb in eophis_nml'
-         IF (nb_var .LE. 0) PRINT*, 'Error in nameophis_nb: nb_var must be strictly positive'
+         IF (ios /= 0) PRINT*, "Error in reading nameophis_nb in eophis_nml"
+         IF (nb_var <= 0) PRINT*, "Error in nameophis_nb: nb_var must be strictly positive"
       END IF
 
       ! Communicate number of variables
@@ -100,7 +100,7 @@ CONTAINS
       ! Read variables
       IF (rank == 0) THEN
          READ(11, nml=nameophis_var, iostat=ios)
-         IF (ios /= 0) PRINT*, 'Error in reading nameophis_var in eophis_nml'
+         IF (ios /= 0) PRINT*, "Error in reading nameophis_var in eophis_nml"
 
          CLOSE(11)
       END IF
@@ -246,7 +246,7 @@ CONTAINS
       IF (present(new_ptr)) THEN
          new_ptr => new_var
       END IF
-          
+
    END SUBROUTINE new_eophis_var
 
 
@@ -283,7 +283,7 @@ CONTAINS
 
       ! Search
       DO WHILE ((.NOT.done).AND.(.NOT.found))
-         IF (curr_var%name .EQ. name) THEN
+         IF (curr_var%name == name) THEN
             found = .TRUE.
             res_ptr => curr_var
          END IF

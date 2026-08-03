@@ -232,7 +232,7 @@ CONTAINS
          DEALLOCATE( rhoa , q_air_zt , theta_air_zt )
       ENDIF
    END SUBROUTINE sbc_oce_dealloc
-   
+
    !!clem => this subroutine is never used in nemo
    SUBROUTINE sbc_tau2wnd
       !!---------------------------------------------------------------------

@@ -12,7 +12,7 @@ MODULE pycpl
    !!   receive_from_python      : receive fields from external Python model
    !!   finalize_python_coupling : Free memory
    !!----------------------------------------------------------------------
-   USE cpl_oasis3      
+   USE cpl_oasis3
    USE eophis_def
    USE dom_oce
    USE par_oce
@@ -56,15 +56,15 @@ CONTAINS
       !    Initialize
       ! ===============
       !
-      IF( .NOT. lk_oasis )   CALL ctl_stop( 'init_python_coupling : key_oasis3 disabled' )
+      IF( .NOT. lk_oasis )   CALL ctl_stop( "init_python_coupling : key_oasis3 disabled" )
       !
       IF( lwp ) THEN                        ! control print
          WRITE(numout,*)
-         WRITE(numout,*)'init_python_coupling : Setting Python models'
-         WRITE(numout,*)'~~~~~~~~~~~~~~~~~~~~'
+         WRITE(numout,*)"init_python_coupling : Setting Python models"
+         WRITE(numout,*)"~~~~~~~~~~~~~~~~~~~~"
       END IF
       !
-      IF( lwp ) WRITE(numout,*) '      Reading Eophis namelist'
+      IF( lwp ) WRITE(numout,*) "      Reading Eophis namelist"
       !
       CALL build_eophis_list(mpi_comm_oce)
       jpexch = count_eophis_var()
@@ -75,13 +75,13 @@ CONTAINS
       !     Define exchanges from Eophis     !
       ! ==================================== !
       !
-      IF( lwp ) WRITE(numout,*) '      Configure OASIS for inferences module'
+      IF( lwp ) WRITE(numout,*) "      Configure OASIS for inferences module"
       !
       ! default definitions of ssnd snd srcv
-      srcv(nmodext)%fld(:)%laction = .FALSE.  ;  srcv(nmodext)%fld(:)%clgrid = 'T'  ;  srcv(nmodext)%fld(:)%nsgn = 1.
+      srcv(nmodext)%fld(:)%laction = .FALSE.  ;  srcv(nmodext)%fld(:)%clgrid = "T"  ;  srcv(nmodext)%fld(:)%nsgn = 1.
       srcv(nmodext)%fld(:)%nct = 1  ;  srcv(nmodext)%fld(:)%nlvl = 1
       !
-      ssnd(nmodext)%fld(:)%laction = .FALSE.  ;  ssnd(nmodext)%fld(:)%clgrid = 'T'  ;  ssnd(nmodext)%fld(:)%nsgn = 1.
+      ssnd(nmodext)%fld(:)%laction = .FALSE.  ;  ssnd(nmodext)%fld(:)%clgrid = "T"  ;  ssnd(nmodext)%fld(:)%nsgn = 1.
       ssnd(nmodext)%fld(:)%nct = 1  ;  ssnd(nmodext)%fld(:)%nlvl = 1
       !
       !
@@ -99,7 +99,7 @@ CONTAINS
             srcv(nmodext)%fld(jrcv)%nlvl = curr_var%nlvl
             curr_var%idx = jrcv
             jrcv = jrcv + 1
-         ENDIF
+         END IF
          CALL eophis_next_var(curr_var)
       END DO
       !
@@ -137,20 +137,20 @@ CONTAINS
       info = OASIS_idle
       !
       ! Array bounds
-      is = 1 + nn_hls - (jpi - SIZE(to_send,1)) / 2 
-      js = 1 + nn_hls - (jpj - SIZE(to_send,2)) / 2 
-      ie = jpi - nn_hls - (jpi - SIZE(to_send,1)) / 2 
-      je = jpj - nn_hls - (jpj - SIZE(to_send,2)) / 2 
+      is = 1 + nn_hls - (jpi - SIZE(to_send,1)) / 2
+      js = 1 + nn_hls - (jpj - SIZE(to_send,2)) / 2
+      ie = jpi - nn_hls - (jpi - SIZE(to_send,1)) / 2
+      je = jpj - nn_hls - (jpj - SIZE(to_send,2)) / 2
       !
       ! Get Eophis variable
       CALL find_eophis_var(varname,curr_var)
       IF (.NOT.associated(curr_var)) THEN
-         CALL ctl_stop( 'send_to_python : unrecognized variable name ', TRIM(varname) )
+         CALL ctl_stop( "send_to_python : unrecognized variable name ", TRIM(varname) )
       END IF
       !
       ! OASIS layer
       IF (curr_var%in) THEN
-         CALL ctl_stop( 'send_to_python : function called for incoming variable '//TRIM(varname) )
+         CALL ctl_stop( "send_to_python : function called for incoming variable "//TRIM(varname) )
       ELSE
          CALL cpl_snd(nmodext, curr_var%idx, isec, to_send(is:ie,js:je,1:ssnd(nmodext)%fld(curr_var%idx)%nlvl), info)
       END IF
@@ -174,7 +174,7 @@ CONTAINS
       CHARACTER(len=*), INTENT(in)  :: varname
       REAL(wp), DIMENSION(:,:), INTENT(in) ::  to_send
       ! local variables
-      INTEGER :: isec, info 
+      INTEGER :: isec, info
       INTEGER :: is, ie, js, je
       TYPE(eophis_var), POINTER :: curr_var
       REAL(wp), DIMENSION(A2D(0),1) :: zbuf
@@ -185,20 +185,20 @@ CONTAINS
       info = OASIS_idle
       !
       ! Array bounds
-      is = 1 + nn_hls - (jpi - SIZE(to_send,1)) / 2 
-      js = 1 + nn_hls - (jpj - SIZE(to_send,2)) / 2 
-      ie = jpi - nn_hls - (jpi - SIZE(to_send,1)) / 2 
-      je = jpj - nn_hls - (jpj - SIZE(to_send,2)) / 2 
+      is = 1 + nn_hls - (jpi - SIZE(to_send,1)) / 2
+      js = 1 + nn_hls - (jpj - SIZE(to_send,2)) / 2
+      ie = jpi - nn_hls - (jpi - SIZE(to_send,1)) / 2
+      je = jpj - nn_hls - (jpj - SIZE(to_send,2)) / 2
       !
       ! Get Eophis variable
       CALL find_eophis_var(varname,curr_var)
       IF (.NOT.associated(curr_var)) THEN
-         CALL ctl_stop( 'send_to_python : unrecognized variable name '//TRIM(varname) )
+         CALL ctl_stop( "send_to_python : unrecognized variable name "//TRIM(varname) )
       END IF
       !
       ! OASIS layer
       IF (curr_var%in) THEN
-         CALL ctl_stop( 'send_to_python : function called for incoming variable '//TRIM(varname) )
+         CALL ctl_stop( "send_to_python : function called for incoming variable "//TRIM(varname) )
       ELSE
          zbuf(A2D(0),1) = to_send(is:ie,js:je)
          CALL cpl_snd(nmodext, curr_var%idx, isec, zbuf, info)
@@ -233,20 +233,20 @@ CONTAINS
       info = OASIS_idle
       !
       ! Array bounds
-      is = 1 + nn_hls - (jpi - SIZE(to_rcv,1)) / 2 
-      js = 1 + nn_hls - (jpj - SIZE(to_rcv,2)) / 2 
-      ie = jpi - nn_hls - (jpi - SIZE(to_rcv,1)) / 2 
-      je = jpj - nn_hls - (jpj - SIZE(to_rcv,2)) / 2 
+      is = 1 + nn_hls - (jpi - SIZE(to_rcv,1)) / 2
+      js = 1 + nn_hls - (jpj - SIZE(to_rcv,2)) / 2
+      ie = jpi - nn_hls - (jpi - SIZE(to_rcv,1)) / 2
+      je = jpj - nn_hls - (jpj - SIZE(to_rcv,2)) / 2
       !
       ! Get Eophis variable
       CALL find_eophis_var(varname,curr_var)
       IF (.NOT.associated(curr_var)) THEN
-         CALL ctl_stop( 'receive_from_python : unrecognized variable name '//TRIM(varname) )
+         CALL ctl_stop( "receive_from_python : unrecognized variable name "//TRIM(varname) )
       END IF
       !
       ! OASIS layer
       IF (.NOT. curr_var%in) THEN
-         CALL ctl_stop( 'receive_from_python : function called for outcoming variable '//TRIM(varname) )
+         CALL ctl_stop( "receive_from_python : function called for outcoming variable "//TRIM(varname) )
       ELSE
          CALL cpl_rcv(nmodext, curr_var%idx, isec, to_rcv(is:ie,js:je,1:srcv(nmodext)%fld(curr_var%idx)%nlvl), info)
       END IF
@@ -283,18 +283,18 @@ CONTAINS
       ! Get Eophis variable
       CALL find_eophis_var(varname,curr_var)
       IF (.NOT.associated(curr_var)) THEN
-         CALL ctl_stop( 'receive_from_python : unrecognized variable name '//TRIM(varname) )
+         CALL ctl_stop( "receive_from_python : unrecognized variable name "//TRIM(varname) )
       END IF
       !
       ! Array bounds
-      is = 1 + nn_hls - (jpi - SIZE(to_rcv,1)) / 2 
-      js = 1 + nn_hls - (jpj - SIZE(to_rcv,2)) / 2 
-      ie = jpi - nn_hls - (jpi - SIZE(to_rcv,1)) / 2 
-      je = jpj - nn_hls - (jpj - SIZE(to_rcv,2)) / 2 
+      is = 1 + nn_hls - (jpi - SIZE(to_rcv,1)) / 2
+      js = 1 + nn_hls - (jpj - SIZE(to_rcv,2)) / 2
+      ie = jpi - nn_hls - (jpi - SIZE(to_rcv,1)) / 2
+      je = jpj - nn_hls - (jpj - SIZE(to_rcv,2)) / 2
       !
       ! OASIS layer
       IF (.NOT. curr_var%in) THEN
-         CALL ctl_stop( 'receive_from_python : function called for outcoming variable '//TRIM(varname) )
+         CALL ctl_stop( "receive_from_python : function called for outcoming variable "//TRIM(varname) )
       ELSE
          ! save value if nothing is done
          zbuf(A2D(0),1) = to_rcv(is:ie,js:je)
