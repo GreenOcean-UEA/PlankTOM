@@ -16,7 +16,9 @@ CONTAINER=""
 GOLDEN_DIR=""
 RUN="yes"
 CLEANUP="yes"
-TIMESTEPS=16
+SHORT_TIMESTEPS=16
+LONG_TIMESTEPS=5840
+TIMESTEPS=$SHORT_TIMESTEPS
 
 # Scratch is assumed to be accessible from the home directory
 
@@ -36,7 +38,7 @@ if [[ "$1" =~ ^-- ]]; then
               ;;       
 	    --long-run)
 	      echo "Long integration test selected"
-	      TIMESTEPS=5840
+	      TIMESTEPS=$LONG_TIMESTEPS
               shift 1
               ;;
             --arch)
@@ -94,7 +96,7 @@ BASEDIR=`pwd`
 
 # Default iodef, monthly outputs
 IODEF="file_def_nemo.xml"
-if [ $TIMESTEPS == 24 ]; then
+if [ $TIMESTEPS == $SHORT_TIMESTEPS ]; then
     # If doing a short run, want output daily
     IODEF="file_def_nemo_daily.xml"
 fi
