@@ -10,7 +10,7 @@ MODULE sbc_oce
    !!            3.3  ! 2010-10  (J. Chanut, C. Bricaud)  add the surface pressure forcing
    !!            4.0  ! 2012-05  (C. Rousset) add attenuation coef for use in ice model
    !!            4.0  ! 2016-06  (L. Brodeau) new unified bulk routine (based on AeroBulk)
-   !!            4.0  ! 2019-03  (F. Lemarié, G. Samson) add compatibility with ABL mode
+   !!            4.0  ! 2019-03  (F. Lemarie, G. Samson) add compatibility with ABL mode
    !!            4.2  ! 2020-12  (G. Madec, E. Clementi) modified wave parameters in namelist
    !!----------------------------------------------------------------------
 
