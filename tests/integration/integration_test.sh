@@ -17,6 +17,7 @@ GOLDEN_DIR=""
 RUN="yes"
 CLEANUP="yes"
 TIMESTEPS=16
+EOPHIS=""
 
 # Scratch is assumed to be accessible from the home directory
 
@@ -67,6 +68,11 @@ if [[ "$1" =~ ^-- ]]; then
             --golden_data_dir)
                 GOLDEN_DIR="$2"
                 shift 2
+                ;;
+            --eophis)
+                echo "Eophis coupled mode enabled"
+                EOPHIS="yes"
+                shift 1
                 ;;
         esac
     done
@@ -145,6 +151,18 @@ if [ -n "$RUN" ]; then
     # Set up the run directory
     $BASEDIR/run/setUpTest.sh $BASEDIR/run $DAT_FILE $RUN_NAME
 
+    if [ -n "$EOPHIS" ]; then
+        if [ ! -f $BASEDIR/inference/main.py ]; then
+            echo "ERROR: Could not find $BASEDIR/inference/main.py for eophis coupled mode"
+            exit 1
+        fi
+        cp $BASEDIR/inference/main.py ./main.py
+        if [ $? -ne 0 ]; then
+            echo "ERROR: Failed to copy main.py to run directory"
+            exit 1
+        fi
+    fi
+
     TIMESTEP_FILES=("namelist_ref" "namelist_ref_all_years" "namelist_ref_era" "namelist_ref_era_first_year" "namelist_ref_era_looping" "namelist_ref_first_year" "namelist_ref_loop")
 
     # Set number of timesteps
@@ -153,7 +171,27 @@ if [ -n "$RUN" ]; then
         sed -i "/nn_itend/c\nn_itend = $TIMESTEPS" $modelDir/$file
     done
 
-    mpirun -n $NCPUS $CONTAINER ./opa
+    if [ -n "$EOPHIS" ]; then
+        # clean working directory
+        touch namcouple
+        rm namcouple*
+
+        # execute eophis in preproduction mode to generate namcouple
+        mpirun -np 1 $CONTAINER python3 ./main.py --exec preprod
+        if [ $? -ne 0 ]; then
+            echo "ERROR: eophis preproduction failed"
+            exit 1
+        fi
+
+        # save eophis preproduction logs
+        if [ -f eophis.out ]; then mv eophis.out eophis_preprod.out; fi
+        if [ -f eophis.err ]; then mv eophis.err eophis_preprod.err; fi
+
+        # run coupled NEMO-Python
+        mpirun -np $(($NCPUS-1)) $CONTAINER ./opa : -np 1 $CONTAINER python3 ./main.py --exec prod
+    else
+        mpirun -n $NCPUS $CONTAINER ./opa
+    fi
 
 fi
 

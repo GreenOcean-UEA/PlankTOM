@@ -23,12 +23,12 @@ MODULE pyfld
    !!----------------------------------------------------------------------
    !!                    2D Python coupling Module fields
    !!----------------------------------------------------------------------
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:)  :: fld_2D    !: dummy field to store 2D fields
+   ! REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:)  :: fld_2D    !: dummy field to store 2D fields
 
    !!----------------------------------------------------------------------
    !!                    3D Python coupling Module fields
    !!----------------------------------------------------------------------
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:)  :: fld_3D  !: dummy field to store 3D fields
+   ! REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:)  :: fld_3D  !: dummy field to store 3D fields
 
 CONTAINS
 
@@ -43,7 +43,7 @@ CONTAINS
       !!----------------------------------------------------------------------
       !
       ! Allocate fields
-      ALLOCATE( fld_2D(jpi,jpj) , fld_3D(jpi,jpj,jpk) )
+      ! ALLOCATE( fld_2D(jpi,jpj) , fld_3D(jpi,jpj,jpk) )
       !
       ! configure coupling
       CALL init_python_coupling()
@@ -62,11 +62,28 @@ CONTAINS
       !!----------------------------------------------------------------------
       !
       ! Free memory
-      DEALLOCATE( fld_2D, fld_3D )
+      ! DEALLOCATE( fld_2D, fld_3D )
       !
       ! terminate coupling environment
       CALL finalize_python_coupling()
       !
    END SUBROUTINE finalize_python_fields
+
+   SUBROUTINE send_something_to_python(kt, temperature, salinity)
+      INTEGER, INTENT(IN) :: kt
+      REAL(wp), INTENT(IN) :: temperature(:,:,:), salinity(:,:,:)
+      !!----------------------------------------------------------------------
+      !!             ***  ROUTINE send_something_to_python  ***
+      !!
+      !! ** Purpose :   Demonstration of sending 3D fields to Python module
+      !!
+      !! ** Method  :   * Send temperature and salinity fields to Python module
+      !!                  via eophis API
+      !!----------------------------------------------------------------------
+      !
+      CALL send_to_python('temperature', temperature, kt)
+      CALL send_to_python('salinity', salinity, kt)
+      !
+   END SUBROUTINE send_something_to_python
 
 END MODULE pyfld
