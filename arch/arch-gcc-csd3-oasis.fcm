@@ -1,0 +1,36 @@
+# NCDF_INC    netcdf include file
+# NCDF_LIB    netcdf library
+# FC          Fortran compiler command
+# FCFLAGS     Fortran compiler flags
+# FFLAGS      Fortran 77 compiler flags
+# LD          linker
+# LDFLAGS     linker flags, e.g. -L<lib dir> if you have libraries in a
+# FPPFLAGS    pre-processing flags
+# AR          assembler
+# ARFLAGS     assembler flags
+# MK          make
+# USER_INC    additional include files for the compiler,  e.g. -I<include dir>
+# USER_LIB    additional libraries to pass to the linker, e.g. -l<library>
+
+%NCDF_INC            -I$NCDF_PATH/include -I$NCDFF_PATH/include
+%NCDF_LIB            -L$NCDF_PATH/lib -L$NCDFF_PATH/lib -lnetcdff -lnetcdf
+%XIOS_INC	         -I$XIOS_HOME/inc
+%XIOS_LIB            -L$XIOS_HOME/lib -lxios -lstdc++
+%OASIS_INC           -I$OASIS_HOME/BLD/include -I$OASIS_HOME/BLD/build-shared/lib/cbindings
+%OASIS_LIB           -L$OASIS_HOME/BLD/lib -loasis.cbind -lpsmile.MPI1 -lmct -lmpeu -lscrip
+
+
+%CPP   		     	 cpp
+%FPP                 cpp -P 
+%CPPFLAGS            -P -traditional
+%FPPFLAGS            -P -C -traditional
+%FC	             	 mpif90
+%FCFLAGS             -O3  -c -cpp -fdefault-real-8 -fno-second-underscore -Dgfortran -ffree-line-length-none
+%FFLAGS              %FCFLAGS
+%LD                  mpif90 
+%LDFLAGS             -lstdc++
+%AR                  ar
+%ARFLAGS             -rs
+%MK                  gmake
+%USER_INC            %XIOS_INC %OASIS_INC %NCDF_INC
+%USER_LIB            %XIOS_LIB %OASIS_LIB %NCDF_LIB
