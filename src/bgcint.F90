@@ -51,6 +51,7 @@ module bgcint
    USE dom_oce, ONLY : nmonth  =>  nmonth  !  current month
    USE sbc_oce, ONLY : fr_i    =>  fr_i    !  ice fraction (betwene 0 and 1)
 !
+   USE pyfld, ONLY : send_something_to_python
 ! local variables
    INTEGER, intent(in) :: kt, Kbb
    INTEGER :: ji, jj, jk, jl
@@ -58,6 +59,13 @@ module bgcint
    REAL(wp)    :: zdemi, zpdtmo, zt
    REAL(wp)    :: zfactd, zfacti, zfactl, zice1, zice2, zmonth
 !
+!!
+!! -----------------------------------------------------------------------------------------
+!! Demonstration on how to send fields to Python (here for temperature and salinity)
+!! -----------------------------------------------------------------------------------------
+!!
+      CALL send_something_to_python(kt, ts(:,:,:,1,Kbb), ts(:,:,:,1,Kbb))
+
 !!
 !! ---------------------------
 !! Initialisation of variables
