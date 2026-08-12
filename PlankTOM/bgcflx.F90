@@ -71,7 +71,7 @@ module bgcflx
     !   USE trc                !  TOP variables
     USE trp_trc, only: tr   !  passive tracers
     !  sms trends
-    use par_planktom, only: jpn2s, jpoxy, jptal, jpdic      
+    use par_planktom, only: jpn2s, jpoxy, jptal, jpdic
     use sms_planktom, only: pco2, fld, flu, h2co3, tsnche, kgwanin,&
           & zkgco2, zkgo2, zkgcfc11, temzer, qcumul, ncf_fill, cflx,&
           & dpco2, flu16, borat, hi, akw3, akb3, ak23, ak13, rfact, chemc, atcox, pco2at, yrcfc
