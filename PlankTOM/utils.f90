@@ -2,9 +2,9 @@ module utils
     ! This module contains utility functions for the PlankTOM project
     implicit none(type, external)
     public
-    
+
     contains
-    
+
         function polynomial(x, coeffs) result(y)
             ! Horner's method for evaluating a polynomial at a given point x
             ! with coefficients a(1) ..., a(n) to yield
