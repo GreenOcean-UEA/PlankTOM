@@ -185,16 +185,23 @@ fi
 cd $BASEDIR/tests/integration
 
 echo "Comparing *_ptrc_T.nc against golden reference at ${GOLDEN_DIR}"
-for file in $RESULT_DIR/*_ptrc_T.nc; do
-    echo -en "  - ${file} \t"
-    python3 test_output.py $(basename $file) $GOLDEN_DIR $RESULT_DIR -r 1e-14
-    if [ $? -eq 0 ]; then
-	echo "matches"
-    else
-	echo "NOT matching"
-        test_passed=0
-    fi
-done
+ptrc_files=$(find "$RESULT_DIR" -maxdepth 1 -type f -name '*_ptrc_T.nc' -print | sort)
+
+if [ -z "$ptrc_files" ]; then
+    echo "Integration test failed: no *_ptrc_T.nc files produced in $RESULT_DIR"
+    test_passed=0
+else
+    for file in $ptrc_files; do
+        echo -en "  - ${file} \t"
+        python3 test_output.py $(basename "$file") $GOLDEN_DIR $RESULT_DIR -r 1e-14
+        if [ $? -eq 0 ]; then
+            echo "matches"
+        else
+            echo "NOT matching"
+            test_passed=0
+        fi
+    done
+fi
 
 if [ $test_passed -eq 1 ]; then
     echo "Integration test passed!"
