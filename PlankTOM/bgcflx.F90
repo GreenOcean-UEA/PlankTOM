@@ -44,6 +44,9 @@ module bgcflx
    !!                  Wanninkhof, R. (2014) doi:10.4319/lom.2014.12.351
    !!                  Limnology and Oceanography: Methods, 12: 351-362
    !!
+   !!                  Sarmiento, J. L., (1992) doi.org:10.1029/91JC02849
+   !!                  A perturbation simulation of CO2 uptake in an ocean
+   !!                  general circulation model. JGR: Oceans 97.C3 (1992): 3621-3645.
    !!----------------------------------------------------------------------
    !!
    !!    VARIABLE        TYPE          PURPOSE
@@ -67,9 +70,10 @@ module bgcflx
 !   USE trc             !  TOP variables
    USE trp_trc         !  passive tracers
    USE sms_planktom    !  sms trends
-    use par_planktom
+   use par_planktom
    USE oce_trc         !  ocean variables
    USE iom             !  I/O manager
+   use utils
 !
 ! local variables
    INTEGER :: Kbb, Krhs
@@ -94,6 +98,42 @@ module bgcflx
 !
 #  include "do_loop_substitute.h90"
 #  include "domzgr_substitute.h90"
+
+  ! Configuration of the min and max values for sea surface temperature
+  ! Wanninkhof (2014) requires sea surface temperature
+  ! in range -2 to 40 degrees Celsius
+
+  != unit(C) :: ttc_min, ttc_max
+  real, parameter :: ttc_min = -2.0
+  real, parameter :: ttc_max = 40.0
+
+  != unit(cm/h s**2/m**2) :: gas_transfer_coeff
+  real, parameter :: gas_transfer_coeff = 0.251
+
+  ! Coeffecients for a least squares fourth-order polynomial fit of Schmidt
+  ! number versus temperature of seawater (35 g/kg salinity, 0 dbar pressure)
+  ! at temperatures from -2C to 40C. Table 1 Wanninkhof (2014)
+  real, parameter :: schmidt_coefficients_co2(5) = &
+                                            & [ 2116.8, -136.25, 4.7353, -0.092307, 0.0007555 ]
+  real, parameter :: schmidt_coefficients_o2(5)  = &
+                                            & [ 1920.4, -135.6, 5.2122, -0.10939, 0.00093777 ]
+  real, parameter :: schmidt_coefficients_dms(5) = &
+                                            & [ 2855.7, -177.63, 6.0438, -0.11645, 0.00094743 ]
+  real, parameter :: schmidt_coefficients_n2o(5) = &
+                                            & [ 2356.2, -166.38, 6.3952, -0.13422, 0.0011506 ]
+  real, parameter :: schmidt_coefficients_ch4(5) = &
+                                            & [ 2101.2, -131.54, 4.4931, -0.08676, 0.00070663 ]
+  real, parameter :: schmidt_coefficients_cfc11(5) = &
+                                            & [ 3579.2, -222.63, 7.5749, -0.14595, 0.0011874 ]
+
+  ! Schmidt number base value for CO2 at 20C and 35 g/kg salinity
+  real, parameter :: schmidt_base = 660.0
+
+  ! Coefficients for the Sarmiento et al. (1992) equation to estimate the
+  ! partial pressure of CO2 in the atmosphere, corrected for water vapor
+  ! fraction. These coefficients are empirically derived and used in the
+  ! calculation of zpa.
+  real, parameter :: sarmiento_coeff(3) = [ 20.1050, 0.0097982, 6163.10 ]
 !
 ! Initialisation of variables
 ! ----------------------------
@@ -160,7 +200,7 @@ module bgcflx
 ! ---------------------------------
 !
       DO_2D( 0, 0, 0, 0 )
-        ttc    = min(39.,tsnche(ji,jj,1,1))
+        ttc    = max(ttc_min, min(ttc_max, tsnche(ji,jj,1,1)))
         ttc2   = ttc**2
         ttc3   = ttc**3
         ttc4   = ttc**4
@@ -172,7 +212,7 @@ module bgcflx
         ws = wndm(ji,jj)
 !
 ! this is Wanninkhof (2014) equation 12, in cm/h
-        kgwanin(ji,jj) = 0.251*ws*ws
+        kgwanin(ji,jj) = gas_transfer_coeff*ws*ws
 !
 ! convert from cm/h to m/s and apply ice cover
         kgwanin(ji,jj) = kgwanin(ji,jj)/100./3600.*(1-fr_i(ji,jj))
