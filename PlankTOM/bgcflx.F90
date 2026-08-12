@@ -275,32 +275,35 @@ module bgcflx
 ! Compute Schmidt number for N2O (Wanninkhof 2014)
 ! ------------------------------------------------
 !
-        schmin2o = 2356.2-166.38*ttc+6.3952*ttc2-0.13422*ttc3+0.0011506*ttc4
-        zkgn2o(ji,jj) = kgwanin(ji,jj)*sqrt(660./schmin2o)
+        schmin2o = polynomial(ttc, schmidt_coefficients_n2o)
+        zkgn2o(ji,jj) = kgwanin(ji,jj)*sqrt(schmidt_base/schmin2o)
 # endif
 # if defined key_trc_ch4
 !
 ! Compute Schmidt number for CH4 (Wanninkhof 2014)
 ! ------------------------------------------------
 !
-        schmich4 = 2101.2-131.54*ttc+4.4931*ttc**2-0.08676*ttc**3+0.00070663*ttc**4
-        zkgch4(ji,jj) = kgwanin(ji,jj)*sqrt(660./schmich4)
+        schmich4 = polynomial(ttc, schmidt_coefficients_ch4)
+        zkgch4(ji,jj) = kgwanin(ji,jj)*sqrt(schmidt_base/schmich4)
 # endif
 # if defined key_trc_cfc11
 !
 ! Compute Schmidt number for CFC-11 (Wanninkhof 2014)
 ! ---------------------------------------------------
 !
-        schmicfc11 = 3579.2-222.63*ttc+7.5749*ttc2-0.14595*ttc3+0.0011874*ttc4
-        zkgcfc11(ji,jj) = kgwanin(ji,jj)*sqrt(660./schmicfc11)
+        schmicfc11 = polynomial(ttc, schmidt_coefficients_cfc11)
+        zkgcfc11(ji,jj) = kgwanin(ji,jj)*sqrt(schmidt_base/schmicfc11)
 # endif
 !
 ! Correct atmospheric CO2 (pco2at in ppm) for 100% water vapor
 ! following Sarmiento et al., JGR 1992
 ! ------------------------------------------------------------
 !
+        ! Convert C to K
         ztkel  = tsnche(ji,jj,1,1)+temzer
-        zvapor = exp( 20.1050 - 0.0097982 * ztkel - 6163.10/ztkel)
+        ! Calculate saturation vapor pressure fraction
+        zvapor = exp(sarmiento_coeff(1) - sarmiento_coeff(2) * ztkel - sarmiento_coeff(3)/ztkel)
+        ! Calculate partial pressure of CO2 in atm
         zpa    = pco2at * (1. - zvapor)
 !
 ! compute CO2 flux for the sea and air
