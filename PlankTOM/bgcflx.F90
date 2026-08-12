@@ -234,8 +234,8 @@ module bgcflx
 ! Compute Schmidt number for CO2 (Wanninkhof 2014)
 ! ------------------------------------------------
 !
-        schmico2 = 2116.8-136.25*ttc+4.7353*ttc2-0.092307*ttc3+0.0007555*ttc4
-        zkgco2(ji,jj) = kgwanin(ji,jj)*sqrt(660./schmico2)
+        schmico2 = polynomial(ttc, schmidt_coefficients_co2)
+        zkgco2(ji,jj) = kgwanin(ji,jj)*sqrt(schmidt_base/schmico2)
 !
 ! Compute Schmidt number for O2 (Wanninkhof 2014)
 ! -----------------------------------------------
