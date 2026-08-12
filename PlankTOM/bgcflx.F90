@@ -3,80 +3,94 @@ module bgcflx
   public
   contains
     subroutine calculate_fluxes( Kbb, Krhs )
-   !!======================================================================
-   !!                       ***  ROUTINE bgcflx  ***
-   !!
-   !! TOP : PlankTOM ecosystem model
-   !!
-   !!======================================================================
-   !!
-   !! NEMO/TOP 5.0, NEMO Consortium (2024)
-   !! Software governed by the CeCILL license (see ./LICENSE)
-   !!
-   !!----------------------------------------------------------------------
-   !!
-   !!   'key_trc_piic'   :  addtional tracer with pre-industrical DIC
-   !!   'key_trc_n2o'    :  calculates N2O fluxes
-   !!   'key_trc_ch4'    :  calculates CH4 fluxes
-   !!   'key_trc_cfc11'  :  includes the CFC11 fluxes
-   !!   'key_trc_dms'    :  includes the DMS cycles and fluxes
-   !!
-   !!----------------------------------------------------------------------
-   !!
-   !!   Purpose     :  calculates the gas exchange and chemistry at sea surface
-   !!
-   !!   Method      :  solving system of two non-linear simultaneous equations for
-   !!                  [H2CO2] and [H+]
-   !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
-   !!                  https://zenodo.org/records/17909807
-   !!
-   !!                  Broecker, W.S., and T.-H. Pend (1982) Tracers in the sea.
-   !!                  Eldigio press, Lamont-Doherty Geological Observatory,
-   !!                  Palisades, N.Y., 690 PP..
-   !!
-   !!                  Mook, W.G. (1986), 13C in atmospheric CO2.
-   !!                  Netherlands Journal of Sea Research, 20(2/3): 211-223.
-   !!
-   !!                  Scarborough, J. (1958) Numerical Mathematical Analysis.
-   !!                  Oxford University Press, London, 4TH ED., 576 PP..
-   !!
-   !!                  Wanninkhof, R. (2014) doi:10.4319/lom.2014.12.351
-   !!                  Limnology and Oceanography: Methods, 12: 351-362
-   !!
-   !!                  Sarmiento, J. L., (1992) doi.org:10.1029/91JC02849
-   !!                  A perturbation simulation of CO2 uptake in an ocean
-   !!                  general circulation model. JGR: Oceans 97.C3 (1992): 3621-3645.
-   !!----------------------------------------------------------------------
-   !!
-   !!    VARIABLE        TYPE          PURPOSE
-   !!    --------        ------        --------
-   !!
-   !!    *NYEAR*         INTEGER       counts timesteps (years) of integration
-   !!    alka            REAL          actual [ALK] [EQV/L]
-   !!    akb             REAL          1. dissoc. constant of boric acid
-   !!    krorr           INTEGER       counts iterations in Newton-Rahpson algorithm
-   !!    ct1             REAL          actual value of inorganic C
-   !!    x1              REAL          [H+] expressed as sqrt(AK1*AK2)/[H+]
-   !!    zpa             REAL          atmospheric pco2 [ppm]
-   !!    fld             REAL          [CO2] flux atmosphere -> ocean in [mol/m2/s]
-   !!    flu             REAL          [CO2] flux ocean -> atmosphere in [mol/m2/s]
-   !!    relw13          REAL          ratio [sum((13C)O2)]/[sum((12C)O2)] in surface layer
-   !!    rela13          REAL          ratio [sum((13C)O2)]/[sum((12C)O2)] in the atmosphere
-   !!
-   !!---------------------------------------------------------------------
-!
-! parameters and commons
-!   USE trc                !  TOP variables
-   USE trp_trc, only: tr   !  passive tracers
-   USE sms_planktom        !  sms trends
+    !!======================================================================
+    !!                       ***  ROUTINE bgcflx  ***
+    !!
+    !! TOP : PlankTOM ecosystem model
+    !!
+    !!======================================================================
+    !!
+    !! NEMO/TOP 5.0, NEMO Consortium (2024)
+    !! Software governed by the CeCILL license (see ./LICENSE)
+    !!
+    !!----------------------------------------------------------------------
+    !!
+    !!   'key_trc_piic'   :  addtional tracer with pre-industrical DIC
+    !!   'key_trc_n2o'    :  calculates N2O fluxes
+    !!   'key_trc_ch4'    :  calculates CH4 fluxes
+    !!   'key_trc_cfc11'  :  includes the CFC11 fluxes
+    !!   'key_trc_dms'    :  includes the DMS cycles and fluxes
+    !!
+    !!----------------------------------------------------------------------
+    !!
+    !!   Purpose     :  calculates the gas exchange and chemistry at sea surface
+    !!
+    !!   Method      :  solving system of two non-linear simultaneous equations for
+    !!                  [H2CO2] and [H+]
+    !!
+    !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+    !!                  https://zenodo.org/records/17909807
+    !!
+    !!                  Broecker, W.S., and T.-H. Pend (1982) Tracers in the sea.
+    !!                  Eldigio press, Lamont-Doherty Geological Observatory,
+    !!                  Palisades, N.Y., 690 PP..
+    !!
+    !!                  Mook, W.G. (1986), 13C in atmospheric CO2.
+    !!                  Netherlands Journal of Sea Research, 20(2/3): 211-223.
+    !!
+    !!                  Scarborough, J. (1958) Numerical Mathematical Analysis.
+    !!                  Oxford University Press, London, 4TH ED., 576 PP..
+    !!
+    !!                  Wanninkhof, R. (2014) doi:10.4319/lom.2014.12.351
+    !!                  Limnology and Oceanography: Methods, 12: 351-362
+    !!
+    !!                  Sarmiento, J. L., (1992) doi.org:10.1029/91JC02849
+    !!                  A perturbation simulation of CO2 uptake in an ocean
+    !!                  general circulation model. JGR: Oceans 97.C3 (1992): 3621-3645.
+    !!----------------------------------------------------------------------
+    !!
+    !!    VARIABLE        TYPE          PURPOSE
+    !!    --------        ------        --------
+    !!
+    !!    *NYEAR*         INTEGER       counts timesteps (years) of integration
+    !!    alka            REAL          actual [ALK] [EQV/L]
+    !!    akb             REAL          1. dissoc. constant of boric acid
+    !!    krorr           INTEGER       counts iterations in Newton-Rahpson algorithm
+    !!    ct1             REAL          actual value of inorganic C
+    !!    x1              REAL          [H+] expressed as sqrt(AK1*AK2)/[H+]
+    !!    zpa             REAL          atmospheric pco2 [ppm]
+    !!    fld             REAL          [CO2] flux atmosphere -> ocean in [mol/m2/s]
+    !!    flu             REAL          [CO2] flux ocean -> atmosphere in [mol/m2/s]
+    !!    relw13          REAL          ratio [sum((13C)O2)]/[sum((12C)O2)] in surface layer
+    !!    rela13          REAL          ratio [sum((13C)O2)]/[sum((12C)O2)] in the atmosphere
+    !!
+    !!---------------------------------------------------------------------
+
+    !
+    ! parameters and commons
+    !   USE trc                !  TOP variables
+    USE trp_trc, only: tr   !  passive tracers
+    !  sms trends
+    use sms_planktom, only: pco2, fld, flu, h2co3, tsnche, kgwanin,&
+          & zkgco2, zkgo2, zkgcfc11, temzer, qcumul, ncf_fill, cflx,&
+          & dpco2, flu16, borat, hi, akw3, akb3, ak23, ak13, rfact, chemc, atcox
+
+    #if defined key_trc_atmco2
+      use sms_planktom, only: pn2oat, pch4at, sipcfc, pco2at, yrcfc
+    #endif
+
+    #if defined key_trc_dms
+      use sms_planktom, only: zkgdms, fludms
+      use par_planktom, only: jpdms
+    #endif
+
    use par_planktom
    USE oce_trc         !  ocean variables
    USE iom             !  I/O manager
    use utils
 !
 ! local variables
-   INTEGER :: Kbb, Krhs
+   INTEGER, intent(in) :: Kbb, Krhs
    INTEGER :: ji, jj
    INTEGER :: krorr, yearrc
    REAL    :: ttc, ttc2, ttc3, ttc4, ttcdms, ws
