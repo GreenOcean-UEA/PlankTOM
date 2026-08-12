@@ -259,16 +259,16 @@ module bgcflx
 ! Compute Schmidt number for O2 (Wanninkhof 2014)
 ! -----------------------------------------------
 !
-        schmio2 = 1920.4-135.6*ttc+5.2122*ttc2-0.10939*ttc3+0.00093777*ttc4
-        zkgo2(ji,jj) = kgwanin(ji,jj)*sqrt(660./schmio2)
+        schmio2 = polynomial(ttc, schmidt_coefficients_o2)
+        zkgo2(ji,jj) = kgwanin(ji,jj)*sqrt(schmidt_base/schmio2)
 !
 # if defined key_trc_dms
 !
 ! Compute Schmidt number for DMS (Wanninkhof 2014)
 ! ------------------------------------------------
 !
-        schmidms = 2855.7-177.63*ttcdms+6.0438*ttcdms**2-0.11645*ttcdms**3+0.00094743*ttcdms**4
-        zkgdms(ji,jj) = kgwanin(ji,jj)*sqrt(660./schmidms)
+        schmidms = polynomial(ttc,schmidt_coefficients_dms)
+        zkgdms(ji,jj) = kgwanin(ji,jj)*sqrt(schmidt_base/schmidms)
 # endif
 # if defined key_trc_n2o
 !
