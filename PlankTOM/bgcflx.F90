@@ -71,12 +71,13 @@ module bgcflx
     !   USE trc                !  TOP variables
     USE trp_trc, only: tr   !  passive tracers
     !  sms trends
+    use par_planktom, only: jpn2s, jpoxy, jptal, jpdic      
     use sms_planktom, only: pco2, fld, flu, h2co3, tsnche, kgwanin,&
           & zkgco2, zkgo2, zkgcfc11, temzer, qcumul, ncf_fill, cflx,&
-          & dpco2, flu16, borat, hi, akw3, akb3, ak23, ak13, rfact, chemc, atcox
+          & dpco2, flu16, borat, hi, akw3, akb3, ak23, ak13, rfact, chemc, atcox, pco2at, yrcfc
 
 #if defined key_trc_atmco2
-    use sms_planktom, only: pn2oat, pch4at, sipcfc, pco2at, yrcfc
+    use sms_planktom, only: pn2oat, pch4at, sipcfc
 #endif
 
 #if defined key_trc_dms
@@ -103,10 +104,7 @@ module bgcflx
 #endif
 
     USE oce_trc         !  ocean variables
-    use dom_oce, only: e3t_0
-#if defined key_iomput
-    use iom, only: iom_put
-#endif
+    use iom, only: iom_use, iom_put
 
     use utils, only: polynomial
 !
