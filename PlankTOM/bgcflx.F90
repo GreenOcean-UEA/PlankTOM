@@ -67,9 +67,9 @@ module bgcflx
    !!---------------------------------------------------------------------
 !
 ! parameters and commons
-!   USE trc             !  TOP variables
-   USE trp_trc         !  passive tracers
-   USE sms_planktom    !  sms trends
+!   USE trc                !  TOP variables
+   USE trp_trc, only: tr   !  passive tracers
+   USE sms_planktom        !  sms trends
    use par_planktom
    USE oce_trc         !  ocean variables
    USE iom             !  I/O manager
