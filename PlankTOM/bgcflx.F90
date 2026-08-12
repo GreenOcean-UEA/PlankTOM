@@ -84,10 +84,31 @@ module bgcflx
       use par_planktom, only: jpdms
     #endif
 
-   use par_planktom
+    #if defined key_trc_ch4
+          use sms_planktom, only: fluch1, fluch2, fluch3, fluch4, fluch5, fluch6, fluch7, fluch8,&
+          & fluch9, fluch10, fluch11, fluch12, fluch13, fluch14, fluch15, fluch16, fluch17, fluch18,&
+          & fluch19, fluch20, fluch21, fluch22, fluch23, fluch24, fluch25, dpch4, zkgch4
+          use par_planktom, only: jpch1, jpch2, jpch3, jpch4, jpch5, jpch6, jpch7, jpch8, jpch9,&
+          & jpch10, jpch11, jpch12, jpch13, jpch14, jpch15, jpch16, jpch17, jpch18, jpch19, jpch20,&
+          & jpch21, jpch22, jpch23, jpch24, jpch25
+    #endif
+
+    #if defined key_trc_piic
+      use sms_planktom, only: pihi, pih2co3
+      use par_planktom, only: jppiic
+    #endif
+
+    #if defined key_trc_n2o
+          use sms_planktom, only: dpn2s, flun2s, zkgn2o
+    #endif
+
    USE oce_trc         !  ocean variables
-   USE iom             !  I/O manager
-   use utils
+    use dom_oce, only: e3t_0
+    #if defined key_iomput
+        use iom, only: iom_put
+    #endif
+
+   use utils, only: polynomial
 !
 ! local variables
    INTEGER, intent(in) :: Kbb, Krhs
