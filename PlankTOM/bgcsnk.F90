@@ -3,8 +3,12 @@ module bgcsnk
 
   implicit none(type, external)
 
-  public
+  private
+
+  public :: compute_vertical_sinking
+
   contains
+
   subroutine compute_vertical_sinking(Kbb, Krhs)
    !!======================================================================
    !!                       ***  ROUTINE bgcsnk  ***
