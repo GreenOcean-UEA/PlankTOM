@@ -39,21 +39,25 @@ module bgcsnk
 !
     ! parameters and commons
     use dom_oce, only: tmask, mbkt, e3t_3d
-    use par_oce, only: jpkm1, ntsi, ntei, ntsj, ntej 
+    use par_oce, only: jpkm1, ntsi, ntei, ntsj, ntej
     use zdf_oce, only: avt
     use oce, only: rhop
     use trc, only: tr
     use par_trc, only: rtrn
     use sms_planktom, only: trnsed, xvsink, alknut, calcon, dnsmin, ferat3
-    use sms_planktom, only: remsed, remdoc, rempoc, remgoc, remgon, remhoc, remsfe, rembfe, remufe, remdsi
+    use sms_planktom, only: remsed, remdoc, rempoc, remgoc, remgon, remhoc
+    use sms_planktom, only: remsfe, rembfe, remufe, remdsi
     use sms_planktom, only: gbadoc, gbapoc, gbagoc, gbagon, gbahoc
-    use sms_planktom, only: minfer, mowco3, moworg, mwsio2, ratc2n, ratn2c, rato2c, rhoco3, rhoorg, rhsio2
+    use sms_planktom, only: minfer, mowco3, moworg, mwsio2
+    use sms_planktom, only: ratc2n, ratn2c, rato2c, rhoco3, rhoorg, rhsio2
     use sms_planktom, only: rfact, rfactr, rjjss
-    use sms_planktom, only: rn_ag1poc, rn_ag2poc, rn_ag3poc,  rn_ag4poc, rn_ag5doc, rn_ag6doc, rn_ag7doc
+    use sms_planktom, only: rn_ag1poc, rn_ag2poc, rn_ag3poc, rn_ag4poc, rn_ag5doc, rn_ag6doc, &
+                          & rn_ag7doc
     use sms_planktom, only: rn_ggebac, rn_ggtbac, rn_grabac, rn_gramin, rn_kmfbac, rn_kmobac
     use sms_planktom, only: rn_lysara, rn_lyscal, rn_rembac, rn_remdsi, rn_resbac, rn_retbac
     use sms_planktom, only: rn_scmfer, rn_scofer, rn_siegoc, rn_sisgoc, rn_snkhoc, rn_snkpoc
-    use sms_planktom, only: snkpoc, snksfe, snkgoc, snkgon, snkmax, snkbfe, snkdsi, snkcal, snkara, snkhoc, snkufe
+    use sms_planktom, only: snkpoc, snksfe, snkgoc, snkgon, snkmax, snkbfe, snkdsi, snkcal, snkara,&
+                          & snkhoc, snkufe
     use sms_planktom, only: xagg, xaggfe, xaggdoc, xaggdoc2
     use sms_planktom, only: tgfunc, bactge, tsnbio, ubafer, rbafer, resbac, ligfer, xscave
     use sms_planktom, only: aksp, aksara, co3
