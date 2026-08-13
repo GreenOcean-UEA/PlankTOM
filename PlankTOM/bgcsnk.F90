@@ -7,7 +7,19 @@ module bgcsnk
 
   public :: compute_vertical_sinking
 
+  private :: sink_rate
+
   contains
+
+  function sink_rate(sink_speed, concentration) result(sink_rate)
+    use sms_planktom, only: rjjss, rfact
+
+    real(wp), intent(in) :: sink_speed, concentration
+
+    sink_rate = sink_speed/rjjss*concentration*rfact
+
+  end function sink_rate
+
 
   subroutine compute_vertical_sinking(Kbb, Krhs)
    !!======================================================================
@@ -101,8 +113,8 @@ module bgcsnk
           !
           ! ---------------------------------------------------------------------
           !
-          snkpoc(ji,jj,jk+1) = rn_snkpoc/rjjss*tr(ji,jj,jk,jppoc,Kbb)*rfact*tmask(ji,jj,jk+1)
-          snksfe(ji,jj,jk+1) = rn_snkpoc/rjjss*tr(ji,jj,jk,jpsfe,Kbb)*rfact*tmask(ji,jj,jk+1)
+          snkpoc(ji,jj,jk+1) = sink_rate(rn_snkpoc, tr(ji,jj,jk,jppoc,Kbb))*tmask(ji,jj,jk+1)
+          snksfe(ji,jj,jk+1) = sink_rate(rn_snkpoc, tr(ji,jj,jk,jpsfe,Kbb))*tmask(ji,jj,jk+1)
           !
           ! rn_siegoc and rn_sisgoc are derived by fitting sinking speeds calculated with the
           ! sedimentation function of Buitenhuis et al. (2001) to an exponential function
@@ -123,17 +135,17 @@ module bgcsnk
           xvsink(ji,jj,jk) = MIN(rn_sisgoc*MAX(xdens,dnsmin)**rn_siegoc,snkmax(jk))
           !
           ! calculate the sedimentation of big particles and mineral content
-          snkgoc(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*tr(ji,jj,jk,jpgoc,Kbb)*rfact*tmask(ji,jj,jk+1)
-          snkgon(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*tr(ji,jj,jk,jpgon,Kbb)*rfact*tmask(ji,jj,jk+1)
+          snkgoc(ji,jj,jk+1) = sink_rate(xvsink(ji,jj,jk), tr(ji,jj,jk,jpgoc,Kbb))*tmask(ji,jj,jk+1)
+          snkgon(ji,jj,jk+1) = sink_rate(xvsink(ji,jj,jk), tr(ji,jj,jk,jpgon,Kbb))*tmask(ji,jj,jk+1)
           !
-          snkbfe(ji,jj,jk+1) = xvsink(ji,jj,jk)/rjjss*tr(ji,jj,jk,jpbfe,Kbb)*rfact*tmask(ji,jj,jk+1)
+          snkbfe(ji,jj,jk+1) = sink_rate(xvsink(ji,jj,jk), tr(ji,jj,jk,jpbfe,Kbb))*tmask(ji,jj,jk+1)
           !
           snkdsi(ji,jj,jk+1) = xvsink(ji,jj,jk)*tr(ji,jj,jk,jpdsi,Kbb)/rjjss*rfact*tmask(ji,jj,jk+1)
           !
           snkcal(ji,jj,jk+1) = xvsink(ji,jj,jk)*tr(ji,jj,jk,jpcal,Kbb)/rjjss*rfact*tmask(ji,jj,jk+1)
           snkara(ji,jj,jk+1) = xvsink(ji,jj,jk)*tr(ji,jj,jk,jpara,Kbb)/rjjss*rfact*tmask(ji,jj,jk+1)
-          snkhoc(ji,jj,jk+1) = rn_snkhoc/rjjss*tr(ji,jj,jk,jphoc,Kbb)*rfact*tmask(ji,jj,jk+1)
-          snkufe(ji,jj,jk+1) = rn_snkhoc/rjjss*tr(ji,jj,jk,jpufe,Kbb)*rfact*tmask(ji,jj,jk+1)
+          snkhoc(ji,jj,jk+1) = sink_rate(rn_snkhoc, tr(ji,jj,jk,jphoc,Kbb))*tmask(ji,jj,jk+1)
+          snkufe(ji,jj,jk+1) = sink_rate(rn_snkhoc, tr(ji,jj,jk,jpufe,Kbb))*tmask(ji,jj,jk+1)
         end do
       end do
     end do
