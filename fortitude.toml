@@ -1,0 +1,4 @@
+[check]
+select = ["ALL"]
+line-length = 100
+files = ["PlankTOM/*"]

@@ -33,4 +33,4 @@ jobs:
          if: steps.changed-files-yaml.outputs.src_any_changed == 'true'  
          env:
            SRC_ALL_CHANGED_FILES: ${{ steps.changed-files-yaml.outputs.src_all_changed_files }}
-         run: fortitude check --ignore C092,C121 $SRC_ALL_CHANGED_FILES
+         run: fortitude check --select=ALL $SRC_ALL_CHANGED_FILES
