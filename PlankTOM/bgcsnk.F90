@@ -38,12 +38,28 @@ module bgcsnk
    !!----------------------------------------------------------------------
 !
     ! parameters and commons
-    !USE trc             !  TOP variables
-    use trp_trc         !  passive tracers
-    use sms_planktom    !  sms trends
-    use par_planktom
-    use oce_trc         !  ocean variables
-    use iom             !  I/O manager
+    use dom_oce, only: tmask, mbkt, e3t_3d
+    use par_oce, only: jpkm1, ntsi, ntei, ntsj, ntej 
+    use zdf_oce, only: avt
+    use oce, only: rhop
+    use trc, only: tr
+    use par_trc, only: rtrn
+    use sms_planktom, only: trnsed, xvsink, alknut, calcon, dnsmin, ferat3
+    use sms_planktom, only: remsed, remdoc, rempoc, remgoc, remgon, remhoc, remsfe, rembfe, remufe, remdsi
+    use sms_planktom, only: gbadoc, gbapoc, gbagoc, gbagon, gbahoc
+    use sms_planktom, only: minfer, mowco3, moworg, mwsio2, ratc2n, ratn2c, rato2c, rhoco3, rhoorg, rhsio2
+    use sms_planktom, only: rfact, rfactr, rjjss
+    use sms_planktom, only: rn_ag1poc, rn_ag2poc, rn_ag3poc,  rn_ag4poc, rn_ag5doc, rn_ag6doc, rn_ag7doc
+    use sms_planktom, only: rn_ggebac, rn_ggtbac, rn_grabac, rn_gramin, rn_kmfbac, rn_kmobac
+    use sms_planktom, only: rn_lysara, rn_lyscal, rn_rembac, rn_remdsi, rn_resbac, rn_retbac
+    use sms_planktom, only: rn_scmfer, rn_scofer, rn_siegoc, rn_sisgoc, rn_snkhoc, rn_snkpoc
+    use sms_planktom, only: snkpoc, snksfe, snkgoc, snkgon, snkmax, snkbfe, snkdsi, snkcal, snkara, snkhoc, snkufe
+    use sms_planktom, only: xagg, xaggfe, xaggdoc, xaggdoc2
+    use sms_planktom, only: tgfunc, bactge, tsnbio, ubafer, rbafer, resbac, ligfer, xscave
+    use sms_planktom, only: aksp, aksara, co3
+    use par_planktom, only: jpara, jpbac, jpbfe, jpcal, jpdic, jpdin, jpdoc, jpdsi, jpfer, jpgon
+    use par_planktom, only: jpgoc, jphoc, jpoxy, jppo4, jppoc, jpsfe, jpsil, jptal, jpufe
+    use iom, only: iom_use, iom_put
     !
     ! local variables
     integer, intent(in) :: Kbb, Krhs
@@ -56,8 +72,7 @@ module bgcsnk
     real(wp) :: xlibad, xlibas, zbldmd, xcldmd
     real(wp) :: zsi_eq, zsi_sat, zlambda_psi
     !
-    #  include "do_loop_substitute.h90"
-    #  include "domzgr_substitute.h90"
+#  include "domzgr_substitute.h90"
     !!
     !!---------------------------------------------------------------------
     !! Pelagic model
