@@ -3,6 +3,8 @@ module bgcflx
   public
   contains
     subroutine calculate_fluxes( Kbb, Krhs )
+
+    ! begin-doc
     !!======================================================================
     !!                       ***  ROUTINE bgcflx  ***
     !!
@@ -65,6 +67,7 @@ module bgcflx
     !!    rela13          REAL          ratio [sum((13C)O2)]/[sum((12C)O2)] in the atmosphere
     !!
     !!---------------------------------------------------------------------
+    ! end-doc
 
     !
     ! parameters and commons
