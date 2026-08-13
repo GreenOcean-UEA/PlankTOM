@@ -200,10 +200,10 @@ module bgcflx
           bot  = borat(ji,jj,1)
           ct1  = tr(ji,jj,1,jpdic,Kbb)
           alka = tr(ji,jj,1,jptal,Kbb)
-          zph  = amax1(hi(ji,jj,1),1.E-10)
+          zph  = max(hi(ji,jj,1),1.E-10)
 # if defined key_trc_piic
           piic = tr(ji,jj,1,jppiic,Kbb)
-          piph = amax1(pihi(ji,jj,1),1.E-10)
+          piph = max(pihi(ji,jj,1),1.E-10)
 # endif
 !
 ! calculate [alk]([CO3--], [HCO3-])
@@ -457,7 +457,7 @@ module bgcflx
 !! ----------------
 !!
 # if defined key_trc_piic
-      IF( iom_use('PICflx') ) CALL iom_put("PICflx", cflx )
+      IF( iom_use("PICflx") ) CALL iom_put("PICflx", cflx )
 # endif
 !
       DO jj = ntsj, ntej
@@ -502,44 +502,44 @@ module bgcflx
       fluch25(:,:) = fluch25(:,:)*1000.
 # endif
 !
-      IF( iom_use('Cflx')  ) CALL iom_put("Cflx",  cflx(:,:)  )
-      IF( iom_use('dpCO2') ) CALL iom_put("dpCO2", dpco2(:,:) )
-      IF( iom_use('pCO2')  ) CALL iom_put("pCO2",  pco2(:,:)  )
-      IF( iom_use('Oflx')  ) CALL iom_put("Oflx",  flu16(:,:) )
+      IF( iom_use("Cflx")  ) CALL iom_put("Cflx",  cflx(:,:)  )
+      IF( iom_use("dpCO2") ) CALL iom_put("dpCO2", dpco2(:,:) )
+      IF( iom_use("pCO2")  ) CALL iom_put("pCO2",  pco2(:,:)  )
+      IF( iom_use("Oflx")  ) CALL iom_put("Oflx",  flu16(:,:) )
 # if defined key_trc_dms
-      IF( iom_use('DMSflux') ) CALL iom_put("DMSflux", fludms(:,:) )
+      IF( iom_use("DMSflux") ) CALL iom_put("DMSflux", fludms(:,:) )
 # endif
 # if defined key_trc_n2o
-      IF( iom_use('N2Sflux') ) CALL iom_put("N2Sflux", flun2s(:,:) )
-      IF( iom_use('dpN2S')   ) CALL iom_put("dpN2S",   dpn2s       )
+      IF( iom_use("N2Sflux") ) CALL iom_put("N2Sflux", flun2s(:,:) )
+      IF( iom_use("dpN2S")   ) CALL iom_put("dpN2S",   dpn2s       )
 # endif
 # if defined key_trc_ch4
-      IF( iom_use('CH1flux')  ) CALL iom_put("CH1flux",  fluch1(:,:)  )
-      IF( iom_use('CH2flux')  ) CALL iom_put("CH2flux",  fluch2(:,:)  )
-      IF( iom_use('CH3flux')  ) CALL iom_put("CH3flux",  fluch3(:,:)  )
-      IF( iom_use('CH4flux')  ) CALL iom_put("CH4flux",  fluch4(:,:)  )
-      IF( iom_use('CH5flux')  ) CALL iom_put("CH5flux",  fluch5(:,:)  )
-      IF( iom_use('dpCH2')    ) CALL iom_put("dpCH2",    dpch4        )
-      IF( iom_use('CH6flux')  ) CALL iom_put("CH6flux",  fluch6(:,:)  )
-      IF( iom_use('CH7flux')  ) CALL iom_put("CH7flux",  fluch7(:,:)  )
-      IF( iom_use('CH8flux')  ) CALL iom_put("CH8flux",  fluch8(:,:)  )
-      IF( iom_use('CH9flux')  ) CALL iom_put("CH9flux",  fluch9(:,:)  )
-      IF( iom_use('CH10flux') ) CALL iom_put("CH10flux", fluch10(:,:) )
-      IF( iom_use('CH11flux') ) CALL iom_put("CH11flux", fluch11(:,:) )
-      IF( iom_use('CH12flux') ) CALL iom_put("CH12flux", fluch12(:,:) )
-      IF( iom_use('CH13flux') ) CALL iom_put("CH13flux", fluch13(:,:) )
-      IF( iom_use('CH14flux') ) CALL iom_put("CH14flux", fluch14(:,:) )
-      IF( iom_use('CH15flux') ) CALL iom_put("CH15flux", fluch15(:,:) )
-      IF( iom_use('CH16flux') ) CALL iom_put("CH16flux", fluch16(:,:) )
-      IF( iom_use('CH17flux') ) CALL iom_put("CH17flux", fluch17(:,:) )
-      IF( iom_use('CH18flux') ) CALL iom_put("CH18flux", fluch18(:,:) )
-      IF( iom_use('CH19flux') ) CALL iom_put("CH19flux", fluch19(:,:) )
-      IF( iom_use('CH20flux') ) CALL iom_put("CH20flux", fluch20(:,:) )
-      IF( iom_use('CH21flux') ) CALL iom_put("CH21flux", fluch21(:,:) )
-      IF( iom_use('CH22flux') ) CALL iom_put("CH22flux", fluch22(:,:) )
-      IF( iom_use('CH23flux') ) CALL iom_put("CH23flux", fluch23(:,:) )
-      IF( iom_use('CH24flux') ) CALL iom_put("CH24flux", fluch24(:,:) )
-      IF( iom_use('CH25flux') ) CALL iom_put("CH25flux", fluch25(:,:) )
+      IF( iom_use("CH1flux")  ) CALL iom_put("CH1flux",  fluch1(:,:)  )
+      IF( iom_use("CH2flux")  ) CALL iom_put("CH2flux",  fluch2(:,:)  )
+      IF( iom_use("CH3flux")  ) CALL iom_put("CH3flux",  fluch3(:,:)  )
+      IF( iom_use("CH4flux")  ) CALL iom_put("CH4flux",  fluch4(:,:)  )
+      IF( iom_use("CH5flux")  ) CALL iom_put("CH5flux",  fluch5(:,:)  )
+      IF( iom_use("dpCH2")    ) CALL iom_put("dpCH2",    dpch4        )
+      IF( iom_use("CH6flux")  ) CALL iom_put("CH6flux",  fluch6(:,:)  )
+      IF( iom_use("CH7flux")  ) CALL iom_put("CH7flux",  fluch7(:,:)  )
+      IF( iom_use("CH8flux")  ) CALL iom_put("CH8flux",  fluch8(:,:)  )
+      IF( iom_use("CH9flux")  ) CALL iom_put("CH9flux",  fluch9(:,:)  )
+      IF( iom_use("CH10flux") ) CALL iom_put("CH10flux", fluch10(:,:) )
+      IF( iom_use("CH11flux") ) CALL iom_put("CH11flux", fluch11(:,:) )
+      IF( iom_use("CH12flux") ) CALL iom_put("CH12flux", fluch12(:,:) )
+      IF( iom_use("CH13flux") ) CALL iom_put("CH13flux", fluch13(:,:) )
+      IF( iom_use("CH14flux") ) CALL iom_put("CH14flux", fluch14(:,:) )
+      IF( iom_use("CH15flux") ) CALL iom_put("CH15flux", fluch15(:,:) )
+      IF( iom_use("CH16flux") ) CALL iom_put("CH16flux", fluch16(:,:) )
+      IF( iom_use("CH17flux") ) CALL iom_put("CH17flux", fluch17(:,:) )
+      IF( iom_use("CH18flux") ) CALL iom_put("CH18flux", fluch18(:,:) )
+      IF( iom_use("CH19flux") ) CALL iom_put("CH19flux", fluch19(:,:) )
+      IF( iom_use("CH20flux") ) CALL iom_put("CH20flux", fluch20(:,:) )
+      IF( iom_use("CH21flux") ) CALL iom_put("CH21flux", fluch21(:,:) )
+      IF( iom_use("CH22flux") ) CALL iom_put("CH22flux", fluch22(:,:) )
+      IF( iom_use("CH23flux") ) CALL iom_put("CH23flux", fluch23(:,:) )
+      IF( iom_use("CH24flux") ) CALL iom_put("CH24flux", fluch24(:,:) )
+      IF( iom_use("CH25flux") ) CALL iom_put("CH25flux", fluch25(:,:) )
 # endif
 !
    RETURN
