@@ -63,7 +63,9 @@ module bgcsnk
 ! Computation of the vertical sinking speed
 ! -----------------------------------------
 !
-      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+      do jk = 1, jpkm1
+        do jj = ntsj, ntej
+          do ji = ntsi, ntei
 !
 ! Sinking flux of pFe, POC, GOC, BSi, and CAL
 ! ---------------------------------------------------------------------
@@ -106,12 +108,16 @@ module bgcsnk
         snkara(ji,jj,jk+1) = xvsink(ji,jj,jk)*tr(ji,jj,jk,jpara,Kbb)/rjjss*rfact*tmask(ji,jj,jk+1)
         snkhoc(ji,jj,jk+1) = rn_snkhoc/rjjss*tr(ji,jj,jk,jphoc,Kbb)*rfact*tmask(ji,jj,jk+1)
         snkufe(ji,jj,jk+1) = rn_snkhoc/rjjss*tr(ji,jj,jk,jpufe,Kbb)*rfact*tmask(ji,jj,jk+1)
-      END_3D
+      end do
+    end do
+  end do
 !
 ! Exchange between organic matter compartments due to coagulation/disaggregation
 ! ------------------------------------------------------------------------------
 !
-      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+      do jk = 1, jpkm1
+        do jj = ntsj, ntej
+          do ji = ntsi, ntei
 !
 ! Part I : Coagulation dependent on turbulence
 ! --------------------------------------------
@@ -141,9 +147,13 @@ module bgcsnk
         xaggdoc2(ji,jj,jk)=rn_ag6doc*tr(ji,jj,jk,jpgoc,Kbb)*rfact              &
       &   /rjjss*min(avt(ji,jj,jk)/5.E-4,1.)*tr(ji,jj,jk,jpdoc,Kbb)            &
       &   *tmask(ji,jj,jk)
-      END_3D
+      end do
+    end do
+  end do
 !
-      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+      do jk = 1, jpkm1
+        do jj = ntsj, ntej
+          do ji = ntsi, ntei
 !
 ! TOC remineralization. Depends on temperature and nutrients
 ! ----------------------------------------------------------
@@ -265,7 +275,9 @@ module bgcsnk
       &   *1.12**(tsnbio(ji,jj,jk,1))*0.6*tr(ji,jj,jk,jpbac,Kbb)        &
       &   +rn_xpodms*etot(ji,jj,jk))*rfact/rjjss*tr(ji,jj,jk,jpdms,Kbb)
 # endif
-      END_3D
+      end do
+    end do
+  end do
 !!
 !! ---------------------------------------------------------------------
 !! Apply the sediment model described in the PlankTOM12.2 manual (September 2023)
@@ -280,7 +292,8 @@ module bgcsnk
 !!
 !! ---------------------------------------------------------------------
 !!
-      DO_2D( 0, 0, 0, 0 )
+do jj = ntsj, ntej
+  do ji = ntsi, ntei
 !
 ! Sinking fluxes out of water layer above sediment
         jk = max(2,mbkt(ji,jj))-1
@@ -384,7 +397,8 @@ module bgcsnk
 # endif
         tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+(-alknut*remik                &
       &   +2.*remsed(ji,jj,jpcal)+2.*remsed(ji,jj,jpara))
-      END_2D
+      end do
+    end do
 !
       IF( iom_use('vsink') )     CALL iom_put("vsink",     xvsink/rjjss)
       IF( iom_use('remdsised') ) CALL iom_put("remdsised", remsed(:,:,jpdsi)*1e3)
