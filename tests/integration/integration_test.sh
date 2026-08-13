@@ -169,6 +169,7 @@ test_passed=0
 # Diff the scratch file ocean.output and the test fixtures version
 # if it exists
 
+echo ""
 if [ ! -f $RESULT_DIR/ocean.output ]; then
     echo "Integration test failed: No ocean.output file produced to compare against"
 else
@@ -177,7 +178,7 @@ else
 fi
 
 if [ $? -eq 0 ]; then
-    echo "ocean.output matches golden reference."
+    echo "  - ocean.output matches golden reference."
     test_passed=1
 else
     echo "Integration test failed: ocean.output differs from golden reference."
@@ -185,12 +186,24 @@ fi
 
 cd $BASEDIR/tests/integration
 
-for file in $RESULT_DIR/*_ptrc_T.nc; do
-    python3 test_output.py $(basename $file) $GOLDEN_DIR $RESULT_DIR -r 1e-14
-    if [ $? -eq 0 ]; then
-        test_passed=1
-    fi
-done
+echo "Comparing *_ptrc_T.nc against golden reference at ${GOLDEN_DIR}"
+ptrc_files=$(find "$RESULT_DIR" -maxdepth 1 -type f -name '*_ptrc_T.nc' -print | sort)
+
+if [ -z "$ptrc_files" ]; then
+    echo "Integration test failed: no *_ptrc_T.nc files produced in $RESULT_DIR"
+    test_passed=0
+else
+    for file in $ptrc_files; do
+        python3 test_output.py $(basename "$file") $GOLDEN_DIR $RESULT_DIR -r 1e-14
+        echo -en "  - ${file} \t"
+        if [ $? -eq 0 ]; then
+            echo "matches"
+        else
+            echo "NOT matching"
+            test_passed=0
+        fi
+    done
+fi
 
 if [ $test_passed -eq 1 ]; then
     echo "Integration test passed!"
