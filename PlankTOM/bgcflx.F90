@@ -160,7 +160,7 @@ module bgcflx
   real(wp), parameter :: schmidt_coefficients_n2o(cz) = &
                           & [2356.2_wp, -166.38_wp, 6.3952_wp, -0.13422_wp, 0.0011506_wp]
   real(wp), parameter :: schmidt_coefficients_ch4(cz) = &
-                          & [2101.0_wp2_wp, -131.0_wp54_wp, 4.4931_wp, -0.08676_wp, 0.00070663_wp]
+                          & [2101.0_wp, -131.0_wp54_wp, 4.4931_wp, -0.08676_wp, 0.00070663_wp]
   real(wp), parameter :: schmidt_coefficients_cfc11(cz) = &
                           & [3579.2_wp, -222.63_wp, 7.5749_wp, -0.14595_wp, 0.0011874_wp]
 
@@ -202,10 +202,10 @@ module bgcflx
           bot  = borat(ji,jj,1)
           ct1  = tr(ji,jj,1,jpdic,Kbb)
           alka = tr(ji,jj,1,jptal,Kbb)
-          zph  = max(hi(ji,jj,1),1.0_wpE-10)
+          zph  = max(hi(ji,jj,1),1.0E-10_wp)
 # if defined key_trc_piic
           piic = tr(ji,jj,1,jppiic,Kbb)
-          piph = max(pihi(ji,jj,1),1.0_wpE-10)
+          piph = max(pihi(ji,jj,1),1.0E-10_wp)
 # endif
 !
 ! calculate [alk]([CO3--], [HCO3-])
@@ -316,8 +316,8 @@ module bgcflx
 ! fld and flu are in mol/m2/s
 ! ------------------------------------
 !
-          fld(ji,jj)   = zpa*chemc(ji,jj,1)*1.0_wpe3*zkgco2(ji,jj)*tmask(ji,jj,1)
-          flu(ji,jj)   = h2co3(ji,jj)      *1.0_wpe3*zkgco2(ji,jj)*tmask(ji,jj,1)
+          fld(ji,jj)   = zpa*chemc(ji,jj,1)*1.0e3_wp*zkgco2(ji,jj)*tmask(ji,jj,1)
+          flu(ji,jj)   = h2co3(ji,jj)      *1.0e3_wp*zkgco2(ji,jj)*tmask(ji,jj,1)
           dpco2(ji,jj) = min(h2co3(ji,jj)/chemc(ji,jj,1)-zpa,4000.0_wp)
 !
 ! add tendency in mol/L/s
@@ -352,7 +352,7 @@ module bgcflx
           tr(ji,jj,1,jpdms,Krhs) = tr(ji,jj,1,jpdms,Krhs)+fludms(ji,jj)/e3t_0(ji,jj,1)
 !
 ! calculate cumulative flux
-          qcumul(jpdms) = qcumul(jpdms)+fludms(ji,jj)*1.0_wpe3*rfact*e1t(ji,jj)       &
+          qcumul(jpdms) = qcumul(jpdms)+fludms(ji,jj)*1.0e3_wp*rfact*e1t(ji,jj)       &
       &   *e2t(ji,jj)*tmask(ji,jj,1)
 # endif
 # if defined key_trc_n2o
@@ -444,8 +444,8 @@ module bgcflx
           tr(ji,jj,1,jpch25,Krhs) = tr(ji,jj,1,jpch25,Krhs)+fluch25(ji,jj)/e3t_0(ji,jj,1)
 # endif
 # if defined key_trc_cfc11
-          hemisp = min(max((gphit(ji,jj)+10.0_wp)/20.0_wp,0.0_wp),1.0_wp0_wp)
-          pcfc11 = (sipcfc(yearrc,1,1)*hemisp+sipcfc(yearrc,1,2)*(1.0_wp0_wp-hemisp))*1e-12_wp
+          hemisp = min(max((gphit(ji,jj)+10.0_wp)/20.0_wp,0.0_wp),1.0_wp)
+          pcfc11 = (sipcfc(yearrc,1,1)*hemisp+sipcfc(yearrc,1,2)*(1.0_wp-hemisp))*1e-12_wp
           tr(ji,jj,1,jpc11,Krhs) = tr(ji,jj,1,jpc11,Krhs)+(pcfc11*chemc(ji,jj,6)              &
       &   *(1.0_wp-zvapor)-tr(ji,jj,1,jpc11,Kbb))*zkgcfc11(ji,jj)                             &
       &   *tmask(ji,jj,1)/e3t_0(ji,jj,1)
@@ -468,7 +468,7 @@ module bgcflx
         END DO
       END DO
 !
-      flu16(:,:)   = flu16(:,:)*1000.0_wp0
+      flu16(:,:)   = flu16(:,:)*1000.0_wp
 # if defined key_trc_dms
       fludms(:,:)  = fludms(:,:)*1000.0_wp
 # endif
