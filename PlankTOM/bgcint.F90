@@ -43,7 +43,7 @@ SUBROUTINE initialise_planktom(kt, Kbb)
                            obstempmo, obssal, obssalmo, tgfunc, rn_mudpft, &
                            rn_mutpft, mdept, tsnbio, tsnche
    !  ocean variables
-   USE oce_trc, ONLY: jpkm1, ts, ntei, ntej, ntsi, ntsj, rDt
+   USE oce_trc, ONLY: jpkm1, ts, ntei, ntej, ntsi, ntsj, rDt, wp
 
    USE lib_mpp, ONLY : ctl_warn
 !
