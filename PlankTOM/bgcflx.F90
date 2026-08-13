@@ -106,7 +106,8 @@ module bgcflx
     use sms_planktom, only: dpn2s, flun2s, zkgn2o
 #endif
 
-    USE oce_trc, ONLY: ndastp, ntsi, ntsj, ntei, ntej, wndm, fr_i, tmask, e1t, e2t, e3t_0
+    use oce_trc, only: ndastp, ntsi, ntsj, ntei, ntej, wndm, fr_i, tmask, e1t, e2t
+    use dom_oce, only: e3t_3d
     use iom, only: iom_use, iom_put
 
     use utils, only: polynomial
