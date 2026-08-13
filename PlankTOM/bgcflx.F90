@@ -239,6 +239,7 @@ module bgcflx
 !
       DO jj = ntsj, ntej
         DO ji = ntsi, ntei
+          ! Clamp sea surface temperature to the defined range
           ttc    = max(ttc_min, min(ttc_max, tsnche(ji,jj,1,1)))
           ttc2   = ttc**2
           ttc3   = ttc**3
@@ -273,7 +274,7 @@ module bgcflx
 ! Compute Schmidt number for DMS (Wanninkhof 2014)
 ! ------------------------------------------------
 !
-          schmidms = polynomial(ttc,schmidt_coefficients_dms)
+          schmidms = polynomial(ttcdms,schmidt_coefficients_dms)
           zkgdms(ji,jj) = kgwanin(ji,jj)*sqrt(schmidt_base/schmidms)
 # endif
 # if defined key_trc_n2o
