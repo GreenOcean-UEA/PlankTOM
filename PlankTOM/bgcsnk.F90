@@ -5,7 +5,7 @@ module bgcsnk
 
   public
   contains
-  subroutine compute_vertical_sinking( Kbb, Krhs )
+  subroutine compute_vertical_sinking(Kbb, Krhs)
    !!======================================================================
    !!                       ***  ROUTINE bgcsnk  ***
    !!
@@ -228,7 +228,7 @@ module bgcsnk
           !
           ! make sure zsi_sat is always non-negative
           ! jpsil is in mol/L but zsi_eq is in umol/L
-          zsi_sat     = max(0.0_wp, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1e6_wp) / zsi_eq )
+          zsi_sat     = max(0.0_wp, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1e6_wp) / zsi_eq)
           zlambda_psi = rn_remdsi * (0.225_wp * (1_wp + tsnbio(ji,jj,jk,1) / 15.0_wp) * zsi_sat    &
           &   + 0.775_wp * ((1_wp + tsnbio(ji,jj,jk,1) / 400.0_wp)**4 * zsi_sat)**9)
           !
@@ -239,7 +239,7 @@ module bgcsnk
           ! as implemented by Aumont & Bopp GBC 2006
           ! --------------------------------------------------------
           !
-          xkeq    = 10**(17.27_wp - 1565.7_wp / (273.15_wp + tsnbio(ji,jj,jk,1) + (1._wp-tmask(ji,jj,jk))*20._wp) )
+          xkeq    = 10**(17.27_wp - 1565.7_wp / (273.15_wp + tsnbio(ji,jj,jk,1) + (1._wp-tmask(ji,jj,jk))*20._wp))
           !
           xfeequi = (-(1._wp+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))+                &
           &           ((1._wp+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))**2               &
@@ -311,7 +311,7 @@ module bgcsnk
         !
         ! use the water column remineralisation rate for sediment too
         zsi_eq      = 10_wp**(6.44_wp - 968.0_wp/(tsnbio(ji,jj,jk,1) + 273.15_wp))
-        zsi_sat     = max( 0.0_wp, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1e6_wp) / zsi_eq )
+        zsi_sat     = max(0.0_wp, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1e6_wp) / zsi_eq)
         zlambda_psi = rn_remdsi * (0.225_wp * (1_wp + tsnbio(ji,jj,jk,1) / 15.0_wp) * zsi_sat    &
         &   + 0.775_wp * ((1_wp + tsnbio(ji,jj,jk,1) / 400.0_wp)**4.0_wp * zsi_sat)**9)
         !
