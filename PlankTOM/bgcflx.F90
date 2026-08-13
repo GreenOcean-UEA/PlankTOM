@@ -103,7 +103,7 @@ module bgcflx
     use sms_planktom, only: dpn2s, flun2s, zkgn2o
 #endif
 
-    USE oce_trc         !  ocean variables
+    USE oce_trc, ONLY: ndastp, ntsi, ntsj, ntei, ntej, wndm, fr_i, tmask, e1t, e2t, e3t_0
     use iom, only: iom_use, iom_put
 
     use utils, only: polynomial
@@ -319,7 +319,8 @@ module bgcflx
 ! add tendency in mol/L/s
 ! -----------------------
 !
-          tr(ji,jj,1,jpdic,Krhs) = tr(ji,jj,1,jpdic,Krhs)+(fld(ji,jj)-flu(ji,jj))/1000./e3t_0(ji,jj,1)
+          tr(ji,jj,1,jpdic,Krhs) = tr(ji,jj,1,jpdic,Krhs)+(fld(ji,jj)-flu(ji,jj))/1000.&
+                                     /e3t_0(ji,jj,1)
 # if defined key_trc_piic
           cflx(ji,jj) = (278.*(1.-zvapor)*chemc(ji,jj,1)                  &
       &   -pih2co3(ji,jj))*zkgco2(ji,jj)*tmask(ji,jj,1)
