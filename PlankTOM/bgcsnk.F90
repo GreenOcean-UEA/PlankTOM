@@ -37,34 +37,34 @@ module bgcsnk
    !!
    !!----------------------------------------------------------------------
 !
-! parameters and commons
-   !USE trc             !  TOP variables
-   USE trp_trc         !  passive tracers
-   USE sms_planktom    !  sms trends
-   use par_planktom
-   USE oce_trc         !  ocean variables
-   USE iom             !  I/O manager
-!
-! local variables
-   INTEGER :: Kbb, Krhs
-   INTEGER :: ji, jj, jk, jl
-   REAL    :: bacfer, omeara, omecal
-   REAL    :: remara, remco3, remik, sedflx, siremin, snkspd(jpdsi:jphoc), totprt
-   REAL    :: xagg1, xagg2, xagg3, xagg4, xdens, xfeequi, xkeq, xlam1b
-   REAL    :: zdenom
-   REAL    :: xlibad, xlibas, zbldmd, xcldmd
-   REAL    :: zsi_eq, zsi_sat, zlambda_psi
-!
-#  include "do_loop_substitute.h90"
-#  include "domzgr_substitute.h90"
-!!
-!!---------------------------------------------------------------------
-!! Pelagic model
-!!---------------------------------------------------------------------
-!!
-! Computation of the vertical sinking speed
-! -----------------------------------------
-!
+    ! parameters and commons
+    !USE trc             !  TOP variables
+    use trp_trc         !  passive tracers
+    use sms_planktom    !  sms trends
+    use par_planktom
+    use oce_trc         !  ocean variables
+    use iom             !  I/O manager
+    !
+    ! local variables
+    integer, intent(in) :: Kbb, Krhs
+    integer  :: ji, jj, jk, jl
+    real(wp) :: bacfer, omeara, omecal
+    real(wp) :: remara, remco3, remik, sedflx, siremin, snkspd(jpdsi:jphoc), totprt
+    real(wp) :: xagg1, xagg2, xagg3, xagg4, xdens, xfeequi, xkeq, xlam1b
+    real(wp) :: zdenom
+    real(wp) :: xlibad, xlibas, zbldmd, xcldmd
+    real(wp) :: zsi_eq, zsi_sat, zlambda_psi
+    !
+    #  include "do_loop_substitute.h90"
+    #  include "domzgr_substitute.h90"
+    !!
+    !!---------------------------------------------------------------------
+    !! Pelagic model
+    !!---------------------------------------------------------------------
+    !!
+    ! Computation of the vertical sinking speed
+    ! -----------------------------------------
+    !
     do jk = 1, jpkm1
       do jj = ntsj, ntej
         do ji = ntsi, ntei
@@ -89,11 +89,11 @@ module bgcsnk
           ! calculate the density of large particles
           xdens = (tr(ji,jj,jk,jpgoc,Kbb)*moworg+tr(ji,jj,jk,jpcal,Kbb)*mowco3    &
           &   +tr(ji,jj,jk,jpara,Kbb)*mowco3                                        &
-          &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2)*1e6/                                  &
+          &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2)*1e6_wp/                                  &
           &   MAX(tr(ji,jj,jk,jpgoc,Kbb)*moworg/rhoorg                              &
           &   +tr(ji,jj,jk,jpcal,Kbb)*mowco3/rhoco3                                 &
           &   +tr(ji,jj,jk,jpara,Kbb)*mowco3/rhoco3                                 &
-          &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000.
+          &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000._wp
           !
           ! calculate the sinking speed of big particles
           xvsink(ji,jj,jk) = MIN(rn_sisgoc*MAX(xdens,dnsmin)**rn_siegoc,snkmax(jk))
@@ -124,8 +124,8 @@ module bgcsnk
           ! Part I : Coagulation dependent on turbulence
           ! --------------------------------------------
           !
-          xagg1 = rn_ag1poc/rjjss*rfact*min(avt(ji,jj,jk)/5.E-4,1.)*tr(ji,jj,jk,jppoc,Kbb)**2
-          xagg2 = rn_ag2poc/rjjss*rfact*min(avt(ji,jj,jk)/5.E-4,1.)               &
+          xagg1 = rn_ag1poc/rjjss*rfact*min(avt(ji,jj,jk)/5.e-4_wp,1._wp)*tr(ji,jj,jk,jppoc,Kbb)**2
+          xagg2 = rn_ag2poc/rjjss*rfact*min(avt(ji,jj,jk)/5.e-4_wp,1._wp)               &
           &   *tr(ji,jj,jk,jppoc,Kbb)*tr(ji,jj,jk,jpgoc,Kbb)
           !
           ! Aggregation of small into large particles
@@ -145,9 +145,9 @@ module bgcsnk
           !
           xaggdoc(ji,jj,jk) = (rn_ag5doc*tr(ji,jj,jk,jpdoc,Kbb)                  &
           &   +rn_ag7doc*tr(ji,jj,jk,jppoc,Kbb))/rjjss*rfact                       &
-          &   *min(avt(ji,jj,jk)/5.E-4,1.)*tr(ji,jj,jk,jpdoc,Kbb)*tmask(ji,jj,jk)
+          &   *min(avt(ji,jj,jk)/5.e-4_wp,1._wp)*tr(ji,jj,jk,jpdoc,Kbb)*tmask(ji,jj,jk)
           xaggdoc2(ji,jj,jk)=rn_ag6doc*tr(ji,jj,jk,jpgoc,Kbb)*rfact              &
-          &   /rjjss*min(avt(ji,jj,jk)/5.E-4,1.)*tr(ji,jj,jk,jpdoc,Kbb)            &
+          &   /rjjss*min(avt(ji,jj,jk)/5.e-4_wp,1._wp)*tr(ji,jj,jk,jpdoc,Kbb)            &
           &   *tmask(ji,jj,jk)
         end do
       end do
@@ -166,7 +166,7 @@ module bgcsnk
           &   +gbahoc*tr(ji,jj,jk,jphoc,Kbb)
           remik = rn_grabac/rjjss*rfact*tmask(ji,jj,jk)                           &
           &   *tgfunc(ji,jj,jk,jpbac)                                               &
-          &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))       &
+          &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.e-6_wp)/(10.e-6_wp+tr(ji,jj,jk,jpoxy,Kbb))       &
           &   *tr(ji,jj,jk,jpbac,Kbb)
           !
           ! remineralization of DOC
@@ -178,7 +178,7 @@ module bgcsnk
           !
           remik = rn_grabac/rjjss*rfact*tmask(ji,jj,jk)                           &
           &   *tgfunc(ji,jj,jk,jpbac)                                               &
-          &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))       &
+          &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.e-6_wp)/(10.e-6_wp+tr(ji,jj,jk,jpoxy,Kbb))       &
           &   *max(tr(ji,jj,jk,jpbac,Kbb),rn_rembac)
           rempoc(ji,jj,jk) = remik*gbapoc*tr(ji,jj,jk,jppoc,Kbb)/zdenom
           !
@@ -200,7 +200,7 @@ module bgcsnk
           &   -remsfe(ji,jj,jk)-rembfe(ji,jj,jk)-remufe(ji,jj,jk)
           !
           ! If there is not enough Fe in DOFe, sPOFe and bPOFe, then take up dissolved Fe
-          ubafer(ji,jj,jk) = max(bacfer*tr(ji,jj,jk,jpfer,Kbb)/(tr(ji,jj,jk,jpfer,Kbb)+rn_kmfbac),0.)
+          ubafer(ji,jj,jk) = max(bacfer*tr(ji,jj,jk,jpfer,Kbb)/(tr(ji,jj,jk,jpfer,Kbb)+rn_kmfbac),0._wp)
           !
           ! If there is not enough dissolved Fe, then decrease ggebac
           bactge(ji,jj,jk) = min(bactge(ji,jj,jk),                                &
@@ -209,9 +209,9 @@ module bgcsnk
           &   +remgoc(ji,jj,jk)+remhoc(ji,jj,jk))*ferat3,minfer))
           !
           ! Fe in excess of that taken up by bacteria
-          rbafer(ji,jj,jk) = max(-bacfer,0.)
+          rbafer(ji,jj,jk) = max(-bacfer,0._wp)
           resbac(ji,jj,jk) = rn_resbac*(rn_retbac**tsnbio(ji,jj,jk,1))            &
-          &   /rjjss*rfact*max(tr(ji,jj,jk,jpbac,Kbb)-1e-10,0.)*tmask(ji,jj,jk)
+          &   /rjjss*rfact*max(tr(ji,jj,jk,jpbac,Kbb)-1e-10_wp,0._wp)*tmask(ji,jj,jk)
           !
           ! Remineralisation rate of BSi dependent on T and O2
           ! New PISCES-v2 dissolution scheme
@@ -222,13 +222,13 @@ module bgcsnk
           !
           ! ------------------------------------------------------------------
           !
-          zsi_eq = 10**(6.44 - 968.0/(tsnbio(ji,jj,jk,1) + 273.15))
+          zsi_eq = 10_wp**(6.44_wp - 968.0_wp/(tsnbio(ji,jj,jk,1) + 273.15_wp))
           !
           ! make sure zsi_sat is always non-negative
           ! jpsil is in mol/L but zsi_eq is in umol/L
-          zsi_sat     = max(0.0, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1E6) / zsi_eq )
-          zlambda_psi = rn_remdsi * (0.225 * (1 + tsnbio(ji,jj,jk,1) / 15.0) * zsi_sat    &
-          &   + 0.775 * ((1 + tsnbio(ji,jj,jk,1) / 400.0)**4.0 * zsi_sat)**9)
+          zsi_sat     = max(0.0_wp, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1e6_wp) / zsi_eq )
+          zlambda_psi = rn_remdsi * (0.225_wp * (1_wp + tsnbio(ji,jj,jk,1) / 15.0_wp) * zsi_sat    &
+          &   + 0.775_wp * ((1_wp + tsnbio(ji,jj,jk,1) / 400.0_wp)**4 * zsi_sat)**9)
           !
           siremin = zlambda_psi / rjjss * rfact * tmask(ji,jj,jk)
           remdsi(ji,jj,jk) = siremin*tr(ji,jj,jk,jpdsi,Kbb)
@@ -237,14 +237,14 @@ module bgcsnk
           ! as implemented by Aumont & Bopp GBC 2006
           ! --------------------------------------------------------
           !
-          xkeq    = 10**(17.27 - 1565.7 / (273.15 + tsnbio(ji,jj,jk,1) + (1.-tmask(ji,jj,jk))*20.) )
+          xkeq    = 10**(17.27_wp - 1565.7_wp / (273.15_wp + tsnbio(ji,jj,jk,1) + (1._wp-tmask(ji,jj,jk))*20._wp) )
           !
-          xfeequi = (-(1.+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))+                &
-          &           ((1.+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))**2               &
-          &           +4.*tr(ji,jj,jk,jpfer,Kbb)*xkeq)**0.5)/(2.*xkeq)
+          xfeequi = (-(1._wp+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))+                &
+          &           ((1._wp+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))**2               &
+          &           +4._wp*tr(ji,jj,jk,jpfer,Kbb)*xkeq)**0.5_wp)/(2._wp*xkeq)
           totprt  = tr(ji,jj,jk,jppoc,Kbb)+tr(ji,jj,jk,jpgoc,Kbb)                         &
           &           +tr(ji,jj,jk,jphoc,Kbb)+tr(ji,jj,jk,jpcal,Kbb)+tr(ji,jj,jk,jpdsi,Kbb)
-          xlam1b  = rn_scmfer+rn_scofer*totprt*1E6
+          xlam1b  = rn_scmfer+rn_scofer*totprt*1e6_wp
           !
           xscave(ji,jj,jk) = xfeequi*xlam1b/rjjss*rfact*tmask(ji,jj,jk)
           # if defined key_trc_dms
@@ -252,7 +252,7 @@ module bgcsnk
           ! Bacterial production and degradation of DMS(Pd)
           ! -----------------------------------------------
           !
-          zbldmd = min(1., max(0.66,1.-(etot(ji,jj,jk)/rn_etomax)**6.+0.18))
+          zbldmd = min(1._wp, max(0.66_wp,1._wp-(etot(ji,jj,jk)/rn_etomax)**6._wp+0.18_wp))
           xlibad = min(xlimbac(ji,jj,jk),tr(ji,jj,jk,jpdmd,Kbb)/                  &
           &          (tr(ji,jj,jk,jpdmd,Kbb)+rn_xkdmd))*zbldmd
           !
@@ -261,8 +261,8 @@ module bgcsnk
           !
           xcldmd = rn_xcldmd*rfact/rjjss*tr(ji,jj,jk,jpdmd,Kbb)
           !
-          degdmd(ji,jj,jk) = 2*rn_grabac*xlibad                           &
-          &   *1.12**(tsnbio(ji,jj,jk,1))*2.*tr(ji,jj,jk,jpbac,Kbb)         &
+          degdmd(ji,jj,jk) = 2_wp*rn_grabac*xlibad                           &
+          &   *1.12_wp**(tsnbio(ji,jj,jk,1))*2._wp*tr(ji,jj,jk,jpbac,Kbb)         &
           &   *rfact/rjjss*tr(ji,jj,jk,jpdmd,Kbb)
           !
           dmddms(ji,jj,jk) = rn_dmsyld*degdmd(ji,jj,jk)+xcldmd
@@ -273,8 +273,8 @@ module bgcsnk
           ! Photolysis of dms
           ! -----------------
           !
-          degdms(ji,jj,jk) = 2*(rn_grabac*xlibas                          &
-          &   *1.12**(tsnbio(ji,jj,jk,1))*0.6*tr(ji,jj,jk,jpbac,Kbb)        &
+          degdms(ji,jj,jk) = 2_wp*(rn_grabac*xlibas                          &
+          &   *1.12_wp**(tsnbio(ji,jj,jk,1))*0.6_wp*tr(ji,jj,jk,jpbac,Kbb)        &
           &   +rn_xpodms*etot(ji,jj,jk))*rfact/rjjss*tr(ji,jj,jk,jpdms,Kbb)
           # endif
         end do
@@ -304,14 +304,14 @@ module bgcsnk
         ! -----------------------------------------------------------------------------------------------
         !
         remik = rn_grabac/rjjss*tmask(ji,jj,jk)*tgfunc(ji,jj,jk,jpbac)                  &
-        &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.E-6)/(10.E-6+tr(ji,jj,jk,jpoxy,Kbb))               &
+        &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.e-6_wp)/(10.e-6_wp+tr(ji,jj,jk,jpoxy,Kbb))               &
         &   *max(tr(ji,jj,jk,jpbac,Kbb),rn_rembac)
         !
         ! use the water column remineralisation rate for sediment too
-        zsi_eq      = 10**(6.44 - 968.0/(tsnbio(ji,jj,jk,1) + 273.15))
-        zsi_sat     = max( 0.0, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1E6) / zsi_eq )
-        zlambda_psi = rn_remdsi * (0.225 * (1 + tsnbio(ji,jj,jk,1) / 15.0) * zsi_sat    &
-        &   + 0.775 * ((1 + tsnbio(ji,jj,jk,1) / 400.0)**4.0 * zsi_sat)**9)
+        zsi_eq      = 10_wp**(6.44_wp - 968.0_wp/(tsnbio(ji,jj,jk,1) + 273.15_wp))
+        zsi_sat     = max( 0.0_wp, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1e6_wp) / zsi_eq )
+        zlambda_psi = rn_remdsi * (0.225_wp * (1_wp + tsnbio(ji,jj,jk,1) / 15.0_wp) * zsi_sat    &
+        &   + 0.775_wp * ((1_wp + tsnbio(ji,jj,jk,1) / 400.0_wp)**4.0_wp * zsi_sat)**9)
         !
         siremin = zlambda_psi / rjjss * rfact * tmask(ji,jj,jk)
         !
@@ -336,20 +336,20 @@ module bgcsnk
         ! ---------------------------------------------------------------------
         !
         omecal = co3(ji,jj,jk)*calcon/aksp(ji,jj,jk)
-        remsed(ji,jj,jpcal) = max(trnsed(ji,jj,jpcal)*rn_lyscal/rjjss*(1.-omecal),0.)
+        remsed(ji,jj,jpcal) = max(trnsed(ji,jj,jpcal)*rn_lyscal/rjjss*(1._wp-omecal),0._wp)
         omeara = co3(ji,jj,jk)*calcon/aksara(ji,jj,jk)
-        remsed(ji,jj,jpara) = max(trnsed(ji,jj,jpara)*rn_lysara/rjjss*(1.-omeara),0.)
+        remsed(ji,jj,jpara) = max(trnsed(ji,jj,jpara)*rn_lysara/rjjss*(1._wp-omeara),0._wp)
         !
         ! Calculate the sinking rate of POM pools
         ! ---------------------------------------
         !
         xdens = (tr(ji,jj,jk,jpgoc,Kbb)*moworg+tr(ji,jj,jk,jpcal,Kbb)*mowco3    &
         &   +tr(ji,jj,jk,jpara,Kbb)*mowco3                                        &
-        &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2)*1e6/                                  &
+        &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2)*1e6_wp/                                  &
         &   MAX(tr(ji,jj,jk,jpgoc,Kbb)*moworg/rhoorg                              &
         &   +tr(ji,jj,jk,jpcal,Kbb)*mowco3/rhoco3                                 &
         &   +tr(ji,jj,jk,jpara,Kbb)*mowco3/rhoco3                                 &
-        &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000.
+        &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000._wp
         !
         xvsink(ji,jj,jk) = MIN(rn_sisgoc*MAX(xdens,dnsmin)**rn_siegoc,snkmax(jk))
         snkspd = xvsink(ji,jj,jk)/rjjss
@@ -366,7 +366,7 @@ module bgcsnk
         DO jl = jpdsi, jphoc
           sedflx = snkspd(jl)*tr(ji,jj,jk,jl,Kbb)*tmask(ji,jj,jk)/e3t_0(ji,jj,jk)
           remsed(ji,jj,jl) = max(min((trnsed(ji,jj,jl)-rn_gramin)*rfactr                &
-          &     +sedflx,remsed(ji,jj,jl)),0.)
+          &     +sedflx,remsed(ji,jj,jl)),0._wp)
           tr(ji,jj,jk,jl,Krhs) = tr(ji,jj,jk,jl,Krhs)-sedflx
           trnsed(ji,jj,jl) = trnsed(ji,jj,jl)+(sedflx-remsed(ji,jj,jl))*rfact
         END DO
@@ -382,7 +382,7 @@ module bgcsnk
         tr(ji,jj,jk,jpoxy,Krhs) = tr(ji,jj,jk,jpoxy,Krhs)-sedflx
         !
         ! in contrast to the water column, denitrification starts when O2=0
-        tr(ji,jj,jk,jpdin,Krhs) = tr(ji,jj,jk,jpdin,Krhs)+(0.8*(sedflx-remik*rato2c)    &
+        tr(ji,jj,jk,jpdin,Krhs) = tr(ji,jj,jk,jpdin,Krhs)+(0.8_wp*(sedflx-remik*rato2c)    &
         &   +(remsed(ji,jj,jppoc)+remsed(ji,jj,jphoc))*ratn2c                             &
         &   +remsed(ji,jj,jpgon))
         !
@@ -398,12 +398,12 @@ module bgcsnk
         &   +remsed(ji,jj,jpcal)+remsed(ji,jj,jpara))
         # endif
         tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+(-alknut*remik                &
-        &   +2.*remsed(ji,jj,jpcal)+2.*remsed(ji,jj,jpara))
+        &   +2._wp*remsed(ji,jj,jpcal)+2._wp*remsed(ji,jj,jpara))
       end do
     end do
     !
     IF( iom_use('vsink') )     CALL iom_put("vsink",     xvsink/rjjss)
-    IF( iom_use('remdsised') ) CALL iom_put("remdsised", remsed(:,:,jpdsi)*1e3)
+    IF( iom_use('remdsised') ) CALL iom_put("remdsised", remsed(:,:,jpdsi)*1e3_wp)
     !
     !
     RETURN
