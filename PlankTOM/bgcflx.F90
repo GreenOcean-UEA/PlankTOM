@@ -160,7 +160,7 @@ module bgcflx
   real(wp), parameter :: schmidt_coefficients_n2o(cz) = &
                           & [2356.2_wp, -166.38_wp, 6.3952_wp, -0.13422_wp, 0.0011506_wp]
   real(wp), parameter :: schmidt_coefficients_ch4(cz) = &
-                          & [2101.0_wp, -131.0_wp54_wp, 4.4931_wp, -0.08676_wp, 0.00070663_wp]
+                          & [2101.0_wp, -131.0_wp, 4.4931_wp, -0.08676_wp, 0.00070663_wp]
   real(wp), parameter :: schmidt_coefficients_cfc11(cz) = &
                           & [3579.2_wp, -222.63_wp, 7.5749_wp, -0.14595_wp, 0.0011874_wp]
 
