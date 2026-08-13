@@ -4,6 +4,8 @@ module bgcint
   public
   contains
 SUBROUTINE initialise_planktom( kt, Kbb )
+
+   ! begin-doc
    !!======================================================================
    !!                       ***  ROUTINE bgcint  ***
    !!
@@ -28,6 +30,8 @@ SUBROUTINE initialise_planktom( kt, Kbb )
    !!                  Wiedenmann et al., Limnology and Oceanography (2009)
    !!
    !!----------------------------------------------------------------------
+   ! end-doc
+
 !
 ! parameters and commons
    !USE trc             !  TOP variables
