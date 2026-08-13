@@ -72,16 +72,16 @@ module bgcsnk
           ! Sinking flux of pFe, POC, GOC, BSi, and CAL
           ! ---------------------------------------------------------------------
           !
-          !    these water column equations are also used in the sediment model, so WHEN YOU CHANGE THE
-          !    EQUATIONS THAT FOLLOW, CHANGE THE SEDIMENT MODEL BELOW AS WELL
+          !    these water column equations are also used in the sediment model, so WHEN YOU CHANGE
+          !    THE EQUATIONS THAT FOLLOW, CHANGE THE SEDIMENT MODEL BELOW AS WELL
           !
           ! ---------------------------------------------------------------------
           !
           snkpoc(ji,jj,jk+1) = rn_snkpoc/rjjss*tr(ji,jj,jk,jppoc,Kbb)*rfact*tmask(ji,jj,jk+1)
           snksfe(ji,jj,jk+1) = rn_snkpoc/rjjss*tr(ji,jj,jk,jpsfe,Kbb)*rfact*tmask(ji,jj,jk+1)
           !
-          ! rn_siegoc and rn_sisgoc are derived by fitting sinking speeds calculated with the sedimentation
-          ! function of Buitenhuis et al. (2001) to an exponential function
+          ! rn_siegoc and rn_sisgoc are derived by fitting sinking speeds calculated with the
+          ! sedimentation function of Buitenhuis et al. (2001) to an exponential function
           !
           ! snkmax is calculated in trcini_planktom.F90 to achieve a CFL condition
           ! ----------------------------------------------------------------------
@@ -173,8 +173,8 @@ module bgcsnk
           remdoc(ji,jj,jk) = remik*gbadoc*tr(ji,jj,jk,jpdoc,Kbb)/zdenom
           !
           ! remineralization of POC
-          !   these water column equations are also used in the sediment model, so WHEN YOU CHANGE THE
-          !   EQUATIONS THAT FOLLOW, CHANGE THE SEDIMENT MODEL BELOW AS WELL
+          !   these water column equations are also used in the sediment model, so WHEN YOU CHANGE
+          !   THE EQUATIONS THAT FOLLOW, CHANGE THE SEDIMENT MODEL BELOW AS WELL
           !
           remik = rn_grabac/rjjss*rfact*tmask(ji,jj,jk)                           &
           &   *tgfunc(ji,jj,jk,jpbac)                                               &
@@ -200,7 +200,8 @@ module bgcsnk
           &   -remsfe(ji,jj,jk)-rembfe(ji,jj,jk)-remufe(ji,jj,jk)
           !
           ! If there is not enough Fe in DOFe, sPOFe and bPOFe, then take up dissolved Fe
-          ubafer(ji,jj,jk) = max(bacfer*tr(ji,jj,jk,jpfer,Kbb)/(tr(ji,jj,jk,jpfer,Kbb)+rn_kmfbac),0._wp)
+          ubafer(ji,jj,jk) = &
+                    & max(bacfer*tr(ji,jj,jk,jpfer,Kbb)/(tr(ji,jj,jk,jpfer,Kbb)+rn_kmfbac),0._wp)
           !
           ! If there is not enough dissolved Fe, then decrease ggebac
           bactge(ji,jj,jk) = min(bactge(ji,jj,jk),                                &
@@ -237,7 +238,8 @@ module bgcsnk
           ! as implemented by Aumont & Bopp GBC 2006
           ! --------------------------------------------------------
           !
-          xkeq    = 10**(17.27_wp - 1565.7_wp / (273.15_wp + tsnbio(ji,jj,jk,1) + (1._wp-tmask(ji,jj,jk))*20._wp))
+          xkeq = 10**(17.27_wp &
+            & - 1565.7_wp / (273.15_wp + tsnbio(ji,jj,jk,1) + (1._wp-tmask(ji,jj,jk))*20._wp))
           !
           xfeequi = (-(1._wp+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))+                &
           &           ((1._wp+ligfer(jj,jk)*xkeq-xkeq*tr(ji,jj,jk,jpfer,Kbb))**2               &
@@ -300,8 +302,9 @@ module bgcsnk
         ! Sinking fluxes out of water layer above sediment
         jk = max(2,mbkt(ji,jj))-1
         !
-        ! First calculate the remineralisation rate for carbon and iron (both remid) and silica (siremin)
-        ! -----------------------------------------------------------------------------------------------
+        ! First calculate the remineralisation rate for carbon and iron (both remid) and silica
+        ! (siremin)
+        ! ------------------------------------------------------------------------------------------
         !
         remik = rn_grabac/rjjss*tmask(ji,jj,jk)*tgfunc(ji,jj,jk,jpbac)                  &
         &   *(tr(ji,jj,jk,jpoxy,Kbb)+3.e-6_wp)/(10.e-6_wp+tr(ji,jj,jk,jpoxy,Kbb))               &
@@ -358,10 +361,10 @@ module bgcsnk
         snkspd(jphoc) = rn_snkhoc/rjjss
         snkspd(jpufe) = rn_snkhoc/rjjss
         !
-        ! Calculate the concentration of the POM pools in the sediment (trnsed), which is the old pool
-        ! minus remineralisation plus sinking, and takes it out of the above water. Decrease the
-        ! remnineralisation (remsed) if there is not enough mass in the sediment
-        ! --------------------------------------------------------------------------------------------
+        ! Calculate the concentration of the POM pools in the sediment (trnsed), which is the old
+        ! pool minus remineralisation plus sinking, and takes it out of the above water. Decrease
+        ! the remnineralisation (remsed) if there is not enough mass in the sediment
+        ! ------------------------------------------------------------------------------------------
         !
         DO jl = jpdsi, jphoc
           sedflx = snkspd(jl)*tr(ji,jj,jk,jl,Kbb)*tmask(ji,jj,jk)/e3t_0(ji,jj,jk)
