@@ -13,4 +13,4 @@ repos:
     rev: v0.9.2
     hooks:
       - id: fortitude
-        args: ["--select=ALL", "--fix", "PlankTOM"]
+        args: ["--select=ALL", "--fix"]
