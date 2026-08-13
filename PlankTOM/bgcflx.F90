@@ -116,7 +116,7 @@ module bgcflx
    INTEGER, intent(in) :: Kbb, Krhs
    INTEGER :: ji, jj
    INTEGER :: krorr, yearrc
-   REAL    :: ttc, ttc2, ttc3, ttc4, ttcdms, ws
+   REAL    :: ttc, ttc2, ttc3, ttc4, ws
    REAL    :: za, zpa, zvapor, ztkel, oxy16
    REAL    :: ah2, alka, bot, ct1, zph
    REAL    :: schmico2, schmio2, schmidms
@@ -244,9 +244,6 @@ module bgcflx
           ttc2   = ttc**2
           ttc3   = ttc**3
           ttc4   = ttc**4
-# if defined key_trc_dms
-          ttcdms = min(36.,tsnche(ji,jj,1,1))
-# endif
 !
 ! use wind speed in m/s
           ws = wndm(ji,jj)
@@ -274,7 +271,7 @@ module bgcflx
 ! Compute Schmidt number for DMS (Wanninkhof 2014)
 ! ------------------------------------------------
 !
-          schmidms = polynomial(ttcdms,schmidt_coefficients_dms)
+          schmidms = polynomial(ttc,schmidt_coefficients_dms)
           zkgdms(ji,jj) = kgwanin(ji,jj)*sqrt(schmidt_base/schmidms)
 # endif
 # if defined key_trc_n2o
