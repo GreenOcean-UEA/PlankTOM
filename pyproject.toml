@@ -1,0 +1,13 @@
+[project]
+name = "PlankTOM"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "fortitude>=0.1.9.12",
+    "pre-commit>=4.6.2",
+]
