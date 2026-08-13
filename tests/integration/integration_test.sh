@@ -192,8 +192,8 @@ if [ -z "$ptrc_files" ]; then
     test_passed=0
 else
     for file in $ptrc_files; do
-        echo -en "  - ${file} \t"
         python3 test_output.py $(basename "$file") $GOLDEN_DIR $RESULT_DIR -r 1e-14
+        echo -en "  - ${file} \t"
         if [ $? -eq 0 ]; then
             echo "matches"
         else
