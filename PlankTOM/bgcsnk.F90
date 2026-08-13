@@ -250,7 +250,7 @@ module bgcsnk
           xlam1b  = rn_scmfer+rn_scofer*totprt*1e6_wp
           !
           xscave(ji,jj,jk) = xfeequi*xlam1b/rjjss*rfact*tmask(ji,jj,jk)
-          # if defined key_trc_dms
+# if defined key_trc_dms
           !
           ! Bacterial production and degradation of DMS(Pd)
           ! -----------------------------------------------
@@ -279,7 +279,7 @@ module bgcsnk
           degdms(ji,jj,jk) = 2_wp*(rn_grabac*xlibas                          &
           &   *1.12_wp**(tsnbio(ji,jj,jk,1))*0.6_wp*tr(ji,jj,jk,jpbac,Kbb)        &
           &   +rn_xpodms*etot(ji,jj,jk))*rfact/rjjss*tr(ji,jj,jk,jpdms,Kbb)
-          # endif
+# endif
         end do
       end do
     end do
@@ -395,12 +395,12 @@ module bgcsnk
         !
         tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)+(remik                        &
         &   +remsed(ji,jj,jpcal)+remsed(ji,jj,jpara))
-        # if defined key_trc_piic
+# if defined key_trc_piic
         !
         ! apply sediment model to pre-industrial DIC
         tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)+(remik                      &
         &   +remsed(ji,jj,jpcal)+remsed(ji,jj,jpara))
-        # endif
+# endif
         tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+(-alknut*remik                &
         &   +2._wp*remsed(ji,jj,jpcal)+2._wp*remsed(ji,jj,jpara))
       end do
