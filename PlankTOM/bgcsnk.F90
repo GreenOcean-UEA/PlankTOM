@@ -49,7 +49,8 @@ module bgcsnk
     integer, intent(in) :: Kbb, Krhs
     integer  :: ji, jj, jk, jl
     real(wp) :: bacfer, omeara, omecal
-    real(wp) :: remara, remco3, remik, sedflx, siremin, snkspd(jpdsi:jphoc), totprt
+    real(wp) :: remara, remco3, remik, sedflx, siremin, totprt
+    real(wp) :: snkspd(jpdsi:jphoc)
     real(wp) :: xagg1, xagg2, xagg3, xagg4, xdens, xfeequi, xkeq, xlam1b
     real(wp) :: zdenom
     real(wp) :: xlibad, xlibas, zbldmd, xcldmd
