@@ -1,9 +1,11 @@
 module utils
     ! This module contains utility functions for the PlankTOM project
+
+    use oce_trc, only: wp
     implicit none(type, external)
+
     private
     public :: polynomial, horner_polynomial
-    use oce_trc, only: wp
     contains
         function polynomial(x, coeffs) result(y)
             ! With coefficients a(1) ..., a(n), evaluate the polynomial
