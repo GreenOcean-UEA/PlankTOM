@@ -31,7 +31,7 @@ SUBROUTINE initialise_planktom( kt, Kbb )
 !
 ! parameters and commons
    !USE trc             !  TOP variables
-   use par_planktom, only: jpcru
+   use par_planktom, only: jpcru, jpbac, jpdia, jppft
    ! passive tracers
    use trp_trc, only: rtrn
    ! sms trends
