@@ -11,26 +11,26 @@ module bgcsnk
 
   contains
 
-  function sink_rate(sink_speed, concentration) result(sink_rate)
+  function sink_rate(sink_speed, concentration) result(rate)
     use sms_planktom, only: rjjss, rfact
 
-    real(wp) :: sink_rate
+    real(wp) :: rate
     real(wp), intent(in) :: sink_speed, concentration
 
-    sink_rate = sink_speed/rjjss*concentration*rfact
+    rate = sink_speed/rjjss*concentration*rfact
 
   end function sink_rate
 
-  function sink_rate_2(sink_speed, concentration) result(sink_rate)
+  function sink_rate_2(sink_speed, concentration) result(rate)
     ! Alternative sink rate function for alternative operation ordering
     ! Eventually only one version should be used, but this will change
     ! outputs
     use sms_planktom, only: rjjss, rfact
 
-    real(wp) :: sink_rate
+    real(wp) :: rate
     real(wp), intent(in) :: sink_speed, concentration
 
-    sink_rate = sink_speed*concentration/rjjss*rfact
+    rate = sink_speed*concentration/rjjss*rfact
 
   end function sink_rate
 
