@@ -32,6 +32,15 @@ module bgcsnk
 
   end function sink_rate
 
+  pure function dynamic_sink_speed(particle_density, seawater_density) result(sink_speed)
+    ! Sinking speed of large particles as a function of density, Buitenhuise et al, 2013
+    use sms_planktom, only: rn_sisgoc, dnsmin, rn_siegoc
+
+    real(wp), intent(in) :: particle_density, seawater_density
+
+    sink_speed = rn_sisgoc*max(xdens,dnsmin)**rn_siegoc
+
+  end function dynamic_sink_speed
 
   subroutine compute_vertical_sinking(Kbb, Krhs)
    !!======================================================================
@@ -136,16 +145,17 @@ module bgcsnk
           ! ----------------------------------------------------------------------
           !
           ! calculate the density of large particles
-          xdens = (tr(ji,jj,jk,jpgoc,Kbb)*moworg+tr(ji,jj,jk,jpcal,Kbb)*mowco3    &
+          particle_density = (tr(ji,jj,jk,jpgoc,Kbb)*moworg+tr(ji,jj,jk,jpcal,Kbb)*mowco3    &
           &   +tr(ji,jj,jk,jpara,Kbb)*mowco3                                        &
           &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2)*1e6_wp/                                  &
           &   MAX(tr(ji,jj,jk,jpgoc,Kbb)*moworg/rhoorg                              &
           &   +tr(ji,jj,jk,jpcal,Kbb)*mowco3/rhoco3                                 &
           &   +tr(ji,jj,jk,jpara,Kbb)*mowco3/rhoco3                                 &
-          &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000._wp
+          &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)
+          seawater_density = rhop(ji,jj,jk)*1000._wp
           !
           ! calculate the sinking speed of big particles
-          sink_speed = min(rn_sisgoc*max(xdens,dnsmin)**rn_siegoc,snkmax(jk))
+          sink_speed = min(dynamic_sink_speed(particle_density, seawater_density), snkmax(jk))
           xvsink(ji,jj,jk) = sink_speed
           !
           ! calculate the sedimentation of big particles and mineral content
@@ -396,16 +406,18 @@ module bgcsnk
         ! Calculate the sinking rate of POM pools
         ! ---------------------------------------
         !
-        xdens = (tr(ji,jj,jk,jpgoc,Kbb)*moworg+tr(ji,jj,jk,jpcal,Kbb)*mowco3    &
+        particle_density = (tr(ji,jj,jk,jpgoc,Kbb)*moworg+tr(ji,jj,jk,jpcal,Kbb)*mowco3    &
         &   +tr(ji,jj,jk,jpara,Kbb)*mowco3                                        &
         &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2)*1e6_wp/                                  &
         &   MAX(tr(ji,jj,jk,jpgoc,Kbb)*moworg/rhoorg                              &
         &   +tr(ji,jj,jk,jpcal,Kbb)*mowco3/rhoco3                                 &
         &   +tr(ji,jj,jk,jpara,Kbb)*mowco3/rhoco3                                 &
-        &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)-rhop(ji,jj,jk)*1000._wp
+        &   +tr(ji,jj,jk,jpdsi,Kbb)*mwsio2/rhsio2,rtrn)
+        seawater_density = rhop(ji,jj,jk)*1000._wp
         !
-        xvsink(ji,jj,jk) = MIN(rn_sisgoc*MAX(xdens,dnsmin)**rn_siegoc,snkmax(jk))
-        snkspd = xvsink(ji,jj,jk)/rjjss
+        ! calculate the sinking speed of big particles
+        sink_speed = min(dynamic_sink_speed(particle_density, seawater_density), snkmax(jk))
+        snkspd = sink_speed/rjjss
         snkspd(jppoc) = rn_snkpoc/rjjss
         snkspd(jpsfe) = rn_snkpoc/rjjss
         snkspd(jphoc) = rn_snkhoc/rjjss
