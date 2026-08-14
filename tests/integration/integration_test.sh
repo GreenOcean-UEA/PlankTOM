@@ -28,26 +28,26 @@ if [[ "$1" =~ ^-- ]]; then
     # Named arguments
     while [[ $# -gt 0 ]]; do
         case $1 in
-           --no-run)
-              echo "Skipping a run and just checking output files"
-              RUN=""
-              shift 1
-              ;;
-           --no-cleanup)
-              echo "Keeping previous model run directory"
-              CLEANUP=""
-              shift 1
-              ;;       
-	    --long-run)
-	      echo "Long integration test selected"
-	      TIMESTEPS=$LONG_TIMESTEPS
-              shift 1
-              ;;
+            --no-run)
+                echo "Skipping a run and just checking output files"
+                RUN=""
+                shift 1
+                ;;
+            --no-cleanup)
+                echo "Keeping previous model run directory"
+                CLEANUP=""
+                shift 1
+                ;;
+            --long-run)
+                echo "Long integration test selected"
+                TIMESTEPS=$LONG_TIMESTEPS
+                shift 1
+                ;;
             --all-keys)
-              echo "Building with all optional cpp keys enabled"
-              ALL_KEYS="yes"
-              shift 1
-              ;;
+                echo "Building with all optional cpp keys enabled"
+                ALL_KEYS="yes"
+                shift 1
+                ;;
             --arch)
                 ARCH="$2"
                 shift 2
@@ -70,7 +70,7 @@ if [[ "$1" =~ ^-- ]]; then
                 ;;
             --container_file)
                 CONTAINER_FILE="$2"
-		CONTAINER="apptainer exec $CONTAINER_FILE"
+		        CONTAINER="apptainer exec $CONTAINER_FILE"
                 shift 2
                 ;;
             --golden_data_dir)
