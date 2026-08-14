@@ -63,6 +63,11 @@ There are additional keyword arguments that can change the behaviour of the scri
     files previously generated.
 - `--no-cleanup`: Skips the cleanup stage of the tests.
 - `--long-run`: Performs a year long test run
+- `--all-keys`: Builds the config with the full set of optional cpp keys (defined
+    in `integration_test.sh`) instead of the default key set in
+    `cpp_ORCA2_ICE_PlankTOM_test.fcm`. This uses `makenemo`'s `--def_key` option, which
+    rewrites `cpp_ORCA2_ICE_PlankTOM_test.fcm` in place; the script backs up and
+    restores this file so it isn't left modified once the build finishes.
 - `--container_file`: An apptainer compatible container file for running the test
     run with.
 
