@@ -14,6 +14,7 @@ module bgcsnk
   function sink_rate(sink_speed, concentration) result(sink_rate)
     use sms_planktom, only: rjjss, rfact
 
+    real(wp) :: sink_rate
     real(wp), intent(in) :: sink_speed, concentration
 
     sink_rate = sink_speed/rjjss*concentration*rfact
@@ -26,6 +27,7 @@ module bgcsnk
     ! outputs
     use sms_planktom, only: rjjss, rfact
 
+    real(wp) :: sink_rate
     real(wp), intent(in) :: sink_speed, concentration
 
     sink_rate = sink_speed*concentration/rjjss*rfact
@@ -36,6 +38,7 @@ module bgcsnk
     ! Sinking speed of large particles as a function of density, Buitenhuise et al, 2013
     use sms_planktom, only: rn_sisgoc, dnsmin, rn_siegoc
 
+    real(wp) :: sink_speed
     real(wp), intent(in) :: particle_density, seawater_density
 
     sink_speed = rn_sisgoc*max(xdens,dnsmin)**rn_siegoc
@@ -113,6 +116,7 @@ module bgcsnk
     real(wp) :: zdenom
     real(wp) :: xlibad, xlibas, zbldmd, xcldmd
     real(wp) :: zsi_eq, zsi_sat, zlambda_psi
+    real(wp) :: particle_density, seawater_density, sink_speed
     !
 #  include "domzgr_substitute.h90"
     !!
