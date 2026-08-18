@@ -134,6 +134,10 @@ if [ -n "$RUN" ]; then
         BUILD_EXTRA_ARGS=(--def_key "$ALL_KEYS_LIST")
     fi
     $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4 -e $(realpath ./PlankTOM) "${BUILD_EXTRA_ARGS[@]}"
+
+    echo "Keys are: "
+    cat $CPP_FILE
+    echo ""
     build_status=$?
     if [ -n "$ALL_KEYS" ]; then
         # Restore the tracked cpp file so the working tree isn't left dirty for future runs
@@ -146,6 +150,7 @@ if [ -n "$RUN" ]; then
         echo "ERROR: Build failed!"
         exit 1
     fi
+
     echo "Build completed!"
     cd run
     echo "Creating setup data for integration test"
