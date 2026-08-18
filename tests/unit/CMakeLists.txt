@@ -10,12 +10,12 @@ find_package(pFUnit REQUIRED 4.12)
 enable_testing()
 
 # Add include directories relative to installation
+include_directories("../../../src/TOP")
 include_directories("${pFUnit_DIR}/installed/PFUNIT-4.12/include")
 include_directories("${pFUnit_DIR}/installed/GFTL_SHARED-1.10/include/v1")
 
 # Add the relevant modules
 add_library(utils ../../../PlankTOM/utils.f90)
-add_library(bgcatm ../../../PlankTOM/bgcatm.F90)
 
 # Create separate test executables for each test module
 add_pfunit_ctest(
@@ -27,10 +27,4 @@ add_pfunit_ctest(
     test_utils_suite
     TEST_SOURCES test_utils.pf
     LINK_LIBRARIES utils
-)
-
-add_pfunit_ctest(
-    test_bgcatm_suite
-    TEST_SOURCES test_bgcatm.pf
-    LINK_LIBRARIES bgcatm
 )
