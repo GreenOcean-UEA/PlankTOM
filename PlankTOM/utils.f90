@@ -1,7 +1,7 @@
 module utils
     ! This module contains utility functions for the PlankTOM project
 
-    use oce_trc, only: wp
+    use par_planktom, only: wp
     implicit none(type, external)
 
     private

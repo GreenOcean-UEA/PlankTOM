@@ -36,8 +36,12 @@ MODULE par_planktom
    !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
+   use oce_trc, only: wp => nemo_wp
    implicit none(type, external)
    PUBLIC
+
+   !precision
+   INTEGER, PUBLIC, PARAMETER :: wp = nemo_wp
 
    ! fix the number of PFTs
    INTEGER, PUBLIC, PARAMETER :: jpzft=5                                !  no. of zooplankton
