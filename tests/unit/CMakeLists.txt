@@ -10,12 +10,15 @@ find_package(pFUnit REQUIRED 4.12)
 enable_testing()
 
 # Add include directories relative to installation
-include_directories("../../../src/TOP")
 include_directories("${pFUnit_DIR}/installed/PFUNIT-4.12/include")
 include_directories("${pFUnit_DIR}/installed/GFTL_SHARED-1.10/include/v1")
 
+# Stub modules that replace NEMO dependencies for unit testing
+add_library(oce_trc_stub stubs/oce_trc.f90)
+
 # Add the relevant modules
 add_library(utils ../../../PlankTOM/utils.f90)
+target_link_libraries(utils oce_trc_stub)
 
 # Create separate test executables for each test module
 add_pfunit_ctest(

@@ -1,5 +1,5 @@
 module test_simple
-  use funit
+  use pfunit
   implicit none
 
   contains
