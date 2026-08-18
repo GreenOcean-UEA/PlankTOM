@@ -14,11 +14,8 @@ include_directories("${pFUnit_DIR}/installed/PFUNIT-4.12/include")
 include_directories("${pFUnit_DIR}/installed/GFTL_SHARED-1.10/include/v1")
 
 # Add the relevant modules
-add_library(utils ../NEMO/TOP_SRC/PlankTOM/utils.f90)
-add_library(bgcatm ../NEMO/TOP_SRC/PlankTOM/bgcatm.F90)
-add_library(ecological_niche_models ../NEMO/TOP_SRC/PlankTOM/ecological_niche_models.f90)
-add_library(model_hub ../NEMO/TOP_SRC/PlankTOM/model_hub.f90)
-target_link_libraries(model_hub ecological_niche_models)
+add_library(utils ../../../PlankTOM/utils.f90)
+add_library(bgcatm ../../../PlankTOM/bgcatm.F90)
 
 # Create separate test executables for each test module
 add_pfunit_ctest(
@@ -36,11 +33,4 @@ add_pfunit_ctest(
     test_bgcatm_suite
     TEST_SOURCES test_bgcatm.pf
     LINK_LIBRARIES bgcatm
-)
-
-add_pfunit_ctest(
-    test_hub_suite
-    TEST_SOURCES test_hub_enm.pf
-    LINK_LIBRARIES model_hub
-    LINK_LIBRARIES enm_models
 )

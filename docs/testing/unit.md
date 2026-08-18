@@ -21,7 +21,7 @@ Additional requirements for the unit test suite are:
 
 From the root directory of PlankTOM:
 ```bash
-cd tests
+cd tests/unit
 mkdir -p build
 cd build
 cmake .. -DCMAKE_PREFIX_PATH=<path-to-pfunit-install>
