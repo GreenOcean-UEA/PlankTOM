@@ -296,6 +296,10 @@ module read_namelists
     &               rn_kmfbac,rn_kmpbac,rn_denno3,rn_morcru,rn_motcru,rn_mokcru,rn_rembac,     &
     &               rn_resbac,rn_reszoo,rn_retbac,rn_retzoo,rn_icecru
 
+# if ! defined key_trc_foram
+    use sms_planktom, only: rn_morgel, rn_motgel, rn_mokgel
+# endif
+
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
     character(len=256)  ::  message
