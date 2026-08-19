@@ -74,7 +74,7 @@ module read_namelists
     use in_out_manager, only: numout
 
     integer            ::  numnatpl, ios
-    character(len=39)  ::  clname
+    character(len=80), parameter  ::  message = "Could not open PlankTOM namelist: namelist.trc.sms"
 
     if(lwp) then
       write(numout,*) ""
@@ -83,8 +83,8 @@ module read_namelists
       call flush(numout)
     end if
 
-    open(newunit=numnatpl, file="namelist.trc.sms", action="read", form="formatted", &
-      &  iostat=ios, iomsg="Could not open PlankTOM namelist: namelist.trc.sms!")
+    open(newunit=numnatpl, file="namelist.trc.sms", status="old", action="read", form="formatted", &
+      &  iostat=ios, iomsg=message)
 
     if(ios /= 0) then
             CALL ctl_stop("E R R O R : Could not open PlankTOM namelist: namelist.trc.sms!")
@@ -121,6 +121,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natdet is invalid!"
 
     ! Aggregation parameters
     namelist /natdet/ rn_ag1poc, rn_ag2poc, rn_ag3poc, rn_ag4poc, rn_ag5doc, rn_ag6doc, rn_ag7doc
@@ -129,7 +130,7 @@ module read_namelists
     ! Sinking parameters
     namelist /natdet/ rn_sisgoc, rn_siegoc, rn_snkhoc, rn_snkpoc, rn_snkmax
 
-    read(nml=natdet, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natdet is invalid!")
+    read(nml=natdet, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             CALL ctl_stop("E R R O R : Namelist natdet is invalid!")
     end if
@@ -163,10 +164,11 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natriv is invalid!"
 
     namelist /natriv/ rn_rivdic, rn_rivdoc, rn_rivfer, rn_rivnit, rn_rivpo4, rn_rivpoc, rn_rivsil
 
-    read(nml=natriv, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natriv is invalid!")
+    read(nml=natriv, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natriv is invalid!")
     end if
@@ -192,11 +194,12 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natfer is invalid!"
 
     namelist /natfer/ rn_fersol, rn_silsol, rn_sedfer, rn_scofer, rn_scmfer, rn_ligdpn, rn_ligdps, &
                     & rn_ligfrn, rn_liglat, rn_ligfrs
 
-    read(nml=natfer, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natfer is invalid!")
+    read(nml=natfer, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natfer is invalid!")
     end if
@@ -237,12 +240,13 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natpre is invalid!"
     integer :: jl, jm
 
     namelist /natpre/ rn_bmsdet, rn_gbadoc, rn_gbagoc, rn_gbagon, rn_gbahoc, rn_gbapoc,&
     &               rn_bmspft, rn_prfzoo
 
-    read(nml=natpre, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natpre is invalid!")
+    read(nml=natpre, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natpre is invalid!")
     end if
@@ -292,6 +296,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natzoo is invalid!"
     integer :: jm
 
     namelist /natzoo/ nn_gonmin,nn_gonmax,nn_morsqu,nn_sizzoo,rn_ggebac,rn_ggtbac,rn_ggezoo,     &
@@ -303,7 +308,7 @@ module read_namelists
       namelist /natzoo/ rn_morgel,rn_motgel,rn_mokgel
 # endif
 
-    read(nml=natzoo, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natzoo is invalid!")
+    read(nml=natzoo, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natzoo is invalid!")
     end if
@@ -404,13 +409,14 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natphy is invalid!"
     integer :: jl
 
     namelist /natphy/ rn_bsidia,rn_coccal,rn_discal,rn_ferbsi,rn_kmsbsi,rn_silbsi,rn_lyoco3,     &
     &               rn_lyscal,rn_sildia,rn_munfix,rn_resphy,rn_docphy,rn_domphy,rn_kmnphy,     &
     &               rn_kmpphy,rn_mumpft
 
-    read(nml=natphy, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natphy is invalid!")
+    read(nml=natphy, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natphy is invalid!")
     end if
@@ -456,11 +462,12 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natpft is invalid!"
     integer :: jl
 
     namelist /natpft/ rn_mutpft, rn_mudpft
 
-    read(nml=natpft, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natpft is invalid!")
+    read(nml=natpft, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natpft is invalid!")
     end if
@@ -486,11 +493,12 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natquo is invalid!"
     integer :: jl
 
     namelist /natquo/ rn_kmfphy,rn_rhfphy,rn_qmaphy,rn_qmiphy,rn_qopphy
 
-    read(nml=natquo, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natquo is invalid!")
+    read(nml=natquo, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natquo is invalid!")
     end if
@@ -520,11 +528,12 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natlit is invalid!"
     integer :: jl
 
     namelist /natlit/ rn_ekwgrn,rn_ekwred,rn_alpphy,rn_kgrphy,rn_krdphy,rn_thmphy
 
-    read(nml=natlit, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natlit is invalid!")
+    read(nml=natlit, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natlit is invalid!")
     end if
@@ -552,10 +561,11 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natzca is invalid!"
 
     namelist /natzca/ rn_disara,rn_disfor,rn_forcal,rn_pteara,rn_lysara
 
-    read(nml=natzca, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natzca is invalid!")
+    read(nml=natzca, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natzca is invalid!")
     end if
@@ -575,6 +585,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natdms is invalid!"
     integer :: jl, jm
 
 # if defined key_trc_dms
@@ -582,7 +593,7 @@ module read_namelists
     namelist /natdms/ rn_dmsyld,rn_etomax,rn_rdddms,rn_xcldmd,rn_xpodms,rn_xkdms,rn_xkdmd,       &
       &               rn_assdms,rn_rphdmd,rn_xpldmd
 
-    read(nml=natdms, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natdms is invalid!")
+    read(nml=natdms, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natdms is invalid!")
     end if
@@ -622,12 +633,13 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natn2o is invalid!"
 
 # if defined key_trc_n2o
 
     namelist /natn2o/ nn_deun2s,rn_aoun2s,rn_betn2s,rn_decn2s,rn_omxn2s
 
-    read(nml=natn2o, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natn2o is invalid!")
+    read(nml=natn2o, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natn2o is invalid!")
     end if
@@ -664,6 +676,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natch4 is invalid!"
 
 # if defined key_trc_ch4
 
@@ -672,7 +685,7 @@ module read_namelists
       &               rn_conch1,rn_conch2,rn_conch3,rn_conch4,rn_conch5,                         &
       &               rn_decch4
 
-    read(nml=natch4, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natch4 is invalid!")
+    read(nml=natch4, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natch4 is invalid!")
     end if
@@ -694,12 +707,13 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist natadd is invalid!"
 
 # if defined key_trc_diaadd
 
     namelist /natadd/ ctrc3d,ctrc3l,ctrc2d,ctrc2l,ctrc3u,ctrc2u,nn_writedia
 
-    read(nml=natadd, unit=namelist_unit, iostat=iostatus, iomsg="Namelist natadd is invalid!")
+    read(nml=natadd, unit=namelist_unit, iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist natadd is invalid!")
     end if
@@ -712,11 +726,12 @@ module read_namelists
     use sms_planktom, only: nn_biodts
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
+    character(len=80), parameter  :: message = "Namelist nat_biodts is invalid!"
 
     namelist /nat_biodts/ nn_biodts
 
     read(nml=nat_biodts, unit=namelist_unit, &
-      &  iostat=iostatus, iomsg="Namelist nat_biodts is invalid!")
+      &  iostat=iostatus, iomsg=message)
     if(iostatus /= 0) then
             call ctl_stop("E R R O R : Namelist nat_biodts is invalid!")
     end if
