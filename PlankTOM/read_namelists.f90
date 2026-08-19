@@ -74,7 +74,7 @@ module read_namelists
     use in_out_manager, only: numout
 
     integer            ::  numnatpl, ios
-    character(len=80), parameter  ::  message = "Could not open PlankTOM namelist: namelist.trc.sms"
+    character(len=256)  ::  message
 
     if(lwp) then
       write(numout,*) ""
@@ -123,7 +123,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natdet is invalid!"
+    character(len=256)  ::  message
 
     ! Aggregation parameters
     namelist /natdet/ rn_ag1poc, rn_ag2poc, rn_ag3poc, rn_ag4poc, rn_ag5doc, rn_ag6doc, rn_ag7doc
@@ -166,7 +166,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natriv is invalid!"
+    character(len=256)  ::  message
 
     namelist /natriv/ rn_rivdic, rn_rivdoc, rn_rivfer, rn_rivnit, rn_rivpo4, rn_rivpoc, rn_rivsil
 
@@ -196,7 +196,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natfer is invalid!"
+    character(len=256)  ::  message
 
     namelist /natfer/ rn_fersol, rn_silsol, rn_sedfer, rn_scofer, rn_scmfer, rn_ligdpn, rn_ligdps, &
                     & rn_ligfrn, rn_liglat, rn_ligfrs
@@ -242,7 +242,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natpre is invalid!"
+    character(len=256)  ::  message
     integer :: jl, jm
 
     namelist /natpre/ rn_bmsdet, rn_gbadoc, rn_gbagoc, rn_gbagon, rn_gbahoc, rn_gbapoc,&
@@ -298,7 +298,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natzoo is invalid!"
+    character(len=256)  ::  message
     integer :: jm
 
     namelist /natzoo/ nn_gonmin,nn_gonmax,nn_morsqu,nn_sizzoo,rn_ggebac,rn_ggtbac,rn_ggezoo,     &
@@ -411,7 +411,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natphy is invalid!"
+    character(len=256)  ::  message
     integer :: jl
 
     namelist /natphy/ rn_bsidia,rn_coccal,rn_discal,rn_ferbsi,rn_kmsbsi,rn_silbsi,rn_lyoco3,     &
@@ -464,7 +464,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natpft is invalid!"
+    character(len=256)  ::  message
     integer :: jl
 
     namelist /natpft/ rn_mutpft, rn_mudpft
@@ -495,7 +495,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natquo is invalid!"
+    character(len=256)  ::  message
     integer :: jl
 
     namelist /natquo/ rn_kmfphy,rn_rhfphy,rn_qmaphy,rn_qmiphy,rn_qopphy
@@ -530,7 +530,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natlit is invalid!"
+    character(len=256)  ::  message
     integer :: jl
 
     namelist /natlit/ rn_ekwgrn,rn_ekwred,rn_alpphy,rn_kgrphy,rn_krdphy,rn_thmphy
@@ -563,7 +563,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natzca is invalid!"
+    character(len=256)  ::  message
 
     namelist /natzca/ rn_disara,rn_disfor,rn_forcal,rn_pteara,rn_lysara
 
@@ -587,7 +587,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natdms is invalid!"
+    character(len=256)  ::  message
     integer :: jl, jm
 
 # if defined key_trc_dms
@@ -635,7 +635,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natn2o is invalid!"
+    character(len=256)  ::  message
 
 # if defined key_trc_n2o
 
@@ -678,7 +678,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natch4 is invalid!"
+    character(len=256)  ::  message
 
 # if defined key_trc_ch4
 
@@ -709,7 +709,7 @@ module read_namelists
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist natadd is invalid!"
+    character(len=256)  ::  message
 
 # if defined key_trc_diaadd
 
@@ -728,7 +728,7 @@ module read_namelists
     use sms_planktom, only: nn_biodts
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
-    character(len=80), parameter  :: message = "Namelist nat_biodts is invalid!"
+    character(len=256)  ::  message
 
     namelist /nat_biodts/ nn_biodts
 
