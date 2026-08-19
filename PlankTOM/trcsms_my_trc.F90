@@ -9,14 +9,13 @@ MODULE trcsms_my_trc
    !! trc_sms_my_trc       : MY_TRC model main routine
    !! trc_sms_my_trc_alloc : allocate arrays specific to MY_TRC sms
    !!----------------------------------------------------------------------
-  use trcsms_planktom, only: trc_sms_planktom
   USE lib_mpp, ONLY : ctl_stop  !  distributed memory computing library
 
    implicit none(type, external)
    PRIVATE
 
    PUBLIC   trc_sms_my_trc       ! called by trcsms.F90 module
-   PUBLIC   trc_sms_my_trc_alloc ! called by trcini_my_trc.F90 module
+   PUBLIC   trc_sms_my_trc_alloc  ! called by trcini_my_trc.F90 module
 
    ! Defined HERE the arrays specific to MY_TRC sms and ALLOCATE them in trc_sms_my_trc_alloc
 
@@ -26,7 +25,7 @@ MODULE trcsms_my_trc
    !!----------------------------------------------------------------------
 CONTAINS
 
-   SUBROUTINE trc_sms_my_trc( kt, Kbb, Kmm, Krhs )
+   SUBROUTINE trc_sms_my_trc(kt, Kbb, Kmm, Krhs)
       !!----------------------------------------------------------------------
       !!                     ***  trc_sms_my_trc  ***
       !!
@@ -36,14 +35,13 @@ CONTAINS
       !!----------------------------------------------------------------------
       !
       use planktom_prg, only: bgcprg
-      implicit none(type, external)
 
-      INTEGER, INTENT( in ) ::   kt               ! ocean time-step index
-      INTEGER, INTENT( in ) ::   Kbb, Kmm, Krhs   ! time level index
+      INTEGER, INTENT(in) ::   kt               ! ocean time-step index
+      INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs   ! time level index
       !
       !!---------------------------------------------------------------------
 !
-      CALL bgcprg( kt, Kbb, Kmm, Krhs )
+      CALL bgcprg(kt, Kbb, Kmm, Krhs)
       !
    END SUBROUTINE trc_sms_my_trc
 
@@ -57,7 +55,7 @@ CONTAINS
       ! ALLOCATE( tab(...) , STAT=trc_sms_my_trc_alloc )
       trc_sms_my_trc_alloc = 0      ! set to zero if no array to be allocated
       !
-      IF( trc_sms_my_trc_alloc /= 0 ) CALL ctl_stop( 'STOP', 'trc_sms_my_trc_alloc : failed to allocate arrays' )
+      IF(trc_sms_my_trc_alloc /= 0) CALL ctl_stop("STOP", "trc_sms_my_trc_alloc : failed to allocate arrays")
       !
    END FUNCTION trc_sms_my_trc_alloc
 
