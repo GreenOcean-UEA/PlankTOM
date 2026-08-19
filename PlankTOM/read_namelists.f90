@@ -110,6 +110,8 @@ module read_namelists
 
     if(lwp) call flush(numout)
 
+    close(unit=numnatpl)
+
   end subroutine read_planktom_namelists
 
   subroutine read_aggregation_namelist(namelist_unit, io)
