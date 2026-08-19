@@ -236,7 +236,7 @@ module read_namelists
   subroutine read_predation_namelist(namelist_unit, io)
 
     use trc, only: ctrcnm
-    use par_planktom, only: jppoc, jpdia, jppftm, jpzft
+    use par_planktom, only: jppoc, jpdia, jpzft, jppft
     use sms_planktom, only: rn_bmsdet, rn_gbadoc, rn_gbagoc, rn_gbagon, rn_gbahoc, rn_gbapoc,&
     &               rn_bmspft, rn_prfzoo
 
@@ -266,8 +266,6 @@ module read_namelists
       &, rn_gbapoc
       write(io,*) " bacteria relative preference for HOC                   (rn_gbahoc) =" &
       &, rn_gbahoc
-      write(io,*) " bacteria growth efficiency and T depend.    (rn_ggebac, rn_ggtbac) =" &
-      &, rn_ggebac,rn_ggtbac
       ! output global total amount of carbon in each food source
       write(io,*) " "
       DO jl = jppoc,jpdia+jppft-1
@@ -290,7 +288,7 @@ module read_namelists
   subroutine read_zooplankton_namelist(namelist_unit, io)
 
     use trc, only: ctrcnm
-    use par_planktom, only: jpzft, jpbab
+    use par_planktom, only: jpzft, jpbac
     use sms_planktom, only: nn_gonmin,nn_gonmax,nn_morsqu,nn_sizzoo,rn_ggebac,rn_ggtbac,rn_ggezoo, &
     &               rn_sigzoo,rn_unazoo,rn_grabac,rn_gramin,rn_grazoo,rn_kmobac,rn_grkzoo,     &
     &               rn_kmfbac,rn_kmpbac,rn_denno3,rn_morcru,rn_motcru,rn_mokcru,rn_rembac,     &
@@ -321,21 +319,23 @@ module read_namelists
 
     if(lwp) then
       ! loop over each zooplankton
-        DO jm = 1, jpzft
-          write(io,*) " "
-          write(io,*) TRIM(ctrcnm(jpbac+jm))
-          write(io,*) &
-            & " maximal grazing rate                       (rn_grazoo) =", rn_grazoo(jm)
-          write(io,*) &
-            & " half saturation grazing                    (rn_grkzoo) =", rn_grkzoo(jm)
-          write(io,*) &
-            & " temperature dependance grazingrate         (rn_mutpft) =", rn_mutpft(jpbac+jm)
-          write(io,*) &
-            & " temperature dependance grazingrate         (rn_mudpft) =", rn_mudpft(jpbac+jm)
-          write(io,*) &
-            & " gross growth efficiency                    (rn_ggezoo) =", rn_ggezoo(jm)
-          write(io,*) &
-            & " unassimilated fraction/fecal pell.         (rn_unazoo) =", rn_unazoo(jm)
+      do jm = 1, jpzft
+        write(io,*) " "
+        write(io,*) TRIM(ctrcnm(jpbac+jm))
+        write(io,*) &
+        & " maximal grazing rate                       (rn_grazoo) =", rn_grazoo(jm)
+        write(io,*) &
+        & " half saturation grazing                    (rn_grkzoo) =", rn_grkzoo(jm)
+        write(io,*) &
+        & " temperature dependance grazingrate         (rn_mutpft) =", rn_mutpft(jpbac+jm)
+        write(io,*) &
+        & " temperature dependance grazingrate         (rn_mudpft) =", rn_mudpft(jpbac+jm)
+        write(io,*) &
+        & " gross growth efficiency                    (rn_ggezoo) =", rn_ggezoo(jm)
+        write(io,*) &
+        & " unassimilated fraction/fecal pell.         (rn_unazoo) =", rn_unazoo(jm)
+        write(io,*) " bacteria growth efficiency and T depend.    (rn_ggebac, rn_ggtbac) =" &
+        &, rn_ggebac,rn_ggtbac
           IF (nn_sizzoo(jm) < 0 .OR. nn_sizzoo(jm) > 2) then
             CALL ctl_stop("E R R O R : nn_sizzoo element has inconsistent values")
           end if
@@ -431,13 +431,6 @@ module read_namelists
         write(io,*) " maximum silification:photosynthesis diatoms (rn_bsidia) =", rn_bsidia
         write(io,*) " calcification:photosynthesis coccolithoph.  (rn_coccal) =", rn_coccal
         write(io,*) " calcite dissolution with coc loss           (rn_discal) =", rn_discal
-        write(io,*) " aragonite dissolution with pte loss         (rn_disara) =", rn_disara
-# if defined key_trc_foram
-        write(io,*) " calcite dissolution with for loss           (rn_disfor) =", rn_disfor
-        write(io,*) " calcification:grazing foraminifers          (rn_forcal) =", rn_forcal
-# endif
-        write(io,*) " calcification:grazing pteropods             (rn_pteara) =", rn_pteara
-        write(io,*) " subsaturated max aragonite dissolution rate (rn_lysara) =", rn_lysara
         write(io,*) " subsaturated max calcite dissolution rate   (rn_lyscal) =", rn_lyscal
         write(io,*) " fraction of growth rate during N2fix      (rn_munfix) =", rn_munfix
         write(io,*) " exponent for calcite dissolution rate     (rn_lyoco3) =", rn_lyoco3
@@ -576,6 +569,16 @@ module read_namelists
             call ctl_stop("E R R O R : Namelist natzca is invalid!")
     end if
 
+    if(lwp) then
+        write(io,*) " calcification:grazing pteropods             (rn_pteara) =", rn_pteara
+        write(io,*) " subsaturated max aragonite dissolution rate (rn_lysara) =", rn_lysara
+        write(io,*) " aragonite dissolution with pte loss         (rn_disara) =", rn_disara
+# if defined key_trc_foram
+        write(io,*) " calcite dissolution with for loss           (rn_disfor) =", rn_disfor
+        write(io,*) " calcification:grazing foraminifers          (rn_forcal) =", rn_forcal
+# endif
+    end if
+
   end subroutine read_calcite_namelist
 
   subroutine read_dms_namelist(namelist_unit, io)
@@ -709,7 +712,9 @@ module read_namelists
 
   subroutine read_diagnostics_namelist(namelist_unit, io)
 
+# if defined key_trc_diaadd
     use sms_planktom, only: ctrc3d,ctrc3l,ctrc2d,ctrc2l,ctrc3u,ctrc2u,nn_writedia
+# endif
 
     integer, intent(in) :: namelist_unit, io
     integer :: iostatus
