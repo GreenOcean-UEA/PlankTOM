@@ -105,8 +105,8 @@ CONTAINS
       USE oce_trc            !  ocean variables
       USE phycst             !  physical constants
       USE sms_planktom       !  PlankTOM Source Minus Sink variables
-      USE trcnam_planktom    !  PlankTOM namelist variables
       use par_planktom
+    use read_namelists: read_planktom_namelists
       !USE trc                !  TOP variables
       USE trp_trc            !  passive tracers
       USE trcrst             !  passive tracer restart
@@ -155,7 +155,7 @@ CONTAINS
 !! Read namelist variables for the PlankTOM ecosystem model
 !!---------------------------------------------------------------------
 !!
-      CALL trc_nam_planktom
+      CALL read_planktom_namelists
 !!
 !!---------------------------------------------------------------------
 !! Initialisation
