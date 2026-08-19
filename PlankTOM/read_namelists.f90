@@ -452,7 +452,7 @@ module read_namelists
 
   subroutine read_pft_namelist(namelist_unit, io)
 
-    use par_planktom, only: jpbac, jpdia, jppft
+    use par_planktom, only: jpbac, jpdia, jppft, jpzft
     use sms_planktom, only: rn_mutpft, rn_mudpft
 
     integer, intent(in) :: namelist_unit, io
