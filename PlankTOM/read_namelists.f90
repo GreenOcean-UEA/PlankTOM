@@ -1,4 +1,4 @@
-module namelists
+module read_namelists
   !!======================================================================
   !!                   ***  MODULE trcnam_planktom  ***
   !!
@@ -49,7 +49,7 @@ module namelists
   implicit none(type, external)
   private
 
-  public read_planktom_namelist
+  public read_planktom_namelists
   public read_aggregation_namelist
   public read_river_namelist
   public read_iron_namelist
@@ -723,4 +723,4 @@ module namelists
 
   end subroutine read_temperature_diagnostics_namelist
 
-end module namelists
+end module read_namelists
