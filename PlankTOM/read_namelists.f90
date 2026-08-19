@@ -475,10 +475,12 @@ module read_namelists
       do jl = jpdia, jpdia+jppft-1
         write(io,*) " temperature dependance growth rate        (rn_mutpft) =", rn_mutpft(jl)
         write(io,*) " temperature width growth rate mudpft      (rn_mudpft) =", rn_mudpft(jl)
+      end do
+      do jl = 1, jpzft
         write(io,*) &
-        & " temperature dependance grazingrate         (rn_mutpft) =", rn_mutpft(jpbac+jm)
+        & " temperature dependance grazingrate         (rn_mutpft) =", rn_mutpft(jpbac+jl)
         write(io,*) &
-        & " temperature dependance grazingrate         (rn_mudpft) =", rn_mudpft(jpbac+jm)
+        & " temperature dependance grazingrate         (rn_mudpft) =", rn_mudpft(jpbac+jl)
       end do
     end if
 
