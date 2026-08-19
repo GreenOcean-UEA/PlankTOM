@@ -106,7 +106,7 @@ CONTAINS
       USE phycst             !  physical constants
       USE sms_planktom       !  PlankTOM Source Minus Sink variables
       use par_planktom
-    use read_namelists: read_planktom_namelists
+    use read_namelists, only: read_planktom_namelists
       !USE trc                !  TOP variables
       USE trp_trc            !  passive tracers
       USE trcrst             !  passive tracer restart
