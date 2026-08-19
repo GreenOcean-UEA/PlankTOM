@@ -1,49 +1,5 @@
 module read_namelists
-  !!======================================================================
-  !!                   ***  MODULE trcnam_planktom  ***
-  !!
-  !! TOP : PlankTOM ecosystem model
-  !!
-  !!======================================================================
-  !!
-  !! NEMO/TOP 5.0, NEMO Consortium (2024)
-  !! Software governed by the CeCILL license (see ./LICENSE)
-  !!
-  !!----------------------------------------------------------------------
-  !!
-  !!   'key_trc_n2o'      :     calculates N2O fluxes
-  !!   'key_trc_ch4'      :     calculates CH4 fluxes
-  !!   'key_trc_dms'      :     includes the DMS cycles and fluxes
-  !!   'key_foram'        :     includes zooplankton calcifiers (foram)
-  !!   'key_trc_diaadd'   :     save tracer diagnostic files 2D and 3D
-  !!
-  !!----------------------------------------------------------------------
-  !!
-  !!   Purpose     :  read namelist variables for the PlankTOM ecosystem model
-  !!
-  !!   Action      :  Read namelist input
-  !!                     &natdet  :  particulate aggregation parameters
-  !!                     &natriv  :  river elemental input parameters
-  !!                     &natfer  :  iron model parameters
-  !!                     &natpre  :  preference for food param. (including BAC)
-  !!                     &natzoo  :  biological param. related to heterotrophs
-  !!                     &natphy  :  biological param. related to phytoplankton
-  !!                     &natpft  :  biological param. related to all PFTs
-  !!                     &natquo  :  iron quota model parameters
-  !!                     &natlit  :  light-iron model parameters
-  !!                     &natzca  :  calcite and aragonite parameters
-  !!                     &natdms  :  DMS parametera
-  !!                     &natn2o  :  N2O parameters
-  !!                     &natch4  :  CH4 parameters
-  !!                     &natadd  :  additional diagnostics
-  !!                  &natbiodts  :  temperature diagnostic
-  !!
-  !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
-  !!                  https://zenodo.org/records/17909807
-  !!
-  !!----------------------------------------------------------------------
-  !!   trc_nam_planktom   :     PlankTOM model namelist read
-  !!----------------------------------------------------------------------
+
   use in_out_manager, ONLY: lwp
   use lib_mpp, only: ctl_stop
 
