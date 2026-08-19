@@ -327,10 +327,6 @@ module read_namelists
         write(io,*) &
         & " half saturation grazing                    (rn_grkzoo) =", rn_grkzoo(jm)
         write(io,*) &
-        & " temperature dependance grazingrate         (rn_mutpft) =", rn_mutpft(jpbac+jm)
-        write(io,*) &
-        & " temperature dependance grazingrate         (rn_mudpft) =", rn_mudpft(jpbac+jm)
-        write(io,*) &
         & " gross growth efficiency                    (rn_ggezoo) =", rn_ggezoo(jm)
         write(io,*) &
         & " unassimilated fraction/fecal pell.         (rn_unazoo) =", rn_unazoo(jm)
@@ -472,14 +468,18 @@ module read_namelists
     end if
 
     if(lwp) then
-        write(io,*) " temperature depend. growth bacteria                    (rn_mutpft) =" &
-          &, rn_mutpft(jpbac)
-        write(io,*) " temperature depend. growth bacteria                    (rn_mudpft) =" &
-          &, rn_mudpft(jpbac)
-        do jl = jpdia, jpdia+jppft-1
-          write(io,*) " temperature dependance growth rate        (rn_mutpft) =", rn_mutpft(jl)
-          write(io,*) " temperature width growth rate mudpft      (rn_mudpft) =", rn_mudpft(jl)
-        end do
+      write(io,*) " temperature depend. growth bacteria                    (rn_mutpft) =" &
+      &, rn_mutpft(jpbac)
+      write(io,*) " temperature depend. growth bacteria                    (rn_mudpft) =" &
+      &, rn_mudpft(jpbac)
+      do jl = jpdia, jpdia+jppft-1
+        write(io,*) " temperature dependance growth rate        (rn_mutpft) =", rn_mutpft(jl)
+        write(io,*) " temperature width growth rate mudpft      (rn_mudpft) =", rn_mudpft(jl)
+        write(io,*) &
+        & " temperature dependance grazingrate         (rn_mutpft) =", rn_mutpft(jpbac+jm)
+        write(io,*) &
+        & " temperature dependance grazingrate         (rn_mudpft) =", rn_mudpft(jpbac+jm)
+      end do
     end if
 
   end subroutine read_pft_namelist
