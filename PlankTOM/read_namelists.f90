@@ -45,6 +45,7 @@ module read_namelists
   !!   trc_nam_planktom   :     PlankTOM model namelist read
   !!----------------------------------------------------------------------
   use in_out_manager, ONLY: lwp
+  use lib_mpp, only: ctl_stop
 
   implicit none(type, external)
   private
@@ -282,7 +283,6 @@ module read_namelists
 
   subroutine read_zooplankton_namelist(namelist_unit, io)
 
-    use lib_mpp, only: ctl_stop
     use trc, only: ctrcnm
     use par_planktom, only: jpzft, jpbab
     use sms_planktom, only: nn_gonmin,nn_gonmax,nn_morsqu,nn_sizzoo,rn_ggebac,rn_ggtbac,rn_ggezoo, &
