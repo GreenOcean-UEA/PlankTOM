@@ -35,10 +35,15 @@ CONTAINS
       !! ** Method  : -
       !!----------------------------------------------------------------------
       !
-      INTEGER, INTENT(in) ::   kt   ! ocean time-step index
-      INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
+      use planktom_prg, only: bgcprg
+      implicit none(type, external)
 
-      call trc_sms_planktom(kt, Kbb, Kmm, Krhs)
+      INTEGER, INTENT( in ) ::   kt               ! ocean time-step index
+      INTEGER, INTENT( in ) ::   Kbb, Kmm, Krhs   ! time level index
+      !
+      !!---------------------------------------------------------------------
+!
+      CALL bgcprg( kt, Kbb, Kmm, Krhs )
       !
    END SUBROUTINE trc_sms_my_trc
 
