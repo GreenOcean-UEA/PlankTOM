@@ -55,7 +55,7 @@ module bgcbio
    USE oce_trc         !  ocean variables
    USE lbclnk          !  ocean lateral boundary conditions
    USE lib_mpp         !  distributed memory computing library
-   USE iom             !  I/O manager
+  use output, only: output_variable
    USE traqsr          !  light penetration
    use bgcqsr, only: compute_solar_radiation
    use bgcpro, only: compute_production
@@ -670,8 +670,8 @@ module bgcbio
         out3d(ji,jj,jk)         = lo2n2s*1e3*rfactr
       END_3D
 !
-      IF( iom_use('N2SprodB') ) CALL iom_put( "N2SprodB", out3d )
-      IF( iom_use('N2SprodA') ) CALL iom_put( "N2SprodA", ppt*1e3*rfactr )
+      call output_variable( "N2SprodB", out3d )
+      call output_variable( "N2SprodA", ppt*1e3*rfactr )
       ppt=0.
 # endif
 !!
@@ -698,87 +698,87 @@ module bgcbio
       END_3D
 !
 ! CHLOROPHYLL
-      IF( iom_use('TChl') )   CALL iom_put("TChl", tchl )
+      call output_variable("TChl", tchl )
 !
 ! PRIMARY PRODUCTION
-      IF( iom_use('PPT') )    CALL iom_put("PPT",    ppt    )
-      IF( iom_use('PPINT') )  CALL iom_put("PPINT",  ppint  )
-      IF( iom_use('PPTDOC') ) CALL iom_put("PPTDOC", pptdoc )
+      call output_variable("PPT",    ppt    )
+      call output_variable("PPINT",  ppint  )
+      call output_variable("PPTDOC", pptdoc )
 !
-      IF( iom_use('PPT_DIA') ) CALL iom_put("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3   )
-      IF( iom_use('PPT_MIX') ) CALL iom_put("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3 )
-      IF( iom_use('PPT_COC') ) CALL iom_put("PPT_COC", prophy(:,:,:,jpdia+2,1)*rfactr*1e3 )
-      IF( iom_use('PPT_PIC') ) CALL iom_put("PPT_PIC", prophy(:,:,:,jpdia+3,1)*rfactr*1e3 )
-      IF( iom_use('PPT_PHA') ) CALL iom_put("PPT_PHA", prophy(:,:,:,jpdia+4,1)*rfactr*1e3 )
-      IF( iom_use('PPT_FIX') ) CALL iom_put("PPT_FIX", prophy(:,:,:,jpdia+5,1)*rfactr*1e3 )
+      call output_variable("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3   )
+      call output_variable("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3 )
+      call output_variable("PPT_COC", prophy(:,:,:,jpdia+2,1)*rfactr*1e3 )
+      call output_variable("PPT_PIC", prophy(:,:,:,jpdia+3,1)*rfactr*1e3 )
+      call output_variable("PPT_PHA", prophy(:,:,:,jpdia+4,1)*rfactr*1e3 )
+      call output_variable("PPT_FIX", prophy(:,:,:,jpdia+5,1)*rfactr*1e3 )
 !
 ! TROPHIC LEVELS
-      IF( iom_use('Detrit') ) CALL iom_put("Detrit", trophic(:,:,:,1)*rfactr*1.e3 )
-      IF( iom_use('Carniv') ) CALL iom_put("Carniv", trophic(:,:,:,2)*rfactr*1.e3 )
-      IF( iom_use('Herbiv') ) CALL iom_put("Herbiv", trophic(:,:,:,3)*rfactr*1.e3 )
+      call output_variable("Detrit", trophic(:,:,:,1)*rfactr*1.e3 )
+      call output_variable("Carniv", trophic(:,:,:,2)*rfactr*1.e3 )
+      call output_variable("Herbiv", trophic(:,:,:,3)*rfactr*1.e3 )
 !
 ! GRAZING
-      IF( iom_use('GRAPROPHY') ) CALL iom_put("GRAPROPHY", grazing(:,:,:,1) )
-      IF( iom_use('GRAPTEPHY') ) CALL iom_put("GRAPTEPHY", grazing(:,:,:,2) )
-      IF( iom_use('GRAMESPHY') ) CALL iom_put("GRAMESPHY", grazing(:,:,:,3) )
-      IF( iom_use('GRAGELPHY') ) CALL iom_put("GRAGELPHY", grazing(:,:,:,4) )
-      IF( iom_use('GRACRUPHY') ) CALL iom_put("GRACRUPHY", grazing(:,:,:,5) )
+      call output_variable("GRAPROPHY", grazing(:,:,:,1) )
+      call output_variable("GRAPTEPHY", grazing(:,:,:,2) )
+      call output_variable("GRAMESPHY", grazing(:,:,:,3) )
+      call output_variable("GRAGELPHY", grazing(:,:,:,4) )
+      call output_variable("GRACRUPHY", grazing(:,:,:,5) )
 !
-      IF( iom_use('GRAPRO') ) CALL iom_put("GRAPRO", grazoc(:,:,:,1)*1e3*rfactr )
+      call output_variable("GRAPRO", grazoc(:,:,:,1)*1e3*rfactr )
 !
 # if defined key_trc_foram
-      IF( iom_use('GRAFOR') ) CALL iom_put("GRAFOR", grazoc(:,:,:,2)*1e3*rfactr )
-      IF( iom_use('GRAPTE') ) CALL iom_put("GRAPTE", grazoc(:,:,:,3)*1e3*rfactr )
-      IF( iom_use('GRAMES') ) CALL iom_put("GRAMES", grazoc(:,:,:,4)*1e3*rfactr )
+      call output_variable("GRAFOR", grazoc(:,:,:,2)*1e3*rfactr )
+      call output_variable("GRAPTE", grazoc(:,:,:,3)*1e3*rfactr )
+      call output_variable("GRAMES", grazoc(:,:,:,4)*1e3*rfactr )
 !
-      IF( iom_use('profor') ) CALL iom_put("profor", rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)  &
+      call output_variable("profor", rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)  &
         &                                            *1e3*rfactr )
 # else
-      IF( iom_use('GRAPTE') ) CALL iom_put("GRAPTE", grazoc(:,:,:,2)*1e3*rfactr )
-      IF( iom_use('GRAMES') ) CALL iom_put("GRAMES", grazoc(:,:,:,3)*1e3*rfactr )
-      IF( iom_use('GRAGEL') ) CALL iom_put("GRAGEL", grazoc(:,:,:,4)*1e3*rfactr )
+      call output_variable("GRAPTE", grazoc(:,:,:,2)*1e3*rfactr )
+      call output_variable("GRAMES", grazoc(:,:,:,3)*1e3*rfactr )
+      call output_variable("GRAGEL", grazoc(:,:,:,4)*1e3*rfactr )
 # endif
-      IF( iom_use('GRACRU') ) CALL iom_put("GRACRU", grazoc(:,:,:,5)*1e3*rfactr )
+      call output_variable("GRACRU", grazoc(:,:,:,5)*1e3*rfactr )
 !
       out3d = (prophy(:,:,:,jpfix,1)+docphy(:,:,:,jpfix))*ratn2c                &
               &  *(1.-dinpft(:,:,:,jpfix))*rfactr*1.e3
-      IF( iom_use('nitrfix') ) CALL iom_put("nitrfix", out3d )
+      call output_variable("nitrfix", out3d )
 !
-      IF( iom_use('denitr') ) CALL iom_put("denitr", denitr(:,:,:)*rfactr*1e3 )
-      IF( iom_use('DELO2')  ) CALL iom_put("DELO2",  delo2(:,:,:)*1e3*rfactr  )
+      call output_variable("denitr", denitr(:,:,:)*rfactr*1e3 )
+      call output_variable("DELO2",  delo2(:,:,:)*1e3*rfactr  )
 !
 ! EXPORT
-      IF( iom_use('EXP') )     CALL iom_put("EXP",     (snkpoc+snkgoc+snkhoc)*1e3*rfactr )
-      IF( iom_use('sinksil') ) CALL iom_put("sinksil", snkdsi(:,:,:)*1e3*rfactr )
-      IF( iom_use('ExpCO3') )  CALL iom_put("ExpCO3",  (snkcal(:,:,:)+snkara(:,:,:))*1e3*rfactr )
-      IF( iom_use('ExpARA') )  CALL iom_put("ExpARA",  snkara(:,:,:)*1e3*rfactr )
-      IF( iom_use('proara') )  CALL iom_put("proara",  proara(:,:,:)*rfactr*1e3 )
-      IF( iom_use('prococ') )  CALL iom_put("prococ",  rn_coccal*prophy(:,:,:,jpcoc,1)*rfactr*1e3 )
-      IF( iom_use('probsi') )  CALL iom_put("probsi",  prorca3*rfactr*1e3 )
-      IF( iom_use('losbsi') )  CALL iom_put("losbsi",  losbsi*rfactr*1e3  )
-      IF( iom_use('remdsi') )  CALL iom_put("remdsi",  remdsi*rfactr*1e3  )
+      call output_variable("EXP",     (snkpoc+snkgoc+snkhoc)*1e3*rfactr )
+      call output_variable("sinksil", snkdsi(:,:,:)*1e3*rfactr )
+      call output_variable("ExpCO3",  (snkcal(:,:,:)+snkara(:,:,:))*1e3*rfactr )
+      call output_variable("ExpARA",  snkara(:,:,:)*1e3*rfactr )
+      call output_variable("proara",  proara(:,:,:)*rfactr*1e3 )
+      call output_variable("prococ",  rn_coccal*prophy(:,:,:,jpcoc,1)*rfactr*1e3 )
+      call output_variable("probsi",  prorca3*rfactr*1e3 )
+      call output_variable("losbsi",  losbsi*rfactr*1e3  )
+      call output_variable("remdsi",  remdsi*rfactr*1e3  )
 !
 # if defined key_trc_dms
-      IF( iom_use('dmspp')  ) CALL iom_put("dmspp",  dmspp(:,:,:)  )
-      IF( iom_use('degdms') ) CALL iom_put("degdms", degdms(:,:,:) )
-      IF( iom_use('prodms') ) CALL iom_put("prodms", prodms(:,:,:) )
+      call output_variable("dmspp",  dmspp(:,:,:)  )
+      call output_variable("degdms", degdms(:,:,:) )
+      call output_variable("prodms", prodms(:,:,:) )
 # endif
 !
 # if defined key_trc_ch4
-      IF( iom_use('PROCH1')  ) CALL iom_put("PROCH1",  proch1  )
-      IF( iom_use('PROCH2')  ) CALL iom_put("PROCH2",  proch2  )
-      IF( iom_use('PROCH3')  ) CALL iom_put("PROCH3",  proch3  )
-      IF( iom_use('PROCH4')  ) CALL iom_put("PROCH4",  proch4  )
-      IF( iom_use('PROCH5')  ) CALL iom_put("PROCH5",  proch5  )
-      IF( iom_use('PROCH6')  ) CALL iom_put("PROCH6",  proch6  )
-      IF( iom_use('PROCH7')  ) CALL iom_put("PROCH7",  proch7  )
-      IF( iom_use('PROCH8')  ) CALL iom_put("PROCH8",  proch8  )
-      IF( iom_use('PROCH9')  ) CALL iom_put("PROCH9",  proch9  )
-      IF( iom_use('PROCH10') ) CALL iom_put("PROCH10", proch10 )
-      IF( iom_use('PROCH11') ) CALL iom_put("PROCH11", proch11 )
-      IF( iom_use('PROCH12') ) CALL iom_put("PROCH12", proch12 )
-      IF( iom_use('PROCH13') ) CALL iom_put("PROCH13", proch13 )
-      IF( iom_use('PROCH14') ) CALL iom_put("PROCH14", proch14 )
+      call output_variable("PROCH1",  proch1  )
+      call output_variable("PROCH2",  proch2  )
+      call output_variable("PROCH3",  proch3  )
+      call output_variable("PROCH4",  proch4  )
+      call output_variable("PROCH5",  proch5  )
+      call output_variable("PROCH6",  proch6  )
+      call output_variable("PROCH7",  proch7  )
+      call output_variable("PROCH8",  proch8  )
+      call output_variable("PROCH9",  proch9  )
+      call output_variable("PROCH10", proch10 )
+      call output_variable("PROCH11", proch11 )
+      call output_variable("PROCH12", proch12 )
+      call output_variable("PROCH13", proch13 )
+      call output_variable("PROCH14", proch14 )
 # endif
 !
    RETURN

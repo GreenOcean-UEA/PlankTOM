@@ -41,7 +41,7 @@ module bgcsnk
    USE sms_planktom    !  sms trends
    use par_planktom
    USE oce_trc         !  ocean variables
-   USE iom             !  I/O manager
+    use output, only: output_variable
 !
 ! local variables
    INTEGER :: Kbb, Krhs
@@ -386,8 +386,8 @@ module bgcsnk
       &   +2.*remsed(ji,jj,jpcal)+2.*remsed(ji,jj,jpara))
       END_2D
 !
-      IF( iom_use('vsink') )     CALL iom_put("vsink",     xvsink/rjjss)
-      IF( iom_use('remdsised') ) CALL iom_put("remdsised", remsed(:,:,jpdsi)*1e3)
+      call output_variable("vsink",     xvsink/rjjss)
+      call output_variable("remdsised", remsed(:,:,jpdsi)*1e3)
 !
 !
    RETURN

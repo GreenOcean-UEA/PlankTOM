@@ -109,9 +109,9 @@ module bgcflx
 
     use oce_trc, only: ndastp, ntsi, ntsj, ntei, ntej, wndm, fr_i, tmask, e1t, e2t, wp
     use dom_oce, only: e3t_3d
-    use iom, only: iom_use, iom_put
 
     use utils, only: polynomial
+    use output, only: output_variable
 !
 ! local variables
    INTEGER, intent(in) :: Kbb, Krhs
@@ -458,7 +458,7 @@ module bgcflx
 !! ----------------
 !!
 # if defined key_trc_piic
-      IF(iom_use("PICflx")) CALL iom_put("PICflx", cflx)
+    call output_variable("PICflx", cflx)
 # endif
 !
       DO jj = ntsj, ntej
@@ -503,44 +503,44 @@ module bgcflx
       fluch25(:,:) = fluch25(:,:)*1000.0_wp
 # endif
 !
-      IF(iom_use("Cflx")) CALL iom_put("Cflx",  cflx(:,:))
-      IF(iom_use("dpCO2")) CALL iom_put("dpCO2", dpco2(:,:))
-      IF(iom_use("pCO2")) CALL iom_put("pCO2",  pco2(:,:))
-      IF(iom_use("Oflx")) CALL iom_put("Oflx",  flu16(:,:))
+      call output_variable("Cflx",  cflx(:,:))
+      call output_variable("dpCO2", dpco2(:,:))
+      call output_variable("pCO2",  pco2(:,:))
+      call output_variable("Oflx",  flu16(:,:))
 # if defined key_trc_dms
-      IF(iom_use("DMSflux")) CALL iom_put("DMSflux", fludms(:,:))
+      call output_variable("DMSflux", fludms(:,:))
 # endif
 # if defined key_trc_n2o
-      IF(iom_use("N2Sflux")) CALL iom_put("N2Sflux", flun2s(:,:))
-      IF(iom_use("dpN2S")) CALL iom_put("dpN2S",   dpn2s)
+      call output_variable("N2Sflux", flun2s(:,:))
+      call output_variable("dpN2S",   dpn2s)
 # endif
 # if defined key_trc_ch4
-      IF(iom_use("CH1flux")) CALL iom_put("CH1flux",  fluch1(:,:))
-      IF(iom_use("CH2flux")) CALL iom_put("CH2flux",  fluch2(:,:))
-      IF(iom_use("CH3flux")) CALL iom_put("CH3flux",  fluch3(:,:))
-      IF(iom_use("CH4flux")) CALL iom_put("CH4flux",  fluch4(:,:))
-      IF(iom_use("CH5flux")) CALL iom_put("CH5flux",  fluch5(:,:))
-      IF(iom_use("dpCH2")) CALL iom_put("dpCH2",    dpch4)
-      IF(iom_use("CH6flux")) CALL iom_put("CH6flux",  fluch6(:,:))
-      IF(iom_use("CH7flux")) CALL iom_put("CH7flux",  fluch7(:,:))
-      IF(iom_use("CH8flux")) CALL iom_put("CH8flux",  fluch8(:,:))
-      IF(iom_use("CH9flux")) CALL iom_put("CH9flux",  fluch9(:,:))
-      IF(iom_use("CH10flux")) CALL iom_put("CH10flux", fluch10(:,:))
-      IF(iom_use("CH11flux")) CALL iom_put("CH11flux", fluch11(:,:))
-      IF(iom_use("CH12flux")) CALL iom_put("CH12flux", fluch12(:,:))
-      IF(iom_use("CH13flux")) CALL iom_put("CH13flux", fluch13(:,:))
-      IF(iom_use("CH14flux")) CALL iom_put("CH14flux", fluch14(:,:))
-      IF(iom_use("CH15flux")) CALL iom_put("CH15flux", fluch15(:,:))
-      IF(iom_use("CH16flux")) CALL iom_put("CH16flux", fluch16(:,:))
-      IF(iom_use("CH17flux")) CALL iom_put("CH17flux", fluch17(:,:))
-      IF(iom_use("CH18flux")) CALL iom_put("CH18flux", fluch18(:,:))
-      IF(iom_use("CH19flux")) CALL iom_put("CH19flux", fluch19(:,:))
-      IF(iom_use("CH20flux")) CALL iom_put("CH20flux", fluch20(:,:))
-      IF(iom_use("CH21flux")) CALL iom_put("CH21flux", fluch21(:,:))
-      IF(iom_use("CH22flux")) CALL iom_put("CH22flux", fluch22(:,:))
-      IF(iom_use("CH23flux")) CALL iom_put("CH23flux", fluch23(:,:))
-      IF(iom_use("CH24flux")) CALL iom_put("CH24flux", fluch24(:,:))
-      IF(iom_use("CH25flux")) CALL iom_put("CH25flux", fluch25(:,:))
+      call output_variable("CH1flux",  fluch1(:,:))
+      call output_variable("CH2flux",  fluch2(:,:))
+      call output_variable("CH3flux",  fluch3(:,:))
+      call output_variable("CH4flux",  fluch4(:,:))
+      call output_variable("CH5flux",  fluch5(:,:))
+      call output_variable("dpCH2",    dpch4)
+      call output_variable("CH6flux",  fluch6(:,:))
+      call output_variable("CH7flux",  fluch7(:,:))
+      call output_variable("CH8flux",  fluch8(:,:))
+      call output_variable("CH9flux",  fluch9(:,:))
+      call output_variable("CH10flux", fluch10(:,:))
+      call output_variable("CH11flux", fluch11(:,:))
+      call output_variable("CH12flux", fluch12(:,:))
+      call output_variable("CH13flux", fluch13(:,:))
+      call output_variable("CH14flux", fluch14(:,:))
+      call output_variable("CH15flux", fluch15(:,:))
+      call output_variable("CH16flux", fluch16(:,:))
+      call output_variable("CH17flux", fluch17(:,:))
+      call output_variable("CH18flux", fluch18(:,:))
+      call output_variable("CH19flux", fluch19(:,:))
+      call output_variable("CH20flux", fluch20(:,:))
+      call output_variable("CH21flux", fluch21(:,:))
+      call output_variable("CH22flux", fluch22(:,:))
+      call output_variable("CH23flux", fluch23(:,:))
+      call output_variable("CH24flux", fluch24(:,:))
+      call output_variable("CH25flux", fluch25(:,:))
 # endif
 !
    !!======================================================================
