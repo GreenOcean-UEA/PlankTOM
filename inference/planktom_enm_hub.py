@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import argparse
 from abc import ABC, abstractmethod
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, Mapping, Optional
-import xarray as xr
-import numpy as np
+from typing import Any
+
 import joblib
+import numpy as np
 import pandas as pd
+import xarray as xr
 from sklearn.neighbors import BallTree
+
 
 class ENM(ABC):
     """Abstract interface for any PlankTOM ENM model.
@@ -20,8 +23,8 @@ class ENM(ABC):
 
     def __init__(
         self,
-        preprocess_fn: Optional[Callable[[Mapping[str, Any]], Mapping[str, Any]]] = None,
-        postprocess_fn: Optional[Callable[[Mapping[str, Any]], Mapping[str, Any]]] = None,
+        preprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
+        postprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
     ):
         self.preprocess_fn = preprocess_fn or (lambda x: x)
         self.postprocess_fn = postprocess_fn or (lambda x: x)
@@ -35,7 +38,7 @@ class ENM(ABC):
         """Run one inference step."""
 
     @abstractmethod
-    def finalise(self, outputs: Optional[Mapping[str, Any]]):
+    def finalise(self, outputs: Mapping[str, Any] | None):
         """Clean up or persist any output."""
 
     @abstractmethod
@@ -104,11 +107,11 @@ class PlankTOMOutputENMHub:
         the required input variables for the registered ENM models.'''
  
         # list of all input variables without duplicates
-        input_variables = list(set(
+        input_variables = list({
             var
             for enm in self.enm_models
             for var in enm.input_vars()
-        ))
+        })
 
         # find the unique paths to the NetCDF files containing the required variables
         data_paths = self._get_data_paths(input_variables, self.data_dir)
@@ -202,8 +205,8 @@ class CodRandomForest(ENM):
     def __init__(
         self,
         model_path,
-        preprocess_fn: Optional[Callable[[Mapping[str, Any]], Mapping[str, Any]]] = None,
-        postprocess_fn: Optional[Callable[[Mapping[str, Any]], Mapping[str, Any]]] = None,
+        preprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
+        postprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
     ):
         super().__init__(
             preprocess_fn=preprocess_fn,
@@ -241,7 +244,6 @@ class CodRandomForest(ENM):
         outputs.to_netcdf(
             OUTDIR / "cod_rf_prediction_NorthAtlantic_2010_Jan.nc"
         )
-        pass
 
 if __name__ == '__main__':
 
