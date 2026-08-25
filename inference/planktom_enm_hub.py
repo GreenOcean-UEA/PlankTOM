@@ -7,12 +7,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import eophis  ## This can only be imported with MPI setup
 import joblib
 import numpy as np
 import pandas as pd
 import xarray as xr
 from sklearn.neighbors import BallTree
-# import eophis ## This can only be imported with MPI setup
 
 
 @dataclass(frozen=True)
@@ -88,7 +88,7 @@ class PlankTOMENMHub:
             raise TypeError(f'{enm!r} is not an ENM implementation')
         self.enm_models.append(enm)
 
-    def setup_tunnel_config(self):
+    def setup_tunnel_config(self, step: int = eophis.Freqs.STATIC) -> list[dict[str, Any]]:
         # group requested input variables by (frequency, vertical levels)
         grouped: dict[tuple[int, int], set[str]] = {}
         for enm in self.enm_models:
@@ -124,7 +124,7 @@ class PlankTOMENMHub:
         total_time = (stop - start + 1) * step
 
         # setup tunnels
-        tunnel_config = self.setup_tunnel_config()
+        tunnel_config = self.setup_tunnel_config(step=step)
 
         # tunnel registration (lazy) compulsory to update namelist
         eophis.register_tunnels( tunnel_config )
@@ -140,7 +140,7 @@ class PlankTOMENMHub:
         nemo_nml = eophis.FortranNamelist(self.config_dir / 'namelist_ref')
         step, start, stop = nemo_nml.get('rn_Dt','nn_it000','nn_itend')
         iterations = stop - start + 1
-        tunnel_config = self.setup_tunnel_config()
+        tunnel_config = self.setup_tunnel_config(step=step)
         
         # tunnel registration (lazy)
         nemo, = eophis.register_tunnels(tunnel_config)
@@ -347,7 +347,7 @@ class CodRandomForest(ENM):
 
     def finalise(self):
         combined = xr.concat(self.results, dim="time_counter")
-        combined.to_netcdf(OUTDIR / f"CodRandomForest_prediction.nc")
+        combined.to_netcdf(OUTDIR / "CodRandomForest_prediction.nc")
 
     def input_vars(self):
             return [
