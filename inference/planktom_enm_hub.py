@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,19 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from sklearn.neighbors import BallTree
+# import eophis ## This can only be imported with MPI setup
+
+
+@dataclass(frozen=True)
+class InputVariable:
+    """Metadata for one coupled input variable.
+
+    Eophis needs metadata during preproduction (namcouple/tunnel setup).
+    """
+
+    name: str
+    levels: int = 1  # number of vertical levels; 1 = 2D field
+    freq: int | None = None  # seconds, or e.g. eophis.Freqs.STATIC; None = use model timestep
 
 
 class ENM(ABC):
@@ -29,6 +43,11 @@ class ENM(ABC):
         self.preprocess_fn = preprocess_fn or (lambda x: x)
         self.postprocess_fn = postprocess_fn or (lambda x: x)
 
+    @property
+    def name(self) -> str:
+        """Identifier for this model, override if multiple instances of a subclass are registered."""
+        return self.__class__.__name__
+
     @abstractmethod
     def initialise(self):
         """Initialise the model."""
@@ -38,14 +57,15 @@ class ENM(ABC):
         """Run one inference step."""
 
     @abstractmethod
-    def finalise(self, outputs: Mapping[str, Any] | None):
+    def finalise(self):
         """Clean up or persist any output."""
 
     @abstractmethod
-    def input_vars(self) -> list[str]:
-        """Return the input variable names the model expects.
+    def input_vars(self) -> list[InputVariable]:
+        """Return the input variables the model expects, with coupling metadata.
 
-        Example: ['tos', 'sos', 'O2', 'Exp']
+        Example: [InputVarSpec('tos'), InputVarSpec('sos'),
+                  InputVarSpec('O2', levels=31), InputVarSpec('EXP', levels=31)]
         """
 
     def preprocess(self, raw_inputs: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -59,7 +79,8 @@ class ENM(ABC):
 class PlankTOMENMHub:
     """Coupling hub for eophis orchestration."""
 
-    def __init__(self):
+    def __init__(self, config_dir: str | Path):
+        self.config_dir = Path(config_dir)
         self.enm_models = []
 
     def register(self, enm: ENM):
@@ -67,25 +88,91 @@ class PlankTOMENMHub:
             raise TypeError(f'{enm!r} is not an ENM implementation')
         self.enm_models.append(enm)
 
-    def preproduction(self):
+    def setup_tunnel_config(self):
+        # group requested input variables by (frequency, vertical levels)
+        grouped: dict[tuple[int, int], set[str]] = {}
         for enm in self.enm_models:
-            enm.initialise()
+            for var in enm.input_vars():
+                freq = var.freq if var.freq is not None else step
+                grouped.setdefault((freq, var.levels), set()).add(var.name)
+
+        exchs = [
+            {'freq': freq, 'grd': 'ORCA2', 'lvl': levels, 'in': sorted(names), 'out': []}
+            for (freq, levels), names in grouped.items()
+        ]
+
+        # coupling config
+        # TODO 'grids' is hardcoded for ORCA2, do we want to make this more flexible in the future?
+        tunnel_config = [ { 'label' : 'TO_NEMO_FIELDS', \
+                                'grids' : { 'ORCA2' : {'npts' : (180,148) , 'halos' : 3, 'bnd' : ('cyclic','NFold'), 'folding' : ('T','T')} }, \
+                                'exchs' : exchs } ]
+
+        return tunnel_config
+
+    def preproduction(self):
+        """Preproduction phase of the eophis coupling.
+        
+        Generates a namcouple file to be used by the eophis coupling to
+        tunnel the required input variables from NEMO to the ENM models.
+        At the current stage, the coupling is hardcoded for the ORCA2 grid.
+        """
+        eophis.info('========= MORAYS : Pre-Production =========')
+
+        # ocean namelist and timing parameters
+        nemo_nml = eophis.FortranNamelist(self.config_dir / 'namelist_ref')
+        step, start, stop = nemo_nml.get('rn_Dt','nn_it000','nn_itend')
+        total_time = (stop - start + 1) * step
+
+        # setup tunnels
+        tunnel_config = self.setup_tunnel_config()
+
+        # tunnel registration (lazy) compulsory to update namelist
+        eophis.register_tunnels( tunnel_config )
+
+        # write updated namelist
+        eophis.write_coupling_namelist( simulation_time=total_time )
+
 
     def production(self):
-        raise NotImplementedError('Eophis coupling is not implemented yet')
+        """Production phase of the eophis coupling.
+        Tunnels the required input variables from NEMO to the ENM models and runs inference."""
 
-    def go(self):
-        parser = argparse.ArgumentParser()
-        parser.add_argument('--exec', dest='exec', type=str, default='prod', help='Execution type: preprod or prod')
-        args = parser.parse_args()
+        nemo_nml = eophis.FortranNamelist(self.config_dir / 'namelist_ref')
+        step, start, stop = nemo_nml.get('rn_Dt','nn_it000','nn_itend')
+        iterations = stop - start + 1
+        tunnel_config = self.setup_tunnel_config()
+        
+        # tunnel registration (lazy)
+        nemo, = eophis.register_tunnels(tunnel_config)
 
-        if args.exec == 'preprod':
-            self.preproduction()
-        elif args.exec == 'prod':
-            self.production()
-        else:
-            raise ValueError(f'Unknown execution mode {args.exec}, use "preprod" or "prod"')
+        # link all tunnels (beware, dormant errors will likely appear here)
+        eophis.open_tunnels()
 
+        # run inference for each registered ENM model
+        for enm in self.enm_models:
+            # initialize the model
+            enm.initialise()
+
+        @eophis.all_in_all_out(geo_model=nemo, step=step, niter=iterations)
+        def loop_core(**inputs):
+            for enm in self.enm_models:
+                # get the input variables for this ENM model
+                enm_inputs = {var.name: inputs[var.name] for var in enm.input_vars()}
+                # preprocess the inputs
+                preprocessed_inputs = enm.preprocess(enm_inputs)
+                # run inference
+                output = enm.inference(preprocessed_inputs)
+                # postprocess the outputs
+                enm.postprocess(output)
+            return {}
+    
+        #  Run
+        # +++++
+        eophis.starter(loop_core)
+
+        for enm in self.enm_models:
+            enm.finalise()
+            eophis.info(f'Finalised {enm.name}')
 
 class PlankTOMOutputENMHub:
     """Test hub that reads required fields from precomputed NetCDF data."""
@@ -108,7 +195,7 @@ class PlankTOMOutputENMHub:
  
         # list of all input variables without duplicates
         input_variables = list({
-            var
+            var.name
             for enm in self.enm_models
             for var in enm.input_vars()
         })
@@ -128,9 +215,10 @@ class PlankTOMOutputENMHub:
 
         Instead of tunneling the input variables from NEMO via eophis coupling,
         it reads them from the NetCDF files specified in the "input_variables.txt"
-        file generated during preproduction.'''
+        file generated during preproduction. The NetCDF files are expected to be
+        the output from a PlankTOM simulation.'''
 
-        # read the input variable paths from the text file
+        # read input variable paths from the text file
         input_variable_paths = {}
         input_variables_file = self.data_dir / "input_variables.txt"
         with input_variables_file.open("r") as f:
@@ -138,25 +226,39 @@ class PlankTOMOutputENMHub:
                 var, path = line.strip().split("=")
                 input_variable_paths[var] = Path(path)
 
-        # read the input variables from the NetCDF files
+        # read the input variables from the NetCDF files, tracking the time dimension
         inputs = {}
+        n_steps = None
         for var, path in input_variable_paths.items():
             with xr.open_dataset(path) as ds:
+                if 'time_counter' not in ds[var].dims:
+                    raise ValueError(f"Variable {var!r} does not have a 'time_counter' dimension")
                 inputs[var] = ds[var].values
+                var_steps = ds.sizes['time_counter']
+                if n_steps is None:
+                    n_steps = var_steps
+                elif var_steps != n_steps:
+                    raise ValueError(f"Inconsistent time_counter length for variable {var!r}")
 
-        # run inference for each registered ENM model
+        if n_steps is None:
+            raise ValueError("No time-varying input variables found to drive the production loop")
+
         for enm in self.enm_models:
-            # initialize the model
             enm.initialise()
-            # preprocess the inputs
-            preprocessed_inputs = enm.preprocess(inputs)
-            # run inference
-            output = enm.inference(preprocessed_inputs)
-            # postprocess the outputså
-            postprocessed_output = enm.postprocess(output)
-            # finalize the model
-            enm.finalise(postprocessed_output)
-            print(f"Output from {enm.__class__.__name__}: {postprocessed_output}")
+
+        # run inference for each registered ENM model, one time step at a time
+        # to mimic eophis' loop_core being called once per coupling step
+        for step in range(n_steps):
+            step_inputs = {var: arr[step] for var, arr in inputs.items()}
+            for enm in self.enm_models:
+                enm_inputs = {var.name: step_inputs[var.name] for var in enm.input_vars()}
+                preprocessed_inputs = enm.preprocess(enm_inputs)
+                output = enm.inference(preprocessed_inputs)
+                enm.postprocess(output)
+
+        for enm in self.enm_models:
+            enm.finalise()
+            print(f"Finalised output for {enm.name}")
         
 
     def _get_data_paths(self, variables: list[str], data_dir: Path) -> dict[str, Path]:
@@ -220,9 +322,7 @@ class CodRandomForest(ENM):
         bundle = joblib.load(self.model_path)
         self.model = bundle["model"]
         self.predictor_names = bundle["predictors"]
-
-    def input_vars(self):
-        return ["tos", "sos", "O2", "EXP"]
+        self.results = []
 
     def inference(self, inputs):
             feature_dict = {
@@ -240,10 +340,22 @@ class CodRandomForest(ENM):
 
             return output
 
-    def finalise(self, outputs):
-        outputs.to_netcdf(
-            OUTDIR / "cod_rf_prediction_NorthAtlantic_2010_Jan.nc"
-        )
+    def postprocess(self, raw_outputs):
+        result = super().postprocess(raw_outputs)
+        self.results.append(result)
+        return result
+
+    def finalise(self):
+        combined = xr.concat(self.results, dim="time_counter")
+        combined.to_netcdf(OUTDIR / f"CodRandomForest_prediction.nc")
+
+    def input_vars(self):
+            return [
+                InputVariable("tos"),
+                InputVariable("sos"),
+                InputVariable("O2", levels=31),
+                InputVariable("EXP", levels=31),
+            ]
 
 if __name__ == '__main__':
 
@@ -260,8 +372,8 @@ if __name__ == '__main__':
     OUT_NC = OUTDIR / "cod_rf_predictions_2010_jan.nc"
 
     # ---- prediction config ----
-    MONTH_INDEX = 0        # 0 = Jan, 1 = Feb, ...
-    DEPTH_INDEX = 0        # surface
+    MASK_MONTH_INDEX = 0    # month used to build the (time-invariant) region/ocean mask
+    DEPTH_INDEX = 0         # surface
 
     # Variables MUST match those used in training
     GRID_VARS = ["tos", "sos"]
@@ -273,9 +385,9 @@ if __name__ == '__main__':
     LON_MIN, LON_MAX = -80, 20
     LAT_MIN, LAT_MAX = 0, 70
 
-    ds_grid = xr.open_dataset(GRID_NC).isel(time_counter=MONTH_INDEX)
-    ds_ptrc = xr.open_dataset(PTRC_NC).isel(time_counter=MONTH_INDEX)
-    ds_diad = xr.open_dataset(DIAD_NC).isel(time_counter=MONTH_INDEX)
+    ds_grid = xr.open_dataset(GRID_NC).isel(time_counter=MASK_MONTH_INDEX)
+    ds_ptrc = xr.open_dataset(PTRC_NC).isel(time_counter=MASK_MONTH_INDEX)
+    ds_diad = xr.open_dataset(DIAD_NC).isel(time_counter=MASK_MONTH_INDEX)
 
     lon2d = ds_grid["nav_lon"]
     lat2d = ds_grid["nav_lat"]
@@ -302,11 +414,10 @@ if __name__ == '__main__':
 
     def preprocess(raw_inputs):
         def _to_2d(arr):
+            # raw_inputs are single time-step slices (time dim already consumed by the hub's loop)
             a = np.asarray(arr)
-            if a.ndim == 4:
-                return a[MONTH_INDEX, DEPTH_INDEX, :, :]
             if a.ndim == 3:
-                return a[MONTH_INDEX, :, :]
+                return a[DEPTH_INDEX, :, :]
             if a.ndim == 2:
                 return a
             raise ValueError(f"Unsupported rank {a.ndim} for predictor input")
