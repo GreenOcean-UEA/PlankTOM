@@ -705,7 +705,8 @@ module initialise
     ! Read atmospheric trace gas concentrations
     ! -----------------------------------------
     !
-    call read_atmospheric_concentrations()
+    call read_atmospheric_concentrations(lwp, numout)
+    if(lwp) call flush(numout)
     !
     ! Interpolate atmospheric CO2 concentrations
     ! ------------------------------------------
