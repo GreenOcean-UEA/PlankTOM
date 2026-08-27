@@ -885,14 +885,14 @@ module initialise
 # if defined key_trc_ch4
 
       ! read atmospheric CH4 concentration
-      read(nutatm, *,END=152) yrco2(ji),sipco2(ji),sipn2o(ji),sipch4(ji)
+      read(nutatm, *,END=152) yrco2(jl),sipco2(jl),sipn2o(jl),sipch4(jl)
 # else
 #   if defined key_trc_n2o
 
       ! read atmospheric N2O concentration
-      read(nutatm, *,END=152) yrco2(ji),sipco2(ji),sipn2o(ji)
+      read(nutatm, *,END=152) yrco2(jl),sipco2(jl),sipn2o(jl)
 #   else
-      read(nutatm, *,END=152) yrco2(ji),sipco2(ji)
+      read(nutatm, *,END=152) yrco2(jl),sipco2(jl)
 #   endif
 # endif
     end do
@@ -904,7 +904,7 @@ module initialise
     if (logging) write (log_out,*) " Reading atmospheric CFC "
     open(nutatm, file="atmco2cfc.dat", action="read")
     do ji = 1, 336
-      read(nutatm, *) yrcfc(ji),dumco2,sipcfc(ji,1,:),sipcfc(ji,2,:),sipcfc(ji,3,:)
+      read(nutatm, *) yrcfc(jl),dumco2,sipcfc(jl,1,:),sipcfc(jl,2,:),sipcfc(jl,3,:)
     end do
 
     yearrc = ndastp/10000-int(yrcfc(1))+1
