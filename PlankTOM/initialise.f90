@@ -705,39 +705,7 @@ module initialise
     ! Read atmospheric trace gas concentrations
     ! -----------------------------------------
     !
-    nutatm = 73
-    IF (lwp) WRITE (numout,*) " Reading real atmospheric CO2 option "
-    OPEN(nutatm, FILE="atmco2.dat", action="read")
-    !
-    DO ji = 1, nmaxrec
-# if defined key_trc_ch4
-      !
-      ! read atmospheric CH4 concentration
-      read(nutatm, *,END=152) yrco2(ji),sipco2(ji),sipn2o(ji),sipch4(ji)
-# else
-#   if defined key_trc_n2o
-      !
-      ! read atmospheric N2O concentration
-      read(nutatm, *,END=152) yrco2(ji),sipco2(ji),sipn2o(ji)
-#   else
-      read(nutatm, *,END=152) yrco2(ji),sipco2(ji)
-#   endif
-# endif
-    END DO
-    !
-    ! read atmospheric CFC concentration
-    152   nutatm = 1173
-    IF(lwp) CALL FLUSH(numout)
-# if defined key_trc_cfc11
-    IF (lwp) WRITE (numout,*) " Reading atmospheric CFC "
-    OPEN(nutatm, FILE="atmco2cfc.dat")
-    DO ji = 1, 336
-      read(nutatm, *) yrcfc(ji),dumco2,sipcfc(ji,1,:),sipcfc(ji,2,:),sipcfc(ji,3,:)
-    END DO
-    yearrc = ndastp/10000-int(yrcfc(1))+1
-    IF(lwp) WRITE(numout,*) " atm CFC11",ndastp,yrcfc(yearrc),sipcfc(yearrc,1,:)
-    IF(lwp) CALL FLUSH(numout)
-# endif
+    call read_atmospheric_concentrations()
     !
     ! Interpolate atmospheric CO2 concentrations
     ! ------------------------------------------
@@ -887,4 +855,62 @@ module initialise
     IF(lwp) CALL FLUSH(numout)
     !
   end subroutine initialise_planktom
+
+  subroutine read_atmospheric_concentrations(logging, log_out)
+
+    use sms_planktom, only: nmaxrec, yrco2, sipco2
+# if defined key_trc_ch4
+    use sms_planktom, only: sipch4
+# endif
+# if defined key_trc_n2o
+    use sms_planktom, only: sipn2o
+# endif
+# if defined key_trc_cfc11
+    use sms_planktom, only: yrcfc, dumco2, sipcfc, sipcfc, sipcfc
+# endif
+
+    ! Logging variables
+    logical, intent(in) :: logging
+    integer, intent(in) :: log_out
+
+    integer :: jl, nutatm
+
+    nutatm = 73
+
+    IF (lwp) WRITE (log_out,*) " Reading real atmospheric CO2 option "
+
+    open(nutatm, file="atmco2.dat", action="read")
+
+    do jl = 1, nmaxrec
+# if defined key_trc_ch4
+
+      ! read atmospheric CH4 concentration
+      read(nutatm, *,END=152) yrco2(ji),sipco2(ji),sipn2o(ji),sipch4(ji)
+# else
+#   if defined key_trc_n2o
+
+      ! read atmospheric N2O concentration
+      read(nutatm, *,END=152) yrco2(ji),sipco2(ji),sipn2o(ji)
+#   else
+      read(nutatm, *,END=152) yrco2(ji),sipco2(ji)
+#   endif
+# endif
+    end do
+
+    ! read atmospheric CFC concentration
+    152   nutatm = 1173
+    if(logging) call flush(log_out)
+# if defined key_trc_cfc11
+    if (logging) write (log_out,*) " Reading atmospheric CFC "
+    open(nutatm, file="atmco2cfc.dat", action="read")
+    do ji = 1, 336
+      read(nutatm, *) yrcfc(ji),dumco2,sipcfc(ji,1,:),sipcfc(ji,2,:),sipcfc(ji,3,:)
+    end do
+
+    yearrc = ndastp/10000-int(yrcfc(1))+1
+
+    if(logging) write(log_out,*) " atm CFC11",ndastp,yrcfc(yearrc),sipcfc(yearrc,1,:)
+    if(logging) call flush(log_out)
+# endif
+  end subroutine read_atmospheric_concentrations
 end module initialise
