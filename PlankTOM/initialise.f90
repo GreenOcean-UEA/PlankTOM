@@ -84,7 +84,7 @@ module initialise
     use trp_trc            !  passive tracers
     use trcrst             !  passive tracer restart
     use trcdta             !  passive tracer data
-    use in_out_manager     !  I/O manager
+    use in_out_manager, only: lwp     !  I/O manager
     use lib_mpp, only: ctl_stop            !  distributed memory computing library
     use bgcche, only: compute_chemical_variables
     use bgcatm, only: interpolate_atmospheric_data
@@ -707,28 +707,28 @@ module initialise
     !
     nutatm = 73
     IF (lwp) WRITE (numout,*) " Reading real atmospheric CO2 option "
-    OPEN(nutatm, FILE="atmco2.dat")
+    OPEN(nutatm, FILE="atmco2.dat", action="read")
     !
     DO ji = 1, nmaxrec
-      # if defined key_trc_ch4
+# if defined key_trc_ch4
       !
       ! read atmospheric CH4 concentration
       read(nutatm, *,END=152) yrco2(ji),sipco2(ji),sipn2o(ji),sipch4(ji)
-      # else
-      #   if defined key_trc_n2o
+# else
+#   if defined key_trc_n2o
       !
       ! read atmospheric N2O concentration
       read(nutatm, *,END=152) yrco2(ji),sipco2(ji),sipn2o(ji)
-      #   else
+#   else
       read(nutatm, *,END=152) yrco2(ji),sipco2(ji)
-      #   endif
-      # endif
+#   endif
+# endif
     END DO
     !
     ! read atmospheric CFC concentration
     152   nutatm = 1173
     IF(lwp) CALL FLUSH(numout)
-    # if defined key_trc_cfc11
+# if defined key_trc_cfc11
     IF (lwp) WRITE (numout,*) " Reading atmospheric CFC "
     OPEN(nutatm, FILE="atmco2cfc.dat")
     DO ji = 1, 336
@@ -737,7 +737,7 @@ module initialise
     yearrc = ndastp/10000-int(yrcfc(1))+1
     IF(lwp) WRITE(numout,*) " atm CFC11",ndastp,yrcfc(yearrc),sipcfc(yearrc,1,:)
     IF(lwp) CALL FLUSH(numout)
-    # endif
+# endif
     !
     ! Interpolate atmospheric CO2 concentrations
     ! ------------------------------------------
@@ -872,13 +872,13 @@ module initialise
     stofoo(:,:,:,:,1) = 1._wp      !  C:C ratio
     stofoo(:,:,:,:,2) = ferat3  !  Fe:C ratio of tracers that don't have explicit Fe
     !
-    # if defined key_trc_ch4
+# if defined key_trc_ch4
     proch1 = 0._wp
     proch2 = 0._wp
     proch3 = 0._wp
     proch4 = 0._wp
     proch5 = 0._wp
-    # endif
+# endif
     ncf_fill = -1e35_wp
     IF(lwp) WRITE(numout,*)
     IF(lwp) WRITE(numout,*) "Initialisation of PlankTOM done"
