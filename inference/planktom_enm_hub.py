@@ -14,17 +14,29 @@ import pandas as pd
 import xarray as xr
 from sklearn.neighbors import BallTree
 
-
+@dataclass(frozen=True)
+class Grid:
+    """Shared horizontal grid geometry for tunnel setup.
+    
+    Defaults to the ORCA2 grid."""
+    name: str = "ORCA2"
+    nx: int = 180
+    ny: int = 148
+    nz: int = 31
+    halos: int = 0
+    boundary: tuple[str, str] = ("cyclic", "NFold")
+    folding: tuple[str, str] = ("T", "T")
+    
 @dataclass(frozen=True)
 class InputVariable:
-    """Metadata for one coupled input variable.
+    """Metadata for coupled input variable.
 
-    Eophis needs metadata during preproduction (namcouple/tunnel setup).
+    Eophis needs this metadata during preproduction (namcouple/tunnel setup).
     """
 
     name: str
-    levels: int = 1  # number of vertical levels; 1 = 2D field
-    freq: int | None = None  # seconds, or e.g. eophis.Freqs.STATIC; None = use model timestep
+    vertical_levels: int = 31   # = 1 --> 2D variable
+    freq: int | None = 5400     # seconds, or None = eophis.Freqs.STATIC
 
 
 class ENM(ABC):
@@ -64,8 +76,12 @@ class ENM(ABC):
     def input_vars(self) -> list[InputVariable]:
         """Return the input variables the model expects, with coupling metadata.
 
-        Example: [InputVarSpec('tos'), InputVarSpec('sos'),
-                  InputVarSpec('O2', levels=31), InputVarSpec('EXP', levels=31)]
+        Example: [
+            InputVariable(name='tos', vertical_levels=1),
+            InputVariable(name='sos', vertical_levels=1),
+            InputVariable(name='O2', vertical_levels=31),
+            InputVariable(name='EXP', vertical_levels=31)
+        ]
         """
 
     def preprocess(self, raw_inputs: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -79,8 +95,9 @@ class ENM(ABC):
 class PlankTOMENMHub:
     """Coupling hub for eophis orchestration."""
 
-    def __init__(self, config_dir: str | Path):
+    def __init__(self, config_dir: str | Path, grid: Grid | None = None):
         self.config_dir = Path(config_dir)
+        self.grid = grid or Grid()
         self.enm_models = []
 
     def register(self, enm: ENM):
@@ -88,24 +105,34 @@ class PlankTOMENMHub:
             raise TypeError(f'{enm!r} is not an ENM implementation')
         self.enm_models.append(enm)
 
-    def setup_tunnel_config(self, step: int = eophis.Freqs.STATIC) -> list[dict[str, Any]]:
+    def setup_tunnel_config(self) -> list[dict[str, Any]]:
         # group requested input variables by (frequency, vertical levels)
         grouped: dict[tuple[int, int], set[str]] = {}
         for enm in self.enm_models:
             for var in enm.input_vars():
-                freq = var.freq if var.freq is not None else step
-                grouped.setdefault((freq, var.levels), set()).add(var.name)
+                freq = var.freq if var.freq is not None else eophis.Freqs.STATIC
+                grouped.setdefault((freq, var.vertical_levels), set()).add(var.name)
 
         exchs = [
-            {'freq': freq, 'grd': 'ORCA2', 'lvl': levels, 'in': sorted(names), 'out': []}
-            for (freq, levels), names in grouped.items()
+            {'freq': freq, 'grd': self.grid.name, 'lvl': vertical_levels, 'in': sorted(names), 'out': []}
+            for (freq, vertical_levels), names in grouped.items()
         ]
 
-        # coupling config
-        # TODO 'grids' is hardcoded for ORCA2, do we want to make this more flexible in the future?
-        tunnel_config = [ { 'label' : 'TO_NEMO_FIELDS', \
-                                'grids' : { 'ORCA2' : {'npts' : (180,148) , 'halos' : 0, 'bnd' : ('cyclic','NFold'), 'folding' : ('T','T')} }, \
-                                'exchs' : exchs } ]
+        # coupling config, 
+        tunnel_config = [
+            {
+                'label': 'TO_NEMO_FIELDS',
+                'grids': {
+                    self.grid.name: {
+                        'npts': (self.grid.nx, self.grid.ny),
+                        'halos': self.grid.halos,
+                        'bnd': self.grid.boundary,
+                        'folding': self.grid.folding,
+                    }
+                },
+                'exchs': exchs,
+            }
+        ]
 
         return tunnel_config
 
@@ -124,7 +151,7 @@ class PlankTOMENMHub:
         total_time = (stop - start + 1) * step
 
         # setup tunnels
-        tunnel_config = self.setup_tunnel_config(step=step)
+        tunnel_config = self.setup_tunnel_config()
 
         # tunnel registration (lazy) compulsory to update namelist
         eophis.register_tunnels( tunnel_config )
@@ -140,7 +167,7 @@ class PlankTOMENMHub:
         nemo_nml = eophis.FortranNamelist(self.config_dir / 'namelist_ref')
         step, start, stop = nemo_nml.get('rn_Dt','nn_it000','nn_itend')
         iterations = stop - start + 1
-        tunnel_config = self.setup_tunnel_config(step=step)
+        tunnel_config = self.setup_tunnel_config()
         
         # tunnel registration (lazy)
         nemo, = eophis.register_tunnels(tunnel_config)
@@ -155,13 +182,6 @@ class PlankTOMENMHub:
 
         @eophis.all_in_all_out(geo_model=nemo, step=step, niter=iterations)
         def loop_core(**inputs):
-            # Eophis fields use [x, y, level]; expose the depth-first layout
-            # expected by the shared preprocessing path.
-            inputs = {
-                name: np.asarray(value).T if np.asarray(value).ndim == 2
-                else np.transpose(value, (2, 1, 0))
-                for name, value in inputs.items()
-            }
             for enm in self.enm_models:
                 # get the input variables for this ENM model
                 enm_inputs = {var.name: inputs[var.name] for var in enm.input_vars()}
@@ -376,10 +396,10 @@ class CodRandomForest(ENM):
 
     def input_vars(self):
             return [
-                InputVariable("tos"),
-                InputVariable("sos"),
-                InputVariable("O2", levels=31),
-                InputVariable("EXP", levels=31),
+                InputVariable("tos", vertical_levels=1),
+                InputVariable("sos", vertical_levels=1),
+                InputVariable("O2", vertical_levels=31),
+                InputVariable("EXP", vertical_levels=31),
             ]
 
 if __name__ == '__main__':
