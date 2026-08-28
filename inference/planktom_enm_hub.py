@@ -104,7 +104,7 @@ class PlankTOMENMHub:
         # coupling config
         # TODO 'grids' is hardcoded for ORCA2, do we want to make this more flexible in the future?
         tunnel_config = [ { 'label' : 'TO_NEMO_FIELDS', \
-                                'grids' : { 'ORCA2' : {'npts' : (180,148) , 'halos' : 3, 'bnd' : ('cyclic','NFold'), 'folding' : ('T','T')} }, \
+                                'grids' : { 'ORCA2' : {'npts' : (180,148) , 'halos' : 0, 'bnd' : ('cyclic','NFold'), 'folding' : ('T','T')} }, \
                                 'exchs' : exchs } ]
 
         return tunnel_config
@@ -155,6 +155,13 @@ class PlankTOMENMHub:
 
         @eophis.all_in_all_out(geo_model=nemo, step=step, niter=iterations)
         def loop_core(**inputs):
+            # Eophis fields use [x, y, level]; expose the depth-first layout
+            # expected by the shared preprocessing path.
+            inputs = {
+                name: np.asarray(value).T if np.asarray(value).ndim == 2
+                else np.transpose(value, (2, 1, 0))
+                for name, value in inputs.items()
+            }
             for enm in self.enm_models:
                 # get the input variables for this ENM model
                 enm_inputs = {var.name: inputs[var.name] for var in enm.input_vars()}
@@ -173,6 +180,24 @@ class PlankTOMENMHub:
         for enm in self.enm_models:
             enm.finalise()
             eophis.info(f'Finalised {enm.name}')
+        
+    def run(self):
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--exec', dest='exec', type=str, default='prod', help='Execution type: preprod or prod')
+        # parser.add_argument('--config-dir', dest='config_dir', type=str, default=str(Path.cwd()), help='Directory containing the configuration files')
+        # parser.add_argument('--data-dir', dest='data_dir', type=str, default=str(Path.cwd()), help='Directory containing the NetCDF test data')
+        args = parser.parse_args()
+
+        # self.config_dir = Path(args.config_dir)
+
+        eophis.set_mode(args.exec)
+
+        if args.exec == 'preprod':
+            self.preproduction()
+        elif args.exec == 'prod':
+            self.production()
+        else:
+            raise ValueError(f'Unknown execution mode {args.exec}, use "preprod" or "prod"')
 
 class PlankTOMOutputENMHub:
     """Test hub that reads required fields from precomputed NetCDF data."""
@@ -306,7 +331,7 @@ class PlankTOMOutputENMHub:
 class CodRandomForest(ENM):
     def __init__(
         self,
-        model_path,
+        model_path: str | Path,
         preprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
         postprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
     ):
@@ -314,7 +339,7 @@ class CodRandomForest(ENM):
             preprocess_fn=preprocess_fn,
             postprocess_fn=postprocess_fn,
         )
-        self.model_path = model_path
+        self.model_path = Path(model_path)
         self.model = None
         self.predictor_names = None
 
@@ -347,7 +372,7 @@ class CodRandomForest(ENM):
 
     def finalise(self):
         combined = xr.concat(self.results, dim="time_counter")
-        combined.to_netcdf(OUTDIR / "CodRandomForest_prediction.nc")
+        combined.to_netcdf(self.model_path / "CodRandomForest_prediction.nc")
 
     def input_vars(self):
             return [
@@ -359,14 +384,15 @@ class CodRandomForest(ENM):
 
 if __name__ == '__main__':
 
-    MODEL_PATH  = Path("/YOUR/PATH/TO/ENM-input/rf_cod_orca2_toy.joblib")
-    DATA_DIR    = Path("/YOUR/PATH/TO/ENM-input")
+    MODEL_PATH  = Path("/home/dk789/TiMBER/ENMs/rf_cod_orca2_toy.joblib")
+    DATA_DIR    = Path("/home/dk789/TiMBER/ENMs/")
+    CONFIG_DIR  = Path("/home/dk789/TiMBER/PlankTOM-NEMO-V5/cfgs/ORCA2_ICE_PlankTOM_test/EXP00")
 
     GRID_NC     = Path(DATA_DIR / "ORCA2_1m_20100101_20101231_grid_T.nc")
     PTRC_NC     = Path(DATA_DIR / "ORCA2_1m_20100101_20101231_ptrc_T.nc")
     DIAD_NC     = Path(DATA_DIR / "ORCA2_1m_20100101_20101231_diad_T.nc")
 
-    OUTDIR = Path("/YOUR/PATH/TO/ENM_python_tests-main/output")
+    OUTDIR = Path("/home/dk789/TiMBER/SCRATCH/ENM_output")
     OUTDIR.mkdir(exist_ok=True)
 
     OUT_NC = OUTDIR / "cod_rf_predictions_2010_jan.nc"
@@ -385,9 +411,9 @@ if __name__ == '__main__':
     LON_MIN, LON_MAX = -80, 20
     LAT_MIN, LAT_MAX = 0, 70
 
-    ds_grid = xr.open_dataset(GRID_NC).isel(time_counter=MASK_MONTH_INDEX)
-    ds_ptrc = xr.open_dataset(PTRC_NC).isel(time_counter=MASK_MONTH_INDEX)
-    ds_diad = xr.open_dataset(DIAD_NC).isel(time_counter=MASK_MONTH_INDEX)
+    ds_grid = xr.open_dataset(GRID_NC).isel(time_counter=MASK_MONTH_INDEX, y=slice(0, 148), x=slice(1, -1))
+    ds_ptrc = xr.open_dataset(PTRC_NC).isel(time_counter=MASK_MONTH_INDEX, y=slice(0, 148), x=slice(1, -1))
+    ds_diad = xr.open_dataset(DIAD_NC).isel(time_counter=MASK_MONTH_INDEX, y=slice(0, 148), x=slice(1, -1))
 
     lon2d = ds_grid["nav_lon"]
     lat2d = ds_grid["nav_lat"]
@@ -470,8 +496,8 @@ if __name__ == '__main__':
                 )
         return out_ds
 
-    test_hub = PlankTOMOutputENMHub(
-        data_dir=DATA_DIR,
+    test_hub = PlankTOMENMHub(
+        config_dir=CONFIG_DIR,
     )
     test_hub.register(CodRandomForest(
         model_path=MODEL_PATH,

@@ -40,7 +40,7 @@ SUBROUTINE initialise_planktom( kt, Kbb )
    USE dom_oce, ONLY : nmonth  =>  nmonth  !  current month
    USE sbc_oce, ONLY : fr_i    =>  fr_i    !  ice fraction (betwene 0 and 1)
 !
-   USE pyfld, ONLY : send_something_to_python
+!    USE pyfld, ONLY : send_something_to_python
 ! local variables
    INTEGER :: kt, Kbb
    INTEGER :: ji, jj, jk, jl
@@ -49,13 +49,6 @@ SUBROUTINE initialise_planktom( kt, Kbb )
    REAL    :: zfactd, zfacti, zfactl, zice1, zice2, zmonth
 !
 #  include "do_loop_substitute.h90"
-!!
-!! -----------------------------------------------------------------------------------------
-!! Demonstration on how to send fields to Python (here for temperature and salinity)
-!! -----------------------------------------------------------------------------------------
-!!
-      CALL send_something_to_python(kt, ts(:,:,:,1,Kbb), ts(:,:,:,1,Kbb))
-
 !!
 !! ---------------------------
 !! Initialisation of variables
