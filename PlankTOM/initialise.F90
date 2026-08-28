@@ -83,28 +83,36 @@ module initialise
     use trc, only: tr
     use dom_oce, only: mbkt, tmask, gdept_1d, gphit, e3t_1d, e3t_3d, e1t, e2t, nyear_len, rdt
     use par_oce, only: ntsj, ntej, ntsi, ntei, jpi, jpj, jpk, jpkm1
-    use sms_planktom, only: ak13, ak23, akb3, akw3, borat, dinpft, ligfer, pcmax, prfzoo, depfer, atmdin, volumt
+    use sms_planktom, only: ak13, ak23, akb3, akw3, dinpft, ligfer, pcmax, prfzoo, depfer, atmdin
     use sms_planktom, only: depsil, deppo4, depnit, deppoc, depdoc, depdic, sidep, irondep
-    use sms_planktom, only: rn_mumpft, rn_resphy, rn_bmsdet, rn_prfzoo, rn_bmspft, nn_biodts, nn_sizzoo, rn_snkmax, rn_silsol,&
-    & rn_sedfer, rn_siegoc, rn_sisgoc, rn_snkpoc, rn_rivdic, rn_rivdoc, rn_rivpoc, rn_rivnit, rn_rivpo4, rn_rivsil, rn_rivfer,&
-    & rn_liglat, rn_ligfrn, rn_ligfrs, rn_ligdpn, rn_ligdps, rn_gbadoc, rn_gbapoc, rn_gbagoc, rn_gbahoc, rn_gbagon, rn_fersol
-    use sms_planktom, only: snkmax, extinp, xvsink, thousi, third, temzer, snkara, snkbfe, snkcal, snkdsi, snkgoc, snkgon, snkhoc, snkpoc, snksfe, snkufe
+    use sms_planktom, only: rn_mumpft, rn_resphy, rn_bmsdet, rn_prfzoo, rn_bmspft, nn_biodts, &
+    & nn_sizzoo, rn_snkmax, rn_silsol, rn_sedfer, rn_siegoc, rn_sisgoc, rn_snkpoc, rn_rivdic, &
+    & rn_rivdoc, rn_rivpoc, rn_rivnit, rn_rivpo4, rn_rivsil, rn_rivfer, rn_liglat, rn_ligfrn, &
+    & rn_ligfrs, rn_ligdpn, rn_ligdps, rn_gbadoc, rn_gbapoc, rn_gbagoc, rn_gbahoc, rn_gbagon, &
+    & rn_fersol
+    use sms_planktom, only: snkmax, extinp, xvsink, thousi, third, temzer, snkara, snkbfe, snkcal, &
+    & snkdsi, snkgoc, snkgon, snkhoc, snkpoc, snksfe, snkufe
     use sms_planktom, only: smicr, dustmo, sedcor, salchl, plafr13, pdb, ngochoc, ncf_fill
     use sms_planktom, only: mwsio2, moworg, mowco3, minfer
-    use sms_planktom, only: remsed, ratn2c, ratc2n, rato2c, perc, oxyco, ox0, ox1, ox2, ox3, ox4, ox5
+    use sms_planktom, only: remsed, ratn2c, ratc2n, rato2c, perc, oxyco
+    use sms_planktom, only: ox0, ox1, ox2, ox3, ox4, ox5
     use sms_planktom, only: out2d, out3d
-    use sms_planktom, only: rhoorg, rhoco3, rhsio2, rgas
-    use sms_planktom, only: hi, grazoo, grizoo, gbadoc, gbapoc, gbagoc, gbahoc, gbagon, ferat3, stofoo
-    use sms_planktom, only: dnsmin, devkst, devk1, devk2, devkb, devk1t, devk2t, devkbt, devks, denitr, delo2
-    use sms_planktom, only: c00, c01, c02, c03, c04, c05, c10,c11,c12,c13,c14,c15,c16,c17,c20,c21,c22,c23,c24,c25,c26,c27
-    use sms_planktom, only: cw0, cw1, cw2, cw3, cw4, cw5, cw6, cb0,cb1,cb2,cb3,cb4,cb5,cb6,cb7,cb8,cb9,cb10,cb11
+    use sms_planktom, only: rhoorg, rhoco3, rhsio2, rgas, stofoo
+    use sms_planktom, only: hi, grazoo, grizoo, gbadoc, gbapoc, gbagoc, gbahoc, gbagon, ferat3
+    use sms_planktom, only: dnsmin, devkst, devk1, devk2, devkb, devk1t, devk2t, devkbt, devks, &
+    & denitr, delo2
+    use sms_planktom, only: c00, c01, c02, c03, c04, c05, c10, c11, c12, c13, c14, c15, c16, c17
+    use sms_planktom, only: c20, c21, c22, c23, c24, c25, c26, c27
+    use sms_planktom, only: cw0, cw1, cw2, cw3, cw4, cw5, cw6
+    use sms_planktom, only: cb0, cb1, cb2, cb3, cb4, cb5, cb6, cb7, cb8, cb9, cb10, cb11
     use sms_planktom, only: calcon, calfra
-    use sms_planktom, only: obstempmo, obssalmo, mdept, akcc1, akcc2, akcc3, akcc4, alknut, arafra, aracal, atcox, bor1, bor2
-    use sms_planktom, only: rjjss, raajj, raass, rmoss, rfact, rfactr
+    use sms_planktom, only: obstempmo, obssalmo, mdept, akcc1, akcc2, akcc3, akcc4, alknut, arafra
+    use sms_planktom, only: aracal, atcox, bor1, bor2, borat
+    use sms_planktom, only: rjjss, raajj, raass, rmoss, rfact, rfactr, volumt
     use sms_planktom, only: jpfoo
     use par_planktom, only: jpzft, jppoc, jpdia, jppft, jpdic, jptal, jpfmx
 # if defined key_trc_piic
-    use par_planktom, onyl: jppiic
+    use par_planktom, only: jppiic
 # endif
     use phycst, only: rjjhh, rhhmm, rmmss, rday
     use read_namelists, only: read_planktom_namelists
@@ -476,14 +484,16 @@ module initialise
       WRITE(numout,*) "~~~~~~~~~~~~~"
 
       SELECT CASE (nn_biodts)  !  this value is specified in namelist.trc.sms
-      CASE (0)
-      WRITE(numout,*) " nn_biodts = 0 : using default modelled T and S"
-      CASE (1)
-      WRITE(numout,*) " nn_biodts = 1 : biological subroutines use obs T and S"
-      CASE (2)
-      WRITE(numout,*) " nn_biodts = 2 : chemical subroutines use obs T and S"
-      CASE (3)
-      WRITE(numout,*) " nn_biodts = 3 : bio. and chem. subroutines use obs T and S"
+        CASE (0)
+          WRITE(numout,*) " nn_biodts = 0 : using default modelled T and S"
+        CASE (1)
+          WRITE(numout,*) " nn_biodts = 1 : biological subroutines use obs T and S"
+        CASE (2)
+          WRITE(numout,*) " nn_biodts = 2 : chemical subroutines use obs T and S"
+        CASE (3)
+          WRITE(numout,*) " nn_biodts = 3 : bio. and chem. subroutines use obs T and S"
+        CASE DEFAULT
+         CALL ctl_stop("STOP", "nn_biodts: invalid value")
       END SELECT
 
       WRITE(numout,*)
