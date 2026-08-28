@@ -73,23 +73,50 @@ module initialise
 
   public initialise_planktom
 
+# include "domzgr_substitute.h90"
+
   contains
   subroutine initialise_planktom(Kmm)
-    use iom                !  I/O manager
-    use oce_trc            !  ocean variables
-    use phycst             !  physical constants
-    use sms_planktom       !  PlankTOM Source Minus Sink variables
-    use par_planktom
+    use iom, only: iom_open, iom_get, iom_close                !  I/O manager
+    use iom_def, only: jpdom_global
+    use par_trc, only: rtrn
+    use trc, only: tr
+    use dom_oce, only: mbkt, tmask, gdept_1d, gphit, e3t_1d, e3t_3d, e1t, e2t, nyear_len, rdt
+    use par_oce, only: ntsj, ntej, ntsi, ntei, jpi, jpj, jpk, jpkm1
+    use sms_planktom, only: ak13, ak23, akb3, akw3, borat, dinpft, ligfer, pcmax, prfzoo, depfer, atmdin, volumt
+    use sms_planktom, only: depsil, deppo4, depnit, deppoc, depdoc, depdic, sidep, irondep
+    use sms_planktom, only: rn_mumpft, rn_resphy, rn_bmsdet, rn_prfzoo, rn_bmspft, nn_biodts, nn_sizzoo, rn_snkmax, rn_silsol,&
+    & rn_sedfer, rn_siegoc, rn_sisgoc, rn_snkpoc, rn_rivdic, rn_rivdoc, rn_rivpoc, rn_rivnit, rn_rivpo4, rn_rivsil, rn_rivfer,&
+    & rn_liglat, rn_ligfrn, rn_ligfrs, rn_ligdpn, rn_ligdps, rn_gbadoc, rn_gbapoc, rn_gbagoc, rn_gbahoc, rn_gbagon, rn_fersol
+    use sms_planktom, only: snkmax, extinp, xvsink, thousi, third, temzer, snkara, snkbfe, snkcal, snkdsi, snkgoc, snkgon, snkhoc, snkpoc, snksfe, snkufe
+    use sms_planktom, only: smicr, dustmo, sedcor, salchl, plafr13, pdb, ngochoc, ncf_fill
+    use sms_planktom, only: mwsio2, moworg, mowco3, minfer
+    use sms_planktom, only: remsed, ratn2c, ratc2n, rato2c, perc, oxyco, ox0, ox1, ox2, ox3, ox4, ox5
+    use sms_planktom, only: out2d, out3d
+    use sms_planktom, only: rhoorg, rhoco3, rhsio2, rgas
+    use sms_planktom, only: hi, grazoo, grizoo, gbadoc, gbapoc, gbagoc, gbahoc, gbagon, ferat3, stofoo
+    use sms_planktom, only: dnsmin, devkst, devk1, devk2, devkb, devk1t, devk2t, devkbt, devks, denitr, delo2
+    use sms_planktom, only: c00, c01, c02, c03, c04, c05, c10,c11,c12,c13,c14,c15,c16,c17,c20,c21,c22,c23,c24,c25,c26,c27
+    use sms_planktom, only: cw0, cw1, cw2, cw3, cw4, cw5, cw6, cb0,cb1,cb2,cb3,cb4,cb5,cb6,cb7,cb8,cb9,cb10,cb11
+    use sms_planktom, only: calcon, calfra
+    use sms_planktom, only: obstempmo, obssalmo, mdept, akcc1, akcc2, akcc3, akcc4, alknut, arafra, aracal, atcox, bor1, bor2
+    use sms_planktom, only: rjjss, raajj, raass, rmoss, rfact, rfactr
+    use sms_planktom, only: jpfoo
+    use par_planktom, only: jpzft, jppoc, jpdia, jppft, jpdic, jptal, jpfmx
+# if defined key_trc_piic
+    use par_planktom, onyl: jppiic
+# endif
+    use phycst, only: rjjhh, rhhmm, rmmss, rday
     use read_namelists, only: read_planktom_namelists
-    use trp_trc            !  passive tracers
-    use trcrst             !  passive tracer restart
-    use trcdta             !  passive tracer data
-    use in_out_manager, only: lwp     !  I/O manager
-    use lib_mpp, only: ctl_stop            !  distributed memory computing library
+    !use trp_trc            !  passive tracers
+    !use trcrst             !  passive tracer restart
+    !use trcdta             !  passive tracer data
+    use in_out_manager, only: lwp, numout     !  I/O manager
+    use lib_mpp, only: ctl_stop, mpp_sum, lk_mpp            !  distributed memory computing library
+    use sms_planktom, only: sms_planktom_alloc
     use bgcche, only: compute_chemical_variables
     use bgcatm, only: interpolate_atmospheric_data
 
-#   include "domzgr_substitute.h90"
 
     ! local variables
     integer, intent(in)  ::  Kmm   !  time level index
@@ -109,6 +136,7 @@ module initialise
     real(wp) ::  cmask(jpi,jpj,jpk)
 
     character(len = 20)  ::  cltra
+
     !
     IF(lwp) WRITE(numout,*) "trcini_planktom start"
     IF(lwp) WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~"
@@ -878,7 +906,7 @@ module initialise
 
     nutatm = 73
 
-    IF (lwp) WRITE (log_out,*) " Reading real atmospheric CO2 option "
+    IF (logging) WRITE (log_out,*) " Reading real atmospheric CO2 option "
 
     open(nutatm, file="atmco2.dat", action="read")
 
