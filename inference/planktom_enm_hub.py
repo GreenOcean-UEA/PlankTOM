@@ -9,6 +9,7 @@ from typing import Any
 
 import eophis  ## This can only be imported with MPI setup
 import joblib
+import netCDF4
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -28,8 +29,8 @@ class Grid:
     folding: tuple[str, str] = ("T", "T")
     
 @dataclass(frozen=True)
-class InputVariable:
-    """Metadata for coupled input variable.
+class Variable:
+    """Metadata for coupled input/output variable.
 
     Eophis needs this metadata during preproduction (namcouple/tunnel setup).
     """
@@ -37,6 +38,15 @@ class InputVariable:
     name: str
     vertical_levels: int = 31   # = 1 --> 2D variable
     freq: int | None = 5400     # seconds, or None = eophis.Freqs.STATIC
+
+    @property
+    def dims(self) -> tuple[str, ...]:
+        if self.vertical_levels == 1:
+            return ("y", "x")
+        elif self.vertical_levels > 1:
+            return ("z", "y", "x")
+        else:
+            raise ValueError(f"Invalid vertical_levels {self.vertical_levels} for variable {self.name}")
 
 
 class ENM(ABC):
@@ -49,16 +59,20 @@ class ENM(ABC):
 
     def __init__(
         self,
+        name: str | None = None,
         preprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
         postprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
+        input_variables: list[Variable] | None = None,
+        output_variables: list[Variable] | None = None,
+        grid: Grid | None = None
+        
     ):
         self.preprocess_fn = preprocess_fn or (lambda x: x)
         self.postprocess_fn = postprocess_fn or (lambda x: x)
-
-    @property
-    def name(self) -> str:
-        """Identifier for this model, override if multiple instances of a subclass are registered."""
-        return self.__class__.__name__
+        self.input_variables = input_variables or []
+        self.output_variables = output_variables or []
+        self.name = name or self.__class__.__name__
+        self.grid = grid
 
     @abstractmethod
     def initialise(self):
@@ -71,18 +85,6 @@ class ENM(ABC):
     @abstractmethod
     def finalise(self):
         """Clean up or persist any output."""
-
-    @abstractmethod
-    def input_vars(self) -> list[InputVariable]:
-        """Return the input variables the model expects, with coupling metadata.
-
-        Example: [
-            InputVariable(name='tos', vertical_levels=1),
-            InputVariable(name='sos', vertical_levels=1),
-            InputVariable(name='O2', vertical_levels=31),
-            InputVariable(name='EXP', vertical_levels=31)
-        ]
-        """
 
     def preprocess(self, raw_inputs: Mapping[str, Any]) -> Mapping[str, Any]:
         """Preprocess the raw inputs before inference."""
@@ -103,13 +105,16 @@ class PlankTOMENMHub:
     def register(self, enm: ENM):
         if not isinstance(enm, ENM):
             raise TypeError(f'{enm!r} is not an ENM implementation')
+        if enm.grid is not None and enm.grid != self.grid:
+            raise ValueError(f"{enm.name} was built with a different grid than {self!r}")
+        enm.grid = self.grid
         self.enm_models.append(enm)
 
     def setup_tunnel_config(self) -> list[dict[str, Any]]:
         # group requested input variables by (frequency, vertical levels)
         grouped: dict[tuple[int, int], set[str]] = {}
         for enm in self.enm_models:
-            for var in enm.input_vars():
+            for var in enm.input_variables:
                 freq = var.freq if var.freq is not None else eophis.Freqs.STATIC
                 grouped.setdefault((freq, var.vertical_levels), set()).add(var.name)
 
@@ -184,7 +189,7 @@ class PlankTOMENMHub:
         def loop_core(**inputs):
             for enm in self.enm_models:
                 # get the input variables for this ENM model
-                enm_inputs = {var.name: inputs[var.name] for var in enm.input_vars()}
+                enm_inputs = {var.name: inputs[var.name] for var in enm.input_variables}
                 # preprocess the inputs
                 preprocessed_inputs = enm.preprocess(enm_inputs)
                 # run inference
@@ -222,13 +227,17 @@ class PlankTOMENMHub:
 class PlankTOMOutputENMHub:
     """Test hub that reads required fields from precomputed NetCDF data."""
 
-    def __init__(self, data_dir: str | Path):
+    def __init__(self, data_dir: str | Path, grid: Grid | None = None):
         self.data_dir = Path(data_dir)
         self.enm_models = []
+        self.grid = grid or Grid()
 
     def register(self, enm: ENM):
         if not isinstance(enm, ENM):
             raise TypeError(f'{enm!r} is not an ENM implementation')
+        if enm.grid is not None and enm.grid != self.grid:
+            raise ValueError(f"{enm.name} was built with a different grid than {self!r}")
+        enm.grid = self.grid
         self.enm_models.append(enm)
 
     def preproduction(self):
@@ -239,14 +248,14 @@ class PlankTOMOutputENMHub:
         the required input variables for the registered ENM models.'''
  
         # list of all input variables without duplicates
-        input_variables = list({
+        input_variable_names = list({
             var.name
             for enm in self.enm_models
-            for var in enm.input_vars()
+            for var in enm.input_variables
         })
 
         # find the unique paths to the NetCDF files containing the required variables
-        data_paths = self._get_data_paths(input_variables, self.data_dir)
+        data_paths = self._get_data_paths(input_variable_names, self.data_dir)
 
         # this file corresponds to "namcouple" in eophis coupling
         output_path = self.data_dir / "input_variables.txt"
@@ -296,7 +305,7 @@ class PlankTOMOutputENMHub:
         for step in range(n_steps):
             step_inputs = {var: arr[step] for var, arr in inputs.items()}
             for enm in self.enm_models:
-                enm_inputs = {var.name: step_inputs[var.name] for var in enm.input_vars()}
+                enm_inputs = {var.name: step_inputs[var.name] for var in enm.input_variables}
                 preprocessed_inputs = enm.preprocess(enm_inputs)
                 output = enm.inference(preprocessed_inputs)
                 enm.postprocess(output)
@@ -348,16 +357,24 @@ class PlankTOMOutputENMHub:
             raise ValueError(f'Unknown execution mode {args.exec}, use "preprod" or "prod"')
 
 
-class CodRandomForest(ENM):
+class RandomForest(ENM):
     def __init__(
         self,
+        name: str,
         model_path: str | Path,
         preprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
         postprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
+        input_variables: list[Variable] | None = [],
+        output_variables: list[Variable] | None = [],
+        grid: Grid | None = None
     ):
         super().__init__(
+            name=name,
             preprocess_fn=preprocess_fn,
             postprocess_fn=postprocess_fn,
+            input_variables=input_variables,
+            output_variables=output_variables,
+            grid=grid,
         )
         self.model_path = Path(model_path)
         self.model = None
@@ -367,40 +384,42 @@ class CodRandomForest(ENM):
         bundle = joblib.load(self.model_path)
         self.model = bundle["model"]
         self.predictor_names = bundle["predictors"]
-        self.results = []
+
+        self.iter_counter = 0
+        output_path = self.model_path.parent / f"{self.name}{self.__class__.__name__}.nc"
+        self.output_ds = netCDF4.Dataset(output_path, mode="w")
+        self.output_ds.createDimension("time_counter", None)  # unlimited
+        self.output_ds.createDimension("y", self.grid.ny)
+        self.output_ds.createDimension("x", self.grid.nx)
+        self.output_ds.createDimension("z", self.grid.nz)
+
+        self.outputs = {}
+        for output in self.output_variables:
+            if output.vertical_levels not in (1, self.grid.nz):
+                raise ValueError(f"Output variable {output.name} must be 2D or 3D with {output.vertical_levels} vertical_levels")
+            var = self.output_ds.createVariable(output.name, "f4", ("time_counter", *output.dims))
+            var.long_name = output.name
+            self.outputs[output.name] = var
 
     def inference(self, inputs):
-            feature_dict = {
-                    "tos": np.asarray(inputs["tos"]).ravel(),
-                    "sos": np.asarray(inputs["sos"]).ravel(),
-                    "O2": np.asarray(inputs["O2"]).ravel(),
-                    "EXP": np.asarray(inputs["EXP"]).ravel(),
-            }
-
+            feature_dict = { name: np.asarray(inputs[name]).ravel() for name in self.predictor_names }
             X_df = pd.DataFrame(feature_dict)
             predictor_names = self.predictor_names
             X_df = X_df[predictor_names]
 
-            output = self.model.predict_proba(X_df)
+            outputs = self.model.predict_proba(X_df)
 
-            return output
-
+            return outputs
+    
     def postprocess(self, raw_outputs):
         result = super().postprocess(raw_outputs)
-        self.results.append(result)
+        for output_name, output in self.outputs.items():
+            output[self.iter_counter, ...] = result[output_name]
+        self.iter_counter += 1
         return result
 
     def finalise(self):
-        combined = xr.concat(self.results, dim="time_counter")
-        combined.to_netcdf(self.model_path / "CodRandomForest_prediction.nc")
-
-    def input_vars(self):
-            return [
-                InputVariable("tos", vertical_levels=1),
-                InputVariable("sos", vertical_levels=1),
-                InputVariable("O2", vertical_levels=31),
-                InputVariable("EXP", vertical_levels=31),
-            ]
+        self.output_ds.close()
 
 if __name__ == '__main__':
 
