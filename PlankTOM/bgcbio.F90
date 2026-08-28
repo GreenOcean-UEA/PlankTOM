@@ -62,6 +62,7 @@ module bgcbio
    use bgclos, only: compute_loss_terms
    use bgcnul, only: prevent_negativity
    use bgcsnk, only: compute_vertical_sinking
+   USE pycpl, only: send_to_python              ! Python coupling module
 !
 ! local variables
    INTEGER  :: kt, Kbb, Kmm, Krhs
@@ -781,6 +782,14 @@ if(is_output("PROCH13")) call output_variable("PROCH13", proch13 )
 if(is_output("PROCH14")) call output_variable("PROCH14", proch14 )
 # endif
 !
+      !! -----------------------------------------------------------------------------------------
+!! Demonstration on how to send fields to Python (here for temperature and salinity)
+!! -----------------------------------------------------------------------------------------
+!!
+      CALL send_to_python('tos', ts(:,:,0,1,Kbb), kt)
+      CALL send_to_python('sos', ts(:,:,0,2,Kbb), kt)
+      CALL send_to_python('O2', tr(:,:,:,jpoxy,Kbb), kt)
+      CALL send_to_python('EXP', (snkpoc+snkgoc+snkhoc)*1e3*rfactr, kt)
    RETURN
    !!======================================================================
       end subroutine calculate_ecosystem
