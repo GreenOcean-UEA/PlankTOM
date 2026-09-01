@@ -41,7 +41,7 @@ module bgcsnk
     real(wp) :: sink_speed
     real(wp), intent(in) :: particle_density, seawater_density
 
-    sink_speed = rn_sisgoc*max(particle_density, dnsmin)**rn_siegoc
+    sink_speed = rn_sisgoc*max(particle_density - seawater_density, dnsmin)**rn_siegoc
 
   end function dynamic_sink_speed
 
