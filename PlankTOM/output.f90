@@ -7,11 +7,20 @@ module output
 
   public output_variable
 
+  public is_output
+
   interface output_variable
     module procedure output_var_2d, output_var_3d
   end interface output_variable
 
   contains
+
+  function is_output(var_name) result(answer)
+    character, intent(in) :: var_name(:)
+    logical :: answer
+
+    answer = iom_use(var_name)
+  end function is_output
 
   subroutine output_var_2d_sp(var_name, var)
 

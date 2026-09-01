@@ -55,7 +55,7 @@ module bgcbio
    USE oce_trc         !  ocean variables
    USE lbclnk          !  ocean lateral boundary conditions
    USE lib_mpp         !  distributed memory computing library
-  use output, only: output_variable
+  use output, only: is_output, output_variable
    USE traqsr          !  light penetration
    use bgcqsr, only: compute_solar_radiation
    use bgcpro, only: compute_production
@@ -671,7 +671,7 @@ module bgcbio
       END_3D
 !
       call output_variable( "N2SprodB", out3d )
-      call output_variable( "N2SprodA", ppt*1e3*rfactr )
+      if(is_output("N2SprodA")) call output_variable( "N2SprodA", ppt*1e3*rfactr )
       ppt=0.
 # endif
 !!
@@ -705,17 +705,17 @@ module bgcbio
       call output_variable("PPINT",  ppint  )
       call output_variable("PPTDOC", pptdoc )
 !
-      call output_variable("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3   )
-      call output_variable("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3 )
-      call output_variable("PPT_COC", prophy(:,:,:,jpdia+2,1)*rfactr*1e3 )
-      call output_variable("PPT_PIC", prophy(:,:,:,jpdia+3,1)*rfactr*1e3 )
-      call output_variable("PPT_PHA", prophy(:,:,:,jpdia+4,1)*rfactr*1e3 )
-      call output_variable("PPT_FIX", prophy(:,:,:,jpdia+5,1)*rfactr*1e3 )
+      if(is_output("PPT_DIA")) call output_variable("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3   )
+      if(is_output("PPT_MIX")) call output_variable("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3 )
+      if(is_output("PPT_COC")) call output_variable("PPT_COC", prophy(:,:,:,jpdia+2,1)*rfactr*1e3 )
+      if(is_output("PPT_PIC")) call output_variable("PPT_PIC", prophy(:,:,:,jpdia+3,1)*rfactr*1e3 )
+      if(is_output("PPT_PHA")) call output_variable("PPT_PHA", prophy(:,:,:,jpdia+4,1)*rfactr*1e3 )
+      if(is_output("PPT_FIX")) call output_variable("PPT_FIX", prophy(:,:,:,jpdia+5,1)*rfactr*1e3 )
 !
 ! TROPHIC LEVELS
-      call output_variable("Detrit", trophic(:,:,:,1)*rfactr*1.e3 )
-      call output_variable("Carniv", trophic(:,:,:,2)*rfactr*1.e3 )
-      call output_variable("Herbiv", trophic(:,:,:,3)*rfactr*1.e3 )
+      if (is_output("Detrit")) call output_variable("Detrit", trophic(:,:,:,1)*rfactr*1.e3 )
+      if (is_output("Carniv")) call output_variable("Carniv", trophic(:,:,:,2)*rfactr*1.e3 )
+      if (is_output("Herbiv")) call output_variable("Herbiv", trophic(:,:,:,3)*rfactr*1.e3 )
 !
 ! GRAZING
       call output_variable("GRAPROPHY", grazing(:,:,:,1) )
@@ -723,22 +723,22 @@ module bgcbio
       call output_variable("GRAMESPHY", grazing(:,:,:,3) )
       call output_variable("GRAGELPHY", grazing(:,:,:,4) )
       call output_variable("GRACRUPHY", grazing(:,:,:,5) )
-!
-      call output_variable("GRAPRO", grazoc(:,:,:,1)*1e3*rfactr )
-!
+
+      if(is_output("GRAPRO")) call output_variable("GRAPRO", grazoc(:,:,:,1)*1e3*rfactr )
+
 # if defined key_trc_foram
-      call output_variable("GRAFOR", grazoc(:,:,:,2)*1e3*rfactr )
-      call output_variable("GRAPTE", grazoc(:,:,:,3)*1e3*rfactr )
-      call output_variable("GRAMES", grazoc(:,:,:,4)*1e3*rfactr )
+      if(is_output("GRAFOR")) call output_variable("GRAFOR", grazoc(:,:,:,2)*1e3*rfactr )
+      if(is_output("GRAPTE")) call output_variable("GRAPTE", grazoc(:,:,:,3)*1e3*rfactr )
+      if(is_output("GRAMES")) call output_variable("GRAMES", grazoc(:,:,:,4)*1e3*rfactr )
 !
-      call output_variable("profor", rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)  &
-        &                                            *1e3*rfactr )
+      if(is_output("profor")) call output_variable("profor", &
+                                             & rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)*1e3*rfactr)
 # else
-      call output_variable("GRAPTE", grazoc(:,:,:,2)*1e3*rfactr )
-      call output_variable("GRAMES", grazoc(:,:,:,3)*1e3*rfactr )
-      call output_variable("GRAGEL", grazoc(:,:,:,4)*1e3*rfactr )
+      if(is_output("GRAPTE")) call output_variable("GRAPTE", grazoc(:,:,:,2)*1e3*rfactr )
+      if(is_output("GRAMES")) call output_variable("GRAMES", grazoc(:,:,:,3)*1e3*rfactr )
+      if(is_output("GRAGEL")) call output_variable("GRAGEL", grazoc(:,:,:,4)*1e3*rfactr )
 # endif
-      call output_variable("GRACRU", grazoc(:,:,:,5)*1e3*rfactr )
+      if(is_output("GRACRU")) call output_variable("GRACRU", grazoc(:,:,:,5)*1e3*rfactr )
 !
       out3d = (prophy(:,:,:,jpfix,1)+docphy(:,:,:,jpfix))*ratn2c                &
               &  *(1.-dinpft(:,:,:,jpfix))*rfactr*1.e3
