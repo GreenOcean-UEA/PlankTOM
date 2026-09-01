@@ -32,7 +32,7 @@ module bgcsnk
 
     rate = sink_speed*concentration/rjjss*rfact
 
-  end function sink_rate
+  end function sink_rate_2
 
   pure function dynamic_sink_speed(particle_density, seawater_density) result(sink_speed)
     ! Sinking speed of large particles as a function of density, Buitenhuise et al, 2013
@@ -110,7 +110,6 @@ module bgcsnk
     integer  :: ji, jj, jk, jl
     real(wp) :: bacfer, omeara, omecal
     real(wp) :: remara, remco3, remik, sedflx, siremin, totprt
-    real(wp) :: sink_speed
     real(wp) :: snkspd(jpdsi:jphoc)
     real(wp) :: xagg1, xagg2, xagg3, xagg4, xdens, xfeequi, xkeq, xlam1b
     real(wp) :: zdenom
