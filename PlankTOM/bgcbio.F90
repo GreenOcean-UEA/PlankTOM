@@ -1,4 +1,6 @@
 module bgcbio
+  use oce_trc, only: wp
+
   implicit none(type, external)
 
   private
@@ -108,8 +110,8 @@ module bgcbio
           !    - Variables irondep and sidep and in mol/L/time_step for Fe and Si, respectively
           !    - kg/m3 = g/L
           !    - The molecular weight of Fe and Si is 55.85 and 28.01, respectively
-          !    - 0.3314 is the correction so that the total iron added is the same as when iron was only
-          !      added at the surface (0.80037 kmol/s), and is approximately the integral of
+          !    - 0.3314 is the correction so that the total iron added is the same as when iron was
+          !      only added at the surface (0.80037 kmol/s), and is approximately the integral of
           !         (gdept_1d(jk)/gdept_1d(1))**(-0.858) over 30 layers
           !
           ! ---------------------------------------------------------------------
@@ -176,8 +178,8 @@ module bgcbio
       do jj = ntsj, ntej
         do ji = ntsi, ntei
 
-          ! assign grazing to organic matter. For each food source, sum the ingestion of each zooplankton
-          ! variable grazoc is for carbon, grazof is for iron
+          ! assign grazing to organic matter. For each food source, sum the ingestion of each
+          ! zooplankton variable grazoc is for carbon, grazof is for iron
           do jn = 1, jpfoo
             jm = grizoo(1,jn)
             jl = grizoo(2,jn)
@@ -229,7 +231,8 @@ module bgcbio
           !! Determination of tracer concentrations as a function of biological sources and sinks
           !! -------------------------------------------------------
           !!
-          ! calculate the sum of all the PFT respiration terms (bacteria, phytoplankton, zooplankton)
+          ! calculate the sum of all the PFT respiration terms (bacteria, phytoplankton,
+          ! zooplankton)
           consum = (1.-bactge(ji,jj,jk))*(remdoc(ji,jj,jk)                    &
           &   +rempoc(ji,jj,jk)+remhoc(ji,jj,jk))+resbac(ji,jj,jk)/3.0
           do jl = jpdia, jpdia+jppft-1
@@ -347,7 +350,7 @@ module bgcbio
           &   +(snkara(ji,jj,jk)-snkara(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
           # if defined key_trc_foram
           tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)-proara(ji,jj,jk)*rfactr               &
-          &   +rn_disfor*losfor(ji,jj,jk)*rfactr                                                    &
+          &   +rn_disfor*losfor(ji,jj,jk)*rfactr                                                  &
           &   +rn_disara*losara(ji,jj,jk)*rfactr
           # else
           tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)-proara(ji,jj,jk)*rfactr               &
@@ -356,7 +359,7 @@ module bgcbio
           # if defined key_trc_piic
           #  if defined key_trc_foram
           tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)-proara(ji,jj,jk)*rfactr             &
-          &   +rn_disfor*losfor(ji,jj,jk)*rfactr                                                    &
+          &   +rn_disfor*losfor(ji,jj,jk)*rfactr                                                  &
           &   +rn_disara*losara(ji,jj,jk)*rfactr
           # else
           tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)-proara(ji,jj,jk)*rfactr             &
@@ -365,7 +368,7 @@ module bgcbio
           # endif
           # if defined key_trc_foram
           tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2.*proara(ji,jj,jk)*rfactr            &
-          &   +2.*rn_disfor*losfor(ji,jj,jk)*rfactr                                                 &
+          &   +2.*rn_disfor*losfor(ji,jj,jk)*rfactr                                               &
           &   +2.*rn_disara*losara(ji,jj,jk)*rfactr
           # else
           tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2.*proara(ji,jj,jk)*rfactr            &
@@ -440,8 +443,10 @@ module bgcbio
             &     +grarem(ji,jj,jk,jm)*(1.-rn_sigzoo(jm))*rfactr
             tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)-grazoo(ji,jj,jk,jm,jppoc)*rfactr
             tr(ji,jj,jk,jpgoc,Krhs) = tr(ji,jj,jk,jpgoc,Krhs)-grazoo(ji,jj,jk,jm,jpgoc)*rfactr
-            tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs)-grazoo(ji,jj,jk,jm,jpgoc)*gongoc*rfactr
+            tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs) &
+                                  & - grazoo(ji,jj,jk,jm,jpgoc)*gongoc*rfactr
             tr(ji,jj,jk,jphoc,Krhs) = tr(ji,jj,jk,jphoc,Krhs)-grazoo(ji,jj,jk,jm,jphoc)*rfactr
+
             !
             tr(ji,jj,jk,jppoc+nn_sizzoo(jm),Krhs) = tr(ji,jj,jk,jppoc+nn_sizzoo(jm),Krhs)         &
             &     +grapoc(ji,jj,jk,jm)*rfactr
@@ -457,8 +462,7 @@ module bgcbio
             &     +rn_unazoo(jm)*grazof(ji,jj,jk,jm)*rfactr
           END DO
           # if ! defined key_trc_foram
-          zgochoc(ngochoc) = torgel(ji,jj,jk)
-          &  + torcru(ji,jj,jk)
+          zgochoc(ngochoc) = torgel(ji,jj,jk) + torcru(ji,jj,jk)
           # else
           zgochoc(ngochoc) = torcru(ji,jj,jk)
           # endif
@@ -468,15 +472,16 @@ module bgcbio
           !
           dgongoc=gongoc-ratn2c
           DO jm = nn_gonmin, nn_gonmax
-            tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs)+float(nn_sizzoo(jm))                &
-            &     *(grapoc(ji,jj,jk,jm)*ratn2c+grazoo(ji,jj,jk,jm,jpgoc)*rn_unazoo(jm)*dgongoc)*rfactr
+            tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs) &
+                                  & + float(nn_sizzoo(jm))*(grapoc(ji,jj,jk,jm)*ratn2c &
+                                  & + grazoo(ji,jj,jk,jm,jpgoc)*rn_unazoo(jm)*dgongoc)*rfactr
           END DO
           !
           ! Evolution of small POC
           ! ----------------------
           !
           tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)+(resbac(ji,jj,jk)/3.0                 &
-          &   -rempoc(ji,jj,jk)+(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)               &
+          &   -rempoc(ji,jj,jk)+(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)             &
           &   -xagg(ji,jj,jk)+xaggdoc(ji,jj,jk)+deppoc(ji,jj,jk))*rfactr
           !
           ! Evolution of big POC
@@ -504,7 +509,7 @@ module bgcbio
           ! --------------------------------
           !
           tr(ji,jj,jk,jpsfe,Krhs) = tr(ji,jj,jk,jpsfe,Krhs)+(deppoc(ji,jj,jk)*ferat3              &
-          &   -remsfe(ji,jj,jk)-xaggfe(ji,jj,jk)                                                    &
+          &   -remsfe(ji,jj,jk)-xaggfe(ji,jj,jk)                                                  &
           &   +(snksfe(ji,jj,jk)-snksfe(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
           !
           ! Evolution of big biogenic Iron
@@ -563,7 +568,7 @@ module bgcbio
           ! --------------------------------------------------------------------------------------
           !
           tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+(alknut*prodt(ji,jj,jk)               &
-          &   -2.*prcaca(ji,jj,jk)+2.*rn_discal*loscal(ji,jj,jk)                                    &
+          &   -2.*prcaca(ji,jj,jk)+2.*rn_discal*loscal(ji,jj,jk)                                  &
           &   +depdic(ji,jj,jk)+denitr(ji,jj,jk))*rfactr
           !       deln2o = nitrif*rn_aoun2o
           !       tr(ji,jj,jk,jpn2o,Krhs)= tr(ji,jj,jk,jpn2o,Krhs)+deln2o*rfactr
@@ -586,7 +591,7 @@ module bgcbio
 
         IF (ikt <= 24) THEN
           DO jk = 1, 24
-            STOP 'implement CH4 in TOM12'
+            STOP "implement CH4 in TOM12"
             tr(ji,jj,jk,jpch1,Krhs)  = tr(ji,jj,jk,jpch1,Krhs)+mfecal*rn_proch2*0.5*rfactr
             tr(ji,jj,jk,jpch2,Krhs)  = tr(ji,jj,jk,jpch2,Krhs)+mfecal*rn_proch2*rfactr
             tr(ji,jj,jk,jpch3,Krhs)  = tr(ji,jj,jk,jpch3,Krhs)+mfecal*rn_proch2*1.5*rfactr
@@ -679,10 +684,10 @@ module bgcbio
             tr(ji,jj,jk,jpch21,Krhs) = tr(ji,jj,jk,jpch21,Krhs)-temch4*rfactr
             tr(ji,jj,jk,jpch22,Krhs) = tr(ji,jj,jk,jpch22,Krhs)+mfecal*rn_botch1*5./6.*rfactr
             tr(ji,jj,jk,jpch23,Krhs) = tr(ji,jj,jk,jpch23,Krhs)+mfecal*rn_botch1*5./6.*rfactr
-            !             tr(ji,jj,jk,jpch24,Krhs) = tr(ji,jj,jk,jpch24,Krhs)+mfecal*rn_botch5*0.8379*rfactr
-            !             tr(ji,jj,jk,jpch25,Krhs) = tr(ji,jj,jk,jpch25,Krhs)+mfecal*rn_botch5*0.8379*rfactr
-          END DO
-        ENDIF
+            ! tr(ji,jj,jk,jpch24,Krhs) = tr(ji,jj,jk,jpch24,Krhs)+mfecal*rn_botch5*0.8379*rfactr
+            ! tr(ji,jj,jk,jpch25,Krhs) = tr(ji,jj,jk,jpch25,Krhs)+mfecal*rn_botch5*0.8379*rfactr
+          end do
+        end if
       end do
     end do
     # endif
@@ -704,8 +709,10 @@ module bgcbio
       do jj = ntsj, ntej
         do ji = ntsi, ntei
           dumn2s        = delo2(ji,jj,jk)
+
           ppt(ji,jj,jk) = dumn2s*rn_aoun2s
-          lo2n2s        = dumn2s*rn_betn2s*exp(rn_decn2s*(tr(ji,jj,jk,jpoxy,Kbb)-rn_omxn2s)/rn_omxn2s)
+
+          lo2n2s = dumn2s*rn_betn2s*exp(rn_decn2s*(tr(ji,jj,jk,jpoxy,Kbb)-rn_omxn2s)/rn_omxn2s)
 
           tr(ji,jj,jk,jpn2s,Krhs) = tr(ji,jj,jk,jpn2s,Krhs)+(ppt(ji,jj,jk)+lo2n2s)*rfactr
           out3d(ji,jj,jk)         = lo2n2s*1e3*rfactr
