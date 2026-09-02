@@ -9,3 +9,4 @@ PlankTOM module documentation.
    bgcatm
    bgcprg
    bgcflx
+   bgcint
