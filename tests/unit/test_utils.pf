@@ -1,0 +1,101 @@
+module test_utils
+  ! This module defines unit tests for the utils module using pFUnit
+  use funit
+  use utils
+  use oce_trc, only: wp
+  implicit none
+
+  contains
+
+    @test
+    subroutine test_constant_polynomial()
+      real(wp), dimension(1) :: coeffs = [5.0_wp]
+      real(wp) :: result
+
+      result = polynomial(2.0_wp, coeffs)
+      @assertEqual(5.0_wp, result)
+
+      result = polynomial(0.0_wp, coeffs)
+      @assertEqual(5.0_wp, result)
+
+      result = polynomial(-3.0_wp, coeffs)
+      @assertEqual(5.0_wp, result)
+    end subroutine test_constant_polynomial
+
+    @test
+    subroutine test_linear_polynomial()
+      real(wp), dimension(2) :: coeffs = [3.0_wp, 2.0_wp]  ! 3 + 2*x
+      real(wp) :: result
+
+      result = polynomial(0.0_wp, coeffs)
+      @assertEqual(3.0_wp, result)
+
+      result = polynomial(2.0_wp, coeffs)
+      @assertEqual(7.0_wp, result)
+
+      result = polynomial(-1.0_wp, coeffs)
+      @assertEqual(1.0_wp, result)
+    end subroutine test_linear_polynomial
+
+    @test
+    subroutine test_quadratic_polynomial()
+      real(wp), dimension(3) :: coeffs = [1.0_wp, 2.0_wp, 3.0_wp]  ! 1 + 2*x + 3*x^2
+      real(wp) :: result
+
+      result = polynomial(0.0_wp, coeffs)
+      @assertEqual(1.0_wp, result)
+
+      result = polynomial(1.0_wp, coeffs)
+      @assertEqual(6.0_wp, result)
+
+      result = polynomial(2.0_wp, coeffs)
+      @assertEqual(17.0_wp, result)
+    end subroutine test_quadratic_polynomial
+
+    @test
+    subroutine test_zero_at_origin()
+      real(wp), dimension(3) :: coeffs = [0.0_wp, 5.0_wp, 2.0_wp]  ! 0 + 5*x + 2*x^2 = x*(5 + 2*x)
+      real(wp) :: result
+
+      result = polynomial(0.0_wp, coeffs)
+      @assertEqual(0.0_wp, result)
+
+      result = polynomial(1.0_wp, coeffs)
+      @assertEqual(7.0_wp, result)
+    end subroutine test_zero_at_origin
+
+    @test
+    subroutine test_negative_coefficients()
+      real(wp), dimension(3) :: coeffs = [-4.0_wp, -2.0_wp, -1.0_wp]  ! -4 - 2*x - x^2
+      real(wp) :: result
+
+      result = polynomial(0.0_wp, coeffs)
+      @assertEqual(-4.0_wp, result)
+
+      result = polynomial(1.0_wp, coeffs)
+      @assertEqual(-7.0_wp, result)
+
+      result = polynomial(2.0_wp, coeffs)
+      @assertEqual(-12.0_wp, result)
+    end subroutine test_negative_coefficients
+
+    ! @test
+    ! subroutine test_linear_interpolate()
+	  ! real :: x_0 = 0.0
+	  ! real :: y_0 = 1.0
+	  ! real :: x_1 = 2.0
+	  ! real :: y_1 = 3.0
+    !   real :: result
+
+    !   result = linear_interpolate(1.0, x_0, y_0, x_1, y_1)
+    !   @assertEqual(2.0, result)
+
+    !   result = linear_interpolate(x_0, x_0, y_0, x_1, y_1)
+    !   @assertEqual(y_0, result)
+
+    !   result = linear_interpolate(x_1, x_0, y_0, x_1, y_1)
+    !   @assertEqual(y_1, result)
+    ! end subroutine test_linear_interpolate
+
+end module test_utils
+
