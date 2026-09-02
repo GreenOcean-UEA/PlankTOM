@@ -74,7 +74,8 @@ module bgcbio
     integer  :: jm_max, jn_min
     real(wp) :: consum, consump, gongoc, dgongoc, mfecal, dumch4, temch4
     real(wp) :: omeara, omecal, remara, remco3
-    real(wp) :: zgochoc(2), zgrdmp
+    real(wp) :: zgrdmp
+    real(wp) :: zgochoc(2)
 
     # if defined key_trc_n2o
     real(wp) :: dumn2s, lo2n2s
