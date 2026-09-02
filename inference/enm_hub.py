@@ -7,13 +7,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-try:
-    import eophis  ## This can only be imported with MPI setup
-except ImportError:
-    warnings.warn("eophis unavailable; MPI functionality disabled.")
-    eophis = None
-
 import xarray as xr
+
+try:
+    import eophis
+except Exception as exc:
+    warnings.warn(
+        f"eophis unavailable; CouplingHub requires eophis and MPI "
+        f"({type(exc).__name__}: {exc})",
+        RuntimeWarning,
+    )
+    eophis = None
 
 @dataclass(frozen=True)
 class Grid:
@@ -97,11 +101,7 @@ class ENM(ABC):
 class CouplingHub:
     """Coupling hub for eophis orchestration."""
 
-    def __init__(self, config_dir: str | Path, grid: Grid | None = None):
-        if eophis is None:
-            raise RuntimeError(
-                "CouplingHub requires eophis and MPI to be available."
-            )
+    def __init__(self, config_dir: str | Path, grid: Grid | None = None):        
         self.config_dir = Path(config_dir)
         self.grid = grid or Grid()
         self.enm_models = []
@@ -346,17 +346,12 @@ class OutputHub:
 
         return data_paths
 
-    def run(self):
-        parser = argparse.ArgumentParser()
-        parser.add_argument('--exec', dest='exec', type=str, default='prod', help='Execution type: preprod or prod')
-        parser.add_argument('--data-dir', dest='data_dir', type=str, default=str(Path.cwd()), help='Directory containing the NetCDF test data')
-        args = parser.parse_args()
-
-        self.data_dir = Path(args.data_dir)
-
-        if args.exec == 'preprod':
+    def run(self, exec_mode='prod'):
+        if exec_mode == 'preprod':
             self.preproduction()
-        elif args.exec == 'prod':
+        elif exec_mode == 'prod':
             self.production()
         else:
-            raise ValueError(f'Unknown execution mode {args.exec}, use "preprod" or "prod"')
+            raise ValueError(
+                f'Unknown execution mode {exec_mode}, use "preprod" or "prod"'
+            )

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import joblib
 import netCDF4
+import numpy as np
 import pandas as pd
 from sklearn.neighbors import BallTree
 
@@ -48,7 +49,7 @@ class RandomForest(ENM):
         self.outputs = {}
         for output in self.output_variables:
             if output.vertical_levels not in (1, self.grid.nz):
-                raise ValueError(f"Output variable {output.name} must be 2D or 3D with {output.vertical_levels} vertical_levels")
+                raise ValueError(f"Output variable {output.name} must be 2D or 3D with {self.grid.nz} vertical_levels")
             var = self.output_ds.createVariable(output.name, "f4", ("time_counter", *output.dims))
             var.long_name = output.name
             self.outputs[output.name] = var
