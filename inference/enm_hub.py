@@ -1,6 +1,7 @@
 from __future__ import annotations
-import warnings
+
 import argparse
+import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -11,7 +12,7 @@ import xarray as xr
 
 try:
     import eophis
-except Exception as exc:
+except Exception as exc: # noqa: BLE001
     warnings.warn(
         f"eophis unavailable; CouplingHub requires eophis and MPI "
         f"({type(exc).__name__}: {exc})",
