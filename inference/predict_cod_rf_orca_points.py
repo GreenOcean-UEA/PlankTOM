@@ -1,9 +1,11 @@
 import argparse
 from pathlib import Path
-import xarray as xr
+
 import numpy as np
+import xarray as xr
+
+from enm_hub import CouplingHub, Grid, OutputHub, Variable
 from random_forest import RandomForest
-from enm_hub import OutputHub, CouplingHub, Variable, Grid
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
