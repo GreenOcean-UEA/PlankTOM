@@ -117,9 +117,10 @@ module bgcbio
           ! ---------------------------------------------------------------------
 
           irondep(ji,jj,jk) = dust(ji,jj) * rn_fersol * rfact &
-          & * (gdept_1d(jk)/gdept_1d(1))**(-0.858) &
-          & * 0.3314/(e3t_0(ji,jj,jk) * 55.85)
-          sidep(ji,jj,jk) = irondep(ji,jj,jk)*(0.308/0.035)*(rn_silsol/rn_fersol)*(55.85/28.01)
+          & * (gdept_1d(jk)/gdept_1d(1))**(-0.858_wp) &
+          & * 0.3314_wp/(e3t_0(ji,jj,jk) * 55.85_wp)
+          sidep(ji,jj,jk) = irondep(ji,jj,jk)*(0.308_wp/0.035_wp)&
+          & *(rn_silsol/rn_fersol)*(55.85_wp/28.01_wp)
         end do
       end do
     end do
@@ -187,7 +188,7 @@ module bgcbio
             grazof(ji,jj,jk,jm) = grazof(ji,jj,jk,jm)+grazoo(ji,jj,jk,jm,jl)*stofoo(ji,jj,jk,jl,2)
 
             ! calculate the level (1 = detrititus, 2 = carnivory, 3 = herbivory)
-            level = min(max(int(float(jl-jpbac)/float(jpzft)+0.81),0),2)+1
+            level = min(max(int(float(jl-jpbac)/float(jpzft)+0.81_wp),0),2)+1
             trophic(ji,jj,jk,level) = trophic(ji,jj,jk,level)+grazoo(ji,jj,jk,jm,jl)
           end do
 
@@ -195,13 +196,13 @@ module bgcbio
           ! calculate remineralisation; grarem is for carbon, grafer is for iron
           ! calculate fecal pellet production to sinking material grapoc
           do jm = 1, jpzft
-            mgezoo(ji,jj,jk,jm) = min(1.-rn_unazoo(jm),rn_ggezoo(jm)          &
+            mgezoo(ji,jj,jk,jm) = min(1._wp-rn_unazoo(jm),rn_ggezoo(jm)          &
             &     +reszoo(ji,jj,jk,jm)/max(rtrn,grazoc(ji,jj,jk,jm)),             &
-            &     grazof(ji,jj,jk,jm)*(1.-rn_unazoo(jm))                          &
+            &     grazof(ji,jj,jk,jm)*(1._wp-rn_unazoo(jm))                          &
             &     /max(grazoc(ji,jj,jk,jm)*ferat3,minfer))
-            grafer(ji,jj,jk,jm) = grazof(ji,jj,jk,jm)*(1.-rn_unazoo(jm))      &
+            grafer(ji,jj,jk,jm) = grazof(ji,jj,jk,jm)*(1._wp-rn_unazoo(jm))      &
             &     -ferat3*mgezoo(ji,jj,jk,jm)*grazoc(ji,jj,jk,jm)
-            grarem(ji,jj,jk,jm) = grazoc(ji,jj,jk,jm)*(1.-mgezoo(ji,jj,jk,jm)-rn_unazoo(jm))
+            grarem(ji,jj,jk,jm) = grazoc(ji,jj,jk,jm)*(1._wp-mgezoo(ji,jj,jk,jm)-rn_unazoo(jm))
             grapoc(ji,jj,jk,jm) = grazoc(ji,jj,jk,jm)*rn_unazoo(jm)
           end do
 
@@ -216,11 +217,11 @@ module bgcbio
           do jl = jpdia, jpdia+jppft-1
             zgrdmp = 0.
             do jm = 1, jpzft
-              zgrdmp = zgrdmp+grazoo(ji,jj,jk,jm,jl)*(1.-mgezoo(ji,jj,jk,jm)-rn_assdms(jm)    &
+              zgrdmp = zgrdmp+grazoo(ji,jj,jk,jm,jl)*(1._wp-mgezoo(ji,jj,jk,jm)-rn_assdms(jm)    &
               & * rn_unazoo(jm))
             end do
 
-            prodmd(ji,jj,jk) = prodmd(ji,jj,jk)+((1.-rn_rdddms)* zgrdmp)*rphdmd(ji,jj,jk,jl)
+            prodmd(ji,jj,jk) = prodmd(ji,jj,jk)+((1._wp-rn_rdddms)* zgrdmp)*rphdmd(ji,jj,jk,jl)
             prodms(ji,jj,jk) = prodms(ji,jj,jk)+(rn_rdddms*zgrdmp+            &
             &     rn_xpldmd(jl)*rfact/rjjss*etot(ji,jj,jk)/rn_etomax*             &
             &     tr(ji,jj,jk,jl,Kbb))*rphdmd(ji,jj,jk,jl)
@@ -233,8 +234,8 @@ module bgcbio
           !!
           ! calculate the sum of all the PFT respiration terms (bacteria, phytoplankton,
           ! zooplankton)
-          consum = (1.-bactge(ji,jj,jk))*(remdoc(ji,jj,jk)                    &
-          &   +rempoc(ji,jj,jk)+remhoc(ji,jj,jk))+resbac(ji,jj,jk)/3.0
+          consum = (1._wp-bactge(ji,jj,jk))*(remdoc(ji,jj,jk)                    &
+          &   +rempoc(ji,jj,jk)+remhoc(ji,jj,jk))+resbac(ji,jj,jk)/3.0_wp
           do jl = jpdia, jpdia+jppft-1
             consum = consum +resphy(ji,jj,jk,jl,1)
           end do
@@ -247,11 +248,11 @@ module bgcbio
           consump = consum+remgon(ji,jj,jk)*ratc2n-bactge(ji,jj,jk)*remgoc(ji,jj,jk)
 
           ! add variable N:C ratio to respiration term
-          consum = consum+(1.-bactge(ji,jj,jk))*remgoc(ji,jj,jk)
+          consum = consum+(1._wp-bactge(ji,jj,jk))*remgoc(ji,jj,jk)
           delo2(ji,jj,jk) = min(rato2c*consum,delo2(ji,jj,jk))
 
           ! calculate denitrification
-          denitr(ji,jj,jk) = 0.8*(rato2c*consum-delo2(ji,jj,jk))
+          denitr(ji,jj,jk) = 0.8_wp*(rato2c*consum-delo2(ji,jj,jk))
 
           ! calculate the N2O production
           !        prbn2s = denitr(ji,jj,jk)*rn_denn2o
@@ -272,7 +273,7 @@ module bgcbio
           ! 0.5 N2 + 1.25 O2 + 0.5 H2O -> HNO3
           tr(ji,jj,jk,jpoxy,Krhs) = tr(ji,jj,jk,jpoxy,Krhs)-delo2(ji,jj,jk)*rfactr        &
           &   -(prophy(ji,jj,jk,jpfix,1)+docphy(ji,jj,jk,jpfix))*ratn2c*                    &
-          &   (1.-dinpft(ji,jj,jk,jpfix))*1.25*rfactr
+          &   (1._wp-dinpft(ji,jj,jk,jpfix))*1.25_wp*rfactr
 
           prodt(ji,jj,jk) = 0.
 
@@ -290,8 +291,8 @@ module bgcbio
             prodt(ji,jj,jk) = prodt(ji,jj,jk)+prophy(ji,jj,jk,jl,1)+docphy(ji,jj,jk,jl)
             !
             ! create ppint and pptdoc for diagnostics
-            ppint(ji,jj) = ppint(ji,jj)+prophy(ji,jj,jk,jl,1)*e3t_0(ji,jj,jk)*1e3*rfactr
-            pptdoc(ji,jj,jk) = pptdoc(ji,jj,jk)+docphy(ji,jj,jk,jl)*1e3*rfactr
+            ppint(ji,jj) = ppint(ji,jj)+prophy(ji,jj,jk,jl,1)*e3t_0(ji,jj,jk)*1e3_wp*rfactr
+            pptdoc(ji,jj,jk) = pptdoc(ji,jj,jk)+docphy(ji,jj,jk,jl)*1e3_wp*rfactr
             !
             ! loop over elements (C, Fe, Chl)
             DO jm = 0, 2
@@ -333,7 +334,7 @@ module bgcbio
           DO jm = 3, jpzft
             losfor(ji,jj,jk) = losfor(ji,jj,jk)+rn_forcal*grazoo(ji,jj,jk,jm,jpfor)
           END DO
-          tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)+(1.-rn_disfor)*losfor(ji,jj,jk)*rfactr
+          tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)+(1_wp-rn_disfor)*losfor(ji,jj,jk)*rfactr
           DO jm = 4, jpzft
             losara(ji,jj,jk) = losara(ji,jj,jk)+rn_pteara*grazoo(ji,jj,jk,jm,jppte)
           END DO
@@ -346,7 +347,7 @@ module bgcbio
             losara(ji,jj,jk) = losara(ji,jj,jk)+rn_pteara*grazoo(ji,jj,jk,jm,jppte)
           END DO
           # endif
-          tr(ji,jj,jk,jpara,Krhs) = tr(ji,jj,jk,jpara,Krhs)+((1.-rn_disara)*losara(ji,jj,jk)      &
+          tr(ji,jj,jk,jpara,Krhs) = tr(ji,jj,jk,jpara,Krhs)+((1._wp-rn_disara)*losara(ji,jj,jk)   &
           &   +(snkara(ji,jj,jk)-snkara(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
           # if defined key_trc_foram
           tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)-proara(ji,jj,jk)*rfactr               &
@@ -367,12 +368,12 @@ module bgcbio
           #  endif
           # endif
           # if defined key_trc_foram
-          tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2.*proara(ji,jj,jk)*rfactr            &
-          &   +2.*rn_disfor*losfor(ji,jj,jk)*rfactr                                               &
-          &   +2.*rn_disara*losara(ji,jj,jk)*rfactr
+          tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2._wp*proara(ji,jj,jk)*rfactr         &
+          &   +2._wp*rn_disfor*losfor(ji,jj,jk)*rfactr                                            &
+          &   +2._wp*rn_disara*losara(ji,jj,jk)*rfactr
           # else
-          tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2.*proara(ji,jj,jk)*rfactr            &
-          &   +2.*rn_disara*losara(ji,jj,jk)*rfactr
+          tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2._wp*proara(ji,jj,jk)*rfactr         &
+          &   +2._wp*rn_disara*losara(ji,jj,jk)*rfactr
           # endif
 
           ! transfer of attached CaCO3 to sinking CaCO3 by loss processes
@@ -381,7 +382,7 @@ module bgcbio
             loscal(ji,jj,jk) = loscal(ji,jj,jk)+rn_coccal*grazoo(ji,jj,jk,jm,jpcoc)
           END DO
 
-          tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)+((1.-rn_discal)*loscal(ji,jj,jk)      &
+          tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)+((1._wp-rn_discal)*loscal(ji,jj,jk)   &
           &   +(snkcal(ji,jj,jk)-snkcal(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
           !
           ! Evolution of PO4
@@ -435,12 +436,12 @@ module bgcbio
           ! ------------------------------
           !
           tr(ji,jj,jk,jpdoc,Krhs) = tr(ji,jj,jk,jpdoc,Krhs)-remdoc(ji,jj,jk)*rfactr               &
-          &   +(resbac(ji,jj,jk)/3.0-xaggdoc(ji,jj,jk)-xaggdoc2(ji,jj,jk)+depdoc(ji,jj,jk))*rfactr
+          &+(resbac(ji,jj,jk)/3.0_wp-xaggdoc(ji,jj,jk)-xaggdoc2(ji,jj,jk)+depdoc(ji,jj,jk))*rfactr
           gongoc = tr(ji,jj,jk,jpgon,Kbb)/max(tr(ji,jj,jk,jpgoc,Kbb),rtrn)
           !
           DO jm = 1, jpzft
             tr(ji,jj,jk,jpdoc,Krhs) = tr(ji,jj,jk,jpdoc,Krhs)                                     &
-            &     +grarem(ji,jj,jk,jm)*(1.-rn_sigzoo(jm))*rfactr
+            &     +grarem(ji,jj,jk,jm)*(1._wp-rn_sigzoo(jm))*rfactr
             tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)-grazoo(ji,jj,jk,jm,jppoc)*rfactr
             tr(ji,jj,jk,jpgoc,Krhs) = tr(ji,jj,jk,jpgoc,Krhs)-grazoo(ji,jj,jk,jm,jpgoc)*rfactr
             tr(ji,jj,jk,jpgon,Krhs) = tr(ji,jj,jk,jpgon,Krhs) &
@@ -480,7 +481,7 @@ module bgcbio
           ! Evolution of small POC
           ! ----------------------
           !
-          tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)+(resbac(ji,jj,jk)/3.0                 &
+          tr(ji,jj,jk,jppoc,Krhs) = tr(ji,jj,jk,jppoc,Krhs)+(resbac(ji,jj,jk)/3.0_wp              &
           &   -rempoc(ji,jj,jk)+(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)             &
           &   -xagg(ji,jj,jk)+xaggdoc(ji,jj,jk)+deppoc(ji,jj,jk))*rfactr
           !
@@ -549,7 +550,7 @@ module bgcbio
           tr(ji,jj,jk,jpdmd,Krhs) = tr(ji,jj,jk,jpdmd,Krhs)+(prodmd(ji,jj,jk)                     &
           &   -degdmd(ji,jj,jk))*rfactr
           tr(ji,jj,jk,jpdms,Krhs) = tr(ji,jj,jk,jpdms,Krhs)+(prodms(ji,jj,jk)                     &
-          &   +0.5*dmddms(ji,jj,jk)-degdms(ji,jj,jk))*rfactr
+          &   +0.5_wp*dmddms(ji,jj,jk)-degdms(ji,jj,jk))*rfactr
           # endif
           !
           ! Consumption of Total (12C)O2
@@ -568,7 +569,7 @@ module bgcbio
           ! --------------------------------------------------------------------------------------
           !
           tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+(alknut*prodt(ji,jj,jk)               &
-          &   -2.*prcaca(ji,jj,jk)+2.*rn_discal*loscal(ji,jj,jk)                                  &
+          &   -2._wp*prcaca(ji,jj,jk)+2._wp*rn_discal*loscal(ji,jj,jk)                            &
           &   +depdic(ji,jj,jk)+denitr(ji,jj,jk))*rfactr
           !       deln2o = nitrif*rn_aoun2o
           !       tr(ji,jj,jk,jpn2o,Krhs)= tr(ji,jj,jk,jpn2o,Krhs)+deln2o*rfactr
@@ -700,7 +701,7 @@ module bgcbio
     do jk = 1, nn_deun2s-1
       do jj = ntsj, ntej
         do ji = ntsi, ntei
-          out3d(ji,jj,jk) = 0.
+          out3d(ji,jj,jk) = 0._wp
         end do
       end do
     end do
@@ -715,14 +716,14 @@ module bgcbio
           lo2n2s = dumn2s*rn_betn2s*exp(rn_decn2s*(tr(ji,jj,jk,jpoxy,Kbb)-rn_omxn2s)/rn_omxn2s)
 
           tr(ji,jj,jk,jpn2s,Krhs) = tr(ji,jj,jk,jpn2s,Krhs)+(ppt(ji,jj,jk)+lo2n2s)*rfactr
-          out3d(ji,jj,jk)         = lo2n2s*1e3*rfactr
+          out3d(ji,jj,jk)         = lo2n2s*1e3_wp*rfactr
         end do
       end do
     end do
 
     if(is_output("N2SprodB")) call output_variable( "N2SprodB", out3d )
-    if(is_output("N2SprodA")) call output_variable( "N2SprodA", ppt*1e3*rfactr )
-    ppt=0.
+    if(is_output("N2SprodA")) call output_variable( "N2SprodA", ppt*1e3_wp*rfactr )
+    ppt=0._wp
 
     # endif
     !!
@@ -734,18 +735,18 @@ module bgcbio
       do jj = ntsj, ntej
         do ji = ntsi, ntei
           do jl = jpdia, jpdia+jppft-1
-            ppt(ji,jj,jk)  = ppt(ji,jj,jk) + prophy(ji,jj,jk,jl,1) * rfactr * 1e3
-            tchl(ji,jj,jk) = tchl(ji,jj,jk)+ tr(ji,jj,jk,jl+2*jppft,Kbb)
+            ppt(ji,jj,jk)  = ppt(ji,jj,jk) + prophy(ji,jj,jk,jl,1) * rfactr * 1e3_wp
+            tchl(ji,jj,jk) = tchl(ji,jj,jk)+ tr(ji,jj,jk,jl+2_wp*jppft,Kbb)
 
-            grazing(ji,jj,jk,1) = grazing(ji,jj,jk,1) + grazoo(ji,jj,jk,1,jl) * rfactr * 1e3
+            grazing(ji,jj,jk,1) = grazing(ji,jj,jk,1) + grazoo(ji,jj,jk,1,jl) * rfactr * 1e3_wp
             # if defined key_trc_foram
-            grazing(ji,jj,jk,2) = grazing(ji,jj,jk,2) + grazoo(ji,jj,jk,4,jl) * rfactr * 1e3
-            grazing(ji,jj,jk,3) = grazing(ji,jj,jk,3) + grazoo(ji,jj,jk,5,jl) * rfactr * 1e3
+            grazing(ji,jj,jk,2) = grazing(ji,jj,jk,2) + grazoo(ji,jj,jk,4,jl) * rfactr * 1e3_wp
+            grazing(ji,jj,jk,3) = grazing(ji,jj,jk,3) + grazoo(ji,jj,jk,5,jl) * rfactr * 1e3_wp
             # else
-            grazing(ji,jj,jk,2) = grazing(ji,jj,jk,2) + grazoo(ji,jj,jk,2,jl) * rfactr * 1e3
-            grazing(ji,jj,jk,3) = grazing(ji,jj,jk,3) + grazoo(ji,jj,jk,3,jl) * rfactr * 1e3
-            grazing(ji,jj,jk,4) = grazing(ji,jj,jk,4) + grazoo(ji,jj,jk,4,jl) * rfactr * 1e3
-            grazing(ji,jj,jk,5) = grazing(ji,jj,jk,5) + grazoo(ji,jj,jk,5,jl) * rfactr * 1e3
+            grazing(ji,jj,jk,2) = grazing(ji,jj,jk,2) + grazoo(ji,jj,jk,2,jl) * rfactr * 1e3_wp
+            grazing(ji,jj,jk,3) = grazing(ji,jj,jk,3) + grazoo(ji,jj,jk,3,jl) * rfactr * 1e3_wp
+            grazing(ji,jj,jk,4) = grazing(ji,jj,jk,4) + grazoo(ji,jj,jk,4,jl) * rfactr * 1e3_wp
+            grazing(ji,jj,jk,5) = grazing(ji,jj,jk,5) + grazoo(ji,jj,jk,5,jl) * rfactr * 1e3_wp
             # endif
           end do
         end do
@@ -760,17 +761,17 @@ module bgcbio
     if(is_output("PPINT")) call output_variable("PPINT",  ppint  )
     if(is_output("PPTDOC")) call output_variable("PPTDOC", pptdoc )
 
-    if(is_output("PPT_DIA")) call output_variable("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3   )
-    if(is_output("PPT_MIX")) call output_variable("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3 )
-    if(is_output("PPT_COC")) call output_variable("PPT_COC", prophy(:,:,:,jpdia+2,1)*rfactr*1e3 )
-    if(is_output("PPT_PIC")) call output_variable("PPT_PIC", prophy(:,:,:,jpdia+3,1)*rfactr*1e3 )
-    if(is_output("PPT_PHA")) call output_variable("PPT_PHA", prophy(:,:,:,jpdia+4,1)*rfactr*1e3 )
-    if(is_output("PPT_FIX")) call output_variable("PPT_FIX", prophy(:,:,:,jpdia+5,1)*rfactr*1e3 )
+    if(is_output("PPT_DIA")) call output_variable("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3_wp   )
+    if(is_output("PPT_MIX")) call output_variable("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3_wp )
+    if(is_output("PPT_COC")) call output_variable("PPT_COC", prophy(:,:,:,jpdia+2,1)*rfactr*1e3_wp )
+    if(is_output("PPT_PIC")) call output_variable("PPT_PIC", prophy(:,:,:,jpdia+3,1)*rfactr*1e3_wp )
+    if(is_output("PPT_PHA")) call output_variable("PPT_PHA", prophy(:,:,:,jpdia+4,1)*rfactr*1e3_wp )
+    if(is_output("PPT_FIX")) call output_variable("PPT_FIX", prophy(:,:,:,jpdia+5,1)*rfactr*1e3_wp )
 
     ! TROPHIC LEVELS
-    if (is_output("Detrit")) call output_variable("Detrit", trophic(:,:,:,1)*rfactr*1.e3 )
-    if (is_output("Carniv")) call output_variable("Carniv", trophic(:,:,:,2)*rfactr*1.e3 )
-    if (is_output("Herbiv")) call output_variable("Herbiv", trophic(:,:,:,3)*rfactr*1.e3 )
+    if (is_output("Detrit")) call output_variable("Detrit", trophic(:,:,:,1)*rfactr*1.e3_wp )
+    if (is_output("Carniv")) call output_variable("Carniv", trophic(:,:,:,2)*rfactr*1.e3_wp )
+    if (is_output("Herbiv")) call output_variable("Herbiv", trophic(:,:,:,3)*rfactr*1.e3_wp )
 
     ! GRAZING
     if(is_output("GRAPROPHY")) call output_variable("GRAPROPHY", grazing(:,:,:,1) )
@@ -779,39 +780,39 @@ module bgcbio
     if(is_output("GRAGELPHY")) call output_variable("GRAGELPHY", grazing(:,:,:,4) )
     if(is_output("GRACRUPHY")) call output_variable("GRACRUPHY", grazing(:,:,:,5) )
 
-    if(is_output("GRAPRO")) call output_variable("GRAPRO", grazoc(:,:,:,1)*1e3*rfactr )
+    if(is_output("GRAPRO")) call output_variable("GRAPRO", grazoc(:,:,:,1)*1e3_wp*rfactr )
 
 # if defined key_trc_foram
-    if(is_output("GRAFOR")) call output_variable("GRAFOR", grazoc(:,:,:,2)*1e3*rfactr )
-    if(is_output("GRAPTE")) call output_variable("GRAPTE", grazoc(:,:,:,3)*1e3*rfactr )
-    if(is_output("GRAMES")) call output_variable("GRAMES", grazoc(:,:,:,4)*1e3*rfactr )
+    if(is_output("GRAFOR")) call output_variable("GRAFOR", grazoc(:,:,:,2)*1e3_wp*rfactr )
+    if(is_output("GRAPTE")) call output_variable("GRAPTE", grazoc(:,:,:,3)*1e3_wp*rfactr )
+    if(is_output("GRAMES")) call output_variable("GRAMES", grazoc(:,:,:,4)*1e3_wp*rfactr )
     if(is_output("profor")) call output_variable("profor", &
-      & rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)*1e3*rfactr)
+      & rn_forcal*mgezoo(:,:,:,2)*grazoc(:,:,:,2)*1e3_wp*rfactr)
 # else
-    if(is_output("GRAPTE")) call output_variable("GRAPTE", grazoc(:,:,:,2)*1e3*rfactr )
-    if(is_output("GRAMES")) call output_variable("GRAMES", grazoc(:,:,:,3)*1e3*rfactr )
-    if(is_output("GRAGEL")) call output_variable("GRAGEL", grazoc(:,:,:,4)*1e3*rfactr )
+    if(is_output("GRAPTE")) call output_variable("GRAPTE", grazoc(:,:,:,2)*1e3_wp*rfactr )
+    if(is_output("GRAMES")) call output_variable("GRAMES", grazoc(:,:,:,3)*1e3_wp*rfactr )
+    if(is_output("GRAGEL")) call output_variable("GRAGEL", grazoc(:,:,:,4)*1e3_wp*rfactr )
 # endif
-      if(is_output("GRACRU")) call output_variable("GRACRU", grazoc(:,:,:,5)*1e3*rfactr )
+      if(is_output("GRACRU")) call output_variable("GRACRU", grazoc(:,:,:,5)*1e3_wp*rfactr )
 
     out3d = (prophy(:,:,:,jpfix,1)+docphy(:,:,:,jpfix))*ratn2c                &
-    &  *(1.-dinpft(:,:,:,jpfix))*rfactr*1.e3
+    &  *(1._wp-dinpft(:,:,:,jpfix))*rfactr*1e3_wp
 
     if(is_output("nitrfix")) call output_variable("nitrfix", out3d )
 
-    if(is_output("denitr")) call output_variable("denitr", denitr(:,:,:)*rfactr*1e3 )
-    if(is_output("DELO2")) call output_variable("DELO2",  delo2(:,:,:)*1e3*rfactr  )
+    if(is_output("denitr")) call output_variable("denitr", denitr(:,:,:)*rfactr*1e3_wp )
+    if(is_output("DELO2")) call output_variable("DELO2",  delo2(:,:,:)*1e3_wp*rfactr  )
 
     ! EXPORT
-    if(is_output("EXP")) call output_variable("EXP",     (snkpoc+snkgoc+snkhoc)*1e3*rfactr )
-    if(is_output("sinksil")) call output_variable("sinksil", snkdsi(:,:,:)*1e3*rfactr )
-    if(is_output("ExpCO3")) call output_variable("ExpCO3",  (snkcal(:,:,:)+snkara(:,:,:))*1e3*rfactr )
-    if(is_output("ExpARA")) call output_variable("ExpARA",  snkara(:,:,:)*1e3*rfactr )
-    if(is_output("proara")) call output_variable("proara",  proara(:,:,:)*rfactr*1e3 )
-    if(is_output("prococ")) call output_variable("prococ",  rn_coccal*prophy(:,:,:,jpcoc,1)*rfactr*1e3 )
-    if(is_output("probsi")) call output_variable("probsi",  prorca3*rfactr*1e3 )
-    if(is_output("losbsi")) call output_variable("losbsi",  losbsi*rfactr*1e3  )
-    if(is_output("remdsi")) call output_variable("remdsi",  remdsi*rfactr*1e3  )
+    if(is_output("EXP")) call output_variable("EXP",     (snkpoc+snkgoc+snkhoc)*1e3_wp*rfactr )
+    if(is_output("sinksil")) call output_variable("sinksil", snkdsi(:,:,:)*1e3_wp*rfactr )
+    if(is_output("ExpCO3")) call output_variable("ExpCO3",  (snkcal(:,:,:)+snkara(:,:,:))*1e3_wp*rfactr )
+    if(is_output("ExpARA")) call output_variable("ExpARA",  snkara(:,:,:)*1e3_wp*rfactr )
+    if(is_output("proara")) call output_variable("proara",  proara(:,:,:)*rfactr*1e3_wp )
+    if(is_output("prococ")) call output_variable("prococ",  rn_coccal*prophy(:,:,:,jpcoc,1)*rfactr*1e3_wp )
+    if(is_output("probsi")) call output_variable("probsi",  prorca3*rfactr*1e3_wp )
+    if(is_output("losbsi")) call output_variable("losbsi",  losbsi*rfactr*1e3_wp  )
+    if(is_output("remdsi")) call output_variable("remdsi",  remdsi*rfactr*1e3_wp  )
 
 # if defined key_trc_dms
     if(is_output("dmspp")) call output_variable("dmspp",  dmspp(:,:,:)  )
