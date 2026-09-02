@@ -1,14 +1,15 @@
 from collections.abc import Callable, Mapping
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import joblib
 import netCDF4
 import numpy as np
 import pandas as pd
-from sklearn.neighbors import BallTree
+from sklearn.neighbors import BallTree  # noqa: F401
 
-from enm_hub import ENM, Variable, Grid 
+from enm_hub import ENM, Grid, Variable
+
 
 class RandomForest(ENM):
     def __init__(
@@ -17,10 +18,14 @@ class RandomForest(ENM):
         model_path: str | Path,
         preprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
         postprocess_fn: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
-        input_variables: list[Variable] | None = [],
-        output_variables: list[Variable] | None = [],
+        input_variables: list[Variable] | None = None,
+        output_variables: list[Variable] | None = None,
         grid: Grid | None = None
     ):
+        if output_variables is None:
+            output_variables = []
+        if input_variables is None:
+            input_variables = []
         super().__init__(
             name=name,
             preprocess_fn=preprocess_fn,
