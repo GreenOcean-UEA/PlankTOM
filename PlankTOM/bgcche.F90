@@ -94,7 +94,8 @@ module bgcche
  ! end-doc
 
  ! parameters and commons
-   USE sms_planktom, only: tsnche, chemc, akw3, akb3, ak13, ak23, aksp, aksara, borat,  &  !  sms trends
+ ! sms trends
+   USE sms_planktom, only: tsnche, chemc, akw3, akb3, ak13, ak23, aksp, aksara, borat,  &
       &   qtt, cek0, oxy, rrr, bor, ak0, ak1, ak2, ckb, ck1, ck2, ckw, aksp0, cpexp,    &
       &   temzer, perc, salchl, smicr, oxyco, thousi, bor1, bor2, third, rgas, aracal,  &
       &   c00, c01, c02, c03, c04, c05, c10, c11, c12, c13, c14, c15, c16, c17,         &
@@ -103,7 +104,8 @@ module bgcche
       &   cw0, cw1, cw2, cw3, cw4, cw5, cw6, ox0, ox1, ox2, ox3, ox4, ox5,              &
       &   akcc1, akcc2, akcc3, akcc4,                                                   &
       &   devkb, devkbt, devk1, devk1t, devk2, devk2t, devks, devkst
-   USE oce_trc, only: wp, lwp, numout, jpk, ntsi, ntsj, ntei, ntej,   &  !  Ocean variables
+  ! Ocean variables
+  USE oce_trc, only: wp, lwp, numout, jpk, ntsi, ntsj, ntei, ntej,   &
       &   tmask, gdept_1d, rhop
 
 ! local variables
@@ -199,7 +201,7 @@ module bgcche
         cl = sal*salchl
 !
 ! ln(k0) of solubility of co2 (eq. 12, Weiss, 1974)
-        cek0 = c00+c01/qtt+c02*alog(qtt)+  &
+        cek0 = c00+c01/qtt+c02*log(qtt)+  &
       &   sal*(c03+c04*qtt+c05*qtt**2)
 !
 ! coefficient ocmip
@@ -216,7 +218,7 @@ module bgcche
       &   zsqrt+cw6*sal
 !
 ! ln(k0) of solubility of o2 (eq. 4, Weiss, 1970)
-        oxy = ox0+ox1/qtt+ox2*alog(qtt)+sal*(ox3+ox4*qtt+ox5*qtt**2)
+        oxy = ox0+ox1/qtt+ox2*log(qtt)+sal*(ox3+ox4*qtt+ox5*qtt**2)
 !
 ! k1, k2 of carbonic acid, kb of boric acid, kw (h2o) (lit.?)
         ak1 = exp(ck1)
@@ -226,7 +228,7 @@ module bgcche
 !
 ! apparent solubility product k'sp of calcite in seawater (S=27-43, T=2-25 DEG C) at pres=0
 ! (atmosph. pressure) (Ingle, 1800, eq. 6)
-        aksp0 = 1.E-7_wp*(akcc1+akcc2*sal**(third)+akcc3*alog10(sal) &
+        aksp0 = 1.E-7_wp*(akcc1+akcc2*sal**(third)+akcc3*log10(sal) &
       &   +akcc4*tkel**2)
 !
 ! formula for cpexp after Edmond and Gieskes (1970)
@@ -261,8 +263,7 @@ module bgcche
       END DO
 !
    IF(lwp) CALL FLUSH(numout)
-!
-   RETURN
+
    !!======================================================================
     END SUBROUTINE compute_chemical_variables
 end module bgcche
