@@ -1,7 +1,8 @@
 module bgcche
   implicit none(type, external)
 
-  public
+  private
+  public :: compute_checmical_variables
   contains
     subroutine compute_chemical_variables
 
@@ -91,11 +92,19 @@ module bgcche
    !!
    !!---------------------------------------------------------------------
  ! end-doc
- 
+
  ! parameters and commons
-   USE sms_planktom    !  sms trends
-   use par_planktom
-   USE oce_trc         !  Ocean variables
+   USE sms_planktom, only: tsnche, chemc, akw3, akb3, ak13, ak23, aksp, aksara, borat,  &  !  sms trends
+      &   qtt, cek0, oxy, rrr, bor, ak0, ak1, ak2, ckb, ck1, ck2, ckw, aksp0, cpexp,    &
+      &   temzer, perc, salchl, smicr, oxyco, thousi, bor1, bor2, third, rgas, aracal,  &
+      &   c00, c01, c02, c03, c04, c05, c10, c11, c12, c13, c14, c15, c16, c17,         &
+      &   c20, c21, c22, c23, c24, c25, c26, c27,                                       &
+      &   cb0, cb1, cb2, cb3, cb4, cb5, cb6, cb7, cb8, cb9, cb10, cb11,                 &
+      &   cw0, cw1, cw2, cw3, cw4, cw5, cw6, ox0, ox1, ox2, ox3, ox4, ox5,              &
+      &   akcc1, akcc2, akcc3, akcc4,                                                   &
+      &   devkb, devkbt, devk1, devk1t, devk2, devk2t, devks, devkst
+   USE oce_trc, only: wp, lwp, numout, jpk, ntsi, ntsj, ntei, ntej,   &  !  Ocean variables
+      &   tmask, gdept_1d, rhop
 
 ! local variables
    INTEGER :: ji, jj, jk
