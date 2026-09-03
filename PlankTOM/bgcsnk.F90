@@ -41,7 +41,7 @@ module bgcsnk
    USE sms_planktom    !  sms trends
    use par_planktom
    USE oce_trc         !  ocean variables
-    use output, only: output_variable
+    use output, only: is_output, output_variable
 !
 ! local variables
    INTEGER :: Kbb, Krhs
@@ -386,8 +386,8 @@ module bgcsnk
       &   +2.*remsed(ji,jj,jpcal)+2.*remsed(ji,jj,jpara))
       END_2D
 !
-      call output_variable("vsink",     xvsink/rjjss)
-      call output_variable("remdsised", remsed(:,:,jpdsi)*1e3)
+    if(is_output("vsink")) call output_variable("vsink",     xvsink/rjjss)
+    if(is_output("remdsised")) call output_variable("remdsised", remsed(:,:,jpdsi)*1e3)
 !
 !
    RETURN

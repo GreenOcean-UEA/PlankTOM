@@ -111,7 +111,7 @@ module bgcflx
     use dom_oce, only: e3t_3d
 
     use utils, only: polynomial
-    use output, only: output_variable
+    use output, only: is_output, output_variable
 !
 ! local variables
    INTEGER, intent(in) :: Kbb, Krhs
@@ -458,7 +458,7 @@ module bgcflx
 !! ----------------
 !!
 # if defined key_trc_piic
-    call output_variable("PICflx", cflx)
+    if(is_output("PICflx")) call output_variable("PICflx", cflx)
 # endif
 !
       DO jj = ntsj, ntej
@@ -503,44 +503,44 @@ module bgcflx
       fluch25(:,:) = fluch25(:,:)*1000.0_wp
 # endif
 !
-      call output_variable("Cflx",  cflx(:,:))
-      call output_variable("dpCO2", dpco2(:,:))
-      call output_variable("pCO2",  pco2(:,:))
-      call output_variable("Oflx",  flu16(:,:))
+    if(is_output("Cflx")) call output_variable("Cflx",  cflx(:,:))
+    if(is_output("dpCO2")) call output_variable("dpCO2", dpco2(:,:))
+    if(is_output("pCO2")) call output_variable("pCO2",  pco2(:,:))
+    if(is_output("Oflx")) call output_variable("Oflx",  flu16(:,:))
 # if defined key_trc_dms
-      call output_variable("DMSflux", fludms(:,:))
+    if(is_output("DMSflux")) call output_variable("DMSflux", fludms(:,:))
 # endif
 # if defined key_trc_n2o
-      call output_variable("N2Sflux", flun2s(:,:))
-      call output_variable("dpN2S",   dpn2s)
+    if(is_output("N2Sflux")) call output_variable("N2Sflux", flun2s(:,:))
+    if(is_output("dpN2S")) call output_variable("dpN2S",   dpn2s)
 # endif
 # if defined key_trc_ch4
-      call output_variable("CH1flux",  fluch1(:,:))
-      call output_variable("CH2flux",  fluch2(:,:))
-      call output_variable("CH3flux",  fluch3(:,:))
-      call output_variable("CH4flux",  fluch4(:,:))
-      call output_variable("CH5flux",  fluch5(:,:))
-      call output_variable("dpCH2",    dpch4)
-      call output_variable("CH6flux",  fluch6(:,:))
-      call output_variable("CH7flux",  fluch7(:,:))
-      call output_variable("CH8flux",  fluch8(:,:))
-      call output_variable("CH9flux",  fluch9(:,:))
-      call output_variable("CH10flux", fluch10(:,:))
-      call output_variable("CH11flux", fluch11(:,:))
-      call output_variable("CH12flux", fluch12(:,:))
-      call output_variable("CH13flux", fluch13(:,:))
-      call output_variable("CH14flux", fluch14(:,:))
-      call output_variable("CH15flux", fluch15(:,:))
-      call output_variable("CH16flux", fluch16(:,:))
-      call output_variable("CH17flux", fluch17(:,:))
-      call output_variable("CH18flux", fluch18(:,:))
-      call output_variable("CH19flux", fluch19(:,:))
-      call output_variable("CH20flux", fluch20(:,:))
-      call output_variable("CH21flux", fluch21(:,:))
-      call output_variable("CH22flux", fluch22(:,:))
-      call output_variable("CH23flux", fluch23(:,:))
-      call output_variable("CH24flux", fluch24(:,:))
-      call output_variable("CH25flux", fluch25(:,:))
+    if(is_output("CH1flux")) call output_variable("CH1flux",  fluch1(:,:))
+    if(is_output("CH2flux")) call output_variable("CH2flux",  fluch2(:,:))
+    if(is_output("CH3flux")) call output_variable("CH3flux",  fluch3(:,:))
+    if(is_output("CH4flux")) call output_variable("CH4flux",  fluch4(:,:))
+    if(is_output("CH5flux")) call output_variable("CH5flux",  fluch5(:,:))
+    if(is_output("dpCH2")) call output_variable("dpCH2",    dpch4)
+    if(is_output("CH6flux")) call output_variable("CH6flux",  fluch6(:,:))
+    if(is_output("CH7flux")) call output_variable("CH7flux",  fluch7(:,:))
+    if(is_output("CH8flux")) call output_variable("CH8flux",  fluch8(:,:))
+    if(is_output("CH9flux")) call output_variable("CH9flux",  fluch9(:,:))
+    if(is_output("CH10flux")) call output_variable("CH10flux", fluch10(:,:))
+    if(is_output("CH11flux")) call output_variable("CH11flux", fluch11(:,:))
+    if(is_output("CH12flux")) call output_variable("CH12flux", fluch12(:,:))
+    if(is_output("CH13flux")) call output_variable("CH13flux", fluch13(:,:))
+    if(is_output("CH14flux")) call output_variable("CH14flux", fluch14(:,:))
+    if(is_output("CH15flux")) call output_variable("CH15flux", fluch15(:,:))
+    if(is_output("CH16flux")) call output_variable("CH16flux", fluch16(:,:))
+    if(is_output("CH17flux")) call output_variable("CH17flux", fluch17(:,:))
+    if(is_output("CH18flux")) call output_variable("CH18flux", fluch18(:,:))
+    if(is_output("CH19flux")) call output_variable("CH19flux", fluch19(:,:))
+    if(is_output("CH20flux")) call output_variable("CH20flux", fluch20(:,:))
+    if(is_output("CH21flux")) call output_variable("CH21flux", fluch21(:,:))
+    if(is_output("CH22flux")) call output_variable("CH22flux", fluch22(:,:))
+    if(is_output("CH23flux")) call output_variable("CH23flux", fluch23(:,:))
+    if(is_output("CH24flux")) call output_variable("CH24flux", fluch24(:,:))
+    if(is_output("CH25flux")) call output_variable("CH25flux", fluch25(:,:))
 # endif
 !
    !!======================================================================

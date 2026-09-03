@@ -19,6 +19,7 @@ module output
     character, intent(in) :: var_name(:)
     logical :: answer
 
+    ! Check enm_use here too
     answer = iom_use(var_name)
   end function is_output
 
@@ -27,9 +28,7 @@ module output
     character, intent(in) :: var_name(:)
     real(sp), intent(in) :: var(:,:)
 
-    if(iom_use(var_name)) then
-      iom_put(var_name, var)
-    end if
+    iom_put(var_name, var)
 
     ! ENM/Eophis output will go here, e.g.
     ! if(enm_use(var_name)) then
@@ -43,9 +42,7 @@ module output
     character, intent(in) :: var_name(:)
     real(dp), intent(in) :: var(:,:)
 
-    if(iom_use(var_name)) then
-      iom_put(var_name, var)
-    end if
+    iom_put(var_name, var)
 
   end subroutine output_var_2d_dp
 
@@ -54,9 +51,7 @@ module output
     character, intent(in) :: var_name(:)
     real(sp), intent(in) :: var(:,:,:)
 
-    if(iom_use(var_name)) then
-      iom_put(var_name, var)
-    end if
+    iom_put(var_name, var)
 
   end subroutine output_var_3d_sp
 
@@ -65,9 +60,7 @@ module output
     character, intent(in) :: var_name(:)
     real(dp), intent(in) :: var(:,:,:)
 
-    if(iom_use(var_name)) then
-      iom_put(var_name, var)
-    end if
+    iom_put(var_name, var)
 
   end subroutine output_var_3d_dp
 

@@ -670,7 +670,7 @@ module bgcbio
         out3d(ji,jj,jk)         = lo2n2s*1e3*rfactr
       END_3D
 !
-      call output_variable( "N2SprodB", out3d )
+      if(is_output("N2SprodB")) call output_variable( "N2SprodB", out3d )
       if(is_output("N2SprodA")) call output_variable( "N2SprodA", ppt*1e3*rfactr )
       ppt=0.
 # endif
@@ -698,12 +698,12 @@ module bgcbio
       END_3D
 !
 ! CHLOROPHYLL
-      call output_variable("TChl", tchl )
+if(is_output("TChl")) call output_variable("TChl", tchl )
 !
 ! PRIMARY PRODUCTION
-      call output_variable("PPT",    ppt    )
-      call output_variable("PPINT",  ppint  )
-      call output_variable("PPTDOC", pptdoc )
+if(is_output("PPT")) call output_variable("PPT",    ppt    )
+if(is_output("PPINT")) call output_variable("PPINT",  ppint  )
+if(is_output("PPTDOC")) call output_variable("PPTDOC", pptdoc )
 !
       if(is_output("PPT_DIA")) call output_variable("PPT_DIA", prophy(:,:,:,jpdia,1)*rfactr*1e3   )
       if(is_output("PPT_MIX")) call output_variable("PPT_MIX", prophy(:,:,:,jpdia+1,1)*rfactr*1e3 )
@@ -718,11 +718,11 @@ module bgcbio
       if (is_output("Herbiv")) call output_variable("Herbiv", trophic(:,:,:,3)*rfactr*1.e3 )
 !
 ! GRAZING
-      call output_variable("GRAPROPHY", grazing(:,:,:,1) )
-      call output_variable("GRAPTEPHY", grazing(:,:,:,2) )
-      call output_variable("GRAMESPHY", grazing(:,:,:,3) )
-      call output_variable("GRAGELPHY", grazing(:,:,:,4) )
-      call output_variable("GRACRUPHY", grazing(:,:,:,5) )
+if(is_output("GRAPROPHY")) call output_variable("GRAPROPHY", grazing(:,:,:,1) )
+if(is_output("GRAPTEPHY")) call output_variable("GRAPTEPHY", grazing(:,:,:,2) )
+if(is_output("GRAMESPHY")) call output_variable("GRAMESPHY", grazing(:,:,:,3) )
+if(is_output("GRAGELPHY")) call output_variable("GRAGELPHY", grazing(:,:,:,4) )
+if(is_output("GRACRUPHY")) call output_variable("GRACRUPHY", grazing(:,:,:,5) )
 
       if(is_output("GRAPRO")) call output_variable("GRAPRO", grazoc(:,:,:,1)*1e3*rfactr )
 
@@ -742,43 +742,43 @@ module bgcbio
 !
       out3d = (prophy(:,:,:,jpfix,1)+docphy(:,:,:,jpfix))*ratn2c                &
               &  *(1.-dinpft(:,:,:,jpfix))*rfactr*1.e3
-      call output_variable("nitrfix", out3d )
+if(is_output("nitrfix")) call output_variable("nitrfix", out3d )
 !
-      call output_variable("denitr", denitr(:,:,:)*rfactr*1e3 )
-      call output_variable("DELO2",  delo2(:,:,:)*1e3*rfactr  )
+if(is_output("denitr")) call output_variable("denitr", denitr(:,:,:)*rfactr*1e3 )
+if(is_output("DELO2")) call output_variable("DELO2",  delo2(:,:,:)*1e3*rfactr  )
 !
 ! EXPORT
-      call output_variable("EXP",     (snkpoc+snkgoc+snkhoc)*1e3*rfactr )
-      call output_variable("sinksil", snkdsi(:,:,:)*1e3*rfactr )
-      call output_variable("ExpCO3",  (snkcal(:,:,:)+snkara(:,:,:))*1e3*rfactr )
-      call output_variable("ExpARA",  snkara(:,:,:)*1e3*rfactr )
-      call output_variable("proara",  proara(:,:,:)*rfactr*1e3 )
-      call output_variable("prococ",  rn_coccal*prophy(:,:,:,jpcoc,1)*rfactr*1e3 )
-      call output_variable("probsi",  prorca3*rfactr*1e3 )
-      call output_variable("losbsi",  losbsi*rfactr*1e3  )
-      call output_variable("remdsi",  remdsi*rfactr*1e3  )
+if(is_output("EXP")) call output_variable("EXP",     (snkpoc+snkgoc+snkhoc)*1e3*rfactr )
+if(is_output("sinksil")) call output_variable("sinksil", snkdsi(:,:,:)*1e3*rfactr )
+if(is_output("ExpCO3")) call output_variable("ExpCO3",  (snkcal(:,:,:)+snkara(:,:,:))*1e3*rfactr )
+if(is_output("ExpARA")) call output_variable("ExpARA",  snkara(:,:,:)*1e3*rfactr )
+if(is_output("proara")) call output_variable("proara",  proara(:,:,:)*rfactr*1e3 )
+if(is_output("prococ")) call output_variable("prococ",  rn_coccal*prophy(:,:,:,jpcoc,1)*rfactr*1e3 )
+if(is_output("probsi")) call output_variable("probsi",  prorca3*rfactr*1e3 )
+if(is_output("losbsi")) call output_variable("losbsi",  losbsi*rfactr*1e3  )
+if(is_output("remdsi")) call output_variable("remdsi",  remdsi*rfactr*1e3  )
 !
 # if defined key_trc_dms
-      call output_variable("dmspp",  dmspp(:,:,:)  )
-      call output_variable("degdms", degdms(:,:,:) )
-      call output_variable("prodms", prodms(:,:,:) )
+if(is_output("dmspp")) call output_variable("dmspp",  dmspp(:,:,:)  )
+if(is_output("degdms")) call output_variable("degdms", degdms(:,:,:) )
+if(is_output("prodms")) call output_variable("prodms", prodms(:,:,:) )
 # endif
 !
 # if defined key_trc_ch4
-      call output_variable("PROCH1",  proch1  )
-      call output_variable("PROCH2",  proch2  )
-      call output_variable("PROCH3",  proch3  )
-      call output_variable("PROCH4",  proch4  )
-      call output_variable("PROCH5",  proch5  )
-      call output_variable("PROCH6",  proch6  )
-      call output_variable("PROCH7",  proch7  )
-      call output_variable("PROCH8",  proch8  )
-      call output_variable("PROCH9",  proch9  )
-      call output_variable("PROCH10", proch10 )
-      call output_variable("PROCH11", proch11 )
-      call output_variable("PROCH12", proch12 )
-      call output_variable("PROCH13", proch13 )
-      call output_variable("PROCH14", proch14 )
+if(is_output("PROCH1")) call output_variable("PROCH1",  proch1  )
+if(is_output("PROCH2")) call output_variable("PROCH2",  proch2  )
+if(is_output("PROCH3")) call output_variable("PROCH3",  proch3  )
+if(is_output("PROCH4")) call output_variable("PROCH4",  proch4  )
+if(is_output("PROCH5")) call output_variable("PROCH5",  proch5  )
+if(is_output("PROCH6")) call output_variable("PROCH6",  proch6  )
+if(is_output("PROCH7")) call output_variable("PROCH7",  proch7  )
+if(is_output("PROCH8")) call output_variable("PROCH8",  proch8  )
+if(is_output("PROCH9")) call output_variable("PROCH9",  proch9  )
+if(is_output("PROCH10")) call output_variable("PROCH10", proch10 )
+if(is_output("PROCH11")) call output_variable("PROCH11", proch11 )
+if(is_output("PROCH12")) call output_variable("PROCH12", proch12 )
+if(is_output("PROCH13")) call output_variable("PROCH13", proch13 )
+if(is_output("PROCH14")) call output_variable("PROCH14", proch14 )
 # endif
 !
    RETURN
