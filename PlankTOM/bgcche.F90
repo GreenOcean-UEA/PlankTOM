@@ -2,7 +2,7 @@ module bgcche
   implicit none(type, external)
 
   private
-  public :: compute_checmical_variables
+  public :: compute_chemical_variables
   contains
     subroutine compute_chemical_variables
 
