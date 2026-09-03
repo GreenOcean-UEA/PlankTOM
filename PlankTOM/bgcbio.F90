@@ -9,6 +9,8 @@ module bgcbio
 
   contains
   subroutine calculate_ecosystem(kt, Kbb, Kmm, Krhs)
+
+    ! begin-doc
     !!======================================================================
     !!                       ***  ROUTINE bgcbio  ***
     !!
@@ -50,6 +52,7 @@ module bgcbio
     !!                  Le Quere et al., Biogeosciences (2016)
     !!
     !!----------------------------------------------------------------------
+    ! end-doc
 
     ! parameters and commons
     !USE trc             !  TOP variables
