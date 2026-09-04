@@ -1,10 +1,12 @@
 module planktom_prg
     implicit none(type, external)
 
+    private
+
     public bgcprg
 
     contains
-SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
+SUBROUTINE bgcprg(kt, Kbb, Kmm, Krhs)
 ! This module orchestrates calls into chemistry, biology, sediment, and flux components.
 ! It includes initialisation, calculation of inventories, and per-step execution.
 
@@ -26,9 +28,12 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    !!                  PlankTOM5     !  2006  (E.T. Buitenhuis, M. Vogt, M. Manizza) 5 PFTs
    !!                  PlankTOM10    !  2016  (E.T. Buitenhuis, C. Le Quere) 10 PFTs
    !!                  PlankTOM11    !  2021  (R. Wright) addition of jellyfish PFT
-   !!                  PlankTOM12    !  2024  (E.T. Buitenhuis, R. Wright, J. Guest) 12 PFTs consolidated
-   !!                  -             !  2025  (E.T. Buitenhuis, C. Le Quere) code review and documentation
-   !!                  -             !  2026  (P. Townsend, E.T. Buitenhuis, C. Le Quere) migrated to NEMO 5
+   !!                  PlankTOM12    !  2024  (E.T. Buitenhuis, R. Wright, J. Guest)
+   !!                                          12 PFTs consolidated
+   !!                  -             !  2025  (E.T. Buitenhuis, C. Le Quere)
+   !!                                          code review and documentation
+   !!                  -             !  2026  (P. Townsend, E.T. Buitenhuis, C. Le Quere)
+   !!                                          migrated to NEMO 5
    !!
    !!----------------------------------------------------------------------
    !!
@@ -49,11 +54,18 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !
 ! parameters and commons
    !USE trc             !  TOP variables
-   USE trp_trc         !  passive tracers
-   use par_planktom
-   USE sms_planktom    !  sms trends
-   USE oce_trc         !  ocean variables
-   USE lib_mpp         !  distributed memory computing library
+   USE trp_trc, only: tr, ctrcnm    !  passive tracers
+   use par_planktom, only: jp_planktom, jphoc, jpufe, jpdoc, jppoc, jpdia,   &
+      &   jppft, jpsfe, jpbfe, jpbac, jpzft, jpdfe, jpdic, jppo4, jpfer,     &
+      &   jpsil, jpbsi, jpdsi, jpoxy
+   USE sms_planktom, only: ngochoc, qcumul, volumt, ferat3, rato2c,   &  !  sms trends
+      &   sedcor, extinp, rfact, raass
+# if defined key_trc_dms
+   USE sms_planktom, only: dms_snkcount, dmd_snkcount
+# endif
+   USE oce_trc, only: wp, jpi, jpj, jpk, jpkm1, nit000, nitend,   &  !  ocean variables
+      &   lwp, numout, ntsi, ntsj, ntei, ntej
+   USE lib_mpp, only: mpp_sum    !  distributed memory computing library
    use bgcint, only: initialise_planktom
    use bgcche, only: compute_chemical_variables
    use bgclys, only: compute_caco3_variables
@@ -62,15 +74,14 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
    use bgcbio, only: calculate_ecosystem
 
 !
+   INTEGER, INTENT(in) :: kt, Kbb, Kmm, Krhs
+!
 ! local variables
-   INTEGER  :: kt, Kbb, Kmm, Krhs
    INTEGER  :: ji, jj, jk, jn
    REAL(wp) :: total(jp_planktom), totaf(jp_planktom)
    REAL(wp) :: totic, totif, totec, totef, units
 !
    REAL(wp), DIMENSION(jpi, jpj, jpk, jp_planktom) :: ztrb
-!
-#  include "do_loop_substitute.h90"
 !
 ! Initialisation of variables and calculation of inventories
 ! ----------------------------------------------------------
@@ -84,7 +95,7 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         tr(:,:,:,jpufe,Kbb)  = 0.
         tr(:,:,:,jpufe,Kmm)  = 0.
         tr(:,:,:,jpufe,Krhs) = 0.
-      ENDIF
+      END IF
 !
       IF (kt == nit000) THEN
         qcumul = 0.
@@ -92,12 +103,16 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !
       total = 0.
       DO jn = 1, jp_planktom
-        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+        DO jk = 1, jpkm1
+        DO jj = ntsj, ntej
+        DO ji = ntsi, ntei
           total(jn) = total(jn)+tr(ji,jj,jk,jn,Kbb)*volumt(ji,jj,jk)
-        END_3D
+        END DO
+        END DO
+        END DO
       END DO
 #  if defined key_mpp_mpi
-      CALL mpp_sum('bgcprg', total)
+      CALL mpp_sum("bgcprg", total)
 #  endif
 !
       totic = total(jpdoc)
@@ -116,31 +131,31 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !
       IF (kt == nit000) THEN
         IF (lwp) THEN
-          WRITE(numout,*) ''
-          WRITE(numout,*) 'total inventory by element'
-          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg start C  ', totic+total(jpdic)
-          WRITE(numout,*) 'bgcprg start P  ', totic+total(jppo4)
-          WRITE(numout,*) 'bgcprg start Fe ', totif+total(jpfer)
-          WRITE(numout,*) 'bgcprg start Si ', total(jpsil)+total(jpbsi)+total(jpdsi)
-          WRITE(numout,*) 'bgcprg start O2 ', total(jpoxy)-rato2c*totic
+          WRITE(numout,*) ""
+          WRITE(numout,*) "total inventory by element"
+          WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          WRITE(numout,*) "bgcprg start C  ", totic+total(jpdic)
+          WRITE(numout,*) "bgcprg start P  ", totic+total(jppo4)
+          WRITE(numout,*) "bgcprg start Fe ", totif+total(jpfer)
+          WRITE(numout,*) "bgcprg start Si ", total(jpsil)+total(jpbsi)+total(jpdsi)
+          WRITE(numout,*) "bgcprg start O2 ", total(jpoxy)-rato2c*totic
 
-          WRITE(numout,*) ''
-          WRITE(numout,*) 'total inventory by tracer'
-          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg start'
+          WRITE(numout,*) ""
+          WRITE(numout,*) "total inventory by tracer"
+          WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~~~~~"
+          WRITE(numout,*) "bgcprg start"
           DO jn = 1, jp_planktom
-            WRITE(numout,*) '      tracer start ', ctrcnm(jn)(1:10), total(jn)
+            WRITE(numout,*) "      tracer start ", ctrcnm(jn)(1:10), total(jn)
           END DO
-          WRITE(numout,*) ''
+          WRITE(numout,*) ""
         END IF
       END IF
 !
       IF (lwp) THEN
-        WRITE(numout,*) ''
-        WRITE(numout,*) 'PlankTOM ecosystem model'
-        WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~'
-        WRITE(numout,*) 'run PlankTOM subroutines at timestep kt = ', kt
+        WRITE(numout,*) ""
+        WRITE(numout,*) "PlankTOM ecosystem model"
+        WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~~~~"
+        WRITE(numout,*) "run PlankTOM subroutines at timestep kt = ", kt
       END IF
       IF(lwp) CALL FLUSH(numout)
 !
@@ -154,77 +169,81 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 ! Interpolate chemical variables
 ! ------------------------------
 !
-      IF(lwp) WRITE(numout,*) '      call initialise_planktom: interpolate chemical variables'
+      IF(lwp) WRITE(numout,*) "      call initialise_planktom: interpolate chemical variables"
       CALL initialise_planktom(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute chemical variables
 ! --------------------------
 !
-      IF(lwp) WRITE(numout,*) '      call bgcche : compute chemical variables'
+      IF(lwp) WRITE(numout,*) "      call bgcche : compute chemical variables"
       CALL compute_chemical_variables
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute CaCO3 saturation
 ! ------------------------
 !
-      IF(lwp) WRITE(numout,*) '      call bgclys : compute CaCO3 saturation'
+      IF(lwp) WRITE(numout,*) "      call bgclys : compute CaCO3 saturation"
       CALL compute_caco3_variables(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute biology (ecosystem sources and sinks)
 ! ---------------------------------------------
 !
-      IF(lwp) WRITE(numout,*) '      call bgcbio : compute biology'
+      IF(lwp) WRITE(numout,*) "      call bgcbio : compute biology"
       CALL calculate_ecosystem(kt, Kbb, Kmm, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Close budgets
 ! -------------
 !
-      IF(lwp) WRITE(numout,*) '      call bgcsed : close budgets'
+      IF(lwp) WRITE(numout,*) "      call bgcsed : close budgets"
       CALL compute_organic_sediment_loss(kt, Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
-      IF ( kt == nitend ) THEN
+      IF (kt == nitend) THEN
 # if defined key_mpp_mpi
-        CALL mpp_sum('bgcprg', sedcor)
+        CALL mpp_sum("bgcprg", sedcor)
 # endif
 !
 ! print the applied correction
-        units = rfact/raass*100.
+        units = rfact/raass*100
         IF(lwp) THEN
-          WRITE(numout,31) 'bottom water cor. lacked [mol]', sedcor
-          WRITE(numout,31) ' which is % of external inputs', (sedcor(ji)/extinp(ji)*units, ji=1,7)
-          WRITE(numout,*)  ''
+          WRITE(numout,31) "bottom water cor. lacked [mol]", sedcor
+          WRITE(numout,31) " which is % of external inputs", (sedcor(ji)/extinp(ji)*units, ji=1,7)
+          WRITE(numout,*)  ""
           31 FORMAT(a43, 7f20.5)
         END IF
 # if defined key_trc_dms
         IF(lwp) THEN
-          WRITE(numout,*) '            dms sinks converted to sources ', dms_snkcount, ' times'
-          WRITE(numout,*) '            dmd sinks converted to sources ', dmd_snkcount, ' times'
-          WRITE(numout,*) ''
+          WRITE(numout,*) "            dms sinks converted to sources ", dms_snkcount, " times"
+          WRITE(numout,*) "            dmd sinks converted to sources ", dmd_snkcount, " times"
+          WRITE(numout,*) ""
         END IF
 # endif
-      ENDIF
+      END IF
 !
 ! Compute surface fluxes
 ! ----------------------
 !
-      IF(lwp) WRITE(numout,*) '      call bgcflx : compute surface fluxes'
+      IF(lwp) WRITE(numout,*) "      call bgcflx : compute surface fluxes"
       CALL calculate_fluxes(Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
 ! calculate changes in total passive tracer inventories, to detect coding errors
       totaf = 0.
       DO jn = 1, jp_planktom
-        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+        DO jk = 1, jpkm1
+        DO jj = ntsj, ntej
+        DO ji = ntsi, ntei
           totaf(jn) = totaf(jn)+tr(ji,jj,jk,jn,Kbb)*volumt(ji,jj,jk)
-        END_3D
+        END DO
+        END DO
+        END DO
       END DO
 !
 #  if defined key_mpp_mpi
-      CALL mpp_sum('bgcprg',totaf)
+      CALL mpp_sum("bgcprg",totaf)
 #  endif
 !
       DO jn = 1, jp_planktom
@@ -248,21 +267,21 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         END DO
 !
         IF (lwp) THEN
-          WRITE(numout,*) ''
-          WRITE(numout,*) 'total inventory by element'
-          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg end C  ', totec+totaf(jpdic)
-          WRITE(numout,*) 'bgcprg end P  ', totec+totaf(jppo4)
-          WRITE(numout,*) 'bgcprg end Fe ', totef+totaf(jpfer)
-          WRITE(numout,*) 'bgcprg end Si ', totaf(jpsil)+totaf(jpbsi)+totaf(jpdsi)
-          WRITE(numout,*) 'bgcprg end O2 ', totaf(jpoxy)-rato2c*totec
+          WRITE(numout,*) ""
+          WRITE(numout,*) "total inventory by element"
+          WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~~~~~~"
+          WRITE(numout,*) "bgcprg end C  ", totec+totaf(jpdic)
+          WRITE(numout,*) "bgcprg end P  ", totec+totaf(jppo4)
+          WRITE(numout,*) "bgcprg end Fe ", totef+totaf(jpfer)
+          WRITE(numout,*) "bgcprg end Si ", totaf(jpsil)+totaf(jpbsi)+totaf(jpdsi)
+          WRITE(numout,*) "bgcprg end O2 ", totaf(jpoxy)-rato2c*totec
 
-          WRITE(numout,*) ''
-          WRITE(numout,*) 'total inventory by tracer'
-          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg end'
+          WRITE(numout,*) ""
+          WRITE(numout,*) "total inventory by tracer"
+          WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~~~~~"
+          WRITE(numout,*) "bgcprg end"
           DO jn = 1, jp_planktom
-            WRITE(numout,*) '      tracer end ', ctrcnm(jn)(1:10), totaf(jn)
+            WRITE(numout,*) "      tracer end ", ctrcnm(jn)(1:10), totaf(jn)
           END DO
         END IF
 !
@@ -281,21 +300,21 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
         END DO
 !
         IF (lwp) THEN
-          WRITE(numout,*) ''
-          WRITE(numout,*) 'total budget by element'
-          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg budget C  ', totec+qcumul(jpdic)
-          WRITE(numout,*) 'bgcprg budget P  ', totec+qcumul(jppo4)
-          WRITE(numout,*) 'bgcprg budget Fe ', totef+qcumul(jpfer)
-          WRITE(numout,*) 'bgcprg budget Si ', qcumul(jpsil)+qcumul(jpbsi)+qcumul(jpdsi)
-          WRITE(numout,*) 'bgcprg budget O2 ', qcumul(jpoxy)-rato2c*totec
+          WRITE(numout,*) ""
+          WRITE(numout,*) "total budget by element"
+          WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~~~"
+          WRITE(numout,*) "bgcprg budget C  ", totec+qcumul(jpdic)
+          WRITE(numout,*) "bgcprg budget P  ", totec+qcumul(jppo4)
+          WRITE(numout,*) "bgcprg budget Fe ", totef+qcumul(jpfer)
+          WRITE(numout,*) "bgcprg budget Si ", qcumul(jpsil)+qcumul(jpbsi)+qcumul(jpdsi)
+          WRITE(numout,*) "bgcprg budget O2 ", qcumul(jpoxy)-rato2c*totec
 
-          WRITE(numout,*) ''
-          WRITE(numout,*) 'total budget by tracer'
-          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~'
-          WRITE(numout,*) 'bgcprg budget'
+          WRITE(numout,*) ""
+          WRITE(numout,*) "total budget by tracer"
+          WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~~"
+          WRITE(numout,*) "bgcprg budget"
           DO jn = 1, jp_planktom
-            WRITE(numout,*) '      tracer budget ', ctrcnm(jn)(1:10), qcumul(jn)
+            WRITE(numout,*) "      tracer budget ", ctrcnm(jn)(1:10), qcumul(jn)
           END DO
         END IF
         IF (lwp) CALL FLUSH(numout)
@@ -314,7 +333,6 @@ SUBROUTINE bgcprg( kt, Kbb, Kmm, Krhs )
 !      END DO
 !
 !
-   RETURN
    !!======================================================================
 END SUBROUTINE bgcprg
 end module planktom_prg
