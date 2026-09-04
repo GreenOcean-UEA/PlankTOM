@@ -38,7 +38,7 @@ module bgcnul
 ! local variables
    INTEGER :: Kbb
    INTEGER :: ji, jj, jk, jl, jm, jn
-   REAL    :: xcond, phosph2, zoo2, dsil2, doc212
+   REAL    :: xcond, phosph2, zoo2, dsil2, doc212, zgrdmp
    REAL    :: bac212, bsil2, din2, iron2, phyto2, poc2(0:3), piron2(0:2)
    REAL    :: consum, consump, nitrfac, zlosss, zprotec, zminc, zloszoo(jpzft)
    REAL    :: zlosfe(0:2), zprzoo(jpzft), gongoc, dgongoc
@@ -291,8 +291,8 @@ module bgcnul
       &   +deppoc(ji,jj,jk)+(snkpoc(ji,jj,jk)-snkpoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)               &
       &   +resbac(ji,jj,jk)/3.0
 !
-        xcond = xagg(ji,jj,jk)+xaggdoc2(ji,jj,jk)
-        poc2(1) = tr(ji,jj,jk,jpgoc,Kbb)-remgoc(ji,jj,jk)+xcond                 &
+        zgrdmp = xagg(ji,jj,jk)+xaggdoc2(ji,jj,jk)
+        poc2(1) = tr(ji,jj,jk,jpgoc,Kbb)-remgoc(ji,jj,jk)+zgrdmp                &
       &   +(snkgoc(ji,jj,jk)-snkgoc(ji,jj,jk+1))/e3t_0(ji,jj,jk)
         poc2(2) = tr(ji,jj,jk,jphoc,Kbb)+snkhoc(ji,jj,jk)/e3t_0(ji,jj,jk)
         poc2(ngochoc) = poc2(ngochoc)                                           &
@@ -339,7 +339,7 @@ module bgcnul
 ! Evolution of GON
 ! ----------------
 !
-        poc2(3) = tr(ji,jj,jk,jpgon,Kbb)-remgon(ji,jj,jk)+xcond*ratn2c+(snkgon(ji,jj,jk)        &
+        poc2(3) = tr(ji,jj,jk,jpgon,Kbb)-remgon(ji,jj,jk)+zgrdmp*ratn2c+(snkgon(ji,jj,jk)       &
       &   -snkgon(ji,jj,jk+1))/e3t_0(ji,jj,jk)
         gongoc  = tr(ji,jj,jk,jpgon,Kbb)/max(tr(ji,jj,jk,jpgoc,Kbb),rtrn)
         dgongoc = gongoc-ratn2c
