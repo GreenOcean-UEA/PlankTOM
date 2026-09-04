@@ -57,14 +57,14 @@ module bgcbio
     ! parameters and commons
     !USE trc             !  TOP variables
     use trp_trc, only: tr, rtrn        !  passive tracers
-    use par_planktom
-    use sms_planktom    !  sms trends
+    !use par_planktom
+    !use sms_planktom    !  sms trends
     use oce, only: ts   ! 4D T-S fields
-    use oce_trc         !  ocean variables
-    use lbclnk          !  ocean lateral boundary conditions
+    !use oce_trc         !  ocean variables
+    !use lbclnk          !  ocean lateral boundary conditions
     use lib_mpp, ONLY : ctl_warn
     use output, only: is_output, output_variable
-    use traqsr          !  light penetration
+    !use traqsr          !  light penetration
     use bgcqsr, only: compute_solar_radiation
     use bgcpro, only: compute_production
     use bgclos, only: compute_loss_terms
@@ -80,11 +80,11 @@ module bgcbio
     real(wp) :: zgrdmp
     real(wp) :: zgochoc(2)
 
-    # if defined key_trc_n2o
+# if defined key_trc_n2o
     real(wp) :: dumn2s, lo2n2s
-    # endif
+# endif
 
-    #  include "domzgr_substitute.h90"
+#  include "domzgr_substitute.h90"
 
     !!---------------------------------------------------------------------
     !! Initialisation of variables
@@ -216,7 +216,7 @@ module bgcbio
           &   +remufe(ji,jj,jk))/max((remdoc(ji,jj,jk)+rempoc(ji,jj,jk)         &
           &   +remgoc(ji,jj,jk)+remhoc(ji,jj,jk))*ferat3,minfer))
 
-          # if defined key_trc_dms
+# if defined key_trc_dms
           ! recalculate prodms and prodmd
           do jl = jpdia, jpdia+jppft-1
             zgrdmp = 0.
@@ -230,7 +230,7 @@ module bgcbio
             &     rn_xpldmd(jl)*rfact/rjjss*etot(ji,jj,jk)/rn_etomax*             &
             &     tr(ji,jj,jk,jl,Kbb))*rphdmd(ji,jj,jk,jl)
           end do
-          # endif
+# endif
 
           !! -------------------------------------------------------
           !! Determination of tracer concentrations as a function of biological sources and sinks
@@ -320,16 +320,16 @@ module bgcbio
           !
           ! production of attached CaCO3 (no tracer, but subtracted from DIC and ALK)
           ! cal is for calcite, ara is for aragonite
-          # if defined key_trc_foram
+# if defined key_trc_foram
           prcaca(ji,jj,jk) =                                          &
           &   rn_forcal*mgezoo(ji,jj,jk,2)*grazoc(ji,jj,jk,2)+          &
           &   rn_coccal*prophy(ji,jj,jk,jpcoc,1)
-          # else
+# else
           prcaca(ji,jj,jk) =                                          &
           &   rn_coccal*prophy(ji,jj,jk,jpcoc,1)
-          # endif
+# endif
 
-          # if defined key_trc_foram
+# if defined key_trc_foram
           proara(ji,jj,jk) = rn_pteara*mgezoo(ji,jj,jk,3)*grazoc(ji,jj,jk,3)
           !
           ! transfer of attached CaCO3 to sinking CaCO3 by loss processes
@@ -342,7 +342,7 @@ module bgcbio
           DO jm = 4, jpzft
             losara(ji,jj,jk) = losara(ji,jj,jk)+rn_pteara*grazoo(ji,jj,jk,jm,jppte)
           END DO
-          # else
+# else
           proara(ji,jj,jk) = rn_pteara*mgezoo(ji,jj,jk,2)*grazoc(ji,jj,jk,2)
           !
           ! transfer of attached CaCO3 to sinking CaCO3 by loss processes
@@ -350,35 +350,35 @@ module bgcbio
           DO jm = 3, jpzft
             losara(ji,jj,jk) = losara(ji,jj,jk)+rn_pteara*grazoo(ji,jj,jk,jm,jppte)
           END DO
-          # endif
+# endif
           tr(ji,jj,jk,jpara,Krhs) = tr(ji,jj,jk,jpara,Krhs)+((1._wp-rn_disara)*losara(ji,jj,jk)   &
           &   +(snkara(ji,jj,jk)-snkara(ji,jj,jk+1))/e3t_0(ji,jj,jk))*rfactr
-          # if defined key_trc_foram
+# if defined key_trc_foram
           tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)-proara(ji,jj,jk)*rfactr               &
           &   +rn_disfor*losfor(ji,jj,jk)*rfactr                                                  &
           &   +rn_disara*losara(ji,jj,jk)*rfactr
-          # else
+# else
           tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)-proara(ji,jj,jk)*rfactr               &
           &   +rn_disara*losara(ji,jj,jk)*rfactr
-          # endif
-          # if defined key_trc_piic
-          #  if defined key_trc_foram
+# endif
+# if defined key_trc_piic
+#  if defined key_trc_foram
           tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)-proara(ji,jj,jk)*rfactr             &
           &   +rn_disfor*losfor(ji,jj,jk)*rfactr                                                  &
           &   +rn_disara*losara(ji,jj,jk)*rfactr
-          # else
+# else
           tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)-proara(ji,jj,jk)*rfactr             &
           &   +rn_disara*losara(ji,jj,jk)*rfactr
-          #  endif
-          # endif
-          # if defined key_trc_foram
+#  endif
+# endif
+# if defined key_trc_foram
           tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2._wp*proara(ji,jj,jk)*rfactr         &
           &   +2._wp*rn_disfor*losfor(ji,jj,jk)*rfactr                                            &
           &   +2._wp*rn_disara*losara(ji,jj,jk)*rfactr
-          # else
+# else
           tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)-2._wp*proara(ji,jj,jk)*rfactr         &
           &   +2._wp*rn_disara*losara(ji,jj,jk)*rfactr
-          # endif
+# endif
 
           ! transfer of attached CaCO3 to sinking CaCO3 by loss processes
           loscal(ji,jj,jk) = rn_coccal*resphy(ji,jj,jk,jpcoc,1)
@@ -404,17 +404,17 @@ module bgcbio
             tr(ji,jj,jk,jpbac+jm,Krhs) = tr(ji,jj,jk,jpbac+jm,Krhs)+(mgezoo(ji,jj,jk,jm)          &
             &   *grazoc(ji,jj,jk,jm)-reszoo(ji,jj,jk,jm))*rfactr
           END DO
-          # if defined key_trc_foram
+# if defined key_trc_foram
           jm_max = jpzft-1
-          # else
+# else
           jm_max = jpzft
-          # endif
+# endif
           do jm = 0, jm_max
-            # if defined key_trc_foram
+# if defined key_trc_foram
             jn_min = jm+1
-            # else
+# else
             jn_min = 1
-            # endif
+# endif
             do jn = jn_min, jpzft
               tr(ji,jj,jk,jpbac+jm,Krhs) = tr(ji,jj,jk,jpbac+jm,Krhs)                             &
               &       -grazoo(ji,jj,jk,jn,jpbac+jm)*rfactr
@@ -425,9 +425,9 @@ module bgcbio
           ! ---------------------------------------------------------
           !
           tr(ji,jj,jk,jpcru,Krhs) = tr(ji,jj,jk,jpcru,Krhs)-torcru(ji,jj,jk)*rfactr
-          # if ! defined key_trc_foram
+# if ! defined key_trc_foram
           tr(ji,jj,jk,jpgel,Krhs) = tr(ji,jj,jk,jpgel,Krhs)-torgel(ji,jj,jk)*rfactr
-          # endif
+# endif
 
           ! Evolution of Bacteria
           ! ---------------------
@@ -466,11 +466,11 @@ module bgcbio
             tr(ji,jj,jk,jpsfe+nn_sizzoo(jm),Krhs) = tr(ji,jj,jk,jpsfe+nn_sizzoo(jm),Krhs)         &
             &     +rn_unazoo(jm)*grazof(ji,jj,jk,jm)*rfactr
           END DO
-          # if ! defined key_trc_foram
+# if ! defined key_trc_foram
           zgochoc(ngochoc) = torgel(ji,jj,jk) + torcru(ji,jj,jk)
-          # else
+# else
           zgochoc(ngochoc) = torcru(ji,jj,jk)
-          # endif
+# endif
           !
           ! Evolution of nitrogen in large particles
           ! ----------------------------------------
@@ -546,7 +546,7 @@ module bgcbio
           !
           tr(ji,jj,jk,jpsil,Krhs) = tr(ji,jj,jk,jpsil,Krhs)+(remdsi(ji,jj,jk)-prorca3(ji,jj,jk)   &
           &   +depsil(ji,jj,jk)+sidep(ji,jj,jk))*rfactr
-          # if defined key_trc_dms
+# if defined key_trc_dms
           !!
           !! Evolution of DMS,DMD
           !! --------------------
@@ -555,7 +555,7 @@ module bgcbio
           &   -degdmd(ji,jj,jk))*rfactr
           tr(ji,jj,jk,jpdms,Krhs) = tr(ji,jj,jk,jpdms,Krhs)+(prodms(ji,jj,jk)                     &
           &   +0.5_wp*dmddms(ji,jj,jk)-degdms(ji,jj,jk))*rfactr
-          # endif
+# endif
           !
           ! Consumption of Total (12C)O2
           ! ----------------------------
@@ -563,10 +563,10 @@ module bgcbio
           tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)+(depdic(ji,jj,jk)-prodt(ji,jj,jk)     &
           &   -prcaca(ji,jj,jk)+rn_discal*loscal(ji,jj,jk))*rfactr
           !
-          # if defined key_trc_piic
+# if defined key_trc_piic
           tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)+(depdic(ji,jj,jk)-prodt(ji,jj,jk)   &
           &   -prcaca(ji,jj,jk)+rn_discal*loscal(ji,jj,jk))*rfactr
-          # endif
+# endif
           !
           ! Consumption of alkalinity due to ca++ uptake and increase of alkalinity due to nitrate
           ! consumption during organic soft tissue production
@@ -589,7 +589,7 @@ module bgcbio
     ! CH4 model
     ! ---------
     !
-    # if defined key_trc_ch4
+# if defined key_trc_ch4
     do jj = ntsj, ntej
       do ji = ntsi, ntei
         ikt = max(mbkt(ji,jj)-1,1)
@@ -695,12 +695,12 @@ module bgcbio
         end if
       end do
     end do
-    # endif
+# endif
     !
     ! N2O model
     ! ---------
     !
-    # if defined key_trc_n2o
+# if defined key_trc_n2o
 
     do jk = 1, nn_deun2s-1
       do jj = ntsj, ntej
@@ -729,7 +729,7 @@ module bgcbio
     if(is_output("N2SprodA")) call output_variable( "N2SprodA", ppt*1e3_wp*rfactr )
     ppt=0._wp
 
-    # endif
+# endif
     !!
     !! ---------------------------
     !! Save biological diagnostics
@@ -743,15 +743,15 @@ module bgcbio
             tchl(ji,jj,jk) = tchl(ji,jj,jk)+ tr(ji,jj,jk,jl+2_wp*jppft,Kbb)
 
             grazing(ji,jj,jk,1) = grazing(ji,jj,jk,1) + grazoo(ji,jj,jk,1,jl) * rfactr * 1e3_wp
-            # if defined key_trc_foram
+# if defined key_trc_foram
             grazing(ji,jj,jk,2) = grazing(ji,jj,jk,2) + grazoo(ji,jj,jk,4,jl) * rfactr * 1e3_wp
             grazing(ji,jj,jk,3) = grazing(ji,jj,jk,3) + grazoo(ji,jj,jk,5,jl) * rfactr * 1e3_wp
-            # else
+# else
             grazing(ji,jj,jk,2) = grazing(ji,jj,jk,2) + grazoo(ji,jj,jk,2,jl) * rfactr * 1e3_wp
             grazing(ji,jj,jk,3) = grazing(ji,jj,jk,3) + grazoo(ji,jj,jk,3,jl) * rfactr * 1e3_wp
             grazing(ji,jj,jk,4) = grazing(ji,jj,jk,4) + grazoo(ji,jj,jk,4,jl) * rfactr * 1e3_wp
             grazing(ji,jj,jk,5) = grazing(ji,jj,jk,5) + grazoo(ji,jj,jk,5,jl) * rfactr * 1e3_wp
-            # endif
+# endif
           end do
         end do
       end do
