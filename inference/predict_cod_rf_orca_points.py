@@ -133,7 +133,7 @@ if __name__ == '__main__':
         def _to_2d(arr):
             a = np.asarray(arr)
             if a.ndim == 3:
-                return a[DEPTH_INDEX, :, :]
+                return a[:, :, DEPTH_INDEX]
             if a.ndim == 2:
                 return a
             raise ValueError(f"Unsupported rank {a.ndim} for predictor input")

@@ -22,6 +22,7 @@ SHORT_TIMESTEPS=16
 LONG_TIMESTEPS=5840
 TIMESTEPS=$SHORT_TIMESTEPS
 EOPHIS=""
+ENM_DIR=""
 
 # Scratch is assumed to be accessible from the home directory
 
@@ -82,6 +83,10 @@ if [[ "$1" =~ ^-- ]]; then
                 echo "Eophis coupled mode enabled"
                 EOPHIS="yes"
                 shift 1
+                ;;
+            --enm_dir)
+                ENM_DIR="$2"
+                shift 2
                 ;;
         esac
     done
@@ -180,13 +185,13 @@ if [ -n "$RUN" ]; then
     $BASEDIR/run/setUpTest.sh $BASEDIR/run $DAT_FILE $RUN_NAME
 
     if [ -n "$EOPHIS" ]; then
-        if [ ! -f $BASEDIR/inference/planktom_enm_hub.py ]; then
-            echo "ERROR: Could not find $BASEDIR/inference/planktom_enm_hub.py for eophis coupled mode"
+        if [ ! -f $BASEDIR/inference/enm_hub.py ]; then
+            echo "ERROR: Could not find $BASEDIR/inference/enm_hub.py for eophis coupled mode"
             exit 1
         fi
-        cp $BASEDIR/inference/planktom_enm_hub.py ./planktom_enm_hub.py
+        cp $BASEDIR/inference/*.py ./
         if [ $? -ne 0 ]; then
-            echo "ERROR: Failed to copy planktom_enm_hub.py to run directory"
+            echo "ERROR: Failed to copy inference Python files to run directory"
             exit 1
         fi
     fi
@@ -205,7 +210,7 @@ if [ -n "$RUN" ]; then
         rm namcouple*
 
         # execute eophis in preproduction mode to generate namcouple
-        mpirun -np 1 $CONTAINER python3 ./planktom_enm_hub.py --exec preprod 
+        mpirun -np 1 $CONTAINER python3 ./predict_cod_rf_orca_points.py --mode coupling --exec preprod --data-dir $ENM_DIR --config-dir $modelDir
         if [ $? -ne 0 ]; then
             echo "ERROR: eophis preproduction failed"
             exit 1
@@ -216,7 +221,7 @@ if [ -n "$RUN" ]; then
         if [ -f eophis.err ]; then mv eophis.err eophis_preprod.err; fi
 
         # run coupled NEMO-Python
-        mpirun -np $(($NCPUS-1)) $CONTAINER ./opa : -np 1 $CONTAINER python3 ./planktom_enm_hub.py --exec prod
+        mpirun -np $(($NCPUS-1)) $CONTAINER ./opa : -np 1 $CONTAINER python3 ./predict_cod_rf_orca_points.py --mode coupling --exec prod --data-dir $ENM_DIR --config-dir $modelDir
     else
         mpirun -n $NCPUS $CONTAINER ./opa
     fi
