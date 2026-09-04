@@ -3,7 +3,7 @@ module bgcsed
 
   public
   contains
-      SUBROUTINE compute_organic_sediment_loss( kt, Kbb, Krhs )
+      SUBROUTINE compute_organic_sediment_loss(kt, Kbb, Krhs)
    !!======================================================================
    !!                       ***  ROUTINE bgcsed  ***
    !!
@@ -40,7 +40,6 @@ module bgcsed
    INTEGER :: ikt, ji, jj, jn
    REAL    :: dummyv(5), sumsed(12), botcor(10), litres, ztemp
 !
-#  include "do_loop_substitute.h90"
 #  include "domzgr_substitute.h90"
 !!
 !! ------------------------------------------------------------
@@ -51,7 +50,8 @@ module bgcsed
 ! --------------------------------------
 !
       sumsed=0.
-      DO_2D( 0, 0, 0, 0 )
+      DO jj = ntsj, ntej
+      DO ji = ntsi, ntei
         ikt = max(mbkt(ji,jj)-1,1)
         litres = 1000.*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,ikt)*tmask(ji,jj,ikt)
 !
@@ -78,9 +78,10 @@ module bgcsed
 !
 !       C budget
         sumsed(12) = sumsed(12)+tr(ji,jj,ikt,jpdic,Kbb)*litres
-      END_2D
+      end do
+    end do
 !
-      IF( lk_mpp ) CALL mpp_sum('bgcsed', sumsed)
+      IF(lk_mpp) CALL mpp_sum("bgcsed", sumsed)
 !
 ! Then the surface inputs of each element are scaled against the sediment inventories, and the
 ! bottom concentrations are multiplied by this scaling factor. Thus, the amount lost in the
@@ -105,7 +106,7 @@ module bgcsed
 !
 ! ... and keep track of how much it was unable to remove
           sedcor(jn)  = sedcor(jn)+extinp(jn)-dummyv(jn)
-        ENDIF
+        END IF
       END DO
 !
 ! if the removal of P (variable 2) is less than what you need to remove for N, then remove
@@ -117,7 +118,7 @@ module bgcsed
       ELSE
         botcor(6)  = 0.
         sedcor(6)  = sedcor(6)+ztemp-sumsed(11)
-      ENDIF
+      END IF
 !
 ! if the removal of P (variable 2) is less than what you need to remove for C, then remove
 ! additional C
@@ -126,13 +127,13 @@ module bgcsed
       ELSE
         botcor(7)  = 0.
         sedcor(7)  = sedcor(7)+extinp(7)-sumsed(12)
-      ENDIF
+      END IF
 !
 ! only output the sediment inventory at the beginning and end of the run
-      IF ( kt == nit000 .OR. kt == nitend ) THEN
+      IF (kt == nit000 .OR. kt == nitend) THEN
         IF (lwp) THEN
-          WRITE(numout,31) '', ' Si', '  P', ' Fe', 'DOC', 'Alk', '  N', '  C'
-          WRITE(numout,32) '     sediment inventory [Tmol]', (dummyv(jn)*1.e-12, jn=1,5),   &
+          WRITE(numout,31) "", " Si", "  P", " Fe", "DOC", "Alk", "  N", "  C"
+          WRITE(numout,32) "     sediment inventory [Tmol]", (dummyv(jn)*1.e-12, jn=1,5),   &
             &     sumsed(11)*1.e-12, sumsed(12)*1.e-12
           31 FORMAT(a43, 7a20)
           32 FORMAT(a43, 7f20.5)
@@ -142,7 +143,8 @@ module bgcsed
 ! Remove material from the sediment
 ! ---------------------------------
 !
-      DO_2D( 0, 0, 0, 0 )
+      do jj = ntsj, ntej
+      do ji = ntsi, ntei
         ikt = max(mbkt(ji,jj)-1, 1)
 !
         trnsed(ji,jj,jpdsi)  = trnsed(ji,jj,jpdsi)*botcor(1)
@@ -160,9 +162,9 @@ module bgcsed
         trnsed(ji,jj,jpgon)  = trnsed(ji,jj,jpgon)*botcor(6)
 !
         tr(ji,jj,ikt,jpdic,Krhs) = tr(ji,jj,ikt,jpdic,Krhs)*botcor(7)*rfactr
-      END_2D
+  end do
+end do
 !
-   RETURN
    !!======================================================================
 END SUBROUTINE compute_organic_sediment_loss
 end module bgcsed
