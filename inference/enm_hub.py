@@ -210,23 +210,18 @@ class CouplingHub:
         for enm in self.enm_models:
             enm.finalise()
             eophis.info(f'Finalised {enm.name}')
-        
-    def run(self):
-        parser = argparse.ArgumentParser()
-        parser.add_argument('--exec', dest='exec', type=str, default='prod', help='Execution type: preprod or prod')
-        parser.add_argument('--config-dir', dest='config_dir', type=str, default=str(Path.cwd()), help='Directory containing the configuration files')
-        args = parser.parse_args()
 
-        self.config_dir = Path(args.config_dir)
+    def run(self, exec_mode='prod'):
+        eophis.set_mode(exec_mode)
 
-        eophis.set_mode(args.exec)
-
-        if args.exec == 'preprod':
+        if exec_mode == 'preprod':
             self.preproduction()
-        elif args.exec == 'prod':
+        elif exec_mode == 'prod':
             self.production()
         else:
-            raise ValueError(f'Unknown execution mode {args.exec}, use "preprod" or "prod"')
+            raise ValueError(
+                f'Unknown execution mode {exec_mode}, use "preprod" or "prod"'
+            )
 
 class OutputHub:
     """Test hub that reads required fields from precomputed NetCDF data.
