@@ -41,6 +41,11 @@ class RandomForest(ENM):
     def initialise(self):
         bundle = joblib.load(self.model_path)
         self.model = bundle["model"]
+        # Model may have been trained with n_jobs=-1; forking workers under MPI hangs silently
+        # TODO: other solution rather than force single-threaded inference?
+        if hasattr(self.model, "n_jobs"):
+            self.model.n_jobs = 1
+
         self.predictor_names = bundle["predictors"]
 
         self.iter_counter = 0
@@ -70,6 +75,7 @@ class RandomForest(ENM):
         for output_name, output in self.outputs.items():
             output[self.iter_counter, ...] = result[output_name]
         self.iter_counter += 1
+        self.output_ds.sync()
         return result
 
     def finalise(self):

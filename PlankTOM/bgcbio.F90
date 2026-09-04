@@ -786,8 +786,8 @@ if(is_output("PROCH14")) call output_variable("PROCH14", proch14 )
 !! Demonstration on how to send fields to Python (here for temperature and salinity)
 !! -----------------------------------------------------------------------------------------
 !!
-      CALL send_to_python('tos', ts(:,:,0,1,Kbb), kt)
-      CALL send_to_python('sos', ts(:,:,0,2,Kbb), kt)
+      CALL send_to_python('tos', ts(:,:,1,jp_tem,Kmm), kt)
+      CALL send_to_python('sos', ts(:,:,1,jp_sal,Kmm), kt)
       CALL send_to_python('O2', tr(:,:,:,jpoxy,Kbb), kt)
       CALL send_to_python('EXP', (snkpoc+snkgoc+snkhoc)*1e3*rfactr, kt)
    RETURN
