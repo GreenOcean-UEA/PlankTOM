@@ -1,7 +1,12 @@
 module bgclos
-        public
+        implicit none(type, external)
+
+        private
+
+        public compute_loss_terms
+
         contains
-SUBROUTINE compute_loss_terms( Kbb )
+SUBROUTINE compute_loss_terms(Kbb)
    !!======================================================================
    !!                       ***  ROUTINE bgclos  ***
    !!
@@ -30,36 +35,44 @@ SUBROUTINE compute_loss_terms( Kbb )
    !!----------------------------------------------------------------------
 !
 ! parameters and commons
-   USE trp_trc         !  passive tracers
-   USE sms_planktom    !  sms trends
-   USE oce_trc         !  ocean variables
-    use par_planktom, only: jpbsi, jpcru, jpgel, jppro
-!
-   implicit none(type, external)
+   USE trp_trc, only: tr, rtrn    !  passive tracers
+   USE sms_planktom, only: jpfoo, nn_morsqu, rn_gramin, rn_grazoo, rn_grkzoo,      &  !  sms trends
+      &   rn_reszoo, rn_retzoo, rn_resphy, rn_mumpft, rn_ggezoo, rn_unazoo,        &
+      &   rn_morcru, rn_motcru, rn_mokcru, rn_morgel, rn_motgel, rn_mokgel,        &
+      &   rn_kmfphy, rn_kmnphy, prfzoo, grizoo, tgfunc, tsnbio, stofoo, resphy,    &
+      &   reszoo, grazoo, grazoc, grazof, grapoc, grarem, grafer, mgezoo, losbsi,  &
+      &   torcru, torgel, ferat3, minfer, rjjss, rfact, zstre1
+# if defined key_trc_dms
+   USE sms_planktom, only: dmspp, prodmd, prodms, rphdmd, rn_etomax,   &
+      &   rn_rphdmd, rn_assdms, rn_rdddms, rn_xpldmd
+   USE trc, only: etot
+# endif
+   USE oce_trc, only: wp, jpkm1, tmask, fr_i, ntsi, ntsj, ntei, ntej    !  ocean variables
+    use par_planktom, only: jpbsi, jpcru, jpgel, jppro, jppoc, jpdia, jppft,   &
+      &   jphoc, jpbac, jpzft, jpfer, jpdin
 !
 ! local variables
-   INTEGER :: Kbb
+   INTEGER, INTENT(in) :: Kbb
    INTEGER :: ji, jj, jk, jl, jm, jn
-   REAL    :: cmpfoo(jppoc:jpdia+jppft-1), compabio
-   REAL    :: stosil
-   REAL    :: graze(jpzft), zdenom(jpzft), zprozoo(jpzft)
+   REAL(wp) :: cmpfoo(jppoc:jpdia+jppft-1)
+   REAL(wp) :: compabio
+   REAL(wp) :: stosil
+   REAL(wp) :: graze(jpzft), zdenom(jpzft), zprozoo(jpzft)
 !
 ! local dgom variables
-   REAL    :: zlosphy
-   REAL    :: zgrdmp, zstre2, zstre3
-!
-#  include "do_loop_substitute.h90"
+   REAL(wp) :: zlosphy
+   REAL(wp) :: zgrdmp, zstre2, zstre3
 !
 ! Initialisation of variables
 ! ----------------------------
 !
 # if defined key_trc_dms
-      dmspp  = 0.
-      prodmd = 0.
-      prodms = 0.
+      dmspp  = 0
+      prodmd = 0
+      prodms = 0
 # endif
-      grazoc = 0.
-      grazof = 0.
+      grazoc = 0
+      grazof = 0
 !!
 !! ------------------------------------------------------------
 !! Big loop to compute the various sink and source terms for phytoplankton, zooplankton and
@@ -67,11 +80,13 @@ SUBROUTINE compute_loss_terms( Kbb )
 !! ------------------------------------------------------------
 !!
 ! no grazing if concentration goes below rn_gramin (Strom et al., MEPS 2000)
-      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+      DO jk = 1, jpkm1
+      DO jj = ntsj, ntej
+      DO ji = ntsi, ntei
 !
 ! protect plankton from extinction
         DO jl = jppoc, jpdia+jppft-1
-          cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0.)
+          cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0._wp)
         END DO
 !
 ! Si to C ratio of diatoms
@@ -136,14 +151,14 @@ SUBROUTINE compute_loss_terms( Kbb )
 !    - if there's not enough iron in food, decrease GE
 !
         DO jm = 1, jpzft
-          mgezoo(ji,jj,jk,jm) = min(1.-rn_unazoo(jm),rn_ggezoo(jm)+reszoo(ji,jj,jk,jm)/     &
-      &     max(rtrn,grazoc(ji,jj,jk,jm)),grazof(ji,jj,jk,jm)*(1.-rn_unazoo(jm))/           &
+          mgezoo(ji,jj,jk,jm) = min(1-rn_unazoo(jm),rn_ggezoo(jm)+reszoo(ji,jj,jk,jm)/      &
+      &     max(rtrn,grazoc(ji,jj,jk,jm)),grazof(ji,jj,jk,jm)*(1-rn_unazoo(jm))/            &
       &     max(grazoc(ji,jj,jk,jm)*ferat3,minfer))
 !
 ! partition ingestion over fecal pelllets and respiration
           grapoc(ji,jj,jk,jm) = grazoc(ji,jj,jk,jm)*rn_unazoo(jm)
-          grarem(ji,jj,jk,jm) = grazoc(ji,jj,jk,jm)*(1.-mgezoo(ji,jj,jk,jm)-rn_unazoo(jm))
-          grafer(ji,jj,jk,jm) = grazof(ji,jj,jk,jm)*(1.-rn_unazoo(jm))                      &
+          grarem(ji,jj,jk,jm) = grazoc(ji,jj,jk,jm)*(1-mgezoo(ji,jj,jk,jm)-rn_unazoo(jm))
+          grafer(ji,jj,jk,jm) = grazof(ji,jj,jk,jm)*(1-rn_unazoo(jm))                       &
       &     -ferat3*mgezoo(ji,jj,jk,jm)*grazoc(ji,jj,jk,jm)
 !
 ! grazing on diatom Si
@@ -154,69 +169,77 @@ SUBROUTINE compute_loss_terms( Kbb )
 ! DMS cycle - production terms for DMS(Pd)
 ! ----------------------------------------
 !
-        zstre1(ji,jj,jk) = max(etot(ji,jj,jk)/rn_etomax, 0.3)
+        zstre1(ji,jj,jk) = max(etot(ji,jj,jk)/rn_etomax, 0.3_wp)
 !
         DO jl = jpdia, jpdia+jppft-1
           zstre2 = rn_kmfphy(jl)/(tr(ji,jj,jk,jpfer,Kbb)+ rn_kmfphy(jl))
 !
 ! N stress
           zstre3 = rn_kmnphy(jl)/(tr(ji,jj,jk,jpdin,Kbb)+rn_kmnphy(jl))
-          rphdmd(ji,jj,jk,jl) = min(max(zstre1(ji,jj,jk),zstre2,zstre3,0.3),1.)*rn_rphdmd(jl)
+          rphdmd(ji,jj,jk,jl) = min(max(zstre1(ji,jj,jk),zstre2,zstre3,0.3_wp),1._wp)*rn_rphdmd(jl)
 !
-          zgrdmp = 0.
+          zgrdmp = 0
 !
           DO jm = 1, jpzft
             zgrdmp = zgrdmp+grazoo(ji,jj,jk,jm,jl)                            &
-      &       *(1.-mgezoo(ji,jj,jk,jm)-rn_assdms(jm)*rn_unazoo(jm))
+      &       *(1-mgezoo(ji,jj,jk,jm)-rn_assdms(jm)*rn_unazoo(jm))
           END DO
 !
-          prodmd(ji,jj,jk) = prodmd(ji,jj,jk)+((1.-rn_rdddms)*zgrdmp)*rphdmd(ji,jj,jk,jl)
+          prodmd(ji,jj,jk) = prodmd(ji,jj,jk)+((1-rn_rdddms)*zgrdmp)*rphdmd(ji,jj,jk,jl)
           prodms(ji,jj,jk) = prodms(ji,jj,jk)+(rn_rdddms*zgrdmp+              &
       &     rn_xpldmd(jl)*rfact/rjjss*etot(ji,jj,jk)/rn_etomax*               &
       &     tr(ji,jj,jk,jl,Kbb))*rphdmd(ji,jj,jk,jl)
           dmspp(ji,jj,jk) = dmspp(ji,jj,jk)+rphdmd(ji,jj,jk,jl)*tr(ji,jj,jk,jl,Kbb)
         END DO
 # endif
-      END_3D
+      END DO
+      END DO
+      END DO
 !!
 !! ------------------------------------------------------------
 !! Zooplankton mortality
 !! ------------------------------------------------------------
 !!
-      IF ( nn_morsqu == 1) THEN
+      IF (nn_morsqu == 1) THEN
 !
 ! Squared mortality to make model more stable / limit competitive exclusion
 ! -------------------------------------------------------------------------
-        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+        DO jk = 1, jpkm1
+        DO jj = ntsj, ntej
+        DO ji = ntsi, ntei
 !
 ! jpgel=jpcru-1 unless forams are used instead of GEL
           DO jl = jpcru-1, jpcru
-            cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0.)
+            cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0._wp)
           END DO
 !
 ! crustacean macrozooplankton predation mortality turns to near zero under full ice cover,
 ! this is a protection mechanisms specific to krill
-          torcru(ji,jj,jk) = rn_morcru/rjjss*rfact*cmpfoo(jpcru)**2.                        &
-      &     *tmask(ji,jj,jk)*(rn_motcru**tsnbio(ji,jj,jk,1))*max(1.-fr_i(ji,jj),0.01)
+          torcru(ji,jj,jk) = rn_morcru/rjjss*rfact*cmpfoo(jpcru)**2                         &
+      &     *tmask(ji,jj,jk)*(rn_motcru**tsnbio(ji,jj,jk,1))*max(1-fr_i(ji,jj),0.01_wp)
 # if ! defined key_trc_foram
-          torgel(ji,jj,jk) = rn_morgel/rjjss*rfact*cmpfoo(jpgel)**2.                        &
+          torgel(ji,jj,jk) = rn_morgel/rjjss*rfact*cmpfoo(jpgel)**2                         &
       &     *tmask(ji,jj,jk)*(rn_motgel**tsnbio(ji,jj,jk,1))
 # endif
-        END_3D
+        END DO
+        END DO
+        END DO
       ELSE
 !
 ! Mortality of crustaceans using total biomass as a proxy for top predators
 ! -------------------------------------------------------------------------
 !
-        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+        DO jk = 1, jpkm1
+        DO jj = ntsj, ntej
+        DO ji = ntsi, ntei
 !
 ! jpgel = jpcru-1 unless foraminifers (FOR) are used instead of gelatinous (GEL)
           DO jl = jpcru-1, jpcru
-            cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0.)
+            cmpfoo(jl) = max((tr(ji,jj,jk,jl,Kbb)-rn_gramin),0._wp)
           END DO
 !
 ! sum all the phytoplankton + zooplankton biomass
-          compabio = 0.
+          compabio = 0
           DO jl = jppro, jpdia+jppft-1
             compabio = compabio + tr(ji,jj,jk,jl,Kbb)
           END DO
@@ -226,7 +249,7 @@ SUBROUTINE compute_loss_terms( Kbb )
           torcru(ji,jj,jk) = rn_morcru/rjjss*rfact*cmpfoo(jpcru)                &
       &     /(rn_mokcru+cmpfoo(jpcru))*compabio                                 &
       &     *tmask(ji,jj,jk)*(rn_motcru**tsnbio(ji,jj,jk,1))                    &
-      &     *max( (1.- fr_i(ji,jj)/(fr_i(ji,jj)+rtrn)) ,0.01)
+      &     *max((1-fr_i(ji,jj)/(fr_i(ji,jj)+rtrn)),0.01_wp)
 !
 ! add mortality by top predators on gelatinous zooplankton, using global biomass as a proxy
 # if ! defined key_trc_foram
@@ -236,11 +259,12 @@ SUBROUTINE compute_loss_terms( Kbb )
       &     rn_morgel/rjjss*rfact*cmpfoo(jpgel)/(rn_mokgel+cmpfoo(jpgel))*compabio      &
       &       *tmask(ji,jj,jk)*(rn_motgel**tsnbio(ji,jj,jk,1))
 # endif
-        END_3D
-      ENDIF
+        END DO
+        END DO
+        END DO
+      END IF
 !
 !
-   RETURN
    !!======================================================================
 END SUBROUTINE compute_loss_terms
 end module bgclos
