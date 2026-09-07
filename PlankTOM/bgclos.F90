@@ -7,6 +7,8 @@ module bgclos
 
         contains
 SUBROUTINE compute_loss_terms(Kbb)
+
+   ! begin-doc
    !!======================================================================
    !!                       ***  ROUTINE bgclos  ***
    !!
@@ -33,6 +35,7 @@ SUBROUTINE compute_loss_terms(Kbb)
    !!                  Le Quere et al., Biogeosciences (2016)
    !!
    !!----------------------------------------------------------------------
+   ! end-doc
 !
 ! parameters and commons
    USE trp_trc, only: tr, rtrn    !  passive tracers
