@@ -11,7 +11,7 @@ MODULE trcice
    !!----------------------------------------------------------------------
    !!   trc_ice       :  Call the appropriate sea ice tracer subroutine
    !!----------------------------------------------------------------------
-   USE par_trc        ! need jptra, number of passive tracers
+   USE par_trc         ! need jptra, number of passive tracers
    USE oce_trc        ! shared variables between ocean and passive tracers
    USE trc            ! passive tracers common variables
    USE trcice_cfc     ! CFC      initialisation

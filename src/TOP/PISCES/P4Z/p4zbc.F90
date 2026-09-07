@@ -19,6 +19,9 @@ MODULE p4zbc
    IMPLICIT NONE
    PRIVATE
 
+   PUBLIC   p4z_bc
+   PUBLIC   p4z_bc_init   
+
    LOGICAL , PUBLIC ::   ln_ironsed   !: boolean for Fe input from sediments
    LOGICAL , PUBLIC ::   ln_hydrofe   !: boolean for Fe input from hydrothermal vents
    REAL(wp), PUBLIC ::   sedfeinput   !: Coastal release of Iron
@@ -41,8 +44,6 @@ MODULE p4zbc
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   hydrofe          !: Hydrothermal vent supply of iron
 
    REAL(wp), PUBLIC :: sedsilfrac, sedcalfrac
-   PUBLIC   p4z_bc
-   PUBLIC   p4z_bc_init
 
    !! * Substitutions
 #  include "do_loop_substitute.h90"

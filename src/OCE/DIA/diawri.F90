@@ -106,8 +106,11 @@ CONTAINS
       INTEGER ::   ikbot            ! local integer
       REAL(wp)::   ztmp , ztmpx, ztmpy   ! local scalar
       REAL(wp)::   ztau1, ztau2, ztau3, ztau4    ! local scalar
-      REAL(wp), DIMENSION(T2D(0))     ::   z2d   ! 2D workspace
-      REAL(wp), DIMENSION(T2D(0),jpk) ::   z3d   ! 3D workspace
+#if defined key_RK3
+      REAL(wp), DIMENSION(T2D(nn_hls)    ) ::   z2dhl  ! 2D workspace with    halos
+#endif
+      REAL(wp), DIMENSION(T2D(   0  )    ) ::   z2d    ! 2D workspace without halos
+      REAL(wp), DIMENSION(T2D(   0  ),jpk) ::   z3d    ! 3D workspace without halos
       !!----------------------------------------------------------------------
       ! 
       IF( ln_timing )   CALL timing_start('dia_wri')
@@ -520,6 +523,34 @@ CONTAINS
          ENDIF
       ENDIF
 
+#if defined key_RK3
+      ! Output of surface wind stress
+      !
+      IF ( iom_use("utau") ) THEN
+         IF ( ln_drgice_imp .OR. ln_isfcav ) THEN
+            DO_2D( 0, 0, 0, 0 )
+               jk = mikt(ji,jj)
+               z2dhl(ji,jj) = utau(ji,jj) + 0.5_wp * rho0 * rCdU_top(ji,jj) * ( uu(ji-1,jj,jk,Kmm) + uu(ji,jj,jk,Kmm) )
+            END_2D
+            CALL iom_put(  "utau", z2dhl )   ! use z2dhl to match the shape of utau
+         ELSE
+            CALL iom_put(  "utau", utau  )
+         ENDIF
+      ENDIF
+      !
+      IF ( iom_use("vtau") ) THEN
+         IF ( ln_drgice_imp .OR. ln_isfcav ) THEN
+            DO_2D( 0, 0, 0, 0 )
+               jk = mikt(ji,jj)
+               z2dhl(ji,jj) = vtau(ji,jj) + 0.5_wp * rho0 * rCdU_top(ji,jj) * ( vv(ji,jj-1,jk,Kmm) + vv(ji,jj,jk,Kmm) )
+            END_2D
+            CALL iom_put(  "vtau", z2dhl )   ! use z2dhl to match the shape of vtau
+         ELSE
+            CALL iom_put(  "vtau", vtau  )
+         ENDIF
+      ENDIF
+#endif
+      !
       IF( ln_timing )   CALL timing_stop('dia_wri')
       !
    END SUBROUTINE dia_wri
@@ -787,7 +818,7 @@ CONTAINS
          !                                                                                      !!! nid_U : 3D
          CALL histdef( nid_U, "vozocrtx", "Zonal Current"                      , "m/s"    ,   &  ! uu(:,:,:,Kmm)
             &          jpi, jpj, nh_U, jpk, 1, jpk, nz_U, 32, clop, zsto, zout )
-         IF( ln_wave .AND. ln_sdw) THEN
+         IF( ln_sdw) THEN
             CALL histdef( nid_U, "sdzocrtx", "Stokes Drift Zonal Current"         , "m/s"    ,   &  ! usd
                &          jpi, jpj, nh_U, jpk, 1, jpk, nz_U, 32, clop, zsto, zout )
          ENDIF
@@ -797,7 +828,7 @@ CONTAINS
          !                                                                                      !!! nid_V : 3D
          CALL histdef( nid_V, "vomecrty", "Meridional Current"                 , "m/s"    ,   &  ! vv(:,:,:,Kmm)
             &          jpi, jpj, nh_V, jpk, 1, jpk, nz_V, 32, clop, zsto, zout )
-         IF( ln_wave .AND. ln_sdw) THEN
+         IF( ln_sdw) THEN
             CALL histdef( nid_V, "sdmecrty", "Stokes Drift Meridional Current"    , "m/s"    ,   &  ! vsd
                &          jpi, jpj, nh_V, jpk, 1, jpk, nz_V, 32, clop, zsto, zout )
          ENDIF
@@ -817,7 +848,7 @@ CONTAINS
                &          jpi, jpj, nh_W, jpk, 1, jpk, nz_W, 32, clop, zsto, zout )
          ENDIF
          
-         IF( ln_wave .AND. ln_sdw) THEN
+         IF( ln_sdw) THEN
             CALL histdef( nid_W, "sdvecrtz", "Stokes Drift Vertical Current"   , "m/s"    ,   &  ! wsd
                &          jpi, jpj, nh_W, jpk, 1, jpk, nz_W, 32, clop, zsto, zout )
          ENDIF
@@ -979,7 +1010,7 @@ CONTAINS
          CALL histwrite( nid_W, "voddmavs", kt, z3d         , 1, (/-1/) )    ! S vert. eddy diff. coef.
       ENDIF
 
-      IF( ln_wave .AND. ln_sdw ) THEN
+      IF( ln_sdw ) THEN
          CALL histwrite( nid_U, "sdzocrtx", kt, usd         , 1, (/-1/) )    ! i-StokesDrift-current
          CALL histwrite( nid_V, "sdmecrty", kt, vsd         , 1, (/-1/) )    ! j-StokesDrift-current
          CALL histwrite( nid_W, "sdvecrtz", kt, wsd         , 1, (/-1/) )    ! StokesDrift vert. current
@@ -1095,7 +1126,7 @@ CONTAINS
          END_3D
          CALL iom_rstput( 0, 0, inum, 'vovvle3t', z3d            )    !  T-cell thickness
       END IF
-      IF( ln_wave .AND. ln_sdw ) THEN
+      IF( ln_sdw ) THEN
          CALL iom_rstput( 0, 0, inum, 'sdzocrtx', usd            )    ! now StokesDrift i-velocity
          CALL iom_rstput( 0, 0, inum, 'sdmecrty', vsd            )    ! now StokesDrift j-velocity
          CALL iom_rstput( 0, 0, inum, 'sdvecrtz', wsd            )    ! now StokesDrift k-velocity

@@ -17,12 +17,12 @@ MODULE trcnam
    !!----------------------------------------------------------------------
    !!   trc_nam    :  Read and print options for the passive tracer run (namelist)
    !!----------------------------------------------------------------------
-   USE par_trc          ! need jptra, number of passive tracers
-   USE oce_trc          ! shared variables between ocean and passive tracers
-   USE trc              ! passive tracers common variables
-   USE trd_oce        
-   USE trdtrc_oce
-   USE iom              ! I/O manager
+   USE par_trc        ! need jptra, number of passive tracers
+   USE oce_trc     ! shared variables between ocean and passive tracers
+   USE trc         ! passive tracers common variables
+   USE trd_oce     !       
+   USE trdtrc_oce  !
+   USE iom         ! I/O manager
 
    IMPLICIT NONE
    PRIVATE 
@@ -48,9 +48,8 @@ CONTAINS
       !!
       !! ** Method  : - read passive tracer namelist 
       !!              - read namelist of each defined SMS model
-      !!                ( PISCES, CFC, MY_TRC, PlankTOM )
+      !!                ( (PISCES, CFC, MY_TRC )
       !!---------------------------------------------------------------------
-      INTEGER  ::   jn  ! dummy loop indice
       !
       IF( .NOT.l_offline )   CALL trc_nam_run     ! Parameters of the run                                  
       !               
@@ -60,18 +59,6 @@ CONTAINS
       !
       IF( ln_trcdmp .OR. ln_trcdmp_clo )   ln_trcdta = .TRUE.    ! damping : need to have clim data
       !
-      IF (lwp) THEN      !  control print
-         WRITE(numout,*)
-         WRITE(numout,*) ' Namelist : namtrc'
-         WRITE(numout,*) '   Read inputs data from file (y/n)   ln_trcdta     = ', ln_trcdta
-         WRITE(numout,*) '   Damping of passive tracer (y/n)    ln_trcdmp     = ', ln_trcdmp
-         WRITE(numout,*) '   Restoring of tracer on closed seas ln_trcdmp_clo = ', ln_trcdmp_clo
-         WRITE(numout,*) ' ' 
-         !DO jn = 1, jptra
-         !   WRITE(numout,*) '  tracer nb : ', jn, '    short name : ', ctrcnm(jn)
-         !END DO
-         WRITE(numout,*) ' ' 
-      ENDIF
       !
       IF(lwp) THEN                   ! control print
          WRITE(numout,*)
@@ -87,7 +74,6 @@ CONTAINS
       IF(lwp) THEN                              ! control print
         WRITE(numout,*) 
         WRITE(numout,*) '   ==>>>   Passive Tracer time step = rn_Dt = ', rn_Dt
-        CALL FLUSH(numout)
       ENDIF
       !
                             CALL trc_nam_dcy    ! Diurnal Cycle
@@ -131,7 +117,6 @@ CONTAINS
          WRITE(numout,*) '      control of time step for passive tracer      nn_rsttr      = ', nn_rsttr
          WRITE(numout,*) '      first time step for pass. trac.              nittrc000     = ', nittrc000
          WRITE(numout,*) '      Use euler integration for TRC (y/n)          ln_top_euler  = ', ln_top_euler
-         CALL FLUSH(numout)
       ENDIF
       !
    END SUBROUTINE trc_nam_run
@@ -157,7 +142,6 @@ CONTAINS
       IF(lwp) WRITE(numout,*)
       IF(lwp) WRITE(numout,*) 'trc_nam_trc : read the passive tracer namelists'
       IF(lwp) WRITE(numout,*) '~~~~~~~~~~~'
-      IF(lwp) CALL FLUSH(numout)
 
       READ_NML_REF(numnat,namtrc)
       READ_NML_CFG(numnat,namtrc)
@@ -170,15 +154,15 @@ CONTAINS
       !
       jptra       =  0
       jp_pisces   =  0    ;   jp_pcs0  =  0    ;   jp_pcs1  = 0
+      jp_my_trc   =  0    ;   jp_myt0  =  0    ;   jp_myt1  = 0
+      jp_cfc      =  0    ;   jp_cfc0  =  0    ;   jp_cfc1  = 0
+      jp_age      =  0    ;   jp_c14   =  0
+      !
       IF( ln_pisces )  THEN
          jp_pisces = jp_bgc
          jp_pcs0   = 1
          jp_pcs1   = jp_pisces
       ENDIF
-      jp_my_trc   =  0    ;   jp_myt0  =  0    ;   jp_myt1  = 0
-      jp_cfc      =  0    ;   jp_cfc0  =  0    ;   jp_cfc1  = 0
-      jp_age      =  0    ;   jp_c14   =  0
-      !
       IF( ln_my_trc )  THEN
           jp_my_trc = jp_bgc
           jp_myt0   = 1
@@ -223,7 +207,6 @@ CONTAINS
          WRITE(numout,*) '      Enable Antarctic Ice Sheet nutrient supply   ln_trcais     = ', ln_trcais
          WRITE(numout,*) '      Damping of passive tracer (y/n)              ln_trcdmp     = ', ln_trcdmp
          WRITE(numout,*) '      Restoring of tracer on closed seas           ln_trcdmp_clo = ', ln_trcdmp_clo
-         CALL FLUSH(numout)
       ENDIF
       !
       IF( ll_cfc .OR. ln_c14 ) THEN
@@ -259,7 +242,6 @@ CONTAINS
       IF(lwp) THEN
          WRITE(numout,*) '   Namelist : namtrc_dcy                    '
          WRITE(numout,*) '      Diurnal cycle for TOP ln_trcdc2dm    = ', ln_trcdc2dm
-         CALL FLUSH(numout)
       ENDIF
       !      ! Define logical parameter ton control dirunal cycle in TOP
       l_trcdm2dc = ( ln_trcdc2dm .AND. .NOT. ln_dm2dc  ) 

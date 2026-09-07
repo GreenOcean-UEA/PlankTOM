@@ -145,9 +145,11 @@ CONTAINS
       ENDIF
       IF( kstp + nn_fsbc - 1 == nitrst .AND. lwxios ) THEN
 #if defined key_si3
+         IF( nn_ice == 2 ) THEN
                              CALL iom_swap(                     cw_icerst_cxt )
                              CALL iom_init_closedef(            cw_icerst_cxt )
                              CALL iom_setkt( kstp - nit000 + 1, cw_icerst_cxt )
+         ENDIF
 #endif
          IF( ln_abl      ) THEN
                              CALL iom_swap(                     cw_ablrst_cxt )
@@ -336,14 +338,14 @@ CONTAINS
          END DO
 
          IF(  lk_asminc .AND. ln_asmiau .AND. &
-            & ln_trainc )                   CALL tra_asm_inc( kstp, Nbb, Nnn, ts, Nrhs )  ! apply tracer assimilation increment
-                                            CALL tra_sbc    ( kstp,      Nnn, ts, Nrhs )  ! surface boundary condition
-         IF( ln_traqsr )                    CALL tra_qsr    ( kstp,      Nnn, ts, Nrhs )  ! penetrative solar radiation qsr
-         IF( ln_isf    )                    CALL tra_isf    ( kstp,      Nnn, ts, Nrhs )  ! ice shelf heat flux
-         IF( ln_trabbc )                    CALL tra_bbc    ( kstp,      Nnn, ts, Nrhs )  ! bottom heat flux
-         IF( ln_trabbl )                    CALL tra_bbl    ( kstp, Nbb, Nnn, ts, Nrhs )  ! advective (and/or diffusive) bottom boundary layer scheme
-         IF( ln_tradmp )                    CALL tra_dmp    ( kstp, Nbb, Nnn, ts, Nrhs )  ! internal damping trends
-         IF( ln_bdy    )                    CALL bdy_tra_dmp( kstp, Nbb,      ts, Nrhs )  ! bdy damping trends
+            & ln_trainc )   CALL tra_asm_inc( kstp, Nbb, Nnn, ts, Nrhs )  ! apply tracer assimilation increment
+                            CALL tra_sbc    ( kstp,      Nnn, ts, Nrhs )  ! surface boundary condition
+         IF( ln_traqsr  )   CALL tra_qsr    ( kstp,      Nnn, ts, Nrhs )  ! penetrative solar radiation qsr
+         IF( ln_isf     )   CALL tra_isf    ( kstp,      Nnn, ts, Nrhs )  ! ice shelf heat flux
+         IF( ln_trabbc  )   CALL tra_bbc    ( kstp,      Nnn, ts, Nrhs )  ! bottom heat flux
+         IF( ln_trabbl  )   CALL tra_bbl    ( kstp, Nbb, Nnn, ts, Nrhs )  ! advective (and/or diffusive) bottom boundary layer scheme
+         IF( ln_tradmp  )   CALL tra_dmp    ( kstp, Nbb, Nnn, ts, Nrhs )  ! internal damping trends
+         IF( ln_bdy     )   CALL bdy_tra_dmp( kstp, Nbb,      ts, Nrhs )  ! bdy damping trends
       END DO
       IF( ln_tile ) CALL dom_tile_stop
 
