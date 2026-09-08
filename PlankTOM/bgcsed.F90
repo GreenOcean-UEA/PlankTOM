@@ -4,7 +4,10 @@ module bgcsed
 
   implicit none(type, external)
 
-  public
+  private
+
+  public :: compute_organic_sediment_loss
+
   contains
   subroutine compute_organic_sediment_loss(kt, Kbb, Krhs)
     !!======================================================================
@@ -29,19 +32,25 @@ module bgcsed
     !!----------------------------------------------------------------------
 
     ! parameters and commons
-    USE trp_trc         !  passive tracers
-    USE sms_planktom    !  sms trends
-    USE oce_trc         !  ccean variables
-    USE lib_mpp         !  distributed memory computing library
-    USE lbclnk          !  ocean lateral boundary conditions
-    use par_planktom
+    USE trp_trc, only: tr         !  passive tracers
+    USE sms_planktom, only: extinp, sedcor, trnsed, rfactr
+    use par_oce, only: ntsi, ntei, ntsj, ntej
+    USE lib_mpp, only: lk_mpp, mpp_sum         !  distributed memory computing library
+    use par_planktom, only: jpdsi, jpgon, jpgoc, jppoc, jphoc, jpbfe, jpufe, jpsfe, jpdoc, jpcal, &
+    & jpara, jpdic
 
     USE dom_oce, ONLY : mbkt => mbkt  !  number of ocean levels (= 0, 1, ..., jpk-1)
+    use dom_oce, only: e1t, e2t, e3t_1d, e3t_3d, tmask
+    use in_out_manager, only: lwp, numout
 
     ! local variables
-    INTEGER  :: kt, Kbb, Krhs
+    INTEGER, intent(in)  :: kt, Kbb, Krhs
     INTEGER  :: ikt, ji, jj, jn
-    REAL(wp) :: dummyv(5), sumsed(12), botcor(10), litres, ztemp
+    integer, parameter :: num_sed_types = 5
+    integer, parameter :: num_sed_vars = 12
+    integer, parameter :: num_concentrations = 2*num_sed_types
+    REAL(wp) :: dummyv(num_sed_types), sumsed(num_sed_vars), botcor(num_concentrations)
+    real(wp) :: litres, ztemp
 
 #  include "domzgr_substitute.h90"
 
@@ -93,7 +102,7 @@ module bgcsed
     ! --------------------------------------------------------------------------------------------
     !
     ! loop over dSi, totalPOC, totalPOFe, DOC, totalCaCO3
-    DO jn = 1, 5
+    DO jn = 1, num_sed_types
       !
       dummyv(jn) = sumsed(jn)+sumsed(jn+5)
       !
