@@ -8,6 +8,17 @@ module bgcsed
 
   public :: compute_organic_sediment_loss
 
+  integer, parameter, private :: silica = 1
+  integer, parameter, private :: goc = 2
+  integer, parameter, private :: poc = 7
+  integer, parameter, private :: bfe = 3
+  integer, parameter, private :: sfe = 8
+  integer, parameter, private :: doc = 4
+  integer, parameter, private :: cal = 5
+  integer, parameter, private :: ara = 10
+  integer, parameter, private :: gon = 11
+  integer, parameter, private :: dic = 12
+
   contains
   subroutine compute_organic_sediment_loss(kt, Kbb, Krhs)
     !!======================================================================
@@ -69,28 +80,28 @@ module bgcsed
         litres = 1000*e1t(ji,jj)*e2t(ji,jj)*e3t_0(ji,jj,ikt)*tmask(ji,jj,ikt)
         !
         !       Si budget
-        sumsed(1) = sumsed(1)+trnsed(ji,jj,jpdsi)*litres
+        sumsed(silica) = sumsed(silica)+trnsed(ji,jj,jpdsi)*litres
         !
         !       P budget
-        sumsed(2) = sumsed(2)+trnsed(ji,jj,jpgoc)*litres
-        sumsed(7) = sumsed(7)+(trnsed(ji,jj,jppoc)+trnsed(ji,jj,jphoc))*litres
+        sumsed(goc) = sumsed(goc)+trnsed(ji,jj,jpgoc)*litres
+        sumsed(poc) = sumsed(poc)+(trnsed(ji,jj,jppoc)+trnsed(ji,jj,jphoc))*litres
         !
         !       Fe budget
-        sumsed(3) = sumsed(3)+(trnsed(ji,jj,jpbfe)+trnsed(ji,jj,jpufe))*litres
-        sumsed(8) = sumsed(8)+trnsed(ji,jj,jpsfe)*litres
+        sumsed(bfe) = sumsed(bfe)+(trnsed(ji,jj,jpbfe)+trnsed(ji,jj,jpufe))*litres
+        sumsed(sfe) = sumsed(sfe)+trnsed(ji,jj,jpsfe)*litres
         !
         !       DOC budget
-        sumsed(4) = sumsed(4)+tr(ji,jj,ikt,jpdoc,Kbb)*litres
+        sumsed(doc) = sumsed(doc)+tr(ji,jj,ikt,jpdoc,Kbb)*litres
         !
         !       CaCO3 budget
-        sumsed(5)  = sumsed(5)+trnsed(ji,jj,jpcal)*litres
-        sumsed(10) = sumsed(10)+trnsed(ji,jj,jpara)*litres
+        sumsed(cal)  = sumsed(cal)+trnsed(ji,jj,jpcal)*litres
+        sumsed(ara) = sumsed(ara)+trnsed(ji,jj,jpara)*litres
         !
         !       N budget
-        sumsed(11) = sumsed(11)+trnsed(ji,jj,jpgon)*litres
+        sumsed(gon) = sumsed(gon)+trnsed(ji,jj,jpgon)*litres
         !
         !       C budget
-        sumsed(12) = sumsed(12)+tr(ji,jj,ikt,jpdic,Kbb)*litres
+        sumsed(dic) = sumsed(dic)+tr(ji,jj,ikt,jpdic,Kbb)*litres
       end do
     end do
     !
