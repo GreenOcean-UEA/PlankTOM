@@ -47,7 +47,6 @@ module bgclys
    !!    *ALKA*          REAL          given alkalinity [EQV/L], dummy variable
    !!    *C*             REAL          given [SUM(12C)O2] [MOLE/L], dummy variable
    !!    *A*             REAL          alkalinity [EQV/L] as function of [CO3--] and [H+], dummy var
-   !!    *DELCO3*        REAL          deviation of actual CaCO3 concentration from saturation value
    !!    *UNDSAT*        REAL          undersaturation of CaCO3 (e.g. 3 = threefold)
    !!    *EXCE14*        REAL          supersaturation in Ca(14C)O3 (e.g. 3 = threefold)
    !!    *DISP14*        REAL          fraction of CaCO3 (14C) that is dissolved
@@ -78,8 +77,11 @@ module bgclys
    INTEGER, INTENT(in) :: Kbb, Krhs
 !
 ! local variables
-   INTEGER :: ji, jj, jk, jn, kitter
-   REAL(wp) :: a, ah2, ah3, alka, bot, c, delco3, h, omeara, omecal, remara, remco3
+  INTEGER :: ji, jj, jk, jn
+
+  ! set max number of iterations
+  integer, parameter :: kitter = 10
+  REAL(wp) :: a, ah2, ah3, alka, bot, c, h, omeara, omecal, remara, remco3
 !!
 !!---------------------------------------------------------------------
 !! 2. Iteration to determine [CO3--] and [H+]
@@ -94,8 +96,6 @@ module bgclys
 !!
 !!---------------------------------------------------------------------
 !!
-      kitter = 10       !  set max number of iterations
-!
       DO jn = 1, kitter
 !
 ! compute [H+] concentrations
