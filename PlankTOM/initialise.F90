@@ -1,4 +1,6 @@
 module initialise
+
+  ! begin-docs
   !!
   !!   Method             :  1) set constants for carbonate chemistry as described in Broecker
   !!                            et al. (1982, Geosecs) and Edmond A. Gieskes (1970)
@@ -65,6 +67,8 @@ module initialise
   !!
   !!                         Wooster, W.S., A.J. Lee, and G. Dietrich (1969) Redefinition Of
   !!                         Salinity. Z. Geophys., vol. 35, 611-613.
+  ! end-docs
+
   use par_kind, only: wp
 
   implicit none(type, external)

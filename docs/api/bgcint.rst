@@ -1,7 +1,7 @@
 bgcint
 ======
 
-.. f:autosubroutine:: initialise_planktom
+.. f:autosubroutine:: interpolate_variables
 
 This routine initialises common variables at the start of PlankTOM.
 
