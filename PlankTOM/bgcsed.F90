@@ -47,7 +47,7 @@ module bgcsed
 
     ! parameters and commons
     USE trp_trc, only: tr         !  passive tracers
-    USE sms_planktom, only: extinp, sedcor, trnsed, rfactr
+    USE sms_planktom, only: extinp, sedcor, trnsed, rfactr, ratn2c
     use par_oce, only: ntsi, ntei, ntsj, ntej
     USE lib_mpp, only: lk_mpp, mpp_sum         !  distributed memory computing library
     use par_planktom, only: jpdsi, jpgon, jpgoc, jppoc, jphoc, jpbfe, jpufe, jpsfe, jpdoc, jpcal, &
@@ -55,7 +55,7 @@ module bgcsed
 
     USE dom_oce, ONLY : mbkt => mbkt  !  number of ocean levels (= 0, 1, ..., jpk-1)
     use dom_oce, only: e1t, e2t, e3t_1d, e3t_3d, tmask
-    use in_out_manager, only: lwp, numout
+    use in_out_manager, only: lwp, numout, nit000, nitend
 
     ! local variables
     INTEGER, intent(in)  :: kt, Kbb, Krhs
