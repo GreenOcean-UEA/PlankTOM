@@ -21,6 +21,8 @@ module bgcsed
 
   contains
   subroutine compute_organic_sediment_loss(kt, Kbb, Krhs)
+
+    ! begin-doc
     !!======================================================================
     !!                       ***  ROUTINE bgcsed  ***
     !!
@@ -41,6 +43,7 @@ module bgcsed
     !!                  https://zenodo.org/records/17909807
     !!
     !!----------------------------------------------------------------------
+    ! end-doc
 
     ! parameters and commons
     USE trp_trc, only: tr         !  passive tracers
