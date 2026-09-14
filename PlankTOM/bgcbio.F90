@@ -55,15 +55,44 @@ module bgcbio
     ! end-doc
 
     ! parameters and commons
-    !USE trc             !  TOP variables
     use trp_trc, only: tr, rtrn        !  passive tracers
-    !use par_planktom
-    !use sms_planktom    !  sms trends
+    use par_planktom, only: jpara, jpbac, jpbfe, jpbsi, jpcal, jpcoc, jpcru, jpdia, jpdin, jpdoc, jpdic, jpdsi
+    use par_planktom, only: jpfix, jpfer, jpgel, jpgon, jpgoc, jphoc, jpoxy, jppo4, jppte, jppoc
+    use par_planktom, only: jpsfe, jpsil, jptal, jpufe, jppft, jpzft
+    use sms_planktom, only: grazoo, grazoc, grazof, grizoo, trophic, grazing, docphy, denitr, delo2, grafer, grarem, grapoc
+    use sms_planktom, only: resbac, resphy, reszoo
+    use sms_planktom, only: jpfoo, proara, prcaca, prophy, prorca3, bactge, prodt
+    use sms_planktom, only: losbsi, losara, loscal, remsfe, rembfe, remufe, xscave, remdoc, rempoc, remgoc, remhoc, remdsi, remgon,&
+    & rbafer
+    use sms_planktom, only: alknut, ferat3, minfer, ngochoc, nn_gonmin, nn_gonmax, nn_sizzoo, ubafer
+    use sms_planktom, only: snkpoc, snkgoc, snkhoc, snkara, snkcal, snkdsi, snkgon, snksfe, snkbfe, snkufe
+    use sms_planktom, only: torcru, torgel
+    use sms_planktom, only: dust, irondep, sidep, deppo4, depdoc, deppoc, depfer, depsil, depdic, depnit, atmdin, dinpft, stofoo, mgezoo
+    use sms_planktom, only: xagg, xaggdoc, xaggdoc2, xaggfe
+    use sms_planktom, only: ppint, ppt, pptdoc
+    use sms_planktom, only: ratc2n, rato2c, ratn2c
+    use sms_planktom, only: rfact, rfactr
+    use sms_planktom, only: tchl, out2d, out3d
+    use sms_planktom, only: rn_fersol, rn_silsol, rn_unazoo, rn_ggezoo, rn_sigzoo,&
+    & rn_forcal, rn_coccal, rn_pteara, rn_disfor, rn_disara, rn_discal, rn_fersol, &
+    & rn_fersol
+# if defined key_trc_dms
+    use sms_planktom, only: rn_assdms, rn_rdddms, rn_xpldmd, rn_etomax
+# endif
+# if defined key_trc_ch4
+    use sms_planktom, only: rn_proch1, rn_proch2, rn_proch3, rn_proch4, rn_botch1, rn_botch2, rn_botch3
+# endif
+# if defined key_trc_n2o
+    use sms_planktom, only: rn_aoun2s, rn_betn2s, rn_decn2s, rn_omxn2s
+# endif
     use oce, only: ts   ! 4D T-S fields
+    use dom_oce, only: gdept_1d, tmask, mbkt, e3t_3d, e3t_1d
+    use par_oce, only: jpkm1, ntej, ntei, ntsi, ntsj
     !use oce_trc         !  ocean variables
     !use lbclnk          !  ocean lateral boundary conditions
     use lib_mpp, ONLY : ctl_warn
     use output, only: is_output, output_variable
+    use in_out_manager, only: lwp, numout
     !use traqsr          !  light penetration
     use bgcqsr, only: compute_solar_radiation
     use bgcpro, only: compute_production
