@@ -64,7 +64,7 @@ module bgcsed
     integer, parameter :: num_sed_vars = 12
     integer, parameter :: num_concentrations = 2*num_sed_types
     REAL(wp) :: dummyv(num_sed_types), sumsed(num_sed_vars), botcor(num_concentrations)
-    real(wp) :: litres, ztemp
+    real(wp) :: litres, ztemp, units
 
 #  include "domzgr_substitute.h90"
 
@@ -191,6 +191,28 @@ module bgcsed
         tr(ji,jj,ikt,jpdic,Krhs) = tr(ji,jj,ikt,jpdic,Krhs)*botcor(7)*rfactr
       end do
     end do
+
+    if (kt == nitend) then
+# if defined key_mpp_mpi
+        call mpp_sum("bgcprg", sedcor)
+# endif
+
+! print the applied correction
+        units = rfact/raass*100._wp
+        if(lwp) then
+          WRITE(numout,31) "bottom water cor. lacked [mol]", sedcor
+          WRITE(numout,31) " which is % of external inputs", (sedcor(ji)/extinp(ji)*units, ji=1,7)
+          WRITE(numout,*)  ""
+          31 FORMAT(a43, 7f20.5)
+        END IF
+# if defined key_trc_dms
+        IF(lwp) THEN
+          WRITE(numout,*) "            dms sinks converted to sources ", dms_snkcount, " times"
+          WRITE(numout,*) "            dmd sinks converted to sources ", dmd_snkcount, " times"
+          WRITE(numout,*) ""
+        END IF
+# endif
+      END IF
 
   end subroutine compute_organic_sediment_loss
 end module bgcsed
