@@ -1,0 +1,12 @@
+module test_simple
+  use pfunit
+  implicit none
+
+  contains
+
+  @test
+  subroutine smoke_test()
+    @assertEqual(2, 1 + 1)
+  end subroutine smoke_test
+
+end module test_simple

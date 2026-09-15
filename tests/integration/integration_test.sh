@@ -5,6 +5,7 @@
 DAT_FILE=setUpData_integration.dat
 RUN_NAME=integration
 CONFIG_NAME=ORCA2_ICE_PlankTOM_test
+ALL_KEYS_LIST="key_si3 key_top key_xios key_qco key_vco_1d3d key_RK3 key_nosignedzero key_trc_dms key_trc_n2o key_trc_cfc11 key_trc_piic key_trc_foram key_trc_ch4 key_trc_atmco2"
 
 # Arguments
 ARCH=""
@@ -16,6 +17,7 @@ CONTAINER=""
 GOLDEN_DIR=""
 RUN="yes"
 CLEANUP="yes"
+ALL_KEYS=""
 SHORT_TIMESTEPS=16
 LONG_TIMESTEPS=5840
 TIMESTEPS=$SHORT_TIMESTEPS
@@ -26,21 +28,26 @@ if [[ "$1" =~ ^-- ]]; then
     # Named arguments
     while [[ $# -gt 0 ]]; do
         case $1 in
-           --no-run)
-              echo "Skipping a run and just checking output files"
-              RUN=""
-              shift 1
-              ;;
-           --no-cleanup)
-              echo "Keeping previous model run directory"
-              CLEANUP=""
-              shift 1
-              ;;       
-	    --long-run)
-	      echo "Long integration test selected"
-	      TIMESTEPS=$LONG_TIMESTEPS
-              shift 1
-              ;;
+            --no-run)
+                echo "Skipping a run and just checking output files"
+                RUN=""
+                shift 1
+                ;;
+            --no-cleanup)
+                echo "Keeping previous model run directory"
+                CLEANUP=""
+                shift 1
+                ;;
+            --long-run)
+                echo "Long integration test selected"
+                TIMESTEPS=$LONG_TIMESTEPS
+                shift 1
+                ;;
+            --all-keys)
+                echo "Building with all optional cpp keys enabled"
+                ALL_KEYS="yes"
+                shift 1
+                ;;
             --arch)
                 ARCH="$2"
                 shift 2
@@ -63,7 +70,7 @@ if [[ "$1" =~ ^-- ]]; then
                 ;;
             --container_file)
                 CONTAINER_FILE="$2"
-		CONTAINER="apptainer exec $CONTAINER_FILE"
+		        CONTAINER="apptainer exec $CONTAINER_FILE"
                 shift 2
                 ;;
             --golden_data_dir)
@@ -118,13 +125,32 @@ if [ -n "$RUN" ]; then
 
     # Run build
     echo "Building with the config: $CONFIG_NAME"
-    $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4 -e $(realpath ./PlankTOM)
+    CPP_FILE=cfgs/$CONFIG_NAME/cpp_${CONFIG_NAME}.fcm
+    BUILD_EXTRA_ARGS=()
+    if [ -n "$ALL_KEYS" ]; then
+        # makenemo's --def_key rewrites cpp_<config>.fcm in place, so back it up first
+        CPP_FILE_BACKUP=$(mktemp)
+        cp "$CPP_FILE" "$CPP_FILE_BACKUP"
+        BUILD_EXTRA_ARGS=(--def_key "$ALL_KEYS_LIST")
+    fi
+    $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4 -e $(realpath ./PlankTOM) "${BUILD_EXTRA_ARGS[@]}"
+
+    echo "Keys are: "
+    cat $CPP_FILE
+    echo ""
+    build_status=$?
+    if [ -n "$ALL_KEYS" ]; then
+        # Restore the tracked cpp file so the working tree isn't left dirty for future runs
+        cp "$CPP_FILE_BACKUP" "$CPP_FILE"
+        rm -f "$CPP_FILE_BACKUP"
+    fi
     # Run setup
 
-    if [ $? -ne 0 ]; then
+    if [ $build_status -ne 0 ]; then
         echo "ERROR: Build failed!"
         exit 1
     fi
+
     echo "Build completed!"
     cd run
     echo "Creating setup data for integration test"

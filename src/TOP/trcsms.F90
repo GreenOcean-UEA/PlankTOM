@@ -40,19 +40,19 @@ CONTAINS
       !!
       !! ** Method  : -  call the main routine of of each defined tracer model
       !! -------------------------------------------------------------------------------------
-      INTEGER, INTENT( in ) ::   kt              ! ocean time-step index      
-      INTEGER, INTENT( in ) ::   Kbb, Kmm, Krhs  ! time level indices
+      INTEGER, INTENT( in ) ::   kt        ! ocean time-step index      
+      INTEGER, INTENT( in ) ::   Kbb, Kmm, Krhs ! time level indices
       !!
       CHARACTER (len=25) :: charout
       !!---------------------------------------------------------------------
       !
       IF( ln_timing )   CALL timing_start('trc_sms')
       !
-      IF( ln_pisces   )   CALL trc_sms_pisces   ( kt, Kbb, Kmm, Krhs )    !  main program of PISCES 
-      IF( ll_cfc      )   CALL trc_sms_cfc      ( kt, Kbb, Kmm, Krhs )    !  surface fluxes of CFC
-      IF( ln_c14      )   CALL trc_sms_c14      ( kt, Kbb, Kmm, Krhs )    !  surface fluxes of C14
-      IF( ln_age      )   CALL trc_sms_age      ( kt, Kbb, Kmm, Krhs )    !  Age tracer
-      IF( ln_my_trc   )   CALL trc_sms_my_trc   ( kt, Kbb, Kmm, Krhs )    !  MY_TRC tracers
+      IF( ln_pisces  )   CALL trc_sms_pisces ( kt, Kbb, Kmm, Krhs )    ! main program of PISCES 
+      IF( ll_cfc     )   CALL trc_sms_cfc    ( kt, Kbb, Kmm, Krhs )    ! surface fluxes of CFC
+      IF( ln_c14     )   CALL trc_sms_c14    ( kt, Kbb, Kmm, Krhs )    ! surface fluxes of C14
+      IF( ln_age     )   CALL trc_sms_age    ( kt, Kbb, Kmm, Krhs )    ! Age tracer
+      IF( ln_my_trc  )   CALL trc_sms_my_trc ( kt, Kbb, Kmm, Krhs )    ! MY_TRC  tracers
 
       IF(sn_cfctl%l_prttrc) THEN                       ! print mean trends (used for debugging)
          WRITE(charout, FMT="('sms ')")

@@ -11,6 +11,7 @@ PlankTOM module documentation.
    bgcflx
    bgcprg
    bgcint
+   bgcche
    read_namelists
    output
    initialise

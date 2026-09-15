@@ -329,7 +329,7 @@ CONTAINS
                WRITE(numout,*)
             ENDIF
             ! Control of date
-            IF( nit000 - NINT( zkt ) /= 1 .AND. nrstdt == 1 )                                         &
+            IF( nit000 - NINT( zkt ) /= 1 .AND. nrstdt /= 0 )                                         &
                  &   CALL ctl_stop( ' ===>>>> : problem with nit000 for the restart',                 &
                  &                  ' verify the restart file or rerun with nrstdt = 0 (namelist)' )
             ! define ndastp and adatrj

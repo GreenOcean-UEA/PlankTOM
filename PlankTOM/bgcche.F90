@@ -1,9 +1,12 @@
 module bgcche
   implicit none(type, external)
 
-  public
+  private
+  public :: compute_chemical_variables
   contains
     subroutine compute_chemical_variables
+
+  ! begin-doc
    !!======================================================================
    !!                    ***  ROUTINE bgcche  ***
    !!
@@ -88,29 +91,38 @@ module bgcche
    !!    a             REAL          alkalinity [eqv/l] as function of [co3--] and [h+], dummy var
    !!
    !!---------------------------------------------------------------------
-!
-! parameters and commons
-   USE sms_planktom    !  sms trends
-    use par_planktom
-   USE oce_trc         !  Ocean variables
+ ! end-doc
+
+ ! parameters and commons
+ ! sms trends
+   USE sms_planktom, only: tsnche, chemc, akw3, akb3, ak13, ak23, aksp, aksara, borat,  &
+      &   qtt, cek0, oxy, rrr, bor, ak0, ak1, ak2, ckb, ck1, ck2, ckw, aksp0, cpexp,    &
+      &   temzer, perc, salchl, smicr, oxyco, thousi, bor1, bor2, third, rgas, aracal,  &
+      &   c00, c01, c02, c03, c04, c05, c10, c11, c12, c13, c14, c15, c16, c17,         &
+      &   c20, c21, c22, c23, c24, c25, c26, c27,                                       &
+      &   cb0, cb1, cb2, cb3, cb4, cb5, cb6, cb7, cb8, cb9, cb10, cb11,                 &
+      &   cw0, cw1, cw2, cw3, cw4, cw5, cw6, ox0, ox1, ox2, ox3, ox4, ox5,              &
+      &   akcc1, akcc2, akcc3, akcc4,                                                   &
+      &   devkb, devkbt, devk1, devk1t, devk2, devk2t, devks, devkst
+  ! Ocean variables
+  USE oce_trc, only: wp, lwp, numout, jpk, ntsi, ntsj, ntei, ntej,   &
+      &   tmask, gdept_1d, rhop
 
 ! local variables
    INTEGER :: ji, jj, jk
-   REAL    :: tkel, qtt2, sal, sal15
-   REAL    :: zlogt, zqtt, zsqrt, ztr
-   REAL    :: akb, cl, pres, tc
+   REAL(wp)    :: tkel, qtt2, sal, sal15
+   REAL(wp)    :: zlogt, zqtt, zsqrt, ztr
+   REAL(wp)    :: akb, cl, pres, tc
 !
 # if defined key_trc_n2o
-   REAL    :: n2osol
+   REAL(wp)    :: n2osol
 # endif
 # if defined key_trc_ch4
-   REAL    :: ch4sol
+   REAL(wp)    :: ch4sol
 # endif
-   REAL    :: cfc11sol
+   REAL(wp)    :: cfc11sol
 !
    IF(lwp) CALL FLUSH(numout)
-!
-#  include "do_loop_substitute.h90"
 !!
 !!---------------------------------------------------------------------
 !! Chemical constants - surface layer
@@ -119,13 +131,14 @@ module bgcche
 ! vertical slab
 ! -------------
 !
-      DO_2D( 0, 0, 0, 0 )
+      DO jj = ntsj, ntej
+      DO ji = ntsi, ntei
 !
 ! set absolute temperature
         tkel = tsnche(ji,jj,1,1)+temzer
         qtt  = tkel*perc
         qtt2 = qtt**2
-        sal  = tsnche(ji,jj,1,2) + (1.-tmask(ji,jj,1))*35.
+        sal  = tsnche(ji,jj,1,2) + (1-tmask(ji,jj,1))*35
         zqtt = log(qtt)
 !
 ! chlorinity (Wooster et al., 1969)
@@ -142,32 +155,35 @@ module bgcche
 # if defined key_trc_n2o
 !
 ! solubility of N2O (Weiss & Price 1980)
-        n2osol = -62.7062+97.3066/qtt+24.1406*zqtt+sal*(-0.058420     &
-      &   +0.0331983*qtt-0.0051313*qtt2)
+        n2osol = -62.7062_wp+97.3066_wp/qtt+24.1406_wp*zqtt+sal*(-0.058420_wp     &
+      &   +0.0331983_wp*qtt-0.0051313_wp*qtt2)
         chemc(ji,jj,4) = exp(n2osol)
 # endif
 # if defined key_trc_ch4
 !
 ! solubility of CH4 (Wanninkhof et al. 2014)
-        ch4sol = -415.2807+596.8104/qtt+379.2599*zqtt-62.0757*qtt     &
-      &   +sal*(-0.059160+0.032174*qtt-0.0048198*qtt2)
-        chemc(ji,jj,5) = exp(ch4sol)*1e-9
+        ch4sol = -415.2807_wp+596.8104_wp/qtt+379.2599_wp*zqtt-62.0757_wp*qtt     &
+      &   +sal*(-0.059160_wp+0.032174_wp*qtt-0.0048198_wp*qtt2)
+        chemc(ji,jj,5) = exp(ch4sol)*1e-9_wp
 # endif
-        cfc11sol = -134.1536+203.2156/qtt+56.232*zqtt+ &
-      &   sal*(-0.144449+0.092952*qtt-0.0159977*qtt2)
+        cfc11sol = -134.1536_wp+203.2156_wp/qtt+56.232_wp*zqtt+ &
+      &   sal*(-0.144449_wp+0.092952_wp*qtt-0.0159977_wp*qtt2)
         chemc(ji,jj,6) = exp(cfc11sol)
 !
 ! density of seawater and total borate in mole/
         rrr = rhop(ji,jj,1)*thousi
         bor = bor1*rrr*cl*bor2
         chemc(ji,jj,2) = bor
-      END_2D
+      END DO
+      END DO
 !
 ! chemical constants - deep ocean
-      DO_3D( 0, 0, 0, 0, 1, jpk )
+      DO jk = 1, jpk
+      DO jj = ntsj, ntej
+      DO ji = ntsi, ntei
 !
 ! approx. seawater pressure at u-point depth (bar)
-        pres = 1.025e-1*gdept_1d(jk)
+        pres = 1.025e-1_wp*gdept_1d(jk)
 !
 ! set limits for seawater temp. and salinity (this is done to avoid computational crash at dry
 ! points during calculation of chemical constants)
@@ -175,17 +191,17 @@ module bgcche
 ! set absolute temperature
         tkel   = tsnche(ji,jj,jk,1)+temzer
         qtt    = tkel*perc
-        sal    = tsnche(ji,jj,jk,2) + (1.-tmask(ji,jj,jk))*35.
+        sal    = tsnche(ji,jj,jk,2) + (1-tmask(ji,jj,jk))*35
         zsqrt  = sqrt(sal)
-        sal15  = sal**1.5
+        sal15  = sal**1.5_wp
         zlogt  = log(tkel)
-        ztr    = 1./tkel
+        ztr    = 1/tkel
 !
 ! chlorinity (Wooster et al., 1969)
         cl = sal*salchl
 !
 ! ln(k0) of solubility of co2 (eq. 12, Weiss, 1974)
-        cek0 = c00+c01/qtt+c02*alog(qtt)+  &
+        cek0 = c00+c01/qtt+c02*log(qtt)+  &
       &   sal*(c03+c04*qtt+c05*qtt**2)
 !
 ! coefficient ocmip
@@ -193,16 +209,16 @@ module bgcche
       &   +(cb5+cb6*zsqrt+cb7*sal)+                              &
       &  (cb8+cb9*zsqrt+cb10*sal)*zlogt+cb11*zsqrt*tkel
         ck1 = c10*ztr+c11+c12*zlogt+(c13*ztr+c14)*zsqrt+         &
-      &   c15*sal+c16*sal15+log(1.+c17*sal)
+      &   c15*sal+c16*sal15+log(1+c17*sal)
         ck2 = c20*ztr+c21+c22*zlogt+(c23*ztr+c24)*zsqrt+c25*sal  &
-      &   +c26*sal15+log(1.+c27*sal)
+      &   +c26*sal15+log(1+c27*sal)
 !
 ! pkw (h2o) (Dickson and Riley, 1979)
         ckw = cw0*ztr+cw1+cw2*zlogt+(cw3*ztr+cw4+cw5*zlogt)*     &
       &   zsqrt+cw6*sal
 !
 ! ln(k0) of solubility of o2 (eq. 4, Weiss, 1970)
-        oxy = ox0+ox1/qtt+ox2*alog(qtt)+sal*(ox3+ox4*qtt+ox5*qtt**2)
+        oxy = ox0+ox1/qtt+ox2*log(qtt)+sal*(ox3+ox4*qtt+ox5*qtt**2)
 !
 ! k1, k2 of carbonic acid, kb of boric acid, kw (h2o) (lit.?)
         ak1 = exp(ck1)
@@ -212,7 +228,7 @@ module bgcche
 !
 ! apparent solubility product k'sp of calcite in seawater (S=27-43, T=2-25 DEG C) at pres=0
 ! (atmosph. pressure) (Ingle, 1800, eq. 6)
-        aksp0 = 1.E-7*(akcc1+akcc2*sal**(third)+akcc3*alog10(sal) &
+        aksp0 = 1.E-7_wp*(akcc1+akcc2*sal**(third)+akcc3*log10(sal) &
       &   +akcc4*tkel**2)
 !
 ! formula for cpexp after Edmond and Gieskes (1970)
@@ -226,7 +242,7 @@ module bgcche
 !
 ! kb of boric acid, k1,k2 of carbonic acid pressure correction after culberson and pytkowicz (1968)
 ! (cf. broecker et al., 1982)
-        tc = tsnche(ji,jj,jk,1) + (1.-tmask(ji,jj,jk))*20.
+        tc = tsnche(ji,jj,jk,1) + (1-tmask(ji,jj,jk))*20
         akb3(ji,jj,jk) = akb*exp(cpexp*(devkb-devkbt*tc))
         ak13(ji,jj,jk) = ak1*exp(cpexp*(devk1-devk1t*tc))
         ak23(ji,jj,jk) = ak2*exp(cpexp*(devk2-devk2t*tc))
@@ -236,17 +252,18 @@ module bgcche
         aksp(ji,jj,jk) = aracal*aksp0*exp(cpexp*(devks-devkst*tc))
 !
 ! solubility Aragonite, based on arafra=1. see trcini.dgom.F90
-        aksara(ji,jj,jk) = 1.45*aksp0*exp(cpexp*(32.8-devkst*tc))
+        aksara(ji,jj,jk) = 1.45_wp*aksp0*exp(cpexp*(32.8_wp-devkst*tc))
 !
 ! density of seawater and total borate concentr. [moles/l]
         rrr = rhop(ji,jj,jk)*thousi
         bor = bor1*rrr*cl*bor2
         borat(ji,jj,jk) = bor
-      END_3D
+      END DO
+      END DO
+      END DO
 !
    IF(lwp) CALL FLUSH(numout)
-!
-   RETURN
+
    !!======================================================================
     END SUBROUTINE compute_chemical_variables
 end module bgcche

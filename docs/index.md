@@ -11,6 +11,7 @@ the physical ocean component.
 :maxdepth: 2
 
 README
+running_simulations
 api/index
 testing/index
 building
