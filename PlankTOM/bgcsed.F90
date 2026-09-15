@@ -140,8 +140,8 @@ module bgcsed
     ! additional N
     ztemp = extinp(6)-sumsed(7)*(1-botcor(2))*ratn2c
     IF (ztemp <= sumsed(11)) THEN
-      botcor(6)  = 1-max(ztemp,0.)/sumsed(11)
-      sedcor(6)  = sedcor(6)+min(ztemp,0.)
+      botcor(6)  = 1-max(ztemp,0._wp)/sumsed(11)
+      sedcor(6)  = sedcor(6)+min(ztemp,0._wp)
     ELSE
       botcor(6)  = 0
       sedcor(6)  = sedcor(6)+ztemp-sumsed(11)
