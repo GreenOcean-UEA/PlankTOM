@@ -5,7 +5,6 @@ from typing import Any
 import joblib
 import netCDF4
 import numpy as np
-import pandas as pd
 from sklearn.neighbors import BallTree  # noqa: F401
 
 from enm_hub import ENM, Grid, Variable
