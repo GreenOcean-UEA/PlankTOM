@@ -38,6 +38,9 @@ class RandomForest(ENM):
         self.model = None
         self.predictor_names = None
 
+        if self.grid is None:
+            raise ValueError("Grid must be provided for the RandomForest model.")
+
     def initialise(self):
         bundle = joblib.load(self.model_path)
         self.model = bundle["model"]
@@ -65,10 +68,11 @@ class RandomForest(ENM):
             self.outputs[output.name] = var
 
     def inference(self, inputs):
-            feature_dict = { name: np.asarray(inputs[name]).ravel() for name in self.predictor_names }
-            X_df = pd.DataFrame(feature_dict)
-            outputs = self.model.predict_proba(X_df)
-            return outputs
+        features = np.column_stack(
+            [np.asarray(inputs[name]).ravel() for name in self.predictor_names]
+        )
+        outputs = self.model.predict_proba(features)
+        return outputs
     
     def postprocess(self, raw_outputs):
         result = super().postprocess(raw_outputs)
