@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+
+<!--
+============================================================================================================
+=                                           output files definition                                        =
+=                                            Define your own filesfor ocean dynamics context               =
+=                                         put the variables you want...                                    =
+============================================================================================================
+    -->
+   
+<file_definition type="one_file" name="@expname@_@freq@_@startdate@_@enddate@" sync_freq="1d" min_digits="4">
+
+   <file_group id="1ts" output_freq="1ts" output_level="10" enabled=".TRUE."> <!-- 1 time step files -->
+
+     <file id="file1" name_suffix="_grid_T" description="ocean T grid variables" >
+       <field field_ref="sst"          name="tos"         />
+       <field field_ref="sss"          name="sos"         />
+     </file>
+
+     <file id="file2" name_suffix="_ptrc_T" description="planktom sms variables" >
+       <!-- PlankTOM tracers -->
+       <field field_ref="O2"                              />
+     </file>
+
+     <file id="file3" name_suffix="_diad_T" description="additional planktom diagnostics" >
+       <!-- Export -->
+       <field field_ref="EXP"                             />
+     </file>
+   </file_group> 
+
+</file_definition> 
