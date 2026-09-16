@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -10,15 +9,10 @@ from typing import Any
 
 import xarray as xr
 
-try:
+def _load_eophis():
     import eophis
-except Exception as exc: # noqa: BLE001
-    warnings.warn(
-        f"eophis unavailable; CouplingHub requires eophis and MPI "
-        f"({type(exc).__name__}: {exc})",
-        RuntimeWarning,
-    )
-    eophis = None
+
+    return eophis
 
 @dataclass(frozen=True)
 class Grid:
@@ -116,35 +110,67 @@ class CouplingHub:
         self.enm_models.append(enm)
 
     def setup_tunnel_config(self) -> list[dict[str, Any]]:
+        eophis = _load_eophis()
+
         # group requested input variables by (frequency, vertical levels)
-        grouped: dict[tuple[int, int], set[str]] = {}
+        # done separately for static variables
+        dynamic_grouped: dict[tuple[int, int], set[str]] = {}
+        static_grouped: dict[int, set[str]] = {}
+
         for enm in self.enm_models:
             for var in enm.input_variables:
-                freq = var.freq if var.freq is not None else eophis.Freqs.STATIC
-                grouped.setdefault((freq, var.vertical_levels), set()).add(var.name)
+                if var.freq is None:
+                    static_grouped.setdefault(var.vertical_levels, set()).add(var.name)
+                else:
+                    dynamic_grouped.setdefault((var.freq, var.vertical_levels), set()).add(var.name)
 
-        exchs = [
-            {'freq': freq, 'grd': self.grid.name, 'lvl': vertical_levels, 'in': sorted(names), 'out': []}
-            for (freq, vertical_levels), names in grouped.items()
-        ]
-
-        # coupling config, 
-        tunnel_config = [
-            {
-                'label': 'TO_NEMO_FIELDS',
-                'grids': {
-                    self.grid.name: {
-                        'npts': (self.grid.nx, self.grid.ny),
-                        'halos': self.grid.halos,
-                        'bnd': self.grid.boundary,
-                        'folding': self.grid.folding,
-                    }
-                },
-                'exchs': exchs,
+        grid = {
+            self.grid.name: {
+                'npts': (self.grid.nx, self.grid.ny),
+                'halos': self.grid.halos,
+                'bnd': self.grid.boundary,
+                'folding': self.grid.folding,
             }
-        ]
+        }
 
-        return tunnel_config
+        tunnel_configs = []
+
+        if dynamic_grouped:
+            tunnel_configs.append({
+                'label': 'TO_NEMO_DYNAMIC',
+                'grids': grid,
+                'exchs': [
+                    {
+                        'freq': freq,
+                        'grd': self.grid.name,
+                        'lvl': vertical_levels,
+                        'in': sorted(names),
+                        'out': [],
+                    }
+                    for (freq, vertical_levels), names in dynamic_grouped.items()
+                ],
+            })
+
+        if static_grouped:
+            tunnel_configs.append({
+                'label': 'TO_NEMO_STATIC',
+                'grids': grid,
+                'exchs': [
+                    {
+                        'freq': eophis.Freqs.STATIC,
+                        'grd': self.grid.name,
+                        'lvl': vertical_levels,
+                        'in': sorted(names),
+                        'out': [],
+                    }
+                    for vertical_levels, names in static_grouped.items()
+                ],
+            })
+
+        if not tunnel_configs:
+            raise RuntimeError('No input variables were requested by the ENM models')
+
+        return tunnel_configs
 
     def preproduction(self):
         """Preproduction phase of the eophis coupling.
@@ -153,6 +179,7 @@ class CouplingHub:
         tunnel the required input variables from NEMO to the ENM models.
         At the current stage, the coupling is hardcoded for the ORCA2 grid.
         """
+        eophis = _load_eophis()
         eophis.info('========= MORAYS : Pre-Production =========')
 
         # ocean namelist and timing parameters
@@ -161,10 +188,10 @@ class CouplingHub:
         total_time = (stop - start + 1) * step
 
         # setup tunnels
-        tunnel_config = self.setup_tunnel_config()
+        tunnel_configs = self.setup_tunnel_config()
 
         # tunnel registration (lazy) compulsory to update namelist
-        eophis.register_tunnels( tunnel_config )
+        eophis.register_tunnels( tunnel_configs )
 
         # write updated namelist
         eophis.write_coupling_namelist( simulation_time=total_time )
@@ -174,27 +201,62 @@ class CouplingHub:
         """Production phase of the eophis coupling.
         Tunnels the required input variables from NEMO to the ENM models and runs inference."""
 
+        eophis = _load_eophis()
         nemo_nml = eophis.FortranNamelist(self.config_dir / 'namelist_ref')
         step, start, stop = nemo_nml.get('rn_Dt','nn_it000','nn_itend')
         iterations = stop - start + 1
-        tunnel_config = self.setup_tunnel_config()
+        tunnel_configs = self.setup_tunnel_config()
         
         # tunnel registration (lazy)
-        nemo, = eophis.register_tunnels(tunnel_config)
+        tunnels = eophis.register_tunnels(tunnel_configs)
+
+        if len(tunnels) != len(tunnel_configs):
+            raise RuntimeError(
+                "Eophis returned a different number of tunnels "
+                "than requested tunnel configurations"
+            )
+
+        tunnels_by_label = {}
+
+        for index, config in enumerate(tunnel_configs):
+            label = config['label']
+            tunnel = tunnels[index]
+
+            eophis.info(f"Registered tunnel: {label}")
+            tunnels_by_label[label] = tunnel
+
+        dynamic_tunnel = tunnels_by_label.get('TO_NEMO_DYNAMIC')
+        static_tunnel = tunnels_by_label.get('TO_NEMO_STATIC')
 
         # link all tunnels (beware, dormant errors will likely appear here)
         eophis.open_tunnels()
+
+        static_inputs = {}
+
+        # Receive all static inputs
+        if static_tunnel is not None:
+            for enm in self.enm_models:
+                for var in enm.input_variables:
+                    if var.freq is None and var.name not in static_inputs:
+                        static_inputs[var.name] = static_tunnel.receive(var.name)
 
         # run inference for each registered ENM model
         for enm in self.enm_models:
             # initialize the model
             enm.initialise()
 
-        @eophis.all_in_all_out(geo_model=nemo, step=step, niter=iterations)
+        @eophis.all_in_all_out(geo_model=dynamic_tunnel, step=step, niter=iterations)
         def loop_core(**inputs):
             for enm in self.enm_models:
                 # get the input variables for this ENM model
-                enm_inputs = {var.name: inputs[var.name] for var in enm.input_variables}
+                enm_inputs = {
+                    var.name: (
+                        static_inputs[var.name]
+                        if var.freq is None
+                        else inputs[var.name]
+                    )
+                    for var in enm.input_variables
+                }
                 # preprocess the inputs
                 preprocessed_inputs = enm.preprocess(enm_inputs)
                 # run inference
@@ -212,6 +274,7 @@ class CouplingHub:
             eophis.info(f'Finalised {enm.name}')
 
     def run(self, exec_mode='prod'):
+        eophis = _load_eophis()
         eophis.set_mode(exec_mode)
 
         if exec_mode == 'preprod':
@@ -282,18 +345,26 @@ class OutputHub:
                 input_variable_paths[var] = Path(path)
 
         # read the input variables from the NetCDF files, tracking the time dimension
-        inputs = {}
+        dynamic_inputs = {}
+        static_inputs = {}
+
         n_steps = None
-        for var, path in input_variable_paths.items():
-            with xr.open_dataset(path) as ds:
-                if 'time_counter' not in ds[var].dims:
-                    raise ValueError(f"Variable {var!r} does not have a 'time_counter' dimension")
-                inputs[var] = ds[var].values
-                var_steps = ds.sizes['time_counter']
-                if n_steps is None:
-                    n_steps = var_steps
-                elif var_steps != n_steps:
-                    raise ValueError(f"Inconsistent time_counter length for variable {var!r}")
+        for enm in self.enm_models:
+            for var in enm.input_variables:
+                with xr.open_dataset(input_variable_paths[var.name]) as ds:
+                    # some variables in e.g. mesh_mask have time dimension size 1, others don't
+                    if var.freq is None:
+                        if 'time_counter' in ds.variables:
+                            static_inputs[var.name] = ds[var.name].values[0,...]
+                        else:
+                            static_inputs[var.name] = ds[var.name]
+                    else:
+                        dynamic_inputs[var.name] = ds[var.name].values
+                        var_steps = ds.sizes['time_counter']
+                        if n_steps is None:
+                            n_steps = var_steps
+                        elif var_steps != n_steps:
+                            raise ValueError(f"Inconsistent time_counter length for variable {var!r}")
 
         if n_steps is None:
             raise ValueError("No time-varying input variables found to drive the production loop")
@@ -304,7 +375,10 @@ class OutputHub:
         # run inference for each registered ENM model, one time step at a time
         # to mimic eophis' loop_core being called once per coupling step
         for step in range(n_steps):
-            step_inputs = {var: arr[step] for var, arr in inputs.items()}
+            step_inputs = {
+                **static_inputs,
+                **{var: values[step] for var, values in dynamic_inputs.items()},
+            }
             for enm in self.enm_models:
                 enm_inputs = {var.name: step_inputs[var.name] for var in enm.input_variables}
                 preprocessed_inputs = enm.preprocess(enm_inputs)

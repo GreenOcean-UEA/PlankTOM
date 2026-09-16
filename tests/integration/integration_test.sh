@@ -107,7 +107,7 @@ BASEDIR=`pwd`
 IODEF="file_def_nemo.xml"
 if [ $TIMESTEPS == 16 ]; then
     # If doing a short run, want output daily
-    IODEF="file_def_nemo_daily.xml"
+    IODEF="file_def_nemo_instant.xml"
 fi
 
 if [ -n "$RUN" ]; then
@@ -182,7 +182,7 @@ if [ -n "$RUN" ]; then
         rm namcouple*
 
         # execute eophis in preproduction mode to generate namcouple
-        mpirun -np 1 $CONTAINER python3 ./predict_cod_rf_orca_points.py --mode coupling --exec preprod --data-dir $ENM_DIR --config-dir $modelDir
+        mpirun -np 1 $CONTAINER python3 ./predict_cod.py --mode coupling --exec preprod --model-dir $ENM_DIR --config-dir $modelDir
         if [ $? -ne 0 ]; then
             echo "ERROR: eophis preproduction failed"
             exit 1
@@ -193,7 +193,7 @@ if [ -n "$RUN" ]; then
         if [ -f eophis.err ]; then mv eophis.err eophis_preprod.err; fi
 
         # run coupled NEMO-Python
-        mpirun -np $(($NCPUS-1)) $CONTAINER ./opa : -np 1 $CONTAINER python3 ./predict_cod_rf_orca_points.py --mode coupling --exec prod --data-dir $ENM_DIR --config-dir $modelDir
+        mpirun -np $(($NCPUS-1)) $CONTAINER ./opa : -np 1 $CONTAINER python3 ./predict_cod.py --mode coupling --exec prod --model-dir $ENM_DIR --config-dir $modelDir
     else
         mpirun -n $NCPUS $CONTAINER ./opa
     fi

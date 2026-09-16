@@ -64,6 +64,8 @@ module bgcbio
    use bgcsnk, only: compute_vertical_sinking
    USE pycpl, only: send_to_python              ! Python coupling module
 !
+   USE dom_oce, ONLY : tmask, gphit, glamt  !  tracer mask, longitude and latitude, for Python coupling
+
 ! local variables
    INTEGER  :: kt, Kbb, Kmm, Krhs
    INTEGER  :: ikt, ji, jj, jk, jl, jm, jn, level
@@ -782,14 +784,22 @@ module bgcbio
       IF( iom_use('PROCH14') ) CALL iom_put("PROCH14", proch14 )
 # endif
 !
-      !! -----------------------------------------------------------------------------------------
-!! Demonstration on how to send fields to Python (here for temperature and salinity)
+!! -----------------------------------------------------------------------------------------
+!! Demonstration on how to send fields to Python (here for temperature, salinity, oxygen, carbon export)
 !! -----------------------------------------------------------------------------------------
 !!
       CALL send_to_python('tos', ts(:,:,1,jp_tem,Kmm), kt)
       CALL send_to_python('sos', ts(:,:,1,jp_sal,Kmm), kt)
       CALL send_to_python('O2', tr(:,:,:,jpoxy,Kbb), kt)
       CALL send_to_python('EXP', (snkpoc+snkgoc+snkhoc)*1e3*rfactr, kt)
+!
+!! -----------------------------------------------------------------------------------------
+!! Demonstration sending static fields to Python (here tmask, gphit, glamt)
+!! -----------------------------------------------------------------------------------------
+!!
+      CALL send_to_python('tmask', tmask, kt)
+      CALL send_to_python('gphit', gphit, kt)
+      CALL send_to_python('glamt', glamt, kt)
    RETURN
    !!======================================================================
       end subroutine calculate_ecosystem
