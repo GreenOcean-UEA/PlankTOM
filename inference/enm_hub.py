@@ -1,11 +1,11 @@
-"""Hub for coupling PlankTOM Emulated Numerical Models (ENMs) to NEMO.
+"""Hub for coupling Ecological Niche Models to PlankTOM-NEMO.
 
-Provides the :class:`ENM` interface that concrete emulator models implement,
-along with two hubs that drive the model lifecycle:
+Provides the :class:`ENM` interface that ENMs will implement,
+along with two hubs that drive the overall workflow:
 
-- :class:`CouplingHub` couples ENMs to a live NEMO run via ``eophis``.
-- :class:`OutputHub` replays the same lifecycle against precomputed NetCDF
-  output, for testing and validation without a running NEMO coupling.
+- :class:`CouplingHub` couples ENMs to a live PlankTOM-NEMO run via ``eophis``.
+- :class:`OutputHub` replays the same workflow against precomputed NetCDF
+  output, for testing and validation without running PlankTOM-NEMO.
 """
 
 from __future__ import annotations
@@ -50,6 +50,7 @@ class Variable:
 
     @property
     def dims(self) -> tuple[str, ...]:
+        """Dimension names for this variable, based on ``vertical_levels``."""
         if self.vertical_levels == 1:
             return ("y", "x")
         elif self.vertical_levels > 1:
