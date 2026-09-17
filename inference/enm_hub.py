@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import netCDF4
 import xarray as xr
 
 
@@ -116,10 +117,13 @@ class ENM(ABC):
 class CouplingHub:
     """Coupling hub for eophis orchestration."""
 
-    def __init__(self, config_dir: str | Path, grid: Grid | None = None):        
+    def __init__(self, experiment_name: str, config_dir: str | Path, output_dir:str | Path, grid: Grid | None = None):        
+        self.experiment_name = experiment_name
         self.config_dir = Path(config_dir)
+        self.output_dir = Path(output_dir)
         self.grid = grid or Grid()
         self.enm_models = []
+        self.iter_counter = 0
 
     def register(self, enm: ENM):
         """Register an ENM model with this hub.
@@ -282,13 +286,17 @@ class CouplingHub:
                     if var.freq is None and var.name not in static_inputs:
                         static_inputs[var.name] = static_tunnel.receive(var.name)
 
-        # run inference for each registered ENM model
+        # initialise the output dataset for writing results
+        self.initialise_output()
+
         for enm in self.enm_models:
             # initialize the model
             enm.initialise()
 
+        # run inference for each registered ENM model
         @eophis.all_in_all_out(geo_model=dynamic_tunnel, step=step, niter=iterations)
         def loop_core(**inputs):
+            results = {}
             for enm in self.enm_models:
                 # get the input variables for this ENM model
                 enm_inputs = {
@@ -302,18 +310,63 @@ class CouplingHub:
                 # preprocess the inputs
                 preprocessed_inputs = enm.preprocess(enm_inputs)
                 # run inference
-                output = enm.inference(preprocessed_inputs)
+                outputs = enm.inference(preprocessed_inputs)
                 # postprocess the outputs
-                enm.postprocess(output)
+                enm_results = enm.postprocess(outputs)
+                results.update(enm_results)
+            self.write_output(results)
             return {}
     
         #  Run
         # +++++
         eophis.starter(loop_core)
 
+        # close the output dataset after finishing the inference loop
+        self.output_ds.close()
+
         for enm in self.enm_models:
             enm.finalise()
             eophis.info(f'Finalised {enm.name}')
+
+    def initialise_output(self):
+        """Initialise the output for all registered ENM models.
+
+        Args:
+            None
+        """
+        output_path = self.output_dir / f"{self.experiment_name}_{self.__class__.__name__}.nc"
+        self.output_ds = netCDF4.Dataset(output_path, mode="w")
+        self.output_ds.createDimension("time_counter", None)  # unlimited
+        self.output_ds.createDimension("y", self.grid.ny)
+        self.output_ds.createDimension("x", self.grid.nx)
+        self.output_ds.createDimension("z", self.grid.nz)
+
+        self.outputs = {}
+
+        for enm in self.enm_models:
+            for var in enm.output_variables:
+                #TODO: If we want this, we need to create new coordinate variables for missmatched variables
+                if var.vertical_levels not in (1, self.grid.nz):
+                    raise ValueError(
+                        f"Output variable {var.name} must be 2D or 3D "
+                        f"with {self.grid.nz} vertical_levels"
+                    )
+                if var.name in self.outputs:
+                    raise ValueError(f"Duplicate output variable: {var.name}")
+                self.outputs[var.name] = self.output_ds.createVariable(
+                    var.name, "f4", ("time_counter", *var.dims)
+                )
+                        
+    def write_output(self, results: Mapping[str, Any]):
+        """Write given output results to the output NetCDF dataset.
+
+        Args:
+            results: Result after postprocessing.
+        """
+        for output_name, output in self.outputs.items():
+            output[self.iter_counter, ...] = results[output_name]
+        self.output_ds.sync()
+        self.iter_counter += 1
 
     def run(self, exec_mode='prod'):
         """Run the coupling hub in the given eophis execution mode.
@@ -342,10 +395,13 @@ class OutputHub:
     
     It mimics the preproduction and production phases of the eophis coupling."""
 
-    def __init__(self, data_dir: str | Path, grid: Grid | None = None):
+    def __init__(self, experiment_name: str, output_dir: str | Path, data_dir: str | Path, grid: Grid | None = None):
+        self.experiment_name = experiment_name
+        self.output_dir = Path(output_dir)
         self.data_dir = Path(data_dir)
         self.enm_models = []
         self.grid = grid or Grid()
+        self.iter_counter = 0
 
     def register(self, enm: ENM):
         """Register an ENM model with this hub.
@@ -429,6 +485,8 @@ class OutputHub:
         if n_steps is None:
             raise ValueError("No time-varying input variables found to drive the production loop")
 
+        self.initialise_output()
+
         for enm in self.enm_models:
             enm.initialise()
 
@@ -439,15 +497,49 @@ class OutputHub:
                 **static_inputs,
                 **{var: values[step] for var, values in dynamic_inputs.items()},
             }
+            results = {}
             for enm in self.enm_models:
                 enm_inputs = {var.name: step_inputs[var.name] for var in enm.input_variables}
                 preprocessed_inputs = enm.preprocess(enm_inputs)
-                output = enm.inference(preprocessed_inputs)
-                enm.postprocess(output)
+                outputs = enm.inference(preprocessed_inputs)
+                results.update(enm.postprocess(outputs))
+            self.write_output(results)
+
+        self.output_ds.close()
 
         for enm in self.enm_models:
             enm.finalise()
             print(f"Finalised output for {enm.name}")
+
+    def initialise_output(self):
+        """Initialise the NetCDF dataset used for replay results."""
+        output_path = self.output_dir / f"{self.experiment_name}_{self.__class__.__name__}.nc"
+        self.output_ds = netCDF4.Dataset(output_path, mode="w")
+        self.output_ds.createDimension("time_counter", None)
+        self.output_ds.createDimension("y", self.grid.ny)
+        self.output_ds.createDimension("x", self.grid.nx)
+        self.output_ds.createDimension("z", self.grid.nz)
+
+        self.outputs = {}
+        for enm in self.enm_models:
+            for var in enm.output_variables:
+                if var.vertical_levels not in (1, self.grid.nz):
+                    raise ValueError(
+                        f"Output variable {var.name} must be 2D or 3D "
+                        f"with {self.grid.nz} vertical_levels"
+                    )
+                if var.name in self.outputs:
+                    raise ValueError(f"Duplicate output variable: {var.name}")
+                self.outputs[var.name] = self.output_ds.createVariable(
+                    var.name, "f4", ("time_counter", *var.dims)
+                )
+
+    def write_output(self, results: Mapping[str, Any]):
+        """Write one postprocessed timestep to the replay output dataset."""
+        for output_name, output in self.outputs.items():
+            output[self.iter_counter, ...] = results[output_name]
+        self.output_ds.sync()
+        self.iter_counter += 1
         
 
     def _get_data_paths(self, variables: list[str], data_dir: Path) -> dict[str, Path]:
