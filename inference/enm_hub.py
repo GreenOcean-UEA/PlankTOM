@@ -139,6 +139,19 @@ class CouplingHub:
         self.enm_models.append(enm)
 
     def setup_tunnel_config(self) -> list[dict[str, Any]]:
+        """Build eophis tunnel configuration(s) for the registered models' inputs.
+
+        Input variables are grouped by ``(frequency, vertical_levels)``, with
+        static variables (``freq is None``) grouped separately, so that each
+        distinct group becomes one eophis exchange.
+
+        Returns:
+            A list of eophis tunnel configuration dicts, one per label
+            (``TO_NEMO_DYNAMIC`` and/or ``TO_NEMO_STATIC``).
+
+        Raises:
+            RuntimeError: If no registered model requested any input variables.
+        """
         eophis = _load_eophis()
 
         # group requested input variables by (frequency, vertical levels)
