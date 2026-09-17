@@ -62,8 +62,17 @@ class ENM(ABC):
     """Abstract interface for any PlankTOM ENM model.
 
     The ENM defines the model lifecycle and the names of the inputs it expects.
-    ``preprocess`` and ``postprocess`` are optional input functions that can 
+    ``preprocess`` and ``postprocess`` are optional input functions that can
     be supplied through the constructor or overridden by concrete implementations.
+
+    Args:
+        name: Model name, used in logging. Defaults to the class name.
+        preprocess_fn: Optional function applied to raw inputs before inference.
+        postprocess_fn: Optional function applied to raw outputs after inference.
+        input_variables: Variables this model expects as input.
+        output_variables: Variables this model produces as output.
+        grid: Horizontal grid geometry. Overwritten with the owning hub's grid
+            on :meth:`CouplingHub.register` / :meth:`OutputHub.register`.
     """
 
     def __init__(
@@ -293,6 +302,15 @@ class CouplingHub:
             eophis.info(f'Finalised {enm.name}')
 
     def run(self, exec_mode='prod'):
+        """Run the coupling hub in the given eophis execution mode.
+
+        Args:
+            exec_mode: Either ``"preprod"`` to run :meth:`preproduction`, or
+                ``"prod"`` to run :meth:`production`.
+
+        Raises:
+            ValueError: If ``exec_mode`` is neither ``"preprod"`` nor ``"prod"``.
+        """
         eophis = _load_eophis()
         eophis.set_mode(exec_mode)
 
@@ -316,6 +334,15 @@ class OutputHub:
         self.grid = grid or Grid()
 
     def register(self, enm: ENM):
+        """Register an ENM model with this hub.
+
+        Args:
+            enm: The model to register. Its grid is set to the hub's grid.
+
+        Raises:
+            TypeError: If ``enm`` is not an :class:`ENM`.
+            ValueError: If ``enm`` was already built with a different grid.
+        """
         if not isinstance(enm, ENM):
             raise TypeError(f'{enm!r} is not an ENM implementation')
         if enm.grid is not None and enm.grid != self.grid:
@@ -436,6 +463,15 @@ class OutputHub:
         return data_paths
 
     def run(self, exec_mode='prod'):
+        """Run the output hub in the given execution mode.
+
+        Args:
+            exec_mode: Either ``"preprod"`` to run :meth:`preproduction`, or
+                ``"prod"`` to run :meth:`production`.
+
+        Raises:
+            ValueError: If ``exec_mode`` is neither ``"preprod"`` nor ``"prod"``.
+        """
         if exec_mode == 'preprod':
             self.preproduction()
         elif exec_mode == 'prod':
