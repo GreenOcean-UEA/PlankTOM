@@ -38,7 +38,7 @@ SUBROUTINE compute_production( kt, Kbb )
    USE sms_planktom               !  sms trends
    use par_planktom
    USE oce_trc                    !  ocean variables
-   USE iom                        !  I/O manager
+    use output, only: is_output, output_variable
 !
    implicit none(type, external)
 !
@@ -266,42 +266,42 @@ SUBROUTINE compute_production( kt, Kbb )
 ! --------------------------------------------
 !
       IF(ln_lop) THEN
-        CALL iom_put("lim2mmfe_dia",  lim2mmfe(:,:,:,1)  )
-        CALL iom_put("lim2mmfe_mix",  lim2mmfe(:,:,:,2)  )
-        CALL iom_put("lim2mmfe_coc",  lim2mmfe(:,:,:,3)  )
-        CALL iom_put("lim2mmfe_pic",  lim2mmfe(:,:,:,4)  )
-        CALL iom_put("lim2mmfe_pha",  lim2mmfe(:,:,:,5)  )
-        CALL iom_put("lim2mmfe_fix",  lim2mmfe(:,:,:,6)  )
+      if(is_output("lim2mmfe_dia")) call output_variable("lim2mmfe_dia",  lim2mmfe(:,:,:,1)  )
+      if(is_output("lim2mmfe_mix")) call output_variable("lim2mmfe_mix",  lim2mmfe(:,:,:,2)  )
+      if(is_output("lim2mmfe_coc")) call output_variable("lim2mmfe_coc",  lim2mmfe(:,:,:,3)  )
+      if(is_output("lim2mmfe_pic")) call output_variable("lim2mmfe_pic",  lim2mmfe(:,:,:,4)  )
+      if(is_output("lim2mmfe_pha")) call output_variable("lim2mmfe_pha",  lim2mmfe(:,:,:,5)  )
+      if(is_output("lim2mmfe_fix")) call output_variable("lim2mmfe_fix",  lim2mmfe(:,:,:,6)  )
 !
-        CALL iom_put("lim3fe_dia",    lim3fe(:,:,:,1)    )
-        CALL iom_put("lim3fe_mix",    lim3fe(:,:,:,2)    )
-        CALL iom_put("lim3fe_coc",    lim3fe(:,:,:,3)    )
-        CALL iom_put("lim3fe_pic",    lim3fe(:,:,:,4)    )
-        CALL iom_put("lim3fe_pha",    lim3fe(:,:,:,5)    )
-        CALL iom_put("lim3fe_fix",    lim3fe(:,:,:,6)    )
+      if(is_output("lim3fe_dia")) call output_variable("lim3fe_dia",    lim3fe(:,:,:,1)    )
+      if(is_output("lim3fe_mix")) call output_variable("lim3fe_mix",    lim3fe(:,:,:,2)    )
+      if(is_output("lim3fe_coc")) call output_variable("lim3fe_coc",    lim3fe(:,:,:,3)    )
+      if(is_output("lim3fe_pic")) call output_variable("lim3fe_pic",    lim3fe(:,:,:,4)    )
+      if(is_output("lim3fe_pha")) call output_variable("lim3fe_pha",    lim3fe(:,:,:,5)    )
+      if(is_output("lim3fe_fix")) call output_variable("lim3fe_fix",    lim3fe(:,:,:,6)    )
 !
-        CALL iom_put("lim4po4_dia",   lim4po4(:,:,:,1)   )
-        CALL iom_put("lim4po4_mix",   lim4po4(:,:,:,2)   )
-        CALL iom_put("lim4po4_coc",   lim4po4(:,:,:,3)   )
-        CALL iom_put("lim4po4_pic",   lim4po4(:,:,:,4)   )
-        CALL iom_put("lim4po4_pha",   lim4po4(:,:,:,5)   )
-        CALL iom_put("lim4po4_fix",   lim4po4(:,:,:,6)   )
+      if(is_output("lim4po4_dia")) call output_variable("lim4po4_dia",   lim4po4(:,:,:,1)   )
+      if(is_output("lim4po4_mix")) call output_variable("lim4po4_mix",   lim4po4(:,:,:,2)   )
+      if(is_output("lim4po4_coc")) call output_variable("lim4po4_coc",   lim4po4(:,:,:,3)   )
+      if(is_output("lim4po4_pic")) call output_variable("lim4po4_pic",   lim4po4(:,:,:,4)   )
+      if(is_output("lim4po4_pha")) call output_variable("lim4po4_pha",   lim4po4(:,:,:,5)   )
+      if(is_output("lim4po4_fix")) call output_variable("lim4po4_fix",   lim4po4(:,:,:,6)   )
 !
-        CALL iom_put("lim5si_dia",    lim5si(:,:,:,1)    )
+      if(is_output("lim5si_dia")) call output_variable("lim5si_dia",    lim5si(:,:,:,1)    )
 !
-        CALL iom_put("lim6din_dia",   lim6din(:,:,:,1)   )
-        CALL iom_put("lim6din_mix",   lim6din(:,:,:,2)   )
-        CALL iom_put("lim6din_coc",   lim6din(:,:,:,3)   )
-        CALL iom_put("lim6din_pic",   lim6din(:,:,:,4)   )
-        CALL iom_put("lim6din_pha",   lim6din(:,:,:,5)   )
-        CALL iom_put("lim6din_fix",   lim6din(:,:,:,6)   )
+      if(is_output("lim6din_dia")) call output_variable("lim6din_dia",   lim6din(:,:,:,1)   )
+      if(is_output("lim6din_mix")) call output_variable("lim6din_mix",   lim6din(:,:,:,2)   )
+      if(is_output("lim6din_coc")) call output_variable("lim6din_coc",   lim6din(:,:,:,3)   )
+      if(is_output("lim6din_pic")) call output_variable("lim6din_pic",   lim6din(:,:,:,4)   )
+      if(is_output("lim6din_pha")) call output_variable("lim6din_pha",   lim6din(:,:,:,5)   )
+      if(is_output("lim6din_fix")) call output_variable("lim6din_fix",   lim6din(:,:,:,6)   )
 !
-        CALL iom_put("lim8light_dia", lim8light(:,:,:,1) )
-        CALL iom_put("lim8light_mix", lim8light(:,:,:,2) )
-        CALL iom_put("lim8light_coc", lim8light(:,:,:,3) )
-        CALL iom_put("lim8light_pic", lim8light(:,:,:,4) )
-        CALL iom_put("lim8light_pha", lim8light(:,:,:,5) )
-        CALL iom_put("lim8light_fix", lim8light(:,:,:,6) )
+      if(is_output("lim8light_dia")) call output_variable("lim8light_dia", lim8light(:,:,:,1) )
+      if(is_output("lim8light_mix")) call output_variable("lim8light_mix", lim8light(:,:,:,2) )
+      if(is_output("lim8light_coc")) call output_variable("lim8light_coc", lim8light(:,:,:,3) )
+      if(is_output("lim8light_pic")) call output_variable("lim8light_pic", lim8light(:,:,:,4) )
+      if(is_output("lim8light_pha")) call output_variable("lim8light_pha", lim8light(:,:,:,5) )
+if(is_output("lim8light_fix")) call output_variable("lim8light_fix", lim8light(:,:,:,6) )
       END IF
 !
    RETURN

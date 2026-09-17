@@ -29,7 +29,7 @@ SUBROUTINE compute_solar_radiation( kt, Kbb, pts, Krhs )
    USE sms_planktom               !  sms trends
    use par_planktom
    USE oce_trc                    !  ocean variables
-   USE iom                        !  I/O manager
+    use output, only: is_output, output_variable
 !
    implicit none(type, external)
 !
@@ -71,7 +71,7 @@ SUBROUTINE compute_solar_radiation( kt, Kbb, pts, Krhs )
         elired(ji,jj,jk+1) = elired(ji,jj,jk) * exp(-ekr*e3t_0(ji,jj,jk))
       END_3D
 !
-      IF( iom_use('qsr3d') ) CALL iom_put( 'qsr3d', etot )
+    if(is_output("qsr3d")) call output_variable("qsr3d", etot )
 !
    RETURN
    !!======================================================================
