@@ -3,6 +3,12 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+import os
+import sys
+
+# Make the `inference` package importable for autodoc.
+sys.path.insert(0, os.path.abspath('../inference'))
+
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
@@ -27,6 +33,16 @@ extensions = [
 
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'venv']
+
+# Heavy/native dependencies of the `inference` package that aren't needed
+# to build the docs; mocking them avoids having to install them just for autodoc.
+autodoc_mock_imports = [
+    'eophis',
+    'xarray',
+    'joblib',
+    'netCDF4',
+    'sklearn',
+]
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
