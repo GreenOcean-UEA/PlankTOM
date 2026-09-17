@@ -2,7 +2,6 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-import xarray as xr
 
 from enm_hub import CouplingHub, Grid, OutputHub, Variable
 from random_forest import RandomForest
@@ -44,7 +43,7 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
 
-    MODEL_PATH  = Path(args.model_dir / "rf_cod_orca2_toy_numpy.joblib")
+    MODEL_PATH  = Path(args.model_dir / "rf_cod_orca2_toy.joblib")
     DATA_DIR    = args.data_dir
     CONFIG_DIR  = args.config_dir
 
@@ -68,12 +67,16 @@ if __name__ == '__main__':
         if args.config_dir is None:
             parser.error('--config-dir is required for coupling mode.')
         hub = CouplingHub(
+            experiment_name="cod_prediction",
             config_dir=CONFIG_DIR,
+            output_dir=CONFIG_DIR,
             grid=grid,
         )
     elif args.mode == 'output':
         hub = OutputHub(
+            experiment_name="cod_prediction",
             data_dir=DATA_DIR,
+            output_dir=DATA_DIR,
             grid=grid,
         )
 
@@ -186,4 +189,5 @@ if __name__ == '__main__':
         grid=hub.grid
         )
     )
+
     hub.run(exec_mode=args.exec)
