@@ -1,3 +1,13 @@
+"""Hub for coupling PlankTOM Emulated Numerical Models (ENMs) to NEMO.
+
+Provides the :class:`ENM` interface that concrete emulator models implement,
+along with two hubs that drive the model lifecycle:
+
+- :class:`CouplingHub` couples ENMs to a live NEMO run via ``eophis``.
+- :class:`OutputHub` replays the same lifecycle against precomputed NetCDF
+  output, for testing and validation without a running NEMO coupling.
+"""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -102,6 +112,15 @@ class CouplingHub:
         self.enm_models = []
 
     def register(self, enm: ENM):
+        """Register an ENM model with this hub.
+
+        Args:
+            enm: The model to register. Its grid is set to the hub's grid.
+
+        Raises:
+            TypeError: If ``enm`` is not an :class:`ENM`.
+            ValueError: If ``enm`` was already built with a different grid.
+        """
         if not isinstance(enm, ENM):
             raise TypeError(f'{enm!r} is not an ENM implementation')
         if enm.grid is not None and enm.grid != self.grid:
@@ -305,7 +324,7 @@ class OutputHub:
         self.enm_models.append(enm)
 
     def preproduction(self):
-        '''Mimics the preproduction phase of the eophis coupling. 
+        '''Mimics the preproduction phase of the eophis coupling.
         
         Instead of generating a namcouple file, it generates a
         text file with the paths to the NetCDF files containing
