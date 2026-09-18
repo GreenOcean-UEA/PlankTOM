@@ -59,7 +59,6 @@ class Variable:
         else:
             raise ValueError(f"Invalid vertical_levels {self.vertical_levels} for variable {self.name}")
 
-
 class ENM(ABC):
     """Abstract interface for any PlankTOM ENM model.
 
@@ -409,6 +408,17 @@ class NetCDFHub(ENMhub):
         super().__init__(experiment_name=experiment_name, output_dir=output_dir, grid=grid)
         self.data_dir = Path(data_dir)
 
+    def _to_canonical(self, da: xr.DataArray) -> xr.DataArray:
+        """Reorder a NetCDF DataArray to ``([time_counter,] x, y, ...)``.
+
+        Only ``x``, ``y`` and ``time_counter`` are named explicitly. Any possible depth-like
+        dimension (``deptht``, ``depthw``, ``nav_lev``, ...) is left as last dimension,
+        so ENM ``preprocess``/``inference`` methods see the same ``(x, y[, depth])`` layout 
+        eophis delivers through the CouplingHub.
+        """
+        leading = ("time_counter",) if "time_counter" in da.dims else ()
+        return da.transpose(*leading, "x", "y", ...)
+
     def preproduction(self):
         '''Mimics the preproduction phase of the eophis coupling.
         
@@ -457,14 +467,15 @@ class NetCDFHub(ENMhub):
         for enm in self.enm_models:
             for var in enm.input_variables:
                 with xr.open_dataset(input_variable_paths[var.name]) as ds:
+                    da = self._to_canonical(ds[var.name])
                     # some variables in e.g. mesh_mask have time dimension size 1, others don't
                     if var.freq is None:
-                        if 'time_counter' in ds.variables:
-                            static_inputs[var.name] = ds[var.name].values[0,...]
+                        if "time_counter" in da.dims:
+                            static_inputs[var.name] = da.isel(time_counter=0).values
                         else:
-                            static_inputs[var.name] = ds[var.name]
+                            static_inputs[var.name] = da.values
                     else:
-                        dynamic_inputs[var.name] = ds[var.name].values
+                        dynamic_inputs[var.name] = da.values
                         var_steps = ds.sizes['time_counter']
                         if n_steps is None:
                             n_steps = var_steps
@@ -484,7 +495,7 @@ class NetCDFHub(ENMhub):
         for step in range(n_steps):
             step_inputs = {
                 **static_inputs,
-                **{var: values[step] for var, values in dynamic_inputs.items()},
+                **{name: values[step] for name, values in dynamic_inputs.items()},
             }
             results = {}
             for enm in self.enm_models:

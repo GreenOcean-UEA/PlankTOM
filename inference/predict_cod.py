@@ -102,30 +102,20 @@ if __name__ == '__main__':
     def preprocess(raw_inputs):
         global mask_flat
         def _to_2d(arr, name):
+            """Convert a raw input array to 2D (y, x) layout the Random Forest model expects."""
             a = np.asarray(arr)
-            if args.mode == "coupling":
-                if a.ndim == 3:
-                    # Coupling layout: (x, y, depth)
-                    result = a[:, :, DEPTH_INDEX].T
-                elif a.ndim == 2:
-                    # Coupling layout: (x, y)
-                    result = a.T
-                else:
-                    raise ValueError(
-                        f"{name}: expected 2-D or 3-D coupling data, "
-                        f"got shape {a.shape}"
-                    )
+            # Both hubs deliver the coupling-native (x, y[, depth]) layout.
+            if a.ndim == 3:
+                # Coupling layout: (x, y, depth)
+                result = a[:, :, DEPTH_INDEX].T
+            elif a.ndim == 2:
+                # Coupling layout: (x, y)
+                result = a.T
             else:
-                if a.ndim == 3:
-                    # Output layout: (depth, y, x)
-                    result = a[DEPTH_INDEX, :, :]
-                elif a.ndim == 2:
-                    result = a
-                else:
-                    raise ValueError(
-                        f"{name}: expected 2-D or 3-D output data, "
-                        f"got shape {a.shape}"
-                    )
+                raise ValueError(
+                    f"{name}: expected 2-D or 3-D coupling data, "
+                    f"got shape {a.shape}"
+                )
 
             if result.shape != mask_shape:
                 raise ValueError(
