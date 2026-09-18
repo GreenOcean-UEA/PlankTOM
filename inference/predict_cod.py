@@ -81,18 +81,20 @@ if __name__ == '__main__':
         )
 
     # Inout variables must match the fields used in training the model and must be available from PlankTOM
+    # frequency of the input variables in seconds must match for one given ENM model.
     input_variables = [
-        Variable(name="tos", vertical_levels=1, freq=5400),
-        Variable(name="sos", vertical_levels=1, freq=5400),
-        Variable(name="O2", vertical_levels=31, freq=5400),
-        Variable(name="EXP", vertical_levels=31, freq=5400),
+        Variable(name="tos", vertical_levels=1, freq=10800),
+        Variable(name="sos", vertical_levels=1, freq=10800),
+        Variable(name="O2", vertical_levels=31, freq=10800),
+        Variable(name="EXP", vertical_levels=31, freq=10800),
         Variable(name="gphit", vertical_levels=1, freq=None),
         Variable(name="glamt", vertical_levels=1, freq=None),
         Variable(name="tmask", vertical_levels=1, freq=None),
     ]
 
+    # frequency of the output variables in seconds must be a multiple of the input variables' frequency.
     output_variables = [
-        Variable(name="p_cod_presence", vertical_levels=1, freq=5400),
+        Variable(name="p_cod_presence", vertical_levels=1, freq=21600),
     ]
 
     # mask needed for preprocessing and postprocessing
