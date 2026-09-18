@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from enm_hub import CouplingHub, Grid, OutputHub, Variable
+from enm_hub import CouplingHub, Grid, NetCDFHub, Variable
 from random_forest import RandomForest
 
 if __name__ == '__main__':
@@ -11,9 +11,9 @@ if __name__ == '__main__':
 
     parser.add_argument(
         '--mode',
-        choices=['output', 'coupling'],
-        default='output',
-        help='Run using precomputed data via OutputHub or using PlankTOM data at runtime via CouplingHub.',
+        choices=['netcdf', 'coupling'],
+        default='netcdf',
+        help='Run using precomputed data via NetCDFHub or using PlankTOM data at runtime via CouplingHub.',
     )
 
     parser.add_argument(
@@ -32,7 +32,7 @@ if __name__ == '__main__':
     parser.add_argument(
         '--data-dir',
         type=Path,
-        help='Directory containing the NetCDF test data (output mode).',
+        help='Directory containing the NetCDF test data (netcdf mode).',
     )
 
     parser.add_argument(
@@ -72,8 +72,8 @@ if __name__ == '__main__':
             output_dir=CONFIG_DIR,
             grid=grid,
         )
-    elif args.mode == 'output':
-        hub = OutputHub(
+    elif args.mode == 'netcdf':
+        hub = NetCDFHub(
             experiment_name="cod_prediction",
             data_dir=DATA_DIR,
             output_dir=DATA_DIR,
