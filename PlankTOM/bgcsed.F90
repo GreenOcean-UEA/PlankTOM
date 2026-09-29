@@ -120,7 +120,7 @@ module bgcsed
       !
       dummyv(jn) = sumsed(jn)+sumsed(jn+5)
       !
-      ! if the quantity it wants to remove to balance surface inputs (extinp) is less than what is
+      ! if the quantity it wants to remove to balance surface inputs (extinp) is less than or equal what is
       ! present in the sediment (dummyv) ...
       IF (extinp(jn) <= dummyv(jn)) THEN
         !
