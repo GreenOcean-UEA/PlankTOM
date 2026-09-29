@@ -1,9 +1,14 @@
 module bgclys
   implicit none(type, external)
 
-  public
+  private
+
+  public compute_caco3_variables
+
   contains
-       SUBROUTINE compute_caco3_variables( Kbb, Krhs )
+       SUBROUTINE compute_caco3_variables(Kbb, Krhs)
+
+   ! begin-doc
    !!======================================================================
    !!                       ***  ROUTINE bgclys  ***
    !!
@@ -42,7 +47,6 @@ module bgclys
    !!    *ALKA*          REAL          given alkalinity [EQV/L], dummy variable
    !!    *C*             REAL          given [SUM(12C)O2] [MOLE/L], dummy variable
    !!    *A*             REAL          alkalinity [EQV/L] as function of [CO3--] and [H+], dummy var
-   !!    *DELCO3*        REAL          deviation of actual CaCO3 concentration from saturation value
    !!    *UNDSAT*        REAL          undersaturation of CaCO3 (e.g. 3 = threefold)
    !!    *EXCE14*        REAL          supersaturation in Ca(14C)O3 (e.g. 3 = threefold)
    !!    *DISP14*        REAL          fraction of CaCO3 (14C) that is dissolved
@@ -54,19 +58,30 @@ module bgclys
    !!                                  the water column
    !!
    !!---------------------------------------------------------------------
+   ! end-doc
 !
 ! parameters and commons
-   USE trp_trc         !  passive tracers
-   USE sms_planktom    !  sms trends
-   USE oce_trc         !  Ocean variables
-    use par_planktom
+   USE trp_trc, only: tr    !  passive tracers
+   USE sms_planktom, only: borat, hi, co3, hco3, akw3, akb3, ak13, ak23,   &  !  sms trends
+      &   aksp, aksara, discarb, calcon, rn_lyscal, rn_lysara, rn_lyoco3,  &
+      &   rjjss, rfactr
+# if defined key_trc_piic
+   USE sms_planktom, only: pihi
+# endif
+   USE oce_trc, only: wp, jpkm1, ntsi, ntsj, ntei, ntej    !  Ocean variables
+    use par_planktom, only: jptal, jpdic, jpcal, jpara
+# if defined key_trc_piic
+    use par_planktom, only: jppiic
+# endif
+!
+   INTEGER, INTENT(in) :: Kbb, Krhs
 !
 ! local variables
-   INTEGER :: Kbb, Krhs
-   INTEGER :: ji, jj, jk, jn, kitter
-   REAL    :: a, ah2, ah3, alka, bot, c, delco3, h, omeara, omecal, remara, remco3
-!
-#  include "do_loop_substitute.h90"
+  INTEGER :: ji, jj, jk, jn
+
+  ! set max number of iterations
+  integer, parameter :: kitter = 10
+  REAL(wp) :: a, ah2, ah3, alka, bot, c, h, omeara, omecal, remara, remco3
 !!
 !!---------------------------------------------------------------------
 !! 2. Iteration to determine [CO3--] and [H+]
@@ -81,29 +96,29 @@ module bgclys
 !!
 !!---------------------------------------------------------------------
 !!
-      kitter = 10       !  set max number of iterations
-!
       DO jn = 1, kitter
 !
 ! compute [H+] concentrations
 ! ---------------------------
 !
-        DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-          bot  = borat(ji,jj,jk)             !  set dummy variable for total borate
-          h    = amax1(hi(ji,jj,jk),1.E-10)  !  set dummy variable for [H+]
-          alka = tr(ji,jj,jk,jptal,Kbb)      !  set dummy variable for [ALK]GIVEN
-          c    = tr(ji,jj,jk,jpdic,Kbb)      !                and [SUM(CO2)]GIVEN
+        DO jk = 1, jpkm1
+        DO jj = ntsj, ntej
+        DO ji = ntsi, ntei
+          bot  = borat(ji,jj,jk)                 !  set dummy variable for total borate
+          h    = max(hi(ji,jj,jk),1.E-10_wp)     !  set dummy variable for [H+]
+          alka = tr(ji,jj,jk,jptal,Kbb)          !  set dummy variable for [ALK]GIVEN
+          c    = tr(ji,jj,jk,jpdic,Kbb)          !                and [SUM(CO2)]GIVEN
 !
 ! calculate carbonate alkalinity
 ! ------------------------------
 !
-          a = alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk)))
+          a = alka-(akw3(ji,jj,jk)/h-h+bot/(1+h/akb3(ji,jj,jk)))
 !
 ! calculate [H+]
 ! --------------
 !
-          ah2 = sqrt((c-a)**2+4.*(a*ak23(ji,jj,jk)/ak13(ji,jj,jk))*(2*c-a))
-          ah3 = 0.5*ak13(ji,jj,jk)/a*((c-a)+ah2)
+          ah2 = sqrt((c-a)**2+4*(a*ak23(ji,jj,jk)/ak13(ji,jj,jk))*(2*c-a))
+          ah3 = 0.5_wp*ak13(ji,jj,jk)/a*((c-a)+ah2)
 !
           hi(ji,jj,jk) = ah3
 !
@@ -112,27 +127,31 @@ module bgclys
 ! calculate the pre-industrial component of H+ concentration
 ! ----------------------------------------------------------
 !
-          h   = amax1(pihi(ji,jj,jk),1.E-10)
+          h   = max(pihi(ji,jj,jk),1.E-10_wp)
           c   = tr(ji,jj,jk,jppiic,Kbb)
-          a   = alka-(akw3(ji,jj,jk)/h-h+bot/(1.+h/akb3(ji,jj,jk)))
-          ah2 = sqrt((c-a)**2+4.*(a*ak23(ji,jj,jk)/ak13(ji,jj,jk))*(2*c-a))
-          ah3 = 0.5*ak13(ji,jj,jk)/a*((c-a)+ah2)
+          a   = alka-(akw3(ji,jj,jk)/h-h+bot/(1+h/akb3(ji,jj,jk)))
+          ah2 = sqrt((c-a)**2+4*(a*ak23(ji,jj,jk)/ak13(ji,jj,jk))*(2*c-a))
+          ah3 = 0.5_wp*ak13(ji,jj,jk)/a*((c-a)+ah2)
 !
           pihi(ji,jj,jk) = ah3
 # endif
-        END_3D
+        END DO
+        END DO
+        END DO
       END DO
 !
 ! compute [CO3--] and [HCO3-] concentrations
 ! ------------------------------------------
 !
-      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+      DO jk = 1, jpkm1
+      DO jj = ntsj, ntej
+      DO ji = ntsi, ntei
         bot = borat(ji,jj,jk)
         a   = tr(ji,jj,jk,jptal,Kbb)-(akw3(ji,jj,jk)/hi(ji,jj,jk)       &
-      &      -hi(ji,jj,jk)+bot/(1.+hi(ji,jj,jk)/akb3(ji,jj,jk)))
+      &      -hi(ji,jj,jk)+bot/(1+hi(ji,jj,jk)/akb3(ji,jj,jk)))
 !
-        co3(ji,jj,jk)  = a/(2.+hi(ji,jj,jk)/ak23(ji,jj,jk))
-        hco3(ji,jj,jk) = a/(1.+2.*ak23(ji,jj,jk)/hi(ji,jj,jk))
+        co3(ji,jj,jk)  = a/(2+hi(ji,jj,jk)/ak23(ji,jj,jk))
+        hco3(ji,jj,jk) = a/(1+2*ak23(ji,jj,jk)/hi(ji,jj,jk))
 !!
 !!---------------------------------------------------------------------
 !! 3. Calculate degree of CaCO3 saturation and corresponding dissolution
@@ -147,7 +166,7 @@ module bgclys
 !   WHEN YOU CHANGE THIS CHANGE THE SEDIMENT MODEL IN BGCBIO AS WELL
 ! --------------------------------------------------------------
 !
-        remco3 = max(tr(ji,jj,jk,jpcal,Kbb)*rn_lyscal/rjjss*(1.-omecal),0.)**rn_lyoco3
+        remco3 = max(tr(ji,jj,jk,jpcal,Kbb)*rn_lyscal/rjjss*(1-omecal),0._wp)**rn_lyoco3
         remco3 = min(tr(ji,jj,jk,jpcal,Kbb)*rfactr,remco3)
 !
 ! change of [ALK], particulate [CaCO3], and DIC due to CaCO3 dissolution
@@ -157,11 +176,11 @@ module bgclys
         tr(ji,jj,jk,jpcal,Krhs) = tr(ji,jj,jk,jpcal,Krhs)-remco3
 !
         omeara = co3(ji,jj,jk)*calcon/aksara(ji,jj,jk)
-        remara = max(tr(ji,jj,jk,jpara,Kbb)*rn_lysara/rjjss*(1.-omeara),0.)**rn_lyoco3
+        remara = max(tr(ji,jj,jk,jpara,Kbb)*rn_lysara/rjjss*(1-omeara),0._wp)**rn_lyoco3
         remara = min(tr(ji,jj,jk,jpara,Kbb)*rfactr,remara)
 !
         tr(ji,jj,jk,jpara,Krhs) = tr(ji,jj,jk,jpara,Krhs)-remara
-        tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+2.*(remco3+remara)
+        tr(ji,jj,jk,jptal,Krhs) = tr(ji,jj,jk,jptal,Krhs)+2*(remco3+remara)
         tr(ji,jj,jk,jpdic,Krhs) = tr(ji,jj,jk,jpdic,Krhs)+(remco3+remara)
 # if defined key_trc_piic
 !
@@ -169,10 +188,11 @@ module bgclys
 ! necessitate including preindustrial state variables for jptal, jpcal, and jpara
         tr(ji,jj,jk,jppiic,Krhs) = tr(ji,jj,jk,jppiic,Krhs)+(remco3+remara)
 # endif
-        discarb(ji,jj,jk) = (remco3+remara)*1e3
-      END_3D
+        discarb(ji,jj,jk) = (remco3+remara)*1000
+      END DO
+      END DO
+      END DO
 !
-   RETURN
    !!======================================================================
       END SUBROUTINE compute_caco3_variables
 END module bgclys

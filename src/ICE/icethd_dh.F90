@@ -176,6 +176,31 @@ CONTAINS
             h_s_1d(ji) = h_s_1d(ji) + zh_s(0)
          ENDIF
 
+         ! Snow sublimation and deposition
+         !--------------------------------
+         ! if qla_ice is >=0 (upwards), heat goes to the atmosphere, therefore snow sublimates
+         ! else                       , there is snow deposition
+         !    comment: not counted in mass/heat exchange in iceupdate.F90 since this is an exchange with atm. (not ocean)
+         zdeltah    = MAX( - evap_ice_1d(ji) * r1_rhos * rDt_ice, - h_s_1d(ji) )   ! amount of snw that sublimates (<0) or deposition (>0)
+         zevap_rema =        evap_ice_1d(ji)           * rDt_ice + zdeltah * rhos  ! remaining evap in kg.m-2 (used for ice sublimation later on)
+         IF( zdeltah > 0._wp .AND. ze_s(0) == 0._wp ) THEN   ! if snow deposition and no snow precip, then estimate ze_s(0) with t_su
+            ze_s(0) = rhos * ( rLfus - rcpi * ( t_su_1d(ji) - rt0 ) )
+         ENDIF
+         DO jk = 0, nlay_s
+            zdum = MAX( -zh_s(jk), zdeltah ) ! snow layer thickness that sublimates (<0) or deposits (>0)
+            !
+            hfx_sub_1d    (ji) = hfx_sub_1d    (ji) + ze_s(jk) * zdum * a_i_1d(ji) * r1_Dt_ice  ! Heat flux of snw that sublimates/deposits [W.m-2], <0 or >0
+            wfx_snw_sub_1d(ji) = wfx_snw_sub_1d(ji) - rhos     * zdum * a_i_1d(ji) * r1_Dt_ice  ! Mass flux by sublimation or deposition
+
+            ! update thickness
+            h_s_1d(ji) = MAX( 0._wp , h_s_1d(ji) + zdum )
+            zh_s  (jk) = MAX( 0._wp , zh_s  (jk) + zdum )
+!!$            IF( zh_s(jk) == 0._wp )   ze_s(jk) = 0._wp
+
+            ! update sublimation left (if any)
+            zdeltah = MIN( zdeltah - zdum, 0._wp )
+         END DO
+
          ! Snow melting
          ! ------------
          ! If heat still available (zq_top > 0)
@@ -198,28 +223,6 @@ CONTAINS
                !
             ENDIF
          END DO
-
-         ! Snow sublimation
-         !-----------------
-         ! qla_ice is always >=0 (upwards), heat goes to the atmosphere, therefore snow sublimates
-         !    comment: not counted in mass/heat exchange in iceupdate.F90 since this is an exchange with atm. (not ocean)
-         zdeltah    = MAX( - evap_ice_1d(ji) * r1_rhos * rDt_ice, - h_s_1d(ji) )   ! amount of snw that sublimates, < 0
-         zevap_rema =        evap_ice_1d(ji)           * rDt_ice + zdeltah * rhos  ! remaining evap in kg.m-2 (used for ice sublimation later on)
-         DO jk = 0, nlay_s
-            zdum = MAX( -zh_s(jk), zdeltah ) ! snow layer thickness that sublimates, < 0
-            !
-            hfx_sub_1d    (ji) = hfx_sub_1d    (ji) + ze_s(jk) * zdum * a_i_1d(ji) * r1_Dt_ice  ! Heat flux of snw that sublimates [W.m-2], < 0
-            wfx_snw_sub_1d(ji) = wfx_snw_sub_1d(ji) - rhos     * zdum * a_i_1d(ji) * r1_Dt_ice  ! Mass flux by sublimation
-
-            ! update thickness
-            h_s_1d(ji) = MAX( 0._wp , h_s_1d(ji) + zdum )
-            zh_s  (jk) = MAX( 0._wp , zh_s  (jk) + zdum )
-!!$            IF( zh_s(jk) == 0._wp )   ze_s(jk) = 0._wp
-
-            ! update sublimation left
-            zdeltah = MIN( zdeltah - zdum, 0._wp )
-         END DO
-
          !
          !                       ! ============ !
          !                       !     Ice      !
@@ -333,7 +336,7 @@ CONTAINS
             zt_i_new       = zswitch_sal * t_bo_1d(ji) + ( 1. - zswitch_sal) * t_i_1d(ji, nlay_i)
             
             zEi            = rcpi * ( zt_i_new - (ztmelts+rt0) ) &                                         ! Specific enthalpy of forming ice (J/kg, <0)
-               &             - rLfus * ( 1.0 - ztmelts / ( MIN( zt_i_new - rt0, -epsi10 ) ) ) + rcp * ztmelts
+               &             - rLfus * MAX( 0._wp, 1.0 - ztmelts / ( MIN( zt_i_new - rt0, -epsi10 ) ) ) + rcp * ztmelts ! clem: max to deal with different eq. freezing in ice and ocean (but useless for now)
             
             zEw            = rcp  * ( t_bo_1d(ji) - rt0 )                                                  ! Specific enthalpy of seawater (J/kg, < 0)
             

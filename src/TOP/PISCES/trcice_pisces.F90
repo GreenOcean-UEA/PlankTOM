@@ -336,7 +336,7 @@ CONTAINS
       !
       END DO ! jn
       !
-   END SUBROUTINE
+   END SUBROUTINE p4z_ice_ini
 
    !!======================================================================
 END MODULE trcice_pisces

@@ -5,7 +5,7 @@ MODULE trcwri_pisces
    !!======================================================================
    !! History :   1.0  !  2009-05 (C. Ethe)  Original code
    !!----------------------------------------------------------------------
-#if defined key_top && defined key_xios
+#if defined key_top && defined key_xios 
    !!----------------------------------------------------------------------
    !! trc_wri_pisces   :  outputs of concentration fields
    !!----------------------------------------------------------------------
@@ -90,9 +90,7 @@ CONTAINS
    IMPLICIT NONE
    PUBLIC trc_wri_pisces
 CONTAINS
-   SUBROUTINE trc_wri_pisces( kt, Kmm )                     ! Empty routine  
-      INTEGER, INTENT(in)  :: kt
-      INTEGER, INTENT(in)  :: Kmm
+   SUBROUTINE trc_wri_pisces                     ! Empty routine  
    END SUBROUTINE trc_wri_pisces
 #endif
 

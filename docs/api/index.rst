@@ -12,3 +12,4 @@ PlankTOM module documentation.
    bgcint
    bgcche
    bgclos
+   bgclys
