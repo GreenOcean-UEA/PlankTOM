@@ -319,12 +319,24 @@ contains
          if (is_output("lim6din_pha")) call output_variable("lim6din_pha", lim6din(:, :, :, 5))
          if (is_output("lim6din_fix")) call output_variable("lim6din_fix", lim6din(:, :, :, 6))
 !
-         if (is_output("lim8light_dia")) call output_variable("lim8light_dia", lim8light(:, :, :, 1))
-         if (is_output("lim8light_mix")) call output_variable("lim8light_mix", lim8light(:, :, :, 2))
-         if (is_output("lim8light_coc")) call output_variable("lim8light_coc", lim8light(:, :, :, 3))
-         if (is_output("lim8light_pic")) call output_variable("lim8light_pic", lim8light(:, :, :, 4))
-         if (is_output("lim8light_pha")) call output_variable("lim8light_pha", lim8light(:, :, :, 5))
-         if (is_output("lim8light_fix")) call output_variable("lim8light_fix", lim8light(:, :, :, 6))
+         if (is_output("lim8light_dia")) then
+            call output_variable("lim8light_dia", lim8light(:, :, :, 1))
+         end if
+         if (is_output("lim8light_mix")) then
+            call output_variable("lim8light_mix", lim8light(:, :, :, 2))
+         end if
+         if (is_output("lim8light_coc")) then
+            call output_variable("lim8light_coc", lim8light(:, :, :, 3))
+         end if
+         if (is_output("lim8light_pic")) then
+            call output_variable("lim8light_pic", lim8light(:, :, :, 4))
+         end if
+         if (is_output("lim8light_pha")) then
+            call output_variable("lim8light_pha", lim8light(:, :, :, 5))
+         end if
+         if (is_output("lim8light_fix")) then
+            call output_variable("lim8light_fix", lim8light(:, :, :, 6))
+         end if
       END IF
 !
    !!======================================================================
