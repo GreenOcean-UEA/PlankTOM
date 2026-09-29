@@ -4,7 +4,7 @@ Provides the :class:`ENM` interface that ENMs will implement,
 along with two hubs that drive the overall workflow:
 
 - :class:`CouplingHub` couples ENMs to a live PlankTOM-NEMO run via ``eophis``.
-- :class:`OutputHub` replays the same workflow against precomputed NetCDF
+- :class:`NetCDFHub` replays the same workflow against precomputed NetCDF
   output, for testing and validation without running PlankTOM-NEMO.
 """
 
@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import netCDF4
+import numpy as np
 import xarray as xr
 
 
@@ -59,7 +60,6 @@ class Variable:
         else:
             raise ValueError(f"Invalid vertical_levels {self.vertical_levels} for variable {self.name}")
 
-
 class ENM(ABC):
     """Abstract interface for any PlankTOM ENM model.
 
@@ -74,7 +74,7 @@ class ENM(ABC):
         input_variables: Variables this model expects as input.
         output_variables: Variables this model produces as output.
         grid: Horizontal grid geometry. Overwritten with the owning hub's grid
-            on :meth:`CouplingHub.register` / :meth:`OutputHub.register`.
+            on :meth:`CouplingHub.register` / :meth:`NetCDFHub.register`.
     """
 
     def __init__(
@@ -122,7 +122,6 @@ class ENMhub:
         self.output_dir = Path(output_dir)
         self.grid = grid or Grid()
         self.enm_models = []
-        self.iter_counter = 0
 
     def register(self, enm: ENM):
         """Register an ENM model with this hub.
@@ -138,6 +137,20 @@ class ENMhub:
             raise TypeError(f'{enm!r} is not an ENM implementation')
         if enm.grid is not None and enm.grid != self.grid:
             raise ValueError(f"{enm.name} was built with a different grid than {self!r}")
+
+        # all dynamic input variables of one ENM must share a single frequency,
+        # since eophis only delivers fresh data for each variable at its own freq
+        dynamic_freqs = {var.freq for var in enm.input_variables if var.freq is not None}
+        if len(dynamic_freqs) > 1:
+            raise ValueError(
+                f"{enm.name} has inconsistent input frequencies {sorted(dynamic_freqs)}; "
+                "all dynamic input variables of one ENM must share the same frequency"
+            )
+        elif len(dynamic_freqs) == 1:
+            enm.input_freq = dynamic_freqs.pop()
+        else:
+            enm.input_freq = None
+
         enm.grid = self.grid
         self.enm_models.append(enm)
 
@@ -159,6 +172,9 @@ class ENMhub:
         self.output_ds.createDimension("z", self.grid.nz)
 
         self.outputs = {}
+        self._output_ratio = {}
+        self._output_accum = {}
+        self._output_count = {}
 
         for enm in self.enm_models:
             for var in enm.output_variables:
@@ -170,20 +186,63 @@ class ENMhub:
                     )
                 if var.name in self.outputs:
                     raise ValueError(f"Duplicate output variable: {var.name}")
-                self.outputs[var.name] = self.output_ds.createVariable(
+
+                # output freq must be a multiple of its ENM's own input freq, since
+                # that's how often a new value is available to aggregate/write
+                if var.freq is not None and enm.input_freq is not None:
+                    if var.freq % enm.input_freq != 0:
+                        raise ValueError(
+                            f"Output variable {var.name} freq ({var.freq}s) must be a "
+                            f"multiple of {enm.name}'s input freq ({enm.input_freq}s)"
+                        )
+                    ratio = var.freq // enm.input_freq
+                else:
+                    ratio = 1
+                self._output_ratio[var.name] = ratio
+                self._output_accum[var.name] = None
+                self._output_count[var.name] = 0
+
+                output_var = self.output_ds.createVariable(
                     var.name, "f4", ("time_counter", *var.dims)
                 )
+                if var.freq is not None:
+                    output_var.freq_seconds = var.freq
+                    output_var.cell_methods = "time: mean" if ratio > 1 else "time: point"
+                self.outputs[var.name] = output_var
+
+        # each output variable advances its own time_counter index, since ENMs
+        # (and therefore their outputs) can run at different frequencies
+        self._output_write_index = {name: 0 for name in self.outputs}
 
     def write_output(self, results: Mapping[str, Any]):
         """Write given output results to the output NetCDF dataset.
+
+        Results are accumulated as a running mean until enough calls have
+        gathered to match each output variable's own frequency, then the mean
+        is written as one time step. Output variables absent from ``results``
+        are left untouched.
 
         Args:
             results: Result after postprocessing.
         """
         for output_name, output in self.outputs.items():
-            output[self.iter_counter, ...] = results[output_name]
+            if output_name not in results:
+                continue
+            value = np.asarray(results[output_name])
+            count = self._output_count[output_name] + 1
+            mean = self._output_accum[output_name]
+            self._output_accum[output_name] = value.copy() if mean is None else mean + (value - mean) / count
+            self._output_count[output_name] = count
+
+            if count < self._output_ratio[output_name]:
+                continue
+
+            index = self._output_write_index[output_name]
+            output[index, ...] = self._output_accum[output_name]
+            self._output_write_index[output_name] = index + 1
+            self._output_accum[output_name] = None
+            self._output_count[output_name] = 0
         self.output_ds.sync()
-        self.iter_counter += 1
 
 class CouplingHub(ENMhub):
     """Coupling hub for eophis orchestration."""
@@ -348,12 +407,18 @@ class CouplingHub(ENMhub):
         def loop_core(**inputs):
             results = {}
             for enm in self.enm_models:
+                # eophis returns None for variables not due yet at this ENM's own frequency
+                dynamic_values = {
+                    var.name: inputs[var.name] for var in enm.input_variables if var.freq is not None
+                }
+                if any(value is None for value in dynamic_values.values()):
+                    continue
                 # get the input variables for this ENM model
                 enm_inputs = {
                     var.name: (
                         static_inputs[var.name]
                         if var.freq is None
-                        else inputs[var.name]
+                        else dynamic_values[var.name]
                     )
                     for var in enm.input_variables
                 }
@@ -409,6 +474,27 @@ class NetCDFHub(ENMhub):
         super().__init__(experiment_name=experiment_name, output_dir=output_dir, grid=grid)
         self.data_dir = Path(data_dir)
 
+    def _to_canonical(self, da: xr.DataArray) -> xr.DataArray:
+        """Reorder a NetCDF DataArray to ``([time_counter,] x, y, ...)``.
+
+        Only ``x``, ``y`` and ``time_counter`` are named explicitly. Any possible depth-like
+        dimension (``deptht``, ``depthw``, ``nav_lev``, ...) is left as last dimension,
+        so ENM ``preprocess``/``inference`` methods see the same ``(x, y[, depth])`` layout 
+        eophis delivers through the CouplingHub.
+        """
+        leading = ("time_counter",) if "time_counter" in da.dims else ()
+        return da.transpose(*leading, "x", "y", ...)
+
+    @staticmethod
+    def _infer_time_step_seconds(ds: xr.Dataset) -> float:
+        """Infer the time step (seconds) from a dataset's ``time_counter`` coordinate."""
+        if "time_counter" not in ds.dims:
+            raise ValueError("Dataset must have a 'time_counter' dimension to infer the time step.")
+        if ds.time_counter.size < 2:
+            raise ValueError("Dataset must have at least two time steps to infer the time step.")
+        delta = ds.time_counter.isel(time_counter=1).values - ds.time_counter.isel(time_counter=0).values
+        return int(delta / np.timedelta64(1, "s"))
+
     def preproduction(self):
         '''Mimics the preproduction phase of the eophis coupling.
         
@@ -451,28 +537,36 @@ class NetCDFHub(ENMhub):
 
         # read the input variables from the NetCDF files, tracking the time dimension
         dynamic_inputs = {}
+        dynamic_freqs = {}
         static_inputs = {}
 
         n_steps = None
+        time_step_seconds = None
         for enm in self.enm_models:
             for var in enm.input_variables:
                 with xr.open_dataset(input_variable_paths[var.name]) as ds:
+                    da = self._to_canonical(ds[var.name])
                     # some variables in e.g. mesh_mask have time dimension size 1, others don't
                     if var.freq is None:
-                        if 'time_counter' in ds.variables:
-                            static_inputs[var.name] = ds[var.name].values[0,...]
+                        if "time_counter" in da.dims:
+                            static_inputs[var.name] = da.isel(time_counter=0).values
                         else:
-                            static_inputs[var.name] = ds[var.name]
+                            static_inputs[var.name] = da.values
                     else:
-                        dynamic_inputs[var.name] = ds[var.name].values
+                        dynamic_inputs[var.name] = da.values
+                        dynamic_freqs[var.name] = var.freq
                         var_steps = ds.sizes['time_counter']
                         if n_steps is None:
                             n_steps = var_steps
                         elif var_steps != n_steps:
                             raise ValueError(f"Inconsistent time_counter length for variable {var!r}")
+                        if time_step_seconds is None and var_steps > 1:
+                            time_step_seconds = self._infer_time_step_seconds(ds)
 
         if n_steps is None:
             raise ValueError("No time-varying input variables found to drive the production loop")
+        if n_steps > 1 and time_step_seconds is None:
+            raise ValueError("Could not infer a time step from any variable's time_counter")
 
         self.initialise_output()
 
@@ -482,12 +576,21 @@ class NetCDFHub(ENMhub):
         # run inference for each registered ENM model, one time step at a time
         # to mimic eophis' loop_core being called once per coupling step
         for step in range(n_steps):
+            it_sec = step * (time_step_seconds or 0)
             step_inputs = {
                 **static_inputs,
-                **{var: values[step] for var, values in dynamic_inputs.items()},
+                **{
+                    name: values[step]
+                    for name, values in dynamic_inputs.items()
+                    if it_sec % dynamic_freqs[name] == 0
+                },
             }
             results = {}
             for enm in self.enm_models:
+                dynamic_names = [var.name for var in enm.input_variables if var.freq is not None]
+                # a variable not in step_inputs this iteration means it will not be read
+                if any(name not in step_inputs for name in dynamic_names):
+                    continue
                 enm_inputs = {var.name: step_inputs[var.name] for var in enm.input_variables}
                 preprocessed_inputs = enm.preprocess(enm_inputs)
                 outputs = enm.inference(preprocessed_inputs)
