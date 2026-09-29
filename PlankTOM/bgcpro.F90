@@ -1,7 +1,14 @@
 module bgcpro
-        public
+        implicit none(type, external)
+
+        private
+
+        public compute_production
+
         contains
-SUBROUTINE compute_production( kt, Kbb )
+SUBROUTINE compute_production(kt, Kbb)
+
+   ! begin-doc
    !!======================================================================
    !!                       ***  ROUTINE bgcpro  ***
    !!
@@ -31,63 +38,72 @@ SUBROUTINE compute_production( kt, Kbb )
    !!                  Treguer et al., Biogeosciences (2021)
    !!
    !!----------------------------------------------------------------------
+   ! end-doc
 !
 ! parameters and commons
-   USE trc, only: numnat_ref, etot!  TOP variables
-   USE trp_trc                    !  passive tracers
-   USE sms_planktom               !  sms trends
-   use par_planktom
-   USE oce_trc                    !  ocean variables
+   USE trc, only: numnat_ref, etot    !  TOP variables
+   USE trp_trc, only: tr, rtrn        !  passive tracers
+   USE sms_planktom, only: pcmax, tgfunc, stofoo, xlimbac, xlimpft, dinpft,       &  !  sms trends
+      &   prophy, docphy, prorca3, rjjss, rfact,                                  &
+      &   rn_mumpft, rn_resphy, rn_kmpphy, rn_kmnphy, rn_kmfphy, rn_sildia,       &
+      &   rn_kmpbac, rn_kmfbac, rn_kmobac, rn_munfix,                             &
+      &   rn_qmaphy, rn_qmiphy, rn_qopphy, rn_rhfphy,                             &
+      &   rn_alpphy, rn_docphy, rn_domphy, rn_thmphy,                             &
+      &   rn_ferbsi, rn_silbsi, rn_kmsbsi, rn_bsidia,                             &
+      &   lim2mmfe, lim3fe, lim4po4, lim5si, lim6din, lim8light
+   use par_planktom, only: jpdia, jppft, jpcru, jppo4, jpsil, jpdin, jpfer,       &
+      &   jpdoc, jpfix, jpmix, jpcoc, jppic, jppha
+   USE oce_trc, only: wp, jpkm1, nit000, lwp, lwm, numout, tmask,   &  !  ocean variables
+      &   ntsi, ntsj, ntei, ntej
+   USE lib_mpp, only: load_nml, ctl_nam    !  distributed memory computing library
     use output, only: is_output, output_variable
 !
-   implicit none(type, external)
+   INTEGER, INTENT(in) :: kt, Kbb
 !
 ! local variables
-   INTEGER :: Kbb
-   INTEGER :: ji, jj, jk, jl, kt, ios
-   REAL    :: silpot1, silpot2, silfac, ysopt
-   REAL    :: dinlim, docpro, pctnut
+   INTEGER :: ji, jj, jk, jl, ios
+   REAL(wp) :: silpot1, silpot2, silfac, ysopt
+   REAL(wp) :: dinlim, docpro, pctnut
 !
-   REAL    :: xlimb1                      !  PO4 limitation of bacteria
-   REAL    :: xlimb2                      !  iron limitation of bacteria
-   REAL    :: xlimb3                      !  DOC limitation of bacteria
+   REAL(wp) :: xlimb1                      !  PO4 limitation of bacteria
+   REAL(wp) :: xlimb2                      !  iron limitation of bacteria
+   REAL(wp) :: xlimb3                      !  DOC limitation of bacteria
 !
-   REAL    :: xlim1                       !  iron quota limitation of maximumm iron uptake rate
-   REAL    :: xlim2(jpdia:jpdia+jppft-1)  !  iron uptake limitation
-   REAL    :: xlim3                       !  iron quota limitation of photosynthesis
-   REAL    :: xlim4(jpdia:jpdia+jppft-1)  !  PO4 limitation
-   REAL    :: xlim5(jpdia:jpdia+jppft-1)  !  silicate limitation
-   REAL    :: xlim6(jpdia:jpdia+jppft-1)  !  NO3 limitation
-   REAL    :: xlim8                       !  light limitation
+   REAL(wp) :: xlim1                       !  iron quota limitation of maximumm iron uptake rate
+   REAL(wp) :: xlim2(jpdia:jpdia+jppft-1)  !  iron uptake limitation
+   REAL(wp) :: xlim3                       !  iron quota limitation of photosynthesis
+   REAL(wp) :: xlim4(jpdia:jpdia+jppft-1)  !  PO4 limitation
+   REAL(wp) :: xlim5(jpdia:jpdia+jppft-1)  !  silicate limitation
+   REAL(wp) :: xlim6(jpdia:jpdia+jppft-1)  !  NO3 limitation
+   REAL(wp) :: xlim8                       !  light limitation
 !
-   REAL    :: pcphot(jpdia:jpdia+jppft-1), quopfe(jpdia:jpdia+jppft-1)
-   REAL    :: rhochl(jpdia:jpdia+jppft-1), vcfer(jpdia:jpdia+jppft-1)
-   REAL    :: perfrm(jpdia:jpdia+jppft-1)
+   REAL(wp) :: pcphot(jpdia:jpdia+jppft-1), quopfe(jpdia:jpdia+jppft-1)
+   REAL(wp) :: rhochl(jpdia:jpdia+jppft-1), vcfer(jpdia:jpdia+jppft-1)
+   REAL(wp) :: perfrm(jpdia:jpdia+jppft-1)
 !
    LOGICAL :: ln_lop  !  calculate limits of phytoplankton
+   CHARACTER(LEN=256) :: cios_msg
    NAMELIST/namtrc_lop/ln_lop
-!
-#  include "do_loop_substitute.h90"
-#  include "domzgr_substitute.h90"
-#  include "read_nml_substitute.h90"
 !
 ! Read namelist for limits of phytoplankton
 ! -----------------------------------------
 !
-      CALL load_nml( numnat_ref, 'namelist_top_ref' , numout, lwm )
-      READ_NML_REF(numnat,namtrc_lop)
+      CALL load_nml(numnat_ref, "namelist_top_ref" , numout, lwm)
+      READ(numnat_ref(MAX(INDEX(numnat_ref,"&namtrc_lop "),1):),namtrc_lop,   &
+      &   IOSTAT=ios,IOMSG=cios_msg)
+      CALL ctl_nam(ios,"namtrc_lop (ref)",.TRUE.)
 !
 ! output on first timestep only
-      IF ( kt == nit000 ) THEN
+      IF (kt == nit000) THEN
         IF (lwp) THEN
           WRITE(numout,*)
-          WRITE(numout,*) 'limits of phytoplankton'
-          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~'
+          WRITE(numout,*) "limits of phytoplankton"
+          WRITE(numout,*) "~~~~~~~~~~~~~~~~~~~~~~~"
 
           IF(ln_lop) THEN
-            WRITE(numout,*) 'ln_lop = TRUE : calculating limits of phytoplankton'
+            WRITE(numout,*) "ln_lop = TRUE : calculating limits of phytoplankton"
           ELSE
-            WRITE(numout,*) 'ln_lop = FALSE : do not calculate limits of phytoplankton'
+            WRITE(numout,*) "ln_lop = FALSE : do not calculate limits of phytoplankton"
           END IF
 
           WRITE(numout,*)
@@ -100,16 +116,18 @@ SUBROUTINE compute_production( kt, Kbb )
 !
 ! calculate the maximum photosynthesis rate
       DO jl = jpdia, jpdia+jppft-1
-        pcmax(jl) = rn_mumpft(jl)*(1.+rn_resphy(jl))/rjjss
+        pcmax(jl) = rn_mumpft(jl)*(1+rn_resphy(jl))/rjjss
       END DO
 !
 ! set silicate limitation to 1 for non-diatoms
       DO jl = jpdia+1, jpdia+jppft-1
-        xlim5(jl) = 1.
+        xlim5(jl) = 1
       END DO
       IF (lwp) CALL FLUSH(numout)
 !
-      DO_3D( 0, 0, 0, 0, 1, jpkm1 )
+      DO jk = 1, jpkm1
+      DO jj = ntsj, ntej
+      DO ji = ntsi, ntei
 !!
 !! -------------------------------------------------------------------
 !! Calculate growth rate for all PFTs.
@@ -176,7 +194,7 @@ SUBROUTINE compute_production( kt, Kbb )
         dinlim    = tr(ji,jj,jk,jpdin,Kbb)/(tr(ji,jj,jk,jpdin,Kbb)+rn_kmnphy(jl))
 !
 ! michaelis menten N
-        xlim6(jl) = dinlim +rn_munfix*(1.-dinlim)
+        xlim6(jl) = dinlim +rn_munfix*(1-dinlim)
         dinpft(ji,jj,jk,jl) = dinlim/(xlim6(jl)+rtrn)*tmask(ji,jj,jk)
 !
         IF(ln_lop) THEN
@@ -199,7 +217,7 @@ SUBROUTINE compute_production( kt, Kbb )
           xlim1 = (rn_rhfphy(jl)*rn_qmaphy(jl)-rn_qmaphy(jl))*                          &
       &     (rn_qmaphy(jl)-quopfe(jl))/(rn_qmaphy(jl)-rn_qmiphy(jl))+rn_qmaphy(jl)
           xlim2(jl) = tr(ji,jj,jk,jpfer,Kbb)/(tr(ji,jj,jk,jpfer,Kbb)+rn_kmfphy(jl))
-          xlim3 = min((quopfe(jl)-rn_qmiphy(jl))/(rn_qopphy(jl)-rn_qmiphy(jl)),1.)
+          xlim3 = min((quopfe(jl)-rn_qmiphy(jl))/(rn_qopphy(jl)-rn_qmiphy(jl)),1._wp)
 !
           IF(ln_lop) THEN
             lim3fe(ji,jj,jk,jl-jpcru) = xlim3
@@ -208,16 +226,16 @@ SUBROUTINE compute_production( kt, Kbb )
           xlimpft(ji,jj,jk,jl) = min(xlim4(jl),xlim5(jl),xlim6(jl),xlim3)
 !
 ! Fe uptake rate
-          vcfer(jl) = rn_mumpft(jl)*(1.+rn_resphy(jl))*xlim1                            &
+          vcfer(jl) = rn_mumpft(jl)*(1+rn_resphy(jl))*xlim1                             &
       &     *min(xlim4(jl),xlim5(jl),xlim6(jl),xlim2(jl))
 !
 ! 4.6 micromol photons/J at 550 nm
-          perfrm(jl) = rn_alpphy(jl)*stofoo(ji,jj,jk,jl,3)*4.6*etot(ji,jj,jk)
-          docpro = rn_docphy(jl)+(1.-xlimpft(ji,jj,jk,jl))*rn_domphy(jl)
+          perfrm(jl) = rn_alpphy(jl)*stofoo(ji,jj,jk,jl,3)*4.6_wp*etot(ji,jj,jk)
+          docpro = rn_docphy(jl)+(1-xlimpft(ji,jj,jk,jl))*rn_domphy(jl)
           pctnut = pcmax(jl)*xlimpft(ji,jj,jk,jl)*tgfunc(ji,jj,jk,jl)
 
 ! light limitation
-          xlim8      = (1.-exp(-perfrm(jl)/(pctnut+rtrn)))
+          xlim8      = (1-exp(-perfrm(jl)/(pctnut+rtrn)))
           pcphot(jl) = pctnut*xlim8
           rhochl(jl) = rn_thmphy(jl)*pcphot(jl)/(perfrm(jl)+rtrn)
 !
@@ -253,58 +271,59 @@ SUBROUTINE compute_production( kt, Kbb )
 !
 ! -------------------------------------------------------------------
 !
-        silpot1 = rn_ferbsi*min(1.,tr(ji,jj,jk,jpsil,Kbb)/rn_sildia)*                   &
-      &   (1.-min(tr(ji,jj,jk,jpfer,Kbb)/rn_kmfphy(jpdia),1.))
+        silpot1 = rn_ferbsi*min(1._wp,tr(ji,jj,jk,jpsil,Kbb)/rn_sildia)*                &
+      &   (1-min(tr(ji,jj,jk,jpfer,Kbb)/rn_kmfphy(jpdia),1._wp))
         silpot2 = rn_silbsi*tr(ji,jj,jk,jpsil,Kbb)/(tr(ji,jj,jk,jpsil,Kbb)+rn_kmsbsi)
         silfac  = max(silpot1,silpot2)
-        ysopt   = min(rn_bsidia*silfac, 0.5)
+        ysopt   = min(rn_bsidia*silfac, 0.5_wp)
         prorca3(ji,jj,jk) = prophy(ji,jj,jk,jpdia,1)*ysopt*tmask(ji,jj,jk)
-      END_3D
+      END DO
+      END DO
+      END DO
       IF (lwp) CALL FLUSH(numout)
 !
 ! Output the limits of phytoplankton variables
 ! --------------------------------------------
 !
       IF(ln_lop) THEN
-      if(is_output("lim2mmfe_dia")) call output_variable("lim2mmfe_dia",  lim2mmfe(:,:,:,1)  )
-      if(is_output("lim2mmfe_mix")) call output_variable("lim2mmfe_mix",  lim2mmfe(:,:,:,2)  )
-      if(is_output("lim2mmfe_coc")) call output_variable("lim2mmfe_coc",  lim2mmfe(:,:,:,3)  )
-      if(is_output("lim2mmfe_pic")) call output_variable("lim2mmfe_pic",  lim2mmfe(:,:,:,4)  )
-      if(is_output("lim2mmfe_pha")) call output_variable("lim2mmfe_pha",  lim2mmfe(:,:,:,5)  )
-      if(is_output("lim2mmfe_fix")) call output_variable("lim2mmfe_fix",  lim2mmfe(:,:,:,6)  )
+      if(is_output("lim2mmfe_dia")) call output_variable("lim2mmfe_dia",  lim2mmfe(:,:,:,1))
+      if(is_output("lim2mmfe_mix")) call output_variable("lim2mmfe_mix",  lim2mmfe(:,:,:,2))
+      if(is_output("lim2mmfe_coc")) call output_variable("lim2mmfe_coc",  lim2mmfe(:,:,:,3))
+      if(is_output("lim2mmfe_pic")) call output_variable("lim2mmfe_pic",  lim2mmfe(:,:,:,4))
+      if(is_output("lim2mmfe_pha")) call output_variable("lim2mmfe_pha",  lim2mmfe(:,:,:,5))
+      if(is_output("lim2mmfe_fix")) call output_variable("lim2mmfe_fix",  lim2mmfe(:,:,:,6))
 !
-      if(is_output("lim3fe_dia")) call output_variable("lim3fe_dia",    lim3fe(:,:,:,1)    )
-      if(is_output("lim3fe_mix")) call output_variable("lim3fe_mix",    lim3fe(:,:,:,2)    )
-      if(is_output("lim3fe_coc")) call output_variable("lim3fe_coc",    lim3fe(:,:,:,3)    )
-      if(is_output("lim3fe_pic")) call output_variable("lim3fe_pic",    lim3fe(:,:,:,4)    )
-      if(is_output("lim3fe_pha")) call output_variable("lim3fe_pha",    lim3fe(:,:,:,5)    )
-      if(is_output("lim3fe_fix")) call output_variable("lim3fe_fix",    lim3fe(:,:,:,6)    )
+      if(is_output("lim3fe_dia")) call output_variable("lim3fe_dia",    lim3fe(:,:,:,1))
+      if(is_output("lim3fe_mix")) call output_variable("lim3fe_mix",    lim3fe(:,:,:,2))
+      if(is_output("lim3fe_coc")) call output_variable("lim3fe_coc",    lim3fe(:,:,:,3))
+      if(is_output("lim3fe_pic")) call output_variable("lim3fe_pic",    lim3fe(:,:,:,4))
+      if(is_output("lim3fe_pha")) call output_variable("lim3fe_pha",    lim3fe(:,:,:,5))
+      if(is_output("lim3fe_fix")) call output_variable("lim3fe_fix",    lim3fe(:,:,:,6))
 !
-      if(is_output("lim4po4_dia")) call output_variable("lim4po4_dia",   lim4po4(:,:,:,1)   )
-      if(is_output("lim4po4_mix")) call output_variable("lim4po4_mix",   lim4po4(:,:,:,2)   )
-      if(is_output("lim4po4_coc")) call output_variable("lim4po4_coc",   lim4po4(:,:,:,3)   )
-      if(is_output("lim4po4_pic")) call output_variable("lim4po4_pic",   lim4po4(:,:,:,4)   )
-      if(is_output("lim4po4_pha")) call output_variable("lim4po4_pha",   lim4po4(:,:,:,5)   )
-      if(is_output("lim4po4_fix")) call output_variable("lim4po4_fix",   lim4po4(:,:,:,6)   )
+      if(is_output("lim4po4_dia")) call output_variable("lim4po4_dia",   lim4po4(:,:,:,1))
+      if(is_output("lim4po4_mix")) call output_variable("lim4po4_mix",   lim4po4(:,:,:,2))
+      if(is_output("lim4po4_coc")) call output_variable("lim4po4_coc",   lim4po4(:,:,:,3))
+      if(is_output("lim4po4_pic")) call output_variable("lim4po4_pic",   lim4po4(:,:,:,4))
+      if(is_output("lim4po4_pha")) call output_variable("lim4po4_pha",   lim4po4(:,:,:,5))
+      if(is_output("lim4po4_fix")) call output_variable("lim4po4_fix",   lim4po4(:,:,:,6))
 !
-      if(is_output("lim5si_dia")) call output_variable("lim5si_dia",    lim5si(:,:,:,1)    )
+      if(is_output("lim5si_dia")) call output_variable("lim5si_dia",    lim5si(:,:,:,1))
 !
-      if(is_output("lim6din_dia")) call output_variable("lim6din_dia",   lim6din(:,:,:,1)   )
-      if(is_output("lim6din_mix")) call output_variable("lim6din_mix",   lim6din(:,:,:,2)   )
-      if(is_output("lim6din_coc")) call output_variable("lim6din_coc",   lim6din(:,:,:,3)   )
-      if(is_output("lim6din_pic")) call output_variable("lim6din_pic",   lim6din(:,:,:,4)   )
-      if(is_output("lim6din_pha")) call output_variable("lim6din_pha",   lim6din(:,:,:,5)   )
-      if(is_output("lim6din_fix")) call output_variable("lim6din_fix",   lim6din(:,:,:,6)   )
+      if(is_output("lim6din_dia")) call output_variable("lim6din_dia",   lim6din(:,:,:,1))
+      if(is_output("lim6din_mix")) call output_variable("lim6din_mix",   lim6din(:,:,:,2))
+      if(is_output("lim6din_coc")) call output_variable("lim6din_coc",   lim6din(:,:,:,3))
+      if(is_output("lim6din_pic")) call output_variable("lim6din_pic",   lim6din(:,:,:,4))
+      if(is_output("lim6din_pha")) call output_variable("lim6din_pha",   lim6din(:,:,:,5))
+      if(is_output("lim6din_fix")) call output_variable("lim6din_fix",   lim6din(:,:,:,6))
 !
-      if(is_output("lim8light_dia")) call output_variable("lim8light_dia", lim8light(:,:,:,1) )
-      if(is_output("lim8light_mix")) call output_variable("lim8light_mix", lim8light(:,:,:,2) )
-      if(is_output("lim8light_coc")) call output_variable("lim8light_coc", lim8light(:,:,:,3) )
-      if(is_output("lim8light_pic")) call output_variable("lim8light_pic", lim8light(:,:,:,4) )
-      if(is_output("lim8light_pha")) call output_variable("lim8light_pha", lim8light(:,:,:,5) )
-if(is_output("lim8light_fix")) call output_variable("lim8light_fix", lim8light(:,:,:,6) )
+      if(is_output("lim8light_dia")) call output_variable("lim8light_dia", lim8light(:,:,:,1))
+      if(is_output("lim8light_mix")) call output_variable("lim8light_mix", lim8light(:,:,:,2))
+      if(is_output("lim8light_coc")) call output_variable("lim8light_coc", lim8light(:,:,:,3))
+      if(is_output("lim8light_pic")) call output_variable("lim8light_pic", lim8light(:,:,:,4))
+      if(is_output("lim8light_pha")) call output_variable("lim8light_pha", lim8light(:,:,:,5))
+if(is_output("lim8light_fix")) call output_variable("lim8light_fix", lim8light(:,:,:,6))
       END IF
 !
-   RETURN
    !!======================================================================
 END SUBROUTINE compute_production
 end module bgcpro
