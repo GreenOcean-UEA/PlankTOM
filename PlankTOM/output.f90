@@ -1,6 +1,7 @@
 module output
 
   use, intrinsic :: iso_fortran_env, only: sp => real32, dp => real64
+  use iom, only: iom_use, iom_put
 
   implicit none(type, external)
   private
@@ -10,13 +11,13 @@ module output
   public is_output
 
   interface output_variable
-    module procedure output_var_2d, output_var_3d
+    module procedure output_var_2d_sp, output_var_2d_dp, output_var_3d_sp, output_var_3d_dp
   end interface output_variable
 
   contains
 
   function is_output(var_name) result(answer)
-    character, intent(in) :: var_name(:)
+    character(len=*), intent(in) :: var_name
     logical :: answer
 
     ! Check enm_use here too
@@ -25,10 +26,10 @@ module output
 
   subroutine output_var_2d_sp(var_name, var)
 
-    character, intent(in) :: var_name(:)
+    character(len=*), intent(in) :: var_name
     real(sp), intent(in) :: var(:,:)
 
-    iom_put(var_name, var)
+    call iom_put(var_name, var)
 
     ! ENM/Eophis output will go here, e.g.
     ! if(enm_use(var_name)) then
@@ -39,28 +40,28 @@ module output
 
   subroutine output_var_2d_dp(var_name, var)
 
-    character, intent(in) :: var_name(:)
+    character(len=*), intent(in) :: var_name
     real(dp), intent(in) :: var(:,:)
 
-    iom_put(var_name, var)
+    call iom_put(var_name, var)
 
   end subroutine output_var_2d_dp
 
   subroutine output_var_3d_sp(var_name, var)
 
-    character, intent(in) :: var_name(:)
+    character(len=*), intent(in) :: var_name
     real(sp), intent(in) :: var(:,:,:)
 
-    iom_put(var_name, var)
+    call iom_put(var_name, var)
 
   end subroutine output_var_3d_sp
 
   subroutine output_var_3d_dp(var_name, var)
 
-    character, intent(in) :: var_name(:)
+    character(len=*), intent(in) :: var_name
     real(dp), intent(in) :: var(:,:,:)
 
-    iom_put(var_name, var)
+    call iom_put(var_name, var)
 
   end subroutine output_var_3d_dp
 
