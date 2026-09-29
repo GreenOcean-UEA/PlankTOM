@@ -4,7 +4,7 @@ Provides the :class:`ENM` interface that ENMs will implement,
 along with two hubs that drive the overall workflow:
 
 - :class:`CouplingHub` couples ENMs to a live PlankTOM-NEMO run via ``eophis``.
-- :class:`OutputHub` replays the same workflow against precomputed NetCDF
+- :class:`NetCDFHub` replays the same workflow against precomputed NetCDF
   output, for testing and validation without running PlankTOM-NEMO.
 """
 
@@ -74,7 +74,7 @@ class ENM(ABC):
         input_variables: Variables this model expects as input.
         output_variables: Variables this model produces as output.
         grid: Horizontal grid geometry. Overwritten with the owning hub's grid
-            on :meth:`CouplingHub.register` / :meth:`OutputHub.register`.
+            on :meth:`CouplingHub.register` / :meth:`NetCDFHub.register`.
     """
 
     def __init__(
