@@ -43,7 +43,8 @@ contains
 ! parameters and commons
       USE trc, only: numnat_ref, etot    !  TOP variables
       USE trp_trc, only: tr, rtrn        !  passive tracers
-      USE sms_planktom, only: pcmax, tgfunc, stofoo, xlimbac, xlimpft, dinpft,       &  !  sms trends
+      !  sms trends
+      USE sms_planktom, only: pcmax, tgfunc, stofoo, xlimbac, xlimpft, dinpft,       &
          &   prophy, docphy, prorca3, rjjss, rfact,                                  &
          &   rn_mumpft, rn_resphy, rn_kmpphy, rn_kmnphy, rn_kmfphy, rn_sildia,       &
          &   rn_kmpbac, rn_kmfbac, rn_kmobac, rn_munfix,                             &
@@ -210,8 +211,10 @@ contains
 ! quota model for Fe-light (based on Buitenhuis and Geider, L&O 2010)
 ! -------------------------------------------------------------------
 !
-            stofoo(ji, jj, jk, jl, 2) = tr(ji, jj, jk, jl + jppft, Kbb)/(tr(ji, jj, jk, jl, Kbb) + rtrn)
-            stofoo(ji, jj, jk, jl, 3) = tr(ji, jj, jk, jl + 2*jppft, Kbb)/(tr(ji, jj, jk, jl, Kbb) + rtrn)
+            stofoo(ji, jj, jk, jl, 2) = tr(ji, jj, jk, jl + jppft, Kbb)       &
+               &   /(tr(ji, jj, jk, jl, Kbb) + rtrn)
+            stofoo(ji, jj, jk, jl, 3) = tr(ji, jj, jk, jl + 2*jppft, Kbb)     &
+               &   /(tr(ji, jj, jk, jl, Kbb) + rtrn)
             quopfe(jl) = max(min(stofoo(ji, jj, jk, jl, 2), rn_qmaphy(jl)), rn_qmiphy(jl))
 !
             xlim1 = (rn_rhfphy(jl)*rn_qmaphy(jl) - rn_qmaphy(jl))*                          &
