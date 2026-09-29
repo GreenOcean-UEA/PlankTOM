@@ -201,27 +201,6 @@ SUBROUTINE bgcprg(kt, Kbb, Kmm, Krhs)
       CALL compute_organic_sediment_loss(kt, Kbb, Krhs)
       IF (lwp) CALL FLUSH(numout)
 !
-      IF (kt == nitend) THEN
-# if defined key_mpp_mpi
-        CALL mpp_sum("bgcprg", sedcor)
-# endif
-!
-! print the applied correction
-        units = rfact/raass*100
-        IF(lwp) THEN
-          WRITE(numout,31) "bottom water cor. lacked [mol]", sedcor
-          WRITE(numout,31) " which is % of external inputs", (sedcor(ji)/extinp(ji)*units, ji=1,7)
-          WRITE(numout,*)  ""
-          31 FORMAT(a43, 7f20.5)
-        END IF
-# if defined key_trc_dms
-        IF(lwp) THEN
-          WRITE(numout,*) "            dms sinks converted to sources ", dms_snkcount, " times"
-          WRITE(numout,*) "            dmd sinks converted to sources ", dmd_snkcount, " times"
-          WRITE(numout,*) ""
-        END IF
-# endif
-      END IF
 !
 ! Compute surface fluxes
 ! ----------------------
