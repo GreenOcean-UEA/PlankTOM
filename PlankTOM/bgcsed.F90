@@ -47,7 +47,7 @@ module bgcsed
 
     ! parameters and commons
     USE trp_trc, only: tr         !  passive tracers
-    USE sms_planktom, only: extinp, sedcor, trnsed, rfactr, ratn2c
+    USE sms_planktom, only: extinp, sedcor, trnsed, raass, rfact, rfactr, ratn2c
     use par_oce, only: ntsi, ntei, ntsj, ntej
     USE lib_mpp, only: lk_mpp, mpp_sum         !  distributed memory computing library
     use par_planktom, only: jpdsi, jpgon, jpgoc, jppoc, jphoc, jpbfe, jpufe, jpsfe, jpdoc, jpcal, &
