@@ -7,6 +7,8 @@ module bgcqsr
 
 contains
    SUBROUTINE compute_solar_radiation(kt, Kbb, pts, Krhs)
+
+      ! begin-doc
    !!======================================================================
    !!                       ***  ROUTINE bgcqsr  ***
    !!
@@ -27,6 +29,7 @@ contains
    !!                  Manizza et al. 2005 (doi:10.1029/2004GL020778)
    !!
    !!----------------------------------------------------------------------
+      ! end-doc
 !
 ! parameters and commons
       USE trc, only: etot    !  TOP variables
