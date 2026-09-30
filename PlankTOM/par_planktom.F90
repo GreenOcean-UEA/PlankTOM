@@ -54,9 +54,9 @@ MODULE par_planktom
 !!----------------------------------------------------------------------
 !!
 ! set the carbonate tracers
-   INTEGER, PUBLIC, PARAMETER :: jptal = 1
-   INTEGER, PUBLIC, PARAMETER :: jpoxy = 2
-   INTEGER, PUBLIC, PARAMETER :: jpdic = 3
+   INTEGER, PUBLIC, PARAMETER :: jptal = 1  ! Alkalinity tracer index
+   INTEGER, PUBLIC, PARAMETER :: jpoxy = 2  ! Oxygen tracer index
+   INTEGER, PUBLIC, PARAMETER :: jpdic = 3  ! Dissolved Inorganic Carbon tracer index
 
 ! set the nutrient tracers
 # if defined key_trc_piic
@@ -72,8 +72,8 @@ MODULE par_planktom
 ! set the dissolved and particulate organic tracers (detritus)
    INTEGER, PUBLIC, PARAMETER :: jpdoc = jpdin + 4
    INTEGER, PUBLIC, PARAMETER :: jpdsi = jpdin + 5
-   INTEGER, PUBLIC, PARAMETER :: jpcal = jpdin + 6
-   INTEGER, PUBLIC, PARAMETER :: jpara = jpdin + 7
+   INTEGER, PUBLIC, PARAMETER :: jpcal = jpdin + 6  ! Calcite tracer index
+   INTEGER, PUBLIC, PARAMETER :: jpara = jpdin + 7  ! Aragonite tracer index
    INTEGER, PUBLIC, PARAMETER :: jpgon = jpdin + 8
    INTEGER, PUBLIC, PARAMETER :: jpsfe = jpdin + 9
    INTEGER, PUBLIC, PARAMETER :: jpbfe = jpsfe + 1
@@ -83,7 +83,7 @@ MODULE par_planktom
    INTEGER, PUBLIC, PARAMETER :: jphoc = jpsfe + 5
 
 ! set the bacteria PFT
-   INTEGER, PUBLIC, PARAMETER :: jpbac = jpsfe + 6
+   INTEGER, PUBLIC, PARAMETER :: jpbac = jpsfe + 6  ! Bacteria tracer index
 
 ! set the zooplankton PFTs
    INTEGER, PUBLIC, PARAMETER :: jppro = jpsfe + 7
