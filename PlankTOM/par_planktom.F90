@@ -37,7 +37,7 @@ MODULE par_planktom
    !!
    !!----------------------------------------------------------------------
    implicit none(type, external)
-   PUBLIC
+  private
 
    ! fix the number of PFTs
    INTEGER, PUBLIC, PARAMETER :: jpzft=5                                !  no. of zooplankton
