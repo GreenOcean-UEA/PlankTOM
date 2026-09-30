@@ -117,7 +117,7 @@ contains
 ! Evolution of PO4
 ! ----------------
 !
-         zlosss = max(bactge(ji, jj, jk)*(remgoc(ji, jj, jk) - remgon(ji, jj, jk)*ratc2n), 0)
+         zlosss = max(bactge(ji, jj, jk)*(remgoc(ji, jj, jk) - remgon(ji, jj, jk)*ratc2n), 0._wp)
 !
          DO jl = jpdia, jpdia + jppft - 1
             zlosss = zlosss + prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl)
@@ -128,7 +128,7 @@ contains
 ! Nullity test for PO4
 ! --------------------
 !
-         zprotec = max(0, min(1, (phosph2 - 1e-10_wp)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (phosph2 - 1e-10_wp)/(zlosss + rtrn)))
          DO jl = jpdia, jpdia + jppft - 1
             prophy(ji, jj, jk, jl, 1) = prophy(ji, jj, jk, jl, 1)*zprotec
             docphy(ji, jj, jk, jl) = docphy(ji, jj, jk, jl)*zprotec
@@ -140,7 +140,7 @@ contains
 !
          din2 = tr(ji,jj,jk,jpdin,Kbb)+consump*ratn2c+depnit(ji,jj,jk)+atmdin(ji,jj,jk)-1e-10_wp
 !
-         zlosss = max(bactge(ji, jj, jk)*(remgoc(ji, jj, jk)*ratn2c - remgon(ji, jj, jk)), 0)
+         zlosss = max(bactge(ji, jj, jk)*(remgoc(ji, jj, jk)*ratn2c - remgon(ji, jj, jk)), 0._wp)
          DO jl = jpdia, jpdia + jppft - 1
 zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*dinpft(ji, jj, jk, jl)
          END DO
@@ -148,7 +148,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 ! Nullity test for DIN
 ! --------------------
 !
-         zprotec = max(0, min(1, din2/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, din2/(zlosss + rtrn)))
          DO jl = jpdia, jpdia + jppft - 1
             prophy(ji, jj, jk, jl, 1) = prophy(ji, jj, jk, jl, 1)*zprotec
             docphy(ji, jj, jk, jl) = docphy(ji, jj, jk, jl)*zprotec
@@ -158,7 +158,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 ! if denitr > din2 + consum, decrease consum of (O2 + macronutrient)
          xcond = (0.5_wp + sign(0.5_wp, din2 - zlosss*zprotec - denitr(ji, jj, jk)))
          din2  = tr(ji,jj,jk,jpdin,Kbb)+depnit(ji,jj,jk)+atmdin(ji,jj,jk)-zlosss*zprotec-1e-10_wp
-         zprotec = max(xcond, min(1, din2*(0.8_wp*rato2c)/            &
+         zprotec = max(xcond, min(1._wp, din2*(0.8_wp*rato2c)/            &
        &   ((0.8_wp*rato2c*ratc2n - 1)*denitr(ji, jj, jk) + rtrn)))
 !
          remdoc(ji, jj, jk) = remdoc(ji, jj, jk)*zprotec
@@ -200,7 +200,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 ! Nullity test for iron
 ! ---------------------
 !
-         zprotec = max(0, min(1, (iron2 - 1e-13_wp)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (iron2 - 1e-13_wp)/(zlosss + rtrn)))
          DO jl = jpdia, jpdia + jppft - 1
             prophy(ji, jj, jk, jl, 1) = prophy(ji, jj, jk, jl, 1)*zprotec
             prophy(ji, jj, jk, jl, 2) = prophy(ji, jj, jk, jl, 2)*zprotec
@@ -235,7 +235,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 !
     dsil2 = tr(ji, jj, jk, jpsil, Kbb) + remdsi(ji, jj, jk) + depsil(ji, jj, jk) + sidep(ji, jj, jk)
          zlosss = prorca3(ji, jj, jk)
-         zprotec = max(0, min(1, (dsil2 - 1e-10_wp)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (dsil2 - 1e-10_wp)/(zlosss + rtrn)))
          prorca3(ji, jj, jk) = prorca3(ji, jj, jk)*zprotec
 !
 ! Evolution of biogenic silica in diatoms
@@ -273,7 +273,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 ! Nullity test for zooplankton
 ! ----------------------------
 !
-            zprzoo(jm) = max(0, min(1, (zoo2 - zminc)/(zloszoo(jm) + rtrn)))
+            zprzoo(jm) = max(0._wp, min(1._wp, (zoo2 - zminc)/(zloszoo(jm) + rtrn)))
             reszoo(ji, jj, jk, jm) = reszoo(ji, jj, jk, jm)*zprzoo(jm)
             DO jn = jn0, jpzft
                grazoo(ji, jj, jk, jn, jpbac + jm) = grazoo(ji, jj, jk, jn, jpbac + jm)*zprzoo(jm)
@@ -293,7 +293,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
          END DO
 !
          zlosss = remdoc(ji, jj, jk) + xaggdoc(ji, jj, jk) + xaggdoc2(ji, jj, jk)
-         zprotec = max(0, min(1, (doc212 - 1e-10_wp)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (doc212 - 1e-10_wp)/(zlosss + rtrn)))
 !
          remdoc(ji, jj, jk) = remdoc(ji, jj, jk)*zprotec
          xaggdoc(ji, jj, jk) = xaggdoc(ji, jj, jk)*zprotec
@@ -308,7 +308,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
          DO jm = 1, jpzft
             zlosss = zlosss + grazoo(ji, jj, jk, jm, jpbac)
          END DO
-         zprotec = max(0, min(1, (bac212 - 1e-10_wp)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (bac212 - 1e-10_wp)/(zlosss + rtrn)))
 !
          resbac(ji, jj, jk) = resbac(ji, jj, jk)*zprotec
          DO jm = 1, jpzft
@@ -359,7 +359,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 ! Nullity test for HOC
 ! --------------------
 !
-         zprotec = max(0, min(1, (poc2(2) - zminc)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (poc2(2) - zminc)/(zlosss + rtrn)))
          snkhoc(ji, jj, jk + 1) = snkhoc(ji, jj, jk + 1)*zprotec
          remhoc(ji, jj, jk) = remhoc(ji, jj, jk)*zprotec
          DO jm = 1, jpzft
@@ -450,7 +450,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 ! Nullity test for huge biogenic iron
 ! -----------------------------------
 !
-         zprotec = max(0, min(1, (piron2(2) - rtrn)/(zlosfe(2) + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (piron2(2) - rtrn)/(zlosfe(2) + rtrn)))
          remufe(ji, jj, jk) = remufe(ji, jj, jk)*zprotec
          snkufe(ji, jj, jk + 1) = snkufe(ji, jj, jk + 1)*zprotec
          DO jm = 1, jpzft
@@ -466,7 +466,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 ! Nullity test for sinking biogenic silica
 ! ----------------------------------------
 !
-         zprotec = max(0, min(1, (dsil2 - 1e-10_wp)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (dsil2 - 1e-10_wp)/(zlosss + rtrn)))
          snkdsi(ji, jj, jk + 1) = snkdsi(ji, jj, jk + 1)*zprotec
          remdsi(ji, jj, jk) = remdsi(ji, jj, jk)*zprotec
 !
@@ -484,7 +484,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 !
          dmd212 = tr(ji, jj, jk, jpdmd, Kbb) + prodmd(ji, jj, jk)
          zlosss = degdmd(ji, jj, jk)
-         zprotec = max(0, min(1, (dmd212 - 1.e-12_wp)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (dmd212 - 1.e-12_wp)/(zlosss + rtrn)))
 !
          if (zprotec > 1 - 1.e-12_wp .or. zprotec < 1 + 1.e-12_wp) dmd_snkcount = dmd_snkcount + 1
 !
@@ -493,7 +493,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
 !
          dms212 = tr(ji, jj, jk, jpdms, Kbb) + prodms(ji, jj, jk) + dmddms(ji, jj, jk)
          zlosss = degdms(ji, jj, jk)
-         zprotec = max(0, min(1, (dms212 - 1.e-12_wp)/(zlosss + rtrn)))
+         zprotec = max(0._wp, min(1._wp, (dms212 - 1.e-12_wp)/(zlosss + rtrn)))
          degdms(ji, jj, jk) = degdms(ji, jj, jk)*zprotec
 !
          if (zprotec > 1 - 1.e-12_wp .or. zprotec < 1 + 1.e-12_wp) dms_snkcount = dms_snkcount + 1
