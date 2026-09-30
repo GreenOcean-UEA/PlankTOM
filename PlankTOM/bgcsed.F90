@@ -159,11 +159,9 @@ module bgcsed
     ! only output the sediment inventory at the beginning and end of the run
     IF (kt == nit000 .OR. kt == nitend) THEN
       IF (lwp) THEN
-        WRITE(numout,31) "", " Si", "  P", " Fe", "DOC", "Alk", "  N", "  C"
-        WRITE(numout,32) "     sediment inventory [Tmol]", (dummyv(jn)*1.e-12_wp, jn=1,5),   &
-        &     sumsed(11)*1.e-12_wp, sumsed(12)*1.e-12_wp
-        31 FORMAT(a43, 7a20)
-        32 FORMAT(a43, 7f20.5)
+        WRITE(numout,"(a43, 7a20)") "", " Si", "  P", " Fe", "DOC", "Alk", "  N", "  C"
+        WRITE(numout,"(a43, 7f20.5)") "     sediment inventory [Tmol]", &
+          (dummyv(jn)*1.e-12_wp, jn=1,5), sumsed(11)*1.e-12_wp, sumsed(12)*1.e-12_wp
       END IF
     END IF
     !
@@ -200,10 +198,10 @@ module bgcsed
 ! print the applied correction
         units = rfact/raass*100._wp
         if(lwp) then
-          WRITE(numout,31) "bottom water cor. lacked [mol]", sedcor
-          WRITE(numout,31) " which is % of external inputs", (sedcor(ji)/extinp(ji)*units, ji=1,7)
+          WRITE(numout,"(a43, 7f20.5)") "bottom water cor. lacked [mol]", sedcor
+          WRITE(numout,"(a43, 7f20.5)") " which is % of external inputs", &
+            (sedcor(ji)/extinp(ji)*units, ji=1,7)
           WRITE(numout,*)  ""
-          31 FORMAT(a43, 7f20.5)
         END IF
 # if defined key_trc_dms
         IF(lwp) THEN
