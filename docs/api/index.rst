@@ -7,6 +7,7 @@ PlankTOM module documentation.
    :maxdepth: 2
 
    bgcatm
+   bgcbio
    bgcprg
    bgcflx
    bgcint
