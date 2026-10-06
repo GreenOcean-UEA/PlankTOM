@@ -1,4 +1,25 @@
 module bgcsnk
+  !------------------------------------------------------------------------------------------------
+  !
+  !NEMO/TOP 5.0, NEMO Consortium (2024)
+  !Software governed by the CeCILL license (see ./LICENSE)
+  !
+  !Keys
+  !======
+  !
+  !* 'key_trc_dms'   :  includes the DMS cycle and fluxes
+  !* 'key_trc_piic'  :  additional tracer with pre-industrial DIC
+  !
+  !
+  !References
+  !===========
+  !
+  !* PlankTOM12 manual, Buitenhuis et al. (2025) https://zenodo.org/records/17909807
+  !* Buitenhuis et al. 2013 doi:10.1002/gbc.20074
+  !* Ridgwell et al., Global Biogeochemical Cycles (2002)
+  !
+  !------------------------------------------------------------------------------------------------
+
   use oce_trc, only: wp
 
   implicit none(type, external)
@@ -10,38 +31,9 @@ module bgcsnk
   contains
 
   subroutine compute_vertical_sinking(Kbb, Krhs)
-   !!======================================================================
-   !!                       ***  ROUTINE bgcsnk  ***
-   !!
-   !! TOP : PlankTOM ecosystem model
-   !!
-   !!======================================================================
-   !!
-   !! NEMO/TOP 5.0, NEMO Consortium (2024)
-   !! Software governed by the CeCILL license (see ./LICENSE)
-   !!
-   !!----------------------------------------------------------------------
-   !!
-   !!   'key_trc_dms'   :  includes the DMS cycle and fluxes
-   !!   'key_trc_piic'  :  additional tracer with pre-industrial DIC
-   !!
-   !!----------------------------------------------------------------------
-   !!
-   !!   Purpose     :  compute vertical flux of particulate matter due to gravitational sinking
-   !!
-   !!   Action      :  1) pelagic model
-   !!                  2) sediment model
-   !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
-   !!                  https://zenodo.org/records/17909807
-   !!
-   !!                  Buitenhuis et al. 2013 doi:10.1002/gbc.20074
-   !!
-   !!                  Ridgwell et al., Global Biogeochemical Cycles (2002)
-   !!
-   !!----------------------------------------------------------------------
-!
-    ! parameters and commons
+    !Compute vertical flux of particulate matter due to gravitational sinking
+    !of the pelagic model and the sediment model
+
     use dom_oce, only: tmask, mbkt, e3t_3d
     use par_oce, only: jpkm1, ntsi, ntei, ntsj, ntej
     use zdf_oce, only: avt
@@ -68,7 +60,7 @@ module bgcsnk
     use par_planktom, only: jpara, jpbac, jpbfe, jpcal, jpdic, jpdin, jpdoc, jpdsi, jpfer, jpgon
     use par_planktom, only: jpgoc, jphoc, jpoxy, jppo4, jppoc, jpsfe, jpsil, jptal, jpufe
     use output, only: is_output, output_variable
-    !
+
     ! local variables
     integer, intent(in) :: Kbb, Krhs
     integer  :: ji, jj, jk, jl
@@ -79,7 +71,7 @@ module bgcsnk
     real(wp) :: zdenom
     real(wp) :: xlibad, xlibas, zbldmd, xcldmd
     real(wp) :: zsi_eq, zsi_sat, zlambda_psi
-    !
+
 #  include "domzgr_substitute.h90"
     !!
     !!---------------------------------------------------------------------
@@ -89,7 +81,6 @@ module bgcsnk
     ! Computation of the vertical sinking speed
     ! -----------------------------------------
     !
->>>>>>> 1be3125 (Make precision of reals explicit)
     do jk = 1, jpkm1
       do jj = ntsj, ntej
         do ji = ntsi, ntei
@@ -429,12 +420,10 @@ module bgcsnk
         &   +2._wp*remsed(ji,jj,jpcal)+2._wp*remsed(ji,jj,jpara))
       end do
     end do
-!
+
     if(is_output("vsink")) call output_variable("vsink",     xvsink/rjjss)
-    if(is_output("remdsised")) call output_variable("remdsised", remsed(:,:,jpdsi)*1e3)
-!
-!
-   RETURN
-   !!======================================================================
+    if(is_output("remdsised")) call output_variable("remdsised", remsed(:,:,jpdsi)*1e3_wp)
+
+
 END SUBROUTINE compute_vertical_sinking
 end module bgcsnk

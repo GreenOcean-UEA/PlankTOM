@@ -16,3 +16,4 @@ PlankTOM module documentation.
    bgclys
    bgcpro
    bgcsed
+   bgcsnk
