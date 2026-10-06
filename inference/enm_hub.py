@@ -152,6 +152,26 @@ class ENMhub:
             enm.input_freq = None
 
         enm.grid = self.grid
+
+        # the same variable name must have the same (freq, vertical_levels) across ENMs,
+        # since eophis keys aliases and receive variables by name
+        requested = {
+            var.name: (var.freq, var.vertical_levels, other.name)
+            for other in self.enm_models
+            for var in other.input_variables
+        }
+
+        for var in enm.input_variables:
+            if var.name in requested:
+                freq, levels, other_name = requested[var.name]
+                if (freq, levels) != (var.freq, var.vertical_levels):
+                    raise ValueError(
+                        f"Input variable {var.name} requested by {enm.name} with "
+                        f"(freq={var.freq}, vertical_levels={var.vertical_levels}) conflicts with "
+                        f"{other_name} (freq={freq}, vertical_levels={levels}); "
+                        "eophis cannot deliver one variable at different frequencies or levels"
+                    )
+
         self.enm_models.append(enm)
 
     def list_ENMs(self) -> list[str]:
@@ -355,7 +375,11 @@ class CouplingHub(ENMhub):
     def production(self):
         """Production phase of the eophis coupling.
         Tunnels the required input variables from NEMO to the ENM models and runs inference."""
+        # initialize the models
+        for enm in self.enm_models:
+            enm.initialise()
 
+        # setup the tunnels
         eophis = _load_eophis()
         nemo_nml = eophis.FortranNamelist(self.config_dir / 'namelist_ref')
         step, start, stop = nemo_nml.get('rn_Dt','nn_it000','nn_itend')
@@ -397,10 +421,6 @@ class CouplingHub(ENMhub):
 
         # initialise the output dataset for writing results
         self.initialise_output()
-
-        for enm in self.enm_models:
-            # initialize the model
-            enm.initialise()
 
         # run inference for each registered ENM model
         @eophis.all_in_all_out(geo_model=dynamic_tunnel, step=step, niter=iterations)
