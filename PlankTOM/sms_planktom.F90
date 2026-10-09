@@ -374,561 +374,561 @@ contains
 
     ! tsnbio/che variables
     allocate (tsnbio(jpi, jpj, jpk, 2), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (tsnche(jpi, jpj, jpk, 2), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     ! chemistry of the CO2 cycle
     allocate (akb3(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (ak13(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (ak23(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (aksara(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (aksp(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (co3(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (hi(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (borat(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (hco3(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (h2co3(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (akw3(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (chemc(A2D(0), 6), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (discarb(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
 # if defined key_trc_piic
     ! pre-industrial inorganic carbon variables
     allocate (pihi(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (pih2co3(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
 # endif
     ! gas exchange
     allocate (kgwanin(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     ! biological parameters inherited from HAMOCC3
     allocate (fld(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (flu(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (flu16(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (zkgco2(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (zkgo2(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dpco2(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (pco2(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (cflx(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (prcaca(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proara(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (prorca3(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (losara(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (loscal(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (losfor(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (denitr(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dust(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dustmo(A2D(0), 12), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (mdept(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (tgfunc(A2D(0), jpk, jpbac:jpdia + jppft - 1), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (depdic(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (depdoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (deppoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (depnit(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (deppo4(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (depsil(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (depfer(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (atmdin(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     ! biological parameters inherited from PISCES
     allocate (snkgoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snkcal(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (delo2(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snkara(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snkpoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snkgon(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snkhoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snksfe(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snkbfe(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snkufe(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (snkdsi(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (xagg(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (xaggfe(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (xaggdoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (bactge(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (xscave(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (remdoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (rempoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (remgoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (remgon(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (remhoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (remufe(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (remsfe(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (rembfe(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (remdsi(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (xaggdoc2(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     ! biological parameters specific to PlankTOM
     allocate (snkmax(jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (grafer(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (grazoc(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (grazof(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (grapoc(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (grarem(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (losbsi(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (irondep(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (sidep(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (mgezoo(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (reszoo(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (resbac(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (torcru(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (torgel(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (rbafer(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (ubafer(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (lim2mmfe(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (lim3fe(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (lim4po4(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (lim5si(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (lim6din(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (lim8light(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (xlimbac(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (volumt(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (grazing(A2D(0), jpk, 5), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (prodt(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (ppint(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (ppt(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (pptdoc(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (trophic(A2D(0), jpk, 3), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (tchl(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (out2d(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (out3d(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dyphy(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (eliblu(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (elired(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (ligfer(jpj, jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (zstre1(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (xvsink(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (trnsed(A2D(0), jpdsi:jphoc), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (remsed(A2D(0), jpdsi:jphoc), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (obstempmo(A2D(0), jpk, 12), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (obssalmo(A2D(0), jpk, 12), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (obstemp(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (obssal(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (icecru(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (trncru(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (rcoast(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (zkgcfc11(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluc11(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (grazoo(A2D(0), jpk, jpzft, jppoc:jpdia + jppft - 1), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (docphy(A2D(0), jpk, jpdia:jpdia + jppft - 1), state=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (prophy(A2D(0), jpk, jpdia:jpdia + jppft - 1, 3), state=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (resphy(A2D(0), jpk, jpdia:jpdia + jppft - 1, 3), state=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (stofoo(A2D(0), jpk, jppoc:jpdia + jppft - 1, 3), state=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dinpft(A2D(0), jpk, jpdia:jpdia + jppft - 1), state=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (xlimpft(A2D(0), jpk, jpdia:jpdia + jppft - 1), state=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
 # if defined key_trc_dms
     ! variables for the DMS model
     allocate (fludms(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (zkgdms(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (prodms(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (prodmd(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (degdms(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (degdmd(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dmddms(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dmspp(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (rphdmd(A2D(0), jpk, jpdia:jpdia + jppft - 1), state=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
 # endif
@@ -936,15 +936,15 @@ contains
 # if defined key_trc_n20
     ! variables for the N2O model
     allocate (zkgn2o(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (flun2s(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dpn2s(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
 # endif
@@ -952,167 +952,167 @@ contains
 # if defined key_trc_ch4
     ! variables for the CH4 model
     allocate (zkgch4(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch1(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch2(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch3(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch4(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch5(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch6(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch7(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch8(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch9(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch10(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch11(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch12(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch13(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch14(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch15(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch16(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch17(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch18(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch19(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch20(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch21(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch22(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch23(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch24(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (fluch25(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (dpch4(A2D(0)), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch1(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch2(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch3(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch4(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch5(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch6(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch7(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch8(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch9(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch10(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch11(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch12(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch13(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
     allocate (proch14(A2D(0), jpk), stat=aerr, errmsg=message)
-    handle_error(aerr, message)
+    call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
 # endif
