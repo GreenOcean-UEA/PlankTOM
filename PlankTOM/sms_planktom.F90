@@ -99,7 +99,7 @@ module sms_planktom
   integer, public, parameter :: cfc_records = 336
   integer, public, parameter :: cfc_species = 3  !sipcfc stores data for CFC11, CFC12, and CCl14
   integer, public, parameter :: cfc_hemispheres = 2  !Data is split into north and south hemispheres
-  real(wp), public :: yrcfc(num_cfc_rec), sipcfc(cfc_records, cfc_species, cfc_hemispheres)
+  real(wp), public :: yrcfc(cfc_records), sipcfc(cfc_records, cfc_species, cfc_hemispheres)
   !!
   !!----------------------------------------------------------------------
   !! Biogeochemical parameters (defined in namelist.trc.sms)
@@ -359,7 +359,7 @@ contains
     ! Handle allocation errors and output the error message
     use lib_mpp, only: ctl_stop  !  distributed memory computing library
     integer, intent(in) :: err
-    character, intent(in) :: message(:)
+    character, pointer, intent(in) :: message
 
     if (err /= 0) call ctl_stop("STOP", message)
 
@@ -869,27 +869,27 @@ contains
     call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
-    allocate (docphy(A2D(0), jpk, jpdia:jpdia + jppft - 1), state=aerr, errmsg=message)
+    allocate (docphy(A2D(0), jpk, jpdia:jpdia + jppft - 1), stat=aerr, errmsg=message)
     call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
-    allocate (prophy(A2D(0), jpk, jpdia:jpdia + jppft - 1, 3), state=aerr, errmsg=message)
+    allocate (prophy(A2D(0), jpk, jpdia:jpdia + jppft - 1, 3), stat=aerr, errmsg=message)
     call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
-    allocate (resphy(A2D(0), jpk, jpdia:jpdia + jppft - 1, 3), state=aerr, errmsg=message)
+    allocate (resphy(A2D(0), jpk, jpdia:jpdia + jppft - 1, 3), stat=aerr, errmsg=message)
     call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
-    allocate (stofoo(A2D(0), jpk, jppoc:jpdia + jppft - 1, 3), state=aerr, errmsg=message)
+    allocate (stofoo(A2D(0), jpk, jppoc:jpdia + jppft - 1, 3), stat=aerr, errmsg=message)
     call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
-    allocate (dinpft(A2D(0), jpk, jpdia:jpdia + jppft - 1), state=aerr, errmsg=message)
+    allocate (dinpft(A2D(0), jpk, jpdia:jpdia + jppft - 1), stat=aerr, errmsg=message)
     call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
-    allocate (xlimpft(A2D(0), jpk, jpdia:jpdia + jppft - 1), state=aerr, errmsg=message)
+    allocate (xlimpft(A2D(0), jpk, jpdia:jpdia + jppft - 1), stat=aerr, errmsg=message)
     call handle_error(aerr, message)
     alloc_error = max(alloc_error, aerr)
 
