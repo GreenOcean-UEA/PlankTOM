@@ -15,5 +15,6 @@ PlankTOM module documentation.
    bgclos
    bgclys
    bgcnul
+   bgcpro
    bgcqsr
    bgcsed
