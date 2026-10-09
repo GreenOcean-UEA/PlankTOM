@@ -1,29 +1,24 @@
 module sms_planktom
-  !!======================================================================
-  !!                     ***  MODULE sms_planktom  ***
-  !!
-  !! TOP : PlankTOM ecosystem model
-  !!
-  !!======================================================================
-  !!
-  !! NEMO/TOP 5.0, NEMO Consortium (2024)
-  !! Software governed by the CeCILL license (see ./LICENSE)
-  !!
-  !!----------------------------------------------------------------------
-  !!
-  !!   'key_trc_n2o'   :  calculates N2O fluxes
-  !!   'key_trc_ch4'   :  calculates CH4 fluxes
-  !!   'key_trc_dms'   :  includes the DMS cycles and fluxes
-  !!   'key_trc_piic'  :  addtional tracer with pre-industrical DIC
-  !!
-  !!----------------------------------------------------------------------
-  !!
-  !!   Purpose     :  declare and allocate PlankTOM source minus sink (sms) variables
-  !!
-  !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
-  !!                  https://zenodo.org/records/17909807
-  !!
-  !!----------------------------------------------------------------------
+  ! Declares PlankTOM source minus sink (sms) variables
+  !
+  !----------------------------------------------------------------------
+  !
+  ! NEMO/TOP 5.0, NEMO Consortium (2024)
+  ! Software governed by the CeCILL license (see ./LICENSE)
+  !
+  !----------------------------------------------------------------------
+  !
+  !   - `key_trc_n2o`   :  calculates N2O fluxes
+  !   - `key_trc_ch4`   :  calculates CH4 fluxes
+  !   - `key_trc_dms`   :  includes the DMS cycles and fluxes
+  !   - `key_trc_piic`  :  addtional tracer with pre-industrical DIC
+  !
+  !----------------------------------------------------------------------
+  !
+  !   References  :
+  !     - PlankTOM12 manual, Buitenhuis et al. (2025), https://zenodo.org/records/17909807
+  !
+  !----------------------------------------------------------------------
   !
   ! parameters and commons
   use par_kind, only: wp
@@ -73,14 +68,17 @@ module sms_planktom
   !!----------------------------------------------------------------------
   !! Time variables
   !!
-  !!   rjjss = number of seconds in a day (rjjhh, rhhmm, rmmss defined in OCE/DOM)
-  !!   raajj = number of days    in a year
+  !!   rjjhh, rhhmm, rmmss defined in OCE/DOM
   !!   raass = number of seconds in a year
   !!   rmoss = number of seconds in a month (raass / 12)
   !!
   !!----------------------------------------------------------------------
   !!
-  real(wp), public, save :: rfact, rfactr, xtvit, rjjss, raajj, raass, rmoss
+  real(wp), public, save :: rjjss  !Number of seconds in a day
+  real(wp), public, save :: raajj  !Number of days in a year
+  real(wp), public, save :: raass  !Number of seconds in a year
+  real(wp), public, save :: rmoss  !Number of seconds in a month (raass / 12)
+  real(wp), public, save :: rfact, rfactr, xtvit
   !!
   !!----------------------------------------------------------------------
   !! Gas exchange variables
@@ -358,6 +356,7 @@ module sms_planktom
 
 contains
   subroutine handle_error(err, message)
+    ! Handle allocation errors and output the error message
     use lib_mpp, only: ctl_stop  !  distributed memory computing library
     integer, intent(in) :: err
     character, intent(in) :: message(:)
@@ -367,12 +366,8 @@ contains
   end subroutine handle_error
 
   function sms_planktom_alloc() result(alloc_error)
-    !!-------------------------------------------------------------------
-    !!                ***  ROUTINE sms_planktom_alloc  ***
-    !!
-    !! ** Purpose  :  allocate the PlankTOM SMS variables
-    !!
-    !!-------------------------------------------------------------------
+    ! Allocate the PlankTOM SMS variables
+
     integer :: aerr, alloc_error
     character(256) :: message
     alloc_error = 0
