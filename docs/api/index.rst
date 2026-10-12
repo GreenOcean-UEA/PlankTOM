@@ -20,3 +20,4 @@ PlankTOM module documentation.
    initialise
    output
    read_namelists
+   par_planktom
