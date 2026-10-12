@@ -7,11 +7,16 @@ PlankTOM module documentation.
    :maxdepth: 2
 
    bgcatm
+   bgcbio
    bgcprg
    bgcflx
    bgcprg
    bgcint
    bgcche
-   read_namelists
-   output
+   bgclos
+   bgclys
+   bgcpro
+   bgcsed
    initialise
+   output
+   read_namelists
