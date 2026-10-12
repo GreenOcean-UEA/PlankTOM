@@ -17,3 +17,4 @@ PlankTOM module documentation.
    bgcpro
    bgcsed
    sms_planktom
+   par_planktom

@@ -1,43 +1,46 @@
 MODULE par_planktom
-   !!======================================================================
-   !!                     ***  MODULE par_planktom  ***
-   !!
-   !! TOP : PlankTOM ecosystem model
-   !!
-   !!======================================================================
-   !!
-   !! NEMO/TOP 5.0, NEMO Consortium (2024)
-   !! Software governed by the CeCILL license (see ./LICENSE)
-   !!
-   !!----------------------------------------------------------------------
-   !!
-   !!   'key_trc_piic'   :  addtional tracer with pre-industrical DIC
-   !!   'key_trc_foram'  :  includes zooplankton calcifiers (foram)
-   !!   'key_trc_cfc11'  :  includes the CFC11 fluxes
-   !!   'key_trc_dms'    :  includes the DMS cycles and fluxes
-   !!   'key_trc_n2o'    :  calculates N2O fluxes
-   !!   'key_trc_ch4'    :  calculates CH4 fluxes
-   !!
-   !!----------------------------------------------------------------------
-   !!
-   !!   Purpose     :  set the PlankTOM parameters for the BGC model
-   !!
-   !!   Action      :  Assign an integer to name individual tracers. For
-   !!                  PlankTOM, the tracers should be in the order:
-   !!                    - chemical tracers
-   !!                    - detritus
-   !!                    - zooplankton
-   !!                    - nutrients
-   !!                    - phytoplankton (C, Fe, Chl, Si)
-   !!                    - gases
-   !!                    - isotopes
-   !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
-   !!                  https://zenodo.org/records/17909807
-   !!
-   !!----------------------------------------------------------------------
+   !======================================================================
+   !
+   ! TOP : PlankTOM ecosystem model
+   !
+   !----------------------------------------------------------------------
+   !
+   ! NEMO/TOP 5.0, NEMO Consortium (2024)
+   ! Software governed by the CeCILL license (see ./LICENSE)
+   !
+   !----------------------------------------------------------------------
+   !
+   ! * 'key_trc_piic'   :  addtional tracer with pre-industrical DIC
+   ! * 'key_trc_foram'  :  includes zooplankton calcifiers (foram)
+   ! * 'key_trc_cfc11'  :  includes the CFC11 fluxes
+   ! * 'key_trc_dms'    :  includes the DMS cycles and fluxes
+   ! * 'key_trc_n2o'    :  calculates N2O fluxes
+   ! * 'key_trc_ch4'    :  calculates CH4 fluxes
+   !
+   !----------------------------------------------------------------------
+   !
+   !   Purpose     :  set the PlankTOM parameters for the BGC model
+   !
+   !----------------------------------------------------------------------
+   !
+   !   Action      :  Assign an integer to name individual tracers. For
+   !                  PlankTOM, the tracers should be in the order:
+   !                    - chemical tracers
+   !                    - detritus
+   !                    - zooplankton
+   !                    - nutrients
+   !                    - phytoplankton (C, Fe, Chl, Si)
+   !                    - gases
+   !                    - isotopes
+   !
+   !----------------------------------------------------------------------
+   !
+   !   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
+   !                  https://zenodo.org/records/17909807
+   !
+   !----------------------------------------------------------------------
    implicit none(type, external)
-   PUBLIC
+  private
 
    ! fix the number of PFTs
    INTEGER, PUBLIC, PARAMETER :: jpzft=5                                !  no. of zooplankton
@@ -51,9 +54,9 @@ MODULE par_planktom
 !!----------------------------------------------------------------------
 !!
 ! set the carbonate tracers
-   INTEGER, PUBLIC, PARAMETER :: jptal = 1
-   INTEGER, PUBLIC, PARAMETER :: jpoxy = 2
-   INTEGER, PUBLIC, PARAMETER :: jpdic = 3
+   INTEGER, PUBLIC, PARAMETER :: jptal = 1  ! Alkalinity tracer index
+   INTEGER, PUBLIC, PARAMETER :: jpoxy = 2  ! Oxygen tracer index
+   INTEGER, PUBLIC, PARAMETER :: jpdic = 3  ! Dissolved Inorganic Carbon tracer index
 
 ! set the nutrient tracers
 # if defined key_trc_piic
@@ -69,8 +72,8 @@ MODULE par_planktom
 ! set the dissolved and particulate organic tracers (detritus)
    INTEGER, PUBLIC, PARAMETER :: jpdoc = jpdin + 4
    INTEGER, PUBLIC, PARAMETER :: jpdsi = jpdin + 5
-   INTEGER, PUBLIC, PARAMETER :: jpcal = jpdin + 6
-   INTEGER, PUBLIC, PARAMETER :: jpara = jpdin + 7
+   INTEGER, PUBLIC, PARAMETER :: jpcal = jpdin + 6  ! Calcite tracer index
+   INTEGER, PUBLIC, PARAMETER :: jpara = jpdin + 7  ! Aragonite tracer index
    INTEGER, PUBLIC, PARAMETER :: jpgon = jpdin + 8
    INTEGER, PUBLIC, PARAMETER :: jpsfe = jpdin + 9
    INTEGER, PUBLIC, PARAMETER :: jpbfe = jpsfe + 1
@@ -80,7 +83,7 @@ MODULE par_planktom
    INTEGER, PUBLIC, PARAMETER :: jphoc = jpsfe + 5
 
 ! set the bacteria PFT
-   INTEGER, PUBLIC, PARAMETER :: jpbac = jpsfe + 6
+   INTEGER, PUBLIC, PARAMETER :: jpbac = jpsfe + 6  ! Bacteria tracer index
 
 ! set the zooplankton PFTs
    INTEGER, PUBLIC, PARAMETER :: jppro = jpsfe + 7
