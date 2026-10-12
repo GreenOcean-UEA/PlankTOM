@@ -1,4 +1,6 @@
 module sms_planktom
+
+  ! begin-doc
   ! Declares PlankTOM source minus sink (sms) variables
   !
   !----------------------------------------------------------------------
@@ -19,7 +21,8 @@ module sms_planktom
   !     - PlankTOM12 manual, Buitenhuis et al. (2025), https://zenodo.org/records/17909807
   !
   !----------------------------------------------------------------------
-  !
+  ! end-doc
+
   ! parameters and commons
   use par_kind, only: wp
   use par_oce, only: jpi, jpj, jpk, Nis0, Nie0, Njs0, Nje0         !  ocean parameters
