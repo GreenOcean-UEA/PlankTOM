@@ -36,6 +36,7 @@ contains
    !!----------------------------------------------------------------------
       ! end-doc
 ! parameters and commons
+      use dom_oce, only: e3t_3d, e3t_1d
       USE trp_trc, only: tr, rtrn    !  passive tracers
       USE sms_planktom, only: bactge, remdoc, rempoc, remhoc, remgoc, remgon,       &  !  sms trends
          &   remdsi, remsfe, rembfe, remufe, resbac, resphy, reszoo,                &
@@ -45,7 +46,8 @@ contains
          &   sidep, rbafer, ubafer, xscave, xagg, xaggfe, xaggdoc, xaggdoc2,        &
          &   snkpoc, snkgoc, snkhoc, snkgon, snksfe, snkbfe, snkufe, snkdsi,        &
          &   snkcal, snkara, torcru, ferat3, ratc2n, ratn2c, rato2c, ngochoc,       &
-         &   nn_sizzoo, nn_gonmin, nn_gonmax, rn_sigzoo, rn_denno3, rn_unazoo
+         &   nn_sizzoo, nn_gonmin, nn_gonmax, rn_sigzoo, rn_denno3, rn_unazoo,      &
+         &   stofoo, dinpft
 # if ! defined key_trc_foram
       USE sms_planktom, only: torgel
 # endif

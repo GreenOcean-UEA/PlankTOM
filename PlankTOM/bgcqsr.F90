@@ -37,6 +37,7 @@ contains
       USE sms_planktom, only: eliblu, elired, rn_ekwred, rn_ekwgrn,   &  !  sms trends
          &   rn_krdphy, rn_kgrphy
       use par_planktom, only: jpdia, jppft
+      use dom_oce, only: e3t_3d, e3t_1d
       USE oce_trc, only: wp, jpi, jpj, jpk, jpts, jpt, jpkm1, qsr, rn_abs,   &  !  ocean variables
          &   etot3, ntsi, ntsj, ntei, ntej
       use output, only: is_output, output_variable
