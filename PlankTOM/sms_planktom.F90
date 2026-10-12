@@ -1,4 +1,6 @@
 MODULE sms_planktom
+
+   ! begin-doc
    !!======================================================================
    !!                     ***  MODULE sms_planktom  ***
    !!
@@ -24,7 +26,8 @@ MODULE sms_planktom
    !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
-!
+   ! end-doc
+
 ! parameters and commons
    USE par_oce, only: jpi, jpj, jpk, Nis0, Nie0, Njs0, Nje0         !  ocean parameters
    USE par_trc, only: jptra         !  tracer parameters
