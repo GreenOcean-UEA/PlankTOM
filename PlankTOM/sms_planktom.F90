@@ -359,7 +359,7 @@ contains
     ! Handle allocation errors and output the error message
     use lib_mpp, only: ctl_stop  !  distributed memory computing library
     integer, intent(in) :: err
-    character, pointer, intent(in) :: message
+    character(len=*), intent(in) :: message
 
     if (err /= 0) call ctl_stop("STOP", message)
 
