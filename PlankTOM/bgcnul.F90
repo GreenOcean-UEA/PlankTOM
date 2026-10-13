@@ -45,7 +45,8 @@ contains
          &   sidep, rbafer, ubafer, xscave, xagg, xaggfe, xaggdoc, xaggdoc2,        &
          &   snkpoc, snkgoc, snkhoc, snkgon, snksfe, snkbfe, snkufe, snkdsi,        &
          &   snkcal, snkara, torcru, ferat3, ratc2n, ratn2c, rato2c, ngochoc,       &
-         &   nn_sizzoo, nn_gonmin, nn_gonmax, rn_sigzoo, rn_denno3, rn_unazoo
+         &   nn_sizzoo, nn_gonmin, nn_gonmax, rn_sigzoo, rn_denno3, rn_unazoo,      &
+         &   dinpft, stofoo
 # if ! defined key_trc_foram
       USE sms_planktom, only: torgel
 # endif
@@ -53,7 +54,8 @@ contains
       USE sms_planktom, only: prodmd, prodms, degdmd, degdms, dmddms,   &
          &   dmd_snkcount, dms_snkcount
 # endif
-      USE oce_trc, only: wp, jpkm1, rpi, ntsi, ntsj, ntei, ntej    !  ocean variables
+      USE oce_trc, only: wp, jpkm1, rpi, ntsi, ntsj, ntei, ntej,   &  !  ocean variables
+         &   e3t_1d, e3t_3d    !  referenced via the e3t_0 macro (domzgr_substitute.h90)
       use par_planktom, only: jpzft, jpdia, jppft, jpoxy, jppo4, jpdin, jpfer,     &
         &   jpsil, jpbsi, jpbac, jpdoc, jppoc, jpgoc, jphoc, jpgon, jpsfe,         &
         &   jpbfe, jpufe, jpdsi, jpcal, jpara
