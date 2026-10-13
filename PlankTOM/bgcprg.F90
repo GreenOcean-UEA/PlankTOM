@@ -66,7 +66,7 @@ SUBROUTINE bgcprg(kt, Kbb, Kmm, Krhs)
    USE oce_trc, only: wp, jpi, jpj, jpk, jpkm1, nit000, nitend,   &  !  ocean variables
       &   lwp, numout, ntsi, ntsj, ntei, ntej
    USE lib_mpp, only: mpp_sum    !  distributed memory computing library
-   use bgcint, only: initialise_planktom
+   use bgcint, only: interpolate_variables
    use bgcche, only: compute_chemical_variables
    use bgclys, only: compute_caco3_variables
    use bgcsed, only: compute_organic_sediment_loss
@@ -169,8 +169,8 @@ SUBROUTINE bgcprg(kt, Kbb, Kmm, Krhs)
 ! Interpolate chemical variables
 ! ------------------------------
 !
-      IF(lwp) WRITE(numout,*) "      call initialise_planktom: interpolate chemical variables"
-      CALL initialise_planktom(kt, Kbb)
+      IF(lwp) WRITE(numout,*) "      call interpolate_variables: interpolate chemical variables"
+      CALL interpolate_variables(kt, Kbb)
       IF (lwp) CALL FLUSH(numout)
 !
 ! Compute chemical variables

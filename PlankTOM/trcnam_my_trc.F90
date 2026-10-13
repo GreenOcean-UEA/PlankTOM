@@ -8,7 +8,7 @@ MODULE trcnam_my_trc
    !!----------------------------------------------------------------------
    !! trc_nam_my_trc      : MY_TRC model initialisation
    !!----------------------------------------------------------------------
-  use trcnam_planktom, only: trc_nam_planktom
+  use read_namelists, only: read_planktom_namelists
 
    implicit none(type, external)
    PRIVATE
@@ -24,15 +24,15 @@ CONTAINS
 
    SUBROUTINE trc_nam_my_trc
       !!----------------------------------------------------------------------
-      !!                     ***  trc_nam_my_trc  ***  
+      !!                     ***  trc_nam_my_trc  ***
       !!
       !! ** Purpose :   read MY_TRC namelist
       !!
       !!----------------------------------------------------------------------
       !
-      call trc_nam_planktom
+      call read_planktom_namelists
       !
    END SUBROUTINE trc_nam_my_trc
-   
+
    !!======================================================================
 END MODULE trcnam_my_trc
