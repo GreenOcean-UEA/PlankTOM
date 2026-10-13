@@ -245,7 +245,7 @@ module bgcsnk
           ! jpsil is in mol/L but zsi_eq is in umol/L
           zsi_sat     = max(0.0_wp, (zsi_eq - tr(ji,jj,jk,jpsil,Kbb) * 1e6_wp) / zsi_eq)
           zlambda_psi = rn_remdsi * (0.225_wp * (1_wp + tsnbio(ji,jj,jk,1) / 15.0_wp) * zsi_sat    &
-          &   + 0.775_wp * ((1_wp + tsnbio(ji,jj,jk,1) / 400.0_wp)**4 * zsi_sat)**9)
+          &   + 0.775_wp * ((1_wp + tsnbio(ji,jj,jk,1) / 400.0_wp)**4.0_wp * zsi_sat)**9)
           !
           siremin = zlambda_psi / rjjss * rfact * tmask(ji,jj,jk)
           remdsi(ji,jj,jk) = siremin*tr(ji,jj,jk,jpdsi,Kbb)
