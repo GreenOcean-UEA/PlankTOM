@@ -7,6 +7,8 @@ module bgcnul
 
 contains
    SUBROUTINE prevent_negativity(Kbb)
+
+      ! begin-doc
    !!======================================================================
    !!                       ***  ROUTINE bgcnul  ***
    !!
@@ -32,6 +34,7 @@ contains
    !!                  https://zenodo.org/records/17909807
    !!
    !!----------------------------------------------------------------------
+      ! end-doc
 ! parameters and commons
       USE trp_trc, only: tr, rtrn    !  passive tracers
       USE sms_planktom, only: bactge, remdoc, rempoc, remhoc, remgoc, remgon,       &  !  sms trends
