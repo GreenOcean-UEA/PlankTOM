@@ -55,7 +55,7 @@ contains
          &   dmd_snkcount, dms_snkcount
 # endif
       USE oce_trc, only: wp, jpkm1, rpi, ntsi, ntsj, ntei, ntej,   &  !  ocean variables
-         &   e3t_1d, e3t_3d    !  referenced via the e3t_0 macro (domzgr_substitute.h90)
+         &   e3t_1d, e3t_3d
       use par_planktom, only: jpzft, jpdia, jppft, jpoxy, jppo4, jpdin, jpfer,     &
         &   jpsil, jpbsi, jpbac, jpdoc, jppoc, jpgoc, jphoc, jpgon, jpsfe,         &
         &   jpbfe, jpufe, jpdsi, jpcal, jpara
