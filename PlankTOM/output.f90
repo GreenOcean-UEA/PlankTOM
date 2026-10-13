@@ -10,6 +10,8 @@ module output
 
   public is_output
 
+   public planktom_output
+
   interface output_variable
     module procedure output_var_2d_sp, output_var_2d_dp, output_var_3d_sp, output_var_3d_dp
   end interface output_variable
@@ -64,5 +66,24 @@ module output
     call iom_put(var_name, var)
 
   end subroutine output_var_3d_dp
+
+   subroutine planktom_output(kt, Kmm)
+
+      use par_planktom, only: jp_planktom
+      use trc, only: tr, ctrcnm
+      use iom, only: iom_use, iom_put
+
+      integer, intent(in)  :: kt   !  time step
+      integer, intent(in)  :: Kmm  !  time level indices
+
+      integer :: jn
+
+      ! write the tracer concentrations in the file
+      do jn = 1, jp_planktom
+        if(is_output(ctrcnm(jn))) then
+          call output_variable(ctrcnm(jn), tr(:,:,:,jn,Kmm))
+        end if
+      end do
+   end subroutine planktom_output
 
 end module output

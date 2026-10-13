@@ -10,6 +10,7 @@ PlankTOM module documentation.
    bgcbio
    bgcprg
    bgcflx
+   bgcprg
    bgcint
    bgcche
    bgclos
@@ -17,3 +18,8 @@ PlankTOM module documentation.
    bgcpro
    bgcsed
    bgcsnk
+   initialise
+   output
+   read_namelists
+   sms_planktom
+   par_planktom
