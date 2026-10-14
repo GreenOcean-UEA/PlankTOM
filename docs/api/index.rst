@@ -17,6 +17,7 @@ PlankTOM module documentation.
    bgclys
    bgcpro
    bgcsed
+   bgcsnk
    initialise
    output
    read_namelists

@@ -1,0 +1,4 @@
+bgcsnk
+======
+
+.. f:automodule:: bgcsnk
