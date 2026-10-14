@@ -329,7 +329,7 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
        &   + (snkgoc(ji, jj, jk) - snkgoc(ji, jj, jk + 1))/e3t_0(ji, jj, jk)
          poc2(2) = tr(ji, jj, jk, jphoc, Kbb) + snkhoc(ji, jj, jk)/e3t_0(ji, jj, jk)
 # if ! defined key_trc_foram
-         poc2(ngochoc) = poc2(ngochoc) + torcru(ji, jj, jk) + torgel(ji, jj, jk)
+         poc2(ngochoc) = poc2(ngochoc) + torgel(ji, jj, jk) + torcru(ji, jj, jk)
 # else
          poc2(ngochoc) = poc2(ngochoc) + torcru(ji, jj, jk)
 # endif
