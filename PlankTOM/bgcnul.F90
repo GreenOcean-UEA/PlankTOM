@@ -328,9 +328,10 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
          poc2(1) = tr(ji, jj, jk, jpgoc, Kbb) - remgoc(ji, jj, jk) + zgrdmp                &
        &   + (snkgoc(ji, jj, jk) - snkgoc(ji, jj, jk + 1))/e3t_0(ji, jj, jk)
          poc2(2) = tr(ji, jj, jk, jphoc, Kbb) + snkhoc(ji, jj, jk)/e3t_0(ji, jj, jk)
-         poc2(ngochoc) = poc2(ngochoc) + torcru(ji, jj, jk)
 # if ! defined key_trc_foram
-         poc2(ngochoc) = poc2(ngochoc) + torgel(ji, jj, jk)
+         poc2(ngochoc) = poc2(ngochoc) + torcru(ji, jj, jk) + torgel(ji, jj, jk)
+# else
+         poc2(ngochoc) = poc2(ngochoc) + torcru(ji, jj, jk)
 # endif
          DO jm = 1, jpzft
             poc2(nn_sizzoo(jm)) = poc2(nn_sizzoo(jm)) + grapoc(ji, jj, jk, jm)
@@ -409,9 +410,10 @@ zlosss = zlosss + (prophy(ji, jj, jk, jl, 1) + docphy(ji, jj, jk, jl))*ratn2c*di
          piron2(1) = tr(ji,jj,jk,jpbfe,Kbb)-rembfe(ji,jj,jk)+xaggfe(ji,jj,jk)                    &
        &   + (snkbfe(ji, jj, jk) - snkbfe(ji, jj, jk + 1))/e3t_0(ji, jj, jk)
          piron2(2) = tr(ji, jj, jk, jpufe, Kbb) + snkufe(ji, jj, jk)/e3t_0(ji, jj, jk)
-         piron2(ngochoc) = piron2(ngochoc) + ferat3*torcru(ji, jj, jk)
 # if ! defined key_trc_foram
-         piron2(ngochoc) = piron2(ngochoc) + ferat3*torgel(ji, jj, jk)
+         piron2(ngochoc) = piron2(ngochoc) + ferat3*torgel(ji, jj, jk) + ferat3*torcru(ji, jj, jk)
+# else
+         piron2(ngochoc) = piron2(ngochoc) + ferat3*torcru(ji, jj, jk)
 # endif
          zlosfe(2) = remufe(ji, jj, jk) + snkufe(ji, jj, jk + 1)/e3t_0(ji, jj, jk)
          DO jm = 1, jpzft
