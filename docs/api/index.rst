@@ -16,6 +16,7 @@ PlankTOM module documentation.
    bgclys
    bgcnul
    bgcpro
+   bgcqsr
    bgcsed
    bgcsnk
    initialise
