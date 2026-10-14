@@ -10,12 +10,12 @@ PlankTOM module documentation.
    bgcbio
    bgcprg
    bgcflx
-   bgcprg
    bgcint
    bgcche
    bgclos
    bgclys
    bgcpro
+   bgcqsr
    bgcsed
    bgcsnk
    initialise
