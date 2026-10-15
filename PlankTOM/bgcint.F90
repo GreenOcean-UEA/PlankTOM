@@ -1,9 +1,9 @@
 module bgcint
   implicit none(type, external)
   private
-  public :: initialise_planktom
-contains
-  subroutine initialise_planktom(kt, Kbb)
+  public :: interpolate_variables
+  contains
+  subroutine interpolate_variables(kt, Kbb)
 
     ! begin-doc
    !!======================================================================
@@ -187,5 +187,5 @@ contains
 !
 !
    !!======================================================================
-  end subroutine initialise_planktom
+end subroutine interpolate_variables
 end module bgcint

@@ -63,15 +63,15 @@ contains
 # if defined key_trc_dms
     use sms_planktom, only: dms_snkcount, dmd_snkcount
 # endif
-    use oce_trc, only: wp, jpi, jpj, jpk, jpkm1, nit000, nitend,   &  !  ocean variables
-       &   lwp, numout, ntsi, ntsj, ntei, ntej
-    use lib_mpp, only: mpp_sum    !  distributed memory computing library
-    use bgcint, only: initialise_planktom
-    use bgcche, only: compute_chemical_variables
-    use bgclys, only: compute_caco3_variables
-    use bgcsed, only: compute_organic_sediment_loss
-    use bgcflx, only: calculate_fluxes
-    use bgcbio, only: calculate_ecosystem
+   USE oce_trc, only: wp, jpi, jpj, jpk, jpkm1, nit000, nitend,   &  !  ocean variables
+      &   lwp, numout, ntsi, ntsj, ntei, ntej
+   USE lib_mpp, only: mpp_sum    !  distributed memory computing library
+   use bgcint, only: interpolate_variables
+   use bgcche, only: compute_chemical_variables
+   use bgclys, only: compute_caco3_variables
+   use bgcsed, only: compute_organic_sediment_loss
+   use bgcflx, only: calculate_fluxes
+   use bgcbio, only: calculate_ecosystem
 
 !
     integer, intent(in) :: kt, Kbb, Kmm, Krhs
@@ -169,9 +169,9 @@ contains
 ! Interpolate chemical variables
 ! ------------------------------
 !
-    if (lwp) write (numout, *) "      call initialise_planktom: interpolate chemical variables"
-    call initialise_planktom(kt, Kbb)
-    if (lwp) call flush (numout)
+      IF(lwp) WRITE(numout,*) "      call interpolate_variables: interpolate chemical variables"
+      CALL interpolate_variables(kt, Kbb)
+      IF (lwp) CALL FLUSH(numout)
 !
 ! Compute chemical variables
 ! --------------------------

@@ -46,8 +46,8 @@ contains
     ! end-doc
 
     ! parameters and commons
-    use trp_trc, only: tr         !  passive tracers
-    use sms_planktom, only: extinp, sedcor, trnsed, rfactr, ratn2c
+    USE trp_trc, only: tr         !  passive tracers
+    USE sms_planktom, only: extinp, sedcor, trnsed, raass, rfact, rfactr, ratn2c
     use par_oce, only: ntsi, ntei, ntsj, ntej
     use lib_mpp, only: lk_mpp, mpp_sum         !  distributed memory computing library
     use par_planktom, only: jpdsi, jpgon, jpgoc, jppoc, jphoc, jpbfe, jpufe, jpsfe, jpdoc, jpcal, &
@@ -157,15 +157,13 @@ contains
     end if
     !
     ! only output the sediment inventory at the beginning and end of the run
-    if (kt == nit000 .or. kt == nitend) then
-      if (lwp) then
-        write (numout, 31) "", " Si", "  P", " Fe", "DOC", "Alk", "  N", "  C"
-        write (numout, 32) "     sediment inventory [Tmol]", (dummyv(jn)*1.e-12_wp, jn=1, 5),   &
-        &     sumsed(11)*1.e-12_wp, sumsed(12)*1.e-12_wp
-31      format(a43, 7a20)
-32      format(a43, 7f20.5)
-      end if
-    end if
+    IF (kt == nit000 .OR. kt == nitend) THEN
+      IF (lwp) THEN
+        WRITE(numout,"(a43, 7a20)") "", " Si", "  P", " Fe", "DOC", "Alk", "  N", "  C"
+        WRITE(numout,"(a43, 7f20.5)") "     sediment inventory [Tmol]", &
+          (dummyv(jn)*1.e-12_wp, jn=1,5), sumsed(11)*1.e-12_wp, sumsed(12)*1.e-12_wp
+      END IF
+    END IF
     !
     ! Remove material from the sediment
     ! ---------------------------------
@@ -198,14 +196,13 @@ contains
 # endif
 
 ! print the applied correction
-      units = rfact/raass*100._wp
-      if (lwp) then
-        write (numout, 31) "bottom water cor. lacked [mol]", sedcor
-        write (numout, 31) " which is % of external inputs", &
-          (sedcor(ji)/extinp(ji)*units, ji=1, 7)
-        write (numout, *) ""
-31      format(a43, 7f20.5)
-      end if
+        units = rfact/raass*100._wp
+        if(lwp) then
+          WRITE(numout,"(a43, 7f20.5)") "bottom water cor. lacked [mol]", sedcor
+          WRITE(numout,"(a43, 7f20.5)") " which is % of external inputs", &
+            (sedcor(ji)/extinp(ji)*units, ji=1,7)
+          WRITE(numout,*)  ""
+        END IF
 # if defined key_trc_dms
       if (lwp) then
         write (numout, *) "            dms sinks converted to sources ", dms_snkcount, " times"

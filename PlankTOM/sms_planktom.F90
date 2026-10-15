@@ -1,469 +1,1124 @@
-MODULE sms_planktom
-   !!======================================================================
-   !!                     ***  MODULE sms_planktom  ***
-   !!
-   !! TOP : PlankTOM ecosystem model
-   !!
-   !!======================================================================
-   !!
-   !! NEMO/TOP 5.0, NEMO Consortium (2024)
-   !! Software governed by the CeCILL license (see ./LICENSE)
-   !!
-   !!----------------------------------------------------------------------
-   !!
-   !!   'key_trc_n2o'   :  calculates N2O fluxes
-   !!   'key_trc_ch4'   :  calculates CH4 fluxes
-   !!   'key_trc_dms'   :  includes the DMS cycles and fluxes
-   !!   'key_trc_piic'  :  addtional tracer with pre-industrical DIC
-   !!
-   !!----------------------------------------------------------------------
-   !!
-   !!   Purpose     :  declare and allocate PlankTOM source minus sink (sms) variables
-   !!
-   !!   References  :  PlankTOM12 manual, Buitenhuis et al. (2025)
-   !!                  https://zenodo.org/records/17909807
-   !!
-   !!----------------------------------------------------------------------
-!
-! parameters and commons
-   USE par_oce, only: jpi, jpj, jpk, Nis0, Nie0, Njs0, Nje0         !  ocean parameters
-   USE par_trc, only: jptra         !  tracer parameters
-   USE par_planktom, only: jp_planktom, jpdia, jppft, jpfmx, jpbac, jpzft, jppoc, jphoc, jpdsi
+module sms_planktom
+  ! Declares PlankTOM source minus sink (sms) variables
+  !
+  !----------------------------------------------------------------------
+  !
+  ! NEMO/TOP 5.0, NEMO Consortium (2024)
+  ! Software governed by the CeCILL license (see ./LICENSE)
+  !
+  !----------------------------------------------------------------------
+  !
+  !   - `key_trc_n2o`   :  calculates N2O fluxes
+  !   - `key_trc_ch4`   :  calculates CH4 fluxes
+  !   - `key_trc_dms`   :  includes the DMS cycles and fluxes
+  !   - `key_trc_piic`  :  addtional tracer with pre-industrical DIC
+  !
+  !----------------------------------------------------------------------
+  !
+  !   References  :
+  !     - PlankTOM12 manual, Buitenhuis et al. (2025), https://zenodo.org/records/17909807
+  !
+  !----------------------------------------------------------------------
 
-   implicit none(type, external)
-   PUBLIC
-!
+  ! parameters and commons
+  use par_kind, only: wp
+  use par_oce, only: jpi, jpj, jpk, Nis0, Nie0, Njs0, Nje0         !  ocean parameters
+  use par_trc, only: jptra         !  tracer parameters
+  use par_planktom, only: jp_planktom, jpdia, jppft, jpfmx, jpbac, jpzft, jppoc, jphoc, jpdsi
+
+  implicit none(type, external)
+  private
+  !
 #  include "do_loop_substitute.h90"
-!
-!!----------------------------------------------------------------------
-!! Variables for chemistry of the CO2 cycle
-!!----------------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: akb3, ak13, ak23
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: aksara, aksp, co3, hi
+  !
+  !!----------------------------------------------------------------------
+  !! Variables for chemistry of the CO2 cycle
+  !!----------------------------------------------------------------------
+  !!
+  real(wp), public, save, allocatable, dimension(:, :, :) :: akb3, ak13, ak23
+  real(wp), public, save, allocatable, dimension(:, :, :) :: aksara, aksp, co3, hi
 # if defined key_trc_piic
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: pihi
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: pih2co3
+  real(wp), public, save, allocatable, dimension(:, :, :) :: pihi
+  real(wp), public, save, allocatable, dimension(:, :) :: pih2co3
 # endif
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: borat, hco3
-      REAL, PUBLIC, SAVE                                :: atcox
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: h2co3
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: akw3, chemc, discarb
-!
-      REAL, PUBLIC, SAVE                                :: akcc1, akcc2, akcc3, akcc4
-      REAL, PUBLIC, SAVE                                :: arafra, calfra, aracal
-      REAL, PUBLIC, SAVE                                :: devk1, devk2, devkb
-      REAL, PUBLIC, SAVE                                :: devk1t, devk2t, devkbt, devkst, devks
-      REAL, PUBLIC, SAVE                                :: bor1, bor2
-      REAL, PUBLIC, SAVE                                :: c00, c01, c02, c03, c04, c05, c10, c11
-      REAL, PUBLIC, SAVE                                :: c12, c13, c14, c15, c16, c17, c20, c21
-      REAL, PUBLIC, SAVE                                :: c22, c23, c24, c25, c26, c27, cb0, cb1
-      REAL, PUBLIC, SAVE                                :: cb2, cb3, cb4, cb5, cb6, cb7, cb8, cb9
-      REAL, PUBLIC, SAVE                                :: cb10, cb11, cw0, cw1, cw2, cw3, cw4, cw5
-      REAL, PUBLIC, SAVE                                :: cw6, ox0, ox1, ox2, ox3, ox4
-      REAL, PUBLIC, SAVE                                :: cek0, ckb, ck1, ck2, ckw, ak1, ak2, ak0
-      REAL, PUBLIC, SAVE                                :: bor, aksp0, ah
-      REAL, PUBLIC, SAVE                                :: smicr, thousi, perc, third
-      REAL, PUBLIC, SAVE                                :: salchl, temzer, rgas, oxyco, ox5
-      REAL, PUBLIC, SAVE                                :: oxy, rrr
-      REAL, PUBLIC, SAVE                                :: qtt
-      REAL, PUBLIC, SAVE                                :: cpexp
-!!
-!!----------------------------------------------------------------------
-!! Time variables
-!!
-!!   rjjss = number of seconds in a day (rjjhh, rhhmm, rmmss defined in OCE/DOM)
-!!   raajj = number of days    in a year
-!!   raass = number of seconds in a year
-!!   rmoss = number of seconds in a month (raass / 12)
-!!
-!!----------------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE        :: rfact, rfactr, xtvit, rjjss, raajj, raass, rmoss
-!!
-!!----------------------------------------------------------------------
-!! Gas exchange variables
-!!----------------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE                                :: qcumul(jp_planktom)
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: kgwanin
-!!
-!!----------------------------------------------------------------------
-!! Atmospheric CO2 data variables
-!!----------------------------------------------------------------------
-!!
-      INTEGER, PUBLIC, PARAMETER        :: nmaxrec=5000
-      INTEGER, PUBLIC, SAVE             :: nutatm
-      REAL, PUBLIC, SAVE                :: yrco2(nmaxrec), sipco2(nmaxrec), pco2at, pn2oat, pch4at
-      REAL, PUBLIC                      :: yrcfc(336), sipcfc(336,3,2)
-!!
-!!----------------------------------------------------------------------
-!! Biogeochemical parameters (defined in namelist.trc.sms)
-!!----------------------------------------------------------------------
-!!
-!!   rn_km?phy = Michaelis-Menten constants of productivity (half saturation constant; nutrient
-!!               concentration, where nutrient uptake velocity is half its potential max. value)
-!!               [Michaelis & Menten (1913)]
-!!
-!!----------------------------------------------------------------------
-!
-! aggregation parameters
-      REAL, PUBLIC, SAVE        :: rn_ag1poc, rn_ag2poc, rn_ag3poc, rn_ag4poc, rn_ag5doc, rn_ag6doc
-      REAL, PUBLIC, SAVE        :: rn_ag7doc, rn_sisgoc, rn_siegoc, rn_snkhoc, rn_snkpoc, rn_snkmax
-!
-! river fluxes
-      REAL, PUBLIC, SAVE        :: rn_rivdic, rn_rivdoc, rn_rivfer, rn_rivnit
-      REAL, PUBLIC, SAVE        :: rn_rivpo4, rn_rivpoc, rn_rivsil
-!
-! iron parameters
-      REAL, PUBLIC, SAVE        :: rn_fersol, rn_silsol, rn_sedfer, rn_scofer, rn_scmfer
-      REAL, PUBLIC, SAVE        :: rn_ligdpn, rn_ligdps, rn_ligfrn, rn_liglat, rn_ligfrs
-!
-! biological parameters for preferences
-      INTEGER, PUBLIC, SAVE     :: jpfoo
-      REAL, PUBLIC, SAVE        :: rn_bmsdet(4)
-      REAL, PUBLIC, SAVE        :: rn_gbadoc, rn_gbapoc, rn_gbagoc, rn_gbagon, rn_gbahoc
-      REAL, PUBLIC, SAVE        :: gbadoc, gbapoc, gbagoc, gbagon, gbahoc
-      REAL, PUBLIC, SAVE        :: rn_readsi, rn_remdsi, rn_retdsi
-      REAL, PUBLIC, SAVE        :: rn_bmspft(jppoc:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_prfzoo(jpzft,jppoc:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: prfzoo(jpzft,jppoc:jpdia+jppft-1)
-!
-! biological parameters for heterotrophs
-      INTEGER, PUBLIC, SAVE     :: nn_sizzoo(jpzft), nn_gonmin, nn_gonmax, nn_morsqu, ngochoc
-      REAL, PUBLIC, SAVE        :: rn_ggebac, rn_ggtbac, rn_ggezoo(jpzft)
-      REAL, PUBLIC, SAVE        :: rn_sigzoo(jpzft)
-      REAL, PUBLIC, SAVE        :: rn_unazoo(jpzft)
-      REAL, PUBLIC, SAVE        :: rn_gramin, rn_grazoo(jpzft), rn_grkzoo(jpzft)
-      REAL, PUBLIC, SAVE        :: rn_grabac
-      REAL, PUBLIC, SAVE        :: rn_kmobac, rn_kmfbac, rn_kmpbac, rn_denno3
-      REAL, PUBLIC, SAVE        :: rn_morcru, rn_motcru, rn_mokcru
-      REAL, PUBLIC, SAVE        :: rn_morgel, rn_mosgel, rn_motgel, rn_mokgel
-      REAL, PUBLIC, SAVE        :: rn_resbac, rn_reszoo(jpzft)
-      REAL, PUBLIC, SAVE        :: rn_retbac, rn_retzoo(jpzft)
-      REAL, PUBLIC, SAVE        :: rn_icecru
-!
-! parameters for zooplankton calcifiers
-      REAL, PUBLIC, SAVE        :: rn_forcal, rn_lysara, rn_pteara
-!
-! biological parameters for phytoplankton
-      REAL, PUBLIC, SAVE        :: rn_bsidia, rn_coccal, rn_disara, rn_discal, rn_disfor
-      REAL, PUBLIC, SAVE        :: rn_ferbsi, rn_kmsbsi, rn_lyoco3, rn_lyscal, rn_munfix
-      REAL, PUBLIC, SAVE        :: rn_rembac,rn_silbsi,rn_sildia
-      REAL, PUBLIC, SAVE        :: rn_resphy(jpdia:jpdia+jppft-1)
+  real(wp), public, save, allocatable, dimension(:, :, :) :: borat, hco3
+  real(wp), public, save :: atcox
+  real(wp), public, save, allocatable, dimension(:, :) :: h2co3
+  real(wp), public, save, allocatable, dimension(:, :, :) :: akw3, chemc, discarb
+  !
+  real(wp), public, save :: akcc1, akcc2, akcc3, akcc4
+  real(wp), public, save :: arafra, calfra, aracal
+  real(wp), public, save :: devk1, devk2, devkb
+  real(wp), public, save :: devk1t, devk2t, devkbt, devkst, devks
+  real(wp), public, save :: bor1, bor2
+  real(wp), public, save :: c00, c01, c02, c03, c04, c05, c10, c11
+  real(wp), public, save :: c12, c13, c14, c15, c16, c17, c20, c21
+  real(wp), public, save :: c22, c23, c24, c25, c26, c27, cb0, cb1
+  real(wp), public, save :: cb2, cb3, cb4, cb5, cb6, cb7, cb8, cb9
+  real(wp), public, save :: cb10, cb11, cw0, cw1, cw2, cw3, cw4, cw5
+  real(wp), public, save :: cw6, ox0, ox1, ox2, ox3, ox4
+  real(wp), public, save :: cek0, ckb, ck1, ck2, ckw, ak1, ak2, ak0
+  real(wp), public, save :: bor, aksp0, ah
+  real(wp), public, save :: smicr, thousi, perc, third
+  real(wp), public, save :: salchl, temzer, rgas, oxyco, ox5
+  real(wp), public, save :: oxy, rrr
+  real(wp), public, save :: qtt
+  real(wp), public, save :: cpexp
+  !!
+  !!----------------------------------------------------------------------
+  !! Time variables
+  !!
+  !!   rjjhh, rhhmm, rmmss defined in OCE/DOM
+  !!   raass = number of seconds in a year
+  !!   rmoss = number of seconds in a month (raass / 12)
+  !!
+  !!----------------------------------------------------------------------
+  !!
+  real(wp), public, save :: rjjss  !Number of seconds in a day
+  real(wp), public, save :: raajj  !Number of days in a year
+  real(wp), public, save :: raass  !Number of seconds in a year
+  real(wp), public, save :: rmoss  !Number of seconds in a month (raass / 12)
+  real(wp), public, save :: rfact, rfactr, xtvit
+  !!
+  !!----------------------------------------------------------------------
+  !! Gas exchange variables
+  !!----------------------------------------------------------------------
+  !!
+  real(wp), public, save :: qcumul(jp_planktom)
+  real(wp), public, save, allocatable, dimension(:, :) :: kgwanin
+  !!
+  !!----------------------------------------------------------------------
+  !! Atmospheric CO2 data variables
+  !!----------------------------------------------------------------------
+  !!
+  integer, public, parameter :: nmaxrec = 5000
+  integer, public, save :: nutatm
+  real(wp), public, save :: pco2at, pn2oat, pch4at
+  real(wp), public, save :: sipco2(nmaxrec)
+  real(wp), public, save :: yrco2(nmaxrec)
+  integer, public, parameter :: cfc_records = 336
+  integer, public, parameter :: cfc_species = 3  !sipcfc stores data for CFC11, CFC12, and CCl14
+  integer, public, parameter :: cfc_hemispheres = 2  !Data is split into north and south hemispheres
+  real(wp), public :: yrcfc(cfc_records), sipcfc(cfc_records, cfc_species, cfc_hemispheres)
+  !!
+  !!----------------------------------------------------------------------
+  !! Biogeochemical parameters (defined in namelist.trc.sms)
+  !!----------------------------------------------------------------------
+  !!
+  !!   rn_km?phy = Michaelis-Menten constants of productivity (half saturation constant; nutrient
+  !!               concentration, where nutrient uptake velocity is half its potential max. value)
+  !!               [Michaelis & Menten (1913)]
+  !!
+  !!----------------------------------------------------------------------
+  !
+  ! aggregation parameters
+  real(wp), public, save :: rn_ag1poc, rn_ag2poc, rn_ag3poc, rn_ag4poc, rn_ag5doc, rn_ag6doc
+  real(wp), public, save :: rn_ag7doc, rn_sisgoc, rn_siegoc, rn_snkhoc, rn_snkpoc, rn_snkmax
+  !
+  ! river fluxes
+  real(wp), public, save :: rn_rivdic, rn_rivdoc, rn_rivfer, rn_rivnit
+  real(wp), public, save :: rn_rivpo4, rn_rivpoc, rn_rivsil
+  !
+  ! iron parameters
+  real(wp), public, save :: rn_fersol, rn_silsol, rn_sedfer, rn_scofer, rn_scmfer
+  real(wp), public, save :: rn_ligdpn, rn_ligdps, rn_ligfrn, rn_liglat, rn_ligfrs
+  !
+  ! biological parameters for preferences
+  integer, public, save :: jpfoo
+  real(wp), public, save :: rn_bmsdet(4)
+  real(wp), public, save :: rn_gbadoc, rn_gbapoc, rn_gbagoc, rn_gbagon, rn_gbahoc
+  real(wp), public, save :: gbadoc, gbapoc, gbagoc, gbagon, gbahoc
+  real(wp), public, save :: rn_readsi, rn_remdsi, rn_retdsi
+  real(wp), public, save :: rn_bmspft(jppoc:jpdia + jppft - 1)
+  real(wp), public, save :: rn_prfzoo(jpzft, jppoc:jpdia + jppft - 1)
+  real(wp), public, save :: prfzoo(jpzft, jppoc:jpdia + jppft - 1)
+  !
+  ! biological parameters for heterotrophs
+  integer, public, save :: nn_gonmin, nn_gonmax, nn_morsqu, ngochoc
+  integer, public, save :: nn_sizzoo(jpzft)
+  real(wp), public, save :: rn_ggebac, rn_ggtbac
+  real(wp), public, save :: rn_ggezoo(jpzft)
+  real(wp), public, save :: rn_sigzoo(jpzft)
+  real(wp), public, save :: rn_unazoo(jpzft)
+  real(wp), public, save :: rn_gramin
+  real(wp), public, save :: rn_grkzoo(jpzft)
+  real(wp), public, save :: rn_grazoo(jpzft)
+  real(wp), public, save :: rn_grabac
+  real(wp), public, save :: rn_kmobac, rn_kmfbac, rn_kmpbac, rn_denno3
+  real(wp), public, save :: rn_morcru, rn_motcru, rn_mokcru
+  real(wp), public, save :: rn_morgel, rn_mosgel, rn_motgel, rn_mokgel
+  real(wp), public, save :: rn_resbac
+  real(wp), public, save :: rn_reszoo(jpzft)
+  real(wp), public, save :: rn_retbac
+  real(wp), public, save :: rn_retzoo(jpzft)
+  real(wp), public, save :: rn_icecru
+  !
+  ! parameters for zooplankton calcifiers
+  real(wp), public, save :: rn_forcal, rn_lysara, rn_pteara
+  !
+  ! biological parameters for phytoplankton
+  real(wp), public, save :: rn_bsidia, rn_coccal, rn_disara, rn_discal, rn_disfor
+  real(wp), public, save :: rn_ferbsi, rn_kmsbsi, rn_lyoco3, rn_lyscal, rn_munfix
+  real(wp), public, save :: rn_rembac, rn_silbsi, rn_sildia
+  real(wp), public, save :: rn_resphy(jpdia:jpdia + jppft - 1)
 
-      REAL, PUBLIC, SAVE        :: rn_docphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_domphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_kmnphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_kmpphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_mumpft(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: pcmax(jpdia:jpdia+jppft-1)
-!
-! temperature-dependence for all PFTs
-      REAL, PUBLIC, SAVE        :: rn_mutpft(jpbac:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_mudpft(jpbac:jpdia+jppft-1)
-!
-! parameters for the Fe-light model
-      REAL, PUBLIC, SAVE        :: rn_kmfphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_rhfphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_qmaphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_qmiphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_qopphy(jpdia:jpdia+jppft-1)
-!
-! other light parameters
-      REAL, PUBLIC, SAVE        :: rn_ekwgrn, rn_ekwred
-      REAL, PUBLIC, SAVE        :: rn_alpphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_kgrphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_krdphy(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_thmphy(jpdia:jpdia+jppft-1)
+  real(wp), public, save :: rn_docphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_domphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_kmnphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_kmpphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_mumpft(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: pcmax(jpdia:jpdia + jppft - 1)
+  !
+  ! temperature-dependence for all PFTs
+  real(wp), public, save :: rn_mutpft(jpbac:jpdia + jppft - 1)
+  real(wp), public, save :: rn_mudpft(jpbac:jpdia + jppft - 1)
+  !
+  ! parameters for the Fe-light model
+  real(wp), public, save :: rn_kmfphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_rhfphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_qmaphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_qmiphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_qopphy(jpdia:jpdia + jppft - 1)
+  !
+  ! other light parameters
+  real(wp), public, save :: rn_ekwgrn, rn_ekwred
+  real(wp), public, save :: rn_alpphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_kgrphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_krdphy(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_thmphy(jpdia:jpdia + jppft - 1)
 # if defined key_trc_dms
-!
-! parameters for the DMS model
-      REAL, PUBLIC, SAVE        :: rn_dmsyld, rn_etomax
-      REAL, PUBLIC, SAVE        :: rn_rdddms
-      REAL, PUBLIC, SAVE        :: rn_xcldmd, rn_xpodms
-      REAL, PUBLIC, SAVE        :: rn_xkdms, rn_xkdmd
-      REAL, PUBLIC, SAVE        :: rn_assdms(jpzft)
-      REAL, PUBLIC, SAVE        :: rn_rphdmd(jpdia:jpdia+jppft-1)
-      REAL, PUBLIC, SAVE        :: rn_xpldmd(jpdia:jpdia+jppft-1)
+  !
+  ! parameters for the DMS model
+  real(wp), public, save :: rn_dmsyld, rn_etomax
+  real(wp), public, save :: rn_rdddms
+  real(wp), public, save :: rn_xcldmd, rn_xpodms
+  real(wp), public, save :: rn_xkdms, rn_xkdmd
+  real(wp), public, save :: rn_assdms(jpzft)
+  real(wp), public, save :: rn_rphdmd(jpdia:jpdia + jppft - 1)
+  real(wp), public, save :: rn_xpldmd(jpdia:jpdia + jppft - 1)
 # endif
 # if defined key_trc_n2o
-!
-! parameters for the N2O model
-      INTEGER, PUBLIC, SAVE     :: nn_deun2s
-      REAL, PUBLIC, SAVE        :: rn_aoun2s, rn_betn2s, rn_decn2s, rn_omxn2s
-      REAL, PUBLIC, SAVE        :: sipn2o(nmaxrec)
+  !
+  ! parameters for the N2O model
+  integer, public, save :: nn_deun2s
+  real(wp), public, save :: rn_aoun2s, rn_betn2s, rn_decn2s, rn_omxn2s
+  real(wp), public, save :: sipn2o(nmaxrec)
 # endif
 # if defined key_trc_ch4
-      REAL, PUBLIC, SAVE        :: sipch4(nmaxrec)
-      REAL, PUBLIC, SAVE        :: rn_proch1, rn_proch2, rn_proch3, rn_proch4, rn_proch5
-      REAL, PUBLIC, SAVE        :: rn_botch1, rn_botch2, rn_botch3, rn_botch4, rn_botch5
-      REAL, PUBLIC, SAVE        :: rn_conch1, rn_conch2, rn_conch3, rn_conch4, rn_conch5
-      REAL, PUBLIC, SAVE        :: rn_decch4
+  real(wp), public, save :: sipch4(nmaxrec)
+  real(wp), public, save :: rn_proch1, rn_proch2, rn_proch3, rn_proch4, rn_proch5
+  real(wp), public, save :: rn_botch1, rn_botch2, rn_botch3, rn_botch4, rn_botch5
+  real(wp), public, save :: rn_conch1, rn_conch2, rn_conch3, rn_conch4, rn_conch5
+  real(wp), public, save :: rn_decch4
 #  if ! defined key_trc_n2o
-      REAL, PUBLIC, SAVE        :: sipn2o(nmaxrec)
+  real(wp), public, save :: sipn2o(nmaxrec)
 #  endif
 # endif
-!!
-!!----------------------------------------------------------------------
-!! Biological parameters inherited from HAMOCC3
-!!----------------------------------------------------------------------
-!!
-!!   calcon = mean total [CA++] in seawater (moles/kg)
-!!            (see Broecker A. Peng, (1982) P. 26)
-!!            ([CA++] (moles/kg) = 1.026E02 * (S/35.) after Culkin (1965)
-!!            cf. Broecker at al. (1982)
-!!
-!!   alknut = Redfield Ratio (MOLES N + TPO4 / MOLES C)
-!!            (for change in alkalinity due to production/remineralisation of organic matter)
-!!            N:C = 16:122, see Wolf-Gladrow et al. (2007)
-!!
-!!            Composition of planktonic material and respiration:
-!!            C106H263O110N16P + 138 O2 -> 106 CO2 + 16 NO3- + HPO4(2-) + 122 H2O + 18 H+
-!!            [see Degens et al. (1984) P. 152]
-!!
-!!   *PO4R*   Real ratio (MOLES P / MOLES C) (Redfield Ratio P:C)
-!!
-!!----------------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE                                  :: alknut, ratn2c, ratc2n, rato2c
-      REAL, PUBLIC, SAVE                                  :: calcon, plafr13, pdb, minfer
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: fld, flu, flu16, zkgco2
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: zkgo2, dpco2, pco2, cflx
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: prcaca, proara, prorca3, denitr
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: losara, loscal, losfor
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: dust, mdept
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: dustmo
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:) :: tgfunc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depdic, depdoc, deppoc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depnit, deppo4, depsil
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: depfer
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: atmdin
-      REAL, PUBLIC, SAVE                                  :: extinp(7), sedcor(7)
-!!
-!!----------------------------------------------------------------------
-!! Biological parameters inherited from PISCES
-!!----------------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: bactge, delo2
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: snkara, snkbfe, snkcal
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: snkdsi, snkgoc, snkgon, snkhoc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: snkpoc, snksfe, snkufe
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: xagg, xaggfe
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: xaggdoc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: xscave, remdoc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: rempoc, remgoc, remgon, remhoc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: remsfe, rembfe, remufe
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: remdsi, xaggdoc2
-!!
-!!----------------------------------------------------------------------
-!! Biological parameters specific to PlankTOM
-!!----------------------------------------------------------------------
-!!
-      INTEGER, PUBLIC, SAVE                                 :: nn_biodts
-      REAL, PUBLIC, SAVE                                    :: dnsmin, ferat3, grizoo(2,jpfmx)
-      REAL, PUBLIC, SAVE                                    :: ncf_fill, moworg, mowco3, mwsio2
-      REAL, PUBLIC, SAVE                                    :: rhoorg, rhoco3, rhsio2
-!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:)         :: snkmax
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:,:) :: grazoo
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: grazoc, grazof
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: grapoc, grarem, grafer
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: losbsi
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: irondep, sidep
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: mgezoo
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: docphy
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:,:) :: prophy
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:,:) :: resphy
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: resbac
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:,:) :: stofoo
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: reszoo
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: torcru, torgel
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: rbafer, ubafer
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: dinpft
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: xlimbac
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: volumt
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)       :: icecru, trncru, rcoast
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: prodt, ppt, pptdoc
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: tchl, out3d
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: dyphy, eliblu, elired
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: xvsink, zstre1
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: grazing, trophic
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)       :: out2d, ppint
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: xlimpft
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)       :: ligfer
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: trnsed, remsed
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: lim2mmfe, lim3fe
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: lim4po4, lim5si
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: lim6din, lim8light
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: obstempmo, obssalmo
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:)   :: tsnbio, tsnche
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)     :: obstemp, obssal
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)       :: zkgcfc11, fluc11
+  !!
+  !!----------------------------------------------------------------------
+  !! Biological parameters inherited from HAMOCC3
+  !!----------------------------------------------------------------------
+  !!
+  !!   calcon = mean total [CA++] in seawater (moles/kg)
+  !!            (see Broecker A. Peng, (1982) P. 26)
+  !!            ([CA++] (moles/kg) = 1.026E02 * (S/35.) after Culkin (1965)
+  !!            cf. Broecker at al. (1982)
+  !!
+  !!   alknut = Redfield Ratio (MOLES N + TPO4 / MOLES C)
+  !!            (for change in alkalinity due to production/remineralisation of organic matter)
+  !!            N:C = 16:122, see Wolf-Gladrow et al. (2007)
+  !!
+  !!            Composition of planktonic material and respiration:
+  !!            C106H263O110N16P + 138 O2 -> 106 CO2 + 16 NO3- + HPO4(2-) + 122 H2O + 18 H+
+  !!            [see Degens et al. (1984) P. 152]
+  !!
+  !!   *PO4R*   Real ratio (MOLES P / MOLES C) (Redfield Ratio P:C)
+  !!
+  !!----------------------------------------------------------------------
+  !!
+  real(wp), public, save :: alknut, ratn2c, ratc2n, rato2c
+  real(wp), public, save :: calcon, plafr13, pdb, minfer
+  real(wp), public, save, allocatable, dimension(:, :) :: fld, flu, flu16, zkgco2
+  real(wp), public, save, allocatable, dimension(:, :) :: zkgo2, dpco2, pco2, cflx
+  real(wp), public, save, allocatable, dimension(:, :, :) :: prcaca, proara, prorca3, denitr
+  real(wp), public, save, allocatable, dimension(:, :, :) :: losara, loscal, losfor
+  real(wp), public, save, allocatable, dimension(:, :) :: dust, mdept
+  real(wp), public, save, allocatable, dimension(:, :, :) :: dustmo
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: tgfunc
+  real(wp), public, save, allocatable, dimension(:, :, :) :: depdic, depdoc, deppoc
+  real(wp), public, save, allocatable, dimension(:, :, :) :: depnit, deppo4, depsil
+  real(wp), public, save, allocatable, dimension(:, :, :) :: depfer
+  real(wp), public, save, allocatable, dimension(:, :, :) :: atmdin
+  integer, public, parameter :: num_corrected_tracers = 7
+  real(wp), public, save :: extinp(num_corrected_tracers), sedcor(num_corrected_tracers)
+  !!
+  !!----------------------------------------------------------------------
+  !! Biological parameters inherited from PISCES
+  !!----------------------------------------------------------------------
+  !!
+  real(wp), public, save, allocatable, dimension(:, :, :) :: bactge, delo2
+  real(wp), public, save, allocatable, dimension(:, :, :) :: snkara, snkbfe, snkcal
+  real(wp), public, save, allocatable, dimension(:, :, :) :: snkdsi, snkgoc, snkgon, snkhoc
+  real(wp), public, save, allocatable, dimension(:, :, :) :: snkpoc, snksfe, snkufe
+  real(wp), public, save, allocatable, dimension(:, :, :) :: xagg, xaggfe
+  real(wp), public, save, allocatable, dimension(:, :, :) :: xaggdoc
+  real(wp), public, save, allocatable, dimension(:, :, :) :: xscave, remdoc
+  real(wp), public, save, allocatable, dimension(:, :, :) :: rempoc, remgoc, remgon, remhoc
+  real(wp), public, save, allocatable, dimension(:, :, :) :: remsfe, rembfe, remufe
+  real(wp), public, save, allocatable, dimension(:, :, :) :: remdsi, xaggdoc2
+  !!
+  !!----------------------------------------------------------------------
+  !! Biological parameters specific to PlankTOM
+  !!----------------------------------------------------------------------
+  !!
+  integer, public, save :: nn_biodts
+  real(wp), public, save :: dnsmin, ferat3
+  real(wp), public, save :: grizoo(2, jpfmx)
+  real(wp), public, save :: ncf_fill, moworg, mowco3, mwsio2
+  real(wp), public, save :: rhoorg, rhoco3, rhsio2
+  !
+  real(wp), public, save, allocatable, dimension(:) :: snkmax
+  real(wp), public, save, allocatable, dimension(:, :, :, :, :) :: grazoo
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: grazoc, grazof
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: grapoc, grarem, grafer
+  real(wp), public, save, allocatable, dimension(:, :, :) :: losbsi
+  real(wp), public, save, allocatable, dimension(:, :, :) :: irondep, sidep
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: mgezoo
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: docphy
+  real(wp), public, save, allocatable, dimension(:, :, :, :, :) :: prophy
+  real(wp), public, save, allocatable, dimension(:, :, :, :, :) :: resphy
+  real(wp), public, save, allocatable, dimension(:, :, :) :: resbac
+  real(wp), public, save, allocatable, dimension(:, :, :, :, :) :: stofoo
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: reszoo
+  real(wp), public, save, allocatable, dimension(:, :, :) :: torcru, torgel
+  real(wp), public, save, allocatable, dimension(:, :, :) :: rbafer, ubafer
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: dinpft
+  real(wp), public, save, allocatable, dimension(:, :, :) :: xlimbac
+  real(wp), public, save, allocatable, dimension(:, :, :) :: volumt
+  real(wp), public, save, allocatable, dimension(:, :) :: icecru, trncru, rcoast
+  real(wp), public, save, allocatable, dimension(:, :, :) :: prodt, ppt, pptdoc
+  real(wp), public, save, allocatable, dimension(:, :, :) :: tchl, out3d
+  real(wp), public, save, allocatable, dimension(:, :, :) :: dyphy, eliblu, elired
+  real(wp), public, save, allocatable, dimension(:, :, :) :: xvsink, zstre1
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: grazing, trophic
+  real(wp), public, save, allocatable, dimension(:, :) :: out2d, ppint
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: xlimpft
+  real(wp), public, save, allocatable, dimension(:, :) :: ligfer
+  real(wp), public, save, allocatable, dimension(:, :, :) :: trnsed, remsed
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: lim2mmfe, lim3fe
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: lim4po4, lim5si
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: lim6din, lim8light
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: obstempmo, obssalmo
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: tsnbio, tsnche
+  real(wp), public, save, allocatable, dimension(:, :, :) :: obstemp, obssal
+  real(wp), public, save, allocatable, dimension(:, :) :: zkgcfc11, fluc11
 # if defined key_trc_dms
-!!
-!!-----------------------------------------------------------------
-!! Variables for the prognostic DMS model of Vogt et al. JGR (2010)
-!!-----------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: fludms, zkgdms
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: prodms, prodmd
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: degdms, degdmd
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: dmddms
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:)   :: dmspp
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:,:) :: rphdmd
-      REAL, PUBLIC, SAVE                                  :: dms_snkcount, dmd_snkcount
+  !!
+  !!-----------------------------------------------------------------
+  !! Variables for the prognostic DMS model of Vogt et al. JGR (2010)
+  !!-----------------------------------------------------------------
+  !!
+  real(wp), public, save, allocatable, dimension(:, :) :: fludms, zkgdms
+  real(wp), public, save, allocatable, dimension(:, :, :) :: prodms, prodmd
+  real(wp), public, save, allocatable, dimension(:, :, :) :: degdms, degdmd
+  real(wp), public, save, allocatable, dimension(:, :, :) :: dmddms
+  real(wp), public, save, allocatable, dimension(:, :, :) :: dmspp
+  real(wp), public, save, allocatable, dimension(:, :, :, :) :: rphdmd
+  real(wp), public, save :: dms_snkcount, dmd_snkcount
 # endif
 # if defined key_trc_n2o
-!!
-!!-----------------------------------------------------------------
-!! Variables for the N2O model
-!!-----------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)     :: zkgn2o, flun2s, dpn2s
+  !!
+  !!-----------------------------------------------------------------
+  !! Variables for the N2O model
+  !!-----------------------------------------------------------------
+  !!
+  real(wp), public, save, allocatable, dimension(:, :) :: zkgn2o, flun2s, dpn2s
 # endif
 # if defined key_trc_ch4
-!!
-!!-----------------------------------------------------------------
-!! Variables for the CH4 model
-!!-----------------------------------------------------------------
-!!
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: zkgch4, dpch4
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: fluch1, fluch2, fluch3, fluch4, fluch5
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: fluch6, fluch7, fluch8, fluch9, fluch10
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: fluch11, fluch12, fluch13, fluch14
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: fluch15, fluch16, fluch17, fluch18
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: fluch19, fluch20, fluch21, fluch22
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:)   :: fluch23, fluch24, fluch25
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: proch1, proch2, proch3, proch4, proch5
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: proch6, proch7, proch8, proch9, proch10
-      REAL, PUBLIC, SAVE, ALLOCATABLE, DIMENSION(:,:,:) :: proch11, proch12, proch13, proch14
+  !!
+  !!-----------------------------------------------------------------
+  !! Variables for the CH4 model
+  !!-----------------------------------------------------------------
+  !!
+  real(wp), public, save, allocatable, dimension(:, :) :: zkgch4, dpch4
+  real(wp), public, save, allocatable, dimension(:, :) :: fluch1, fluch2, fluch3, fluch4, fluch5
+  real(wp), public, save, allocatable, dimension(:, :) :: fluch6, fluch7, fluch8, fluch9, fluch10
+  real(wp), public, save, allocatable, dimension(:, :) :: fluch11, fluch12, fluch13, fluch14
+  real(wp), public, save, allocatable, dimension(:, :) :: fluch15, fluch16, fluch17, fluch18
+  real(wp), public, save, allocatable, dimension(:, :) :: fluch19, fluch20, fluch21, fluch22
+  real(wp), public, save, allocatable, dimension(:, :) :: fluch23, fluch24, fluch25
+  real(wp), public, save, allocatable, dimension(:, :, :) :: proch1, proch2, proch3, proch4, proch5
+  real(wp), public, save, allocatable, dimension(:, :, :) :: proch6, proch7, proch8, proch9, proch10
+  real(wp), public, save, allocatable, dimension(:, :, :) :: proch11, proch12, proch13, proch14
 # endif
 
-CONTAINS
+  public :: sms_planktom_alloc
 
-   INTEGER FUNCTION sms_planktom_alloc()
-      !!-------------------------------------------------------------------
-      !!                ***  ROUTINE sms_planktom_alloc  ***
-      !!
-      !! ** Purpose  :  allocate the PlankTOM SMS variables
-      !!
-      !!-------------------------------------------------------------------
-      USE lib_mpp, ONLY : ctl_stop  !  distributed memory computing library
-      INTEGER :: ierr(10)           !  local variables
+contains
+  subroutine handle_error(err, message)
+    ! Handle allocation errors and output the error message
+    use lib_mpp, only: ctl_stop  !  distributed memory computing library
+    integer, intent(in) :: err
+    character(len=*), intent(in) :: message
 
-      ierr(:) = 0
+    if (err /= 0) call ctl_stop("STOP", message)
 
-      ! tsnbio/che variables
-      ALLOCATE( tsnbio(jpi,jpj,jpk,2), tsnche(jpi,jpj,jpk,2),                   STAT=ierr(1)  )
+  end subroutine handle_error
 
-      ! chemistry of the CO2 cycle
-      ALLOCATE( akb3(A2D(0),jpk)  , ak13(A2D(0),jpk)  , ak23(A2D(0),jpk)   ,                  &
-             &  aksara(A2D(0),jpk), aksp(A2D(0),jpk)  , co3(A2D(0),jpk)    , hi(A2D(0),jpk),  &
-             &  borat(A2D(0),jpk) , hco3(A2D(0),jpk)  , h2co3(A2D(0))      ,                  &
-             &  akw3(A2D(0),jpk)  , chemc(A2D(0),6)   , discarb(A2D(0),jpk),    STAT=ierr(2)  )
+  function sms_planktom_alloc() result(alloc_error)
+    ! Allocate the PlankTOM SMS variables
+
+    integer :: aerr, alloc_error
+    character(256) :: message
+    alloc_error = 0
+
+    ! tsnbio/che variables
+    allocate (tsnbio(jpi, jpj, jpk, 2), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (tsnche(jpi, jpj, jpk, 2), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    ! chemistry of the CO2 cycle
+    allocate (akb3(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (ak13(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (ak23(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (aksara(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (aksp(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (co3(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (hi(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (borat(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (hco3(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (h2co3(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (akw3(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (chemc(A2D(0), 6), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (discarb(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
 
 # if defined key_trc_piic
-      ! pre-industrial inorganic carbon variables
-      ALLOCATE( pihi(A2D(0),jpk), pih2co3(A2D(0)),                              STAT=ierr(3)  )
+    ! pre-industrial inorganic carbon variables
+    allocate (pihi(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (pih2co3(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
 # endif
-      ! gas exchange
-      ALLOCATE( kgwanin(A2D(0)),                                                STAT=ierr(4)  )
+    ! gas exchange
+    allocate (kgwanin(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
 
-      ! biological parameters inherited from HAMOCC3
-      ALLOCATE( fld(A2D(0))        , flu(A2D(0))       , flu16(A2D(0))      ,                 &
-             &  zkgco2(A2D(0))     , zkgo2(A2D(0))     ,                                      &
-             &  dpco2(A2D(0))      , pco2(A2D(0))      , cflx(A2D(0))       ,                 &
-             &  prcaca(A2D(0),jpk) , proara(A2D(0),jpk), prorca3(A2D(0),jpk),                 &
-             &  losara(A2D(0),jpk) , loscal(A2D(0),jpk), losfor(A2D(0),jpk) ,                 &
-             &  denitr(A2D(0),jpk) , dust(A2D(0))      , dustmo(A2D(0),12)  ,                 &
-             &  mdept(A2D(0))      , tgfunc(A2D(0),jpk,jpbac:jpdia+jppft-1) ,                 &
-             &  depdic(A2D(0),jpk) , depdoc(A2D(0),jpk), deppoc(A2D(0),jpk) ,                 &
-             &  depnit(A2D(0),jpk) , deppo4(A2D(0),jpk), depsil(A2D(0),jpk) ,                 &
-             &  depfer(A2D(0),jpk) , atmdin(A2D(0),jpk),                        STAT=ierr(5)  )
+    ! biological parameters inherited from HAMOCC3
+    allocate (fld(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
 
-      ! biological parameters inherited from PISCES
-      ALLOCATE( snkgoc(A2D(0),jpk) , snkcal(A2D(0),jpk)  , delo2(A2D(0),jpk) ,                &
-             &  snkara(A2D(0),jpk) , snkpoc(A2D(0),jpk)  ,                                    &
-             &  snkgon(A2D(0),jpk) , snkhoc(A2D(0),jpk)  , snksfe(A2D(0),jpk),                &
-             &  snkbfe(A2D(0),jpk) , snkufe(A2D(0),jpk)  , snkdsi(A2D(0),jpk),                &
-             &  xagg(A2D(0),jpk)   , xaggfe(A2D(0),jpk)  ,                                    &
-             &  xaggdoc(A2D(0),jpk), bactge(A2D(0),jpk)  ,                                    &
-             &  xscave(A2D(0),jpk) , remdoc(A2D(0),jpk)  ,                                    &
-             &  rempoc(A2D(0),jpk) , remgoc(A2D(0),jpk)  , remgon(A2D(0),jpk),                &
-             &  remhoc(A2D(0),jpk) , remufe(A2D(0),jpk)  ,                                    &
-             &  remsfe(A2D(0),jpk) , rembfe(A2D(0),jpk)  ,                                    &
-             &  remdsi(A2D(0),jpk) , xaggdoc2(A2D(0),jpk),                      STAT=ierr(6)  )
+    allocate (flu(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
 
-      ! biological parameters specific to PlankTOM
-      ALLOCATE( snkmax(jpk)                , grafer(A2D(0),jpk,jpzft)  ,                      &
-             &  grazoc(A2D(0),jpk,jpzft)   , grazof(A2D(0),jpk,jpzft)  ,                      &
-             &  grapoc(A2D(0),jpk,jpzft)   , grarem(A2D(0),jpk,jpzft)  ,                      &
-             &  losbsi(A2D(0),jpk)         , irondep(A2D(0),jpk)       , sidep(A2D(0),jpk) ,  &
-             &  mgezoo(A2D(0),jpk,jpzft)   , reszoo(A2D(0),jpk,jpzft)  , resbac(A2D(0),jpk),  &
-             &  torcru(A2D(0),jpk)         , torgel(A2D(0),jpk),                              &
-             &  rbafer(A2D(0),jpk)         , ubafer(A2D(0),jpk),                              &
-             &  lim2mmfe(A2D(0),jpk,jppft) ,                                                  &
-             &  lim3fe(A2D(0),jpk,jppft)   ,                                                  &
-             &  lim4po4(A2D(0),jpk,jppft)  ,                                                  &
-             &  lim5si(A2D(0),jpk,jppft)   ,                                                  &
-             &  lim6din(A2D(0),jpk,jppft)  ,                                                  &
-             &  lim8light(A2D(0),jpk,jppft),                                                  &
-             &  xlimbac(A2D(0),jpk)        , volumt(A2D(0),jpk)        ,                      &
-             &  grazing(A2D(0),jpk,5)      ,                                                  &
-             &  prodt(A2D(0),jpk)          , ppint(A2D(0))             , ppt(A2D(0),jpk)   ,  &
-             &  pptdoc(A2D(0),jpk)         , trophic(A2D(0),jpk,3)     ,                      &
-             &  tchl(A2D(0),jpk)           , out2d(A2D(0))             , out3d(A2D(0),jpk) ,  &
-             &  dyphy(A2D(0),jpk)          , eliblu(A2D(0),jpk)        , elired(A2D(0),jpk),  &
-             &  ligfer(jpj,jpk)            , zstre1(A2D(0),jpk)        , xvsink(A2D(0),jpk),  &
-             &  trnsed(A2D(0),jpdsi:jphoc) , remsed(A2D(0),jpdsi:jphoc),                      &
-             &  obstempmo(A2D(0),jpk,12)   , obssalmo(A2D(0),jpk,12)   ,                      &
-             &  obstemp(A2D(0),jpk)        , obssal(A2D(0),jpk)        ,                      &
-             &  icecru(A2D(0))             , trncru(A2D(0))            , rcoast(A2D(0))    ,  &
-             &  zkgcfc11(A2D(0))           , fluc11(A2D(0))            ,                      &
-             &  grazoo(A2D(0),jpk,jpzft,jppoc:jpdia+jppft-1),                                 &
-             &  docphy(A2D(0),jpk,jpdia:jpdia+jppft-1)      ,                                 &
-             &  prophy(A2D(0),jpk,jpdia:jpdia+jppft-1,3)    ,                                 &
-             &  resphy(A2D(0),jpk,jpdia:jpdia+jppft-1,3)    ,                                 &
-             &  stofoo(A2D(0),jpk,jppoc:jpdia+jppft-1,3)    ,                                 &
-             &  dinpft(A2D(0),jpk,jpdia:jpdia+jppft-1)      ,                                 &
-             &  xlimpft(A2D(0),jpk,jpdia:jpdia+jppft-1)     ,                   STAT=ierr(7)  )
+    allocate (flu16(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (zkgco2(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (zkgo2(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dpco2(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (pco2(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (cflx(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (prcaca(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proara(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (prorca3(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (losara(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (loscal(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (losfor(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (denitr(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dust(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dustmo(A2D(0), 12), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (mdept(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (tgfunc(A2D(0), jpk, jpbac:jpdia + jppft - 1), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (depdic(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (depdoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (deppoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (depnit(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (deppo4(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (depsil(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (depfer(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (atmdin(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    ! biological parameters inherited from PISCES
+    allocate (snkgoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snkcal(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (delo2(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snkara(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snkpoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snkgon(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snkhoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snksfe(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snkbfe(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snkufe(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (snkdsi(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (xagg(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (xaggfe(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (xaggdoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (bactge(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (xscave(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (remdoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (rempoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (remgoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (remgon(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (remhoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (remufe(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (remsfe(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (rembfe(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (remdsi(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (xaggdoc2(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    ! biological parameters specific to PlankTOM
+    allocate (snkmax(jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (grafer(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (grazoc(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (grazof(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (grapoc(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (grarem(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (losbsi(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (irondep(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (sidep(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (mgezoo(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (reszoo(A2D(0), jpk, jpzft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (resbac(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (torcru(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (torgel(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (rbafer(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (ubafer(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (lim2mmfe(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (lim3fe(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (lim4po4(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (lim5si(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (lim6din(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (lim8light(A2D(0), jpk, jppft), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (xlimbac(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (volumt(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (grazing(A2D(0), jpk, 5), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (prodt(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (ppint(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (ppt(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (pptdoc(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (trophic(A2D(0), jpk, 3), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (tchl(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (out2d(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (out3d(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dyphy(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (eliblu(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (elired(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (ligfer(jpj, jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (zstre1(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (xvsink(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (trnsed(A2D(0), jpdsi:jphoc), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (remsed(A2D(0), jpdsi:jphoc), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (obstempmo(A2D(0), jpk, 12), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (obssalmo(A2D(0), jpk, 12), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (obstemp(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (obssal(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (icecru(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (trncru(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (rcoast(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (zkgcfc11(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluc11(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (grazoo(A2D(0), jpk, jpzft, jppoc:jpdia + jppft - 1), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (docphy(A2D(0), jpk, jpdia:jpdia + jppft - 1), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (prophy(A2D(0), jpk, jpdia:jpdia + jppft - 1, 3), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (resphy(A2D(0), jpk, jpdia:jpdia + jppft - 1, 3), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (stofoo(A2D(0), jpk, jppoc:jpdia + jppft - 1, 3), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dinpft(A2D(0), jpk, jpdia:jpdia + jppft - 1), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (xlimpft(A2D(0), jpk, jpdia:jpdia + jppft - 1), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
 
 # if defined key_trc_dms
-      ! variables for the DMS model
-      ALLOCATE( fludms(A2D(0))    , zkgdms(A2D(0))     ,                                      &
-             &  prodms(A2D(0),jpk), prodmd(A2D(0),jpk) ,                                      &
-             &  degdms(A2D(0),jpk), degdmd(A2D(0),jpk) ,                                      &
-             &  dmddms(A2D(0),jpk), dmspp(A2D(0),jpk)  ,                                      &
-             &  rphdmd(A2D(0),jpk,jpdia:jpdia+jppft-1) ,                        STAT=ierr(8)  )
-# endif
-# if defined key_trc_n20
-      ! variables for the N2O model
-      ALLOCATE( zkgn2o(A2D(0))     , flun2s(A2D(0))     , dpn2s(A2D(0))      ,  STAT=ierr(9)  )
-# endif
-# if defined key_trc_ch4
-      ! variables for the CH4 model
-      ALLOCATE( zkgch4(A2D(0))     , fluch1(A2D(0))     , fluch2(A2D(0))     ,                &
-             &  fluch3(A2D(0))     , fluch4(A2D(0))     , fluch5(A2D(0))     ,                &
-             &  fluch6(A2D(0))     , fluch7(A2D(0))     , fluch8(A2D(0))     ,                &
-             &  fluch9(A2D(0))     , fluch10(A2D(0))    ,                                     &
-             &  fluch11(A2D(0))    , fluch12(A2D(0))    , fluch13(A2D(0))    ,                &
-             &  fluch14(A2D(0))    , fluch15(A2D(0))    ,                                     &
-             &  fluch16(A2D(0))    , fluch17(A2D(0))    , fluch18(A2D(0))    ,                &
-             &  fluch19(A2D(0))    , fluch20(A2D(0))    ,                                     &
-             &  fluch21(A2D(0))    , fluch22(A2D(0))    , fluch23(A2D(0))    ,                &
-             &  fluch24(A2D(0))    , fluch25(A2D(0))    ,                                     &
-             &  dpch4(A2D(0))      , proch1(A2D(0),jpk) , proch2(A2D(0),jpk) ,                &
-             &  proch3(A2D(0),jpk) , proch4(A2D(0),jpk) ,                                     &
-             &  proch5(A2D(0),jpk) , proch6(A2D(0),jpk) , proch7(A2D(0),jpk) ,                &
-             &  proch8(A2D(0),jpk) , proch9(A2D(0),jpk) ,                                     &
-             &  proch10(A2D(0),jpk), proch11(A2D(0),jpk), proch12(A2D(0),jpk),                &
-             &  proch13(A2D(0),jpk), proch14(A2D(0),jpk),                       STAT=ierr(10) )
-# endif
-      sms_planktom_alloc = MAXVAL( ierr )
+    ! variables for the DMS model
+    allocate (fludms(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
 
-      IF( sms_planktom_alloc /= 0 )  CALL ctl_stop('STOP', 'sms_planktom_alloc : &
-        & failed to allocate arrays')
-   END FUNCTION sms_planktom_alloc
+    allocate (zkgdms(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (prodms(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (prodmd(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (degdms(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (degdmd(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dmddms(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dmspp(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (rphdmd(A2D(0), jpk, jpdia:jpdia + jppft - 1), state=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+# endif
+
+# if defined key_trc_n20
+    ! variables for the N2O model
+    allocate (zkgn2o(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (flun2s(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dpn2s(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+# endif
+
+# if defined key_trc_ch4
+    ! variables for the CH4 model
+    allocate (zkgch4(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch1(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch2(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch3(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch4(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch5(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch6(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch7(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch8(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch9(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch10(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch11(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch12(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch13(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch14(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch15(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch16(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch17(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch18(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch19(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch20(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch21(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch22(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch23(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch24(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (fluch25(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (dpch4(A2D(0)), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch1(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch2(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch3(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch4(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch5(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch6(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch7(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch8(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch9(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch10(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch11(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch12(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch13(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+    allocate (proch14(A2D(0), jpk), stat=aerr, errmsg=message)
+    call handle_error(aerr, message)
+    alloc_error = max(alloc_error, aerr)
+
+# endif
+
+    ! Return alloc_error to allow caller to handle the error
+
+  end function sms_planktom_alloc
    !!======================================================================
-END MODULE sms_planktom
+end module sms_planktom
