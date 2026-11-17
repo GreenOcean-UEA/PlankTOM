@@ -1,9 +1,11 @@
 # mpif90 compiler options for HALI with OASIS3-MCT coupling enabled
 # (needed for key_oasis3 / Eophis coupling to Python ENMs)
 #
-# Before building, export OASIS_HOME to the root of a compiled OASIS3-MCT
-# source tree (the directory containing BLD/), e.g.
-#   export OASIS_HOME=$HOME/oasis3-mct
+# Before building, export:
+#   OASIS_HOME  root of a compiled OASIS3-MCT source tree (the directory
+#               containing BLD/), e.g. export OASIS_HOME=$HOME/oasis3-mct
+#   XIOS_HOME   root of an XIOS 2 build compiled with --use_oasis oasis3_mct
+#               (the standard HALI XIOS module is not OASIS-enabled)
 #
 # XIOS_HOME   root directory containing lib for XIOS
 # XIOS_INC    XIOS include file
@@ -28,9 +30,8 @@
 # USER_INC    additional include files for the compiler,  e.g. -I<include dir>
 # USER_LIB    additional libraries to pass to the linker, e.g. -l<library>
 
-%XIOS_HOME           /gpfs/software/hali/xios/xios-2.0/
-%XIOS_INC            -I%XIOS_HOME/inc
-%XIOS_LIB            -L%XIOS_HOME/lib -lxios
+%XIOS_INC            -I$XIOS_HOME/inc
+%XIOS_LIB            -L$XIOS_HOME/lib -lxios
 
 %NCDF_INC            -I/gpfs/software/hali/netcdf/4.7.4/openmpi/gcc/include
 %NCDF_LIB            -L/gpfs/software/hali/netcdf/4.7.4/openmpi/gcc/lib -lnetcdf -lnetcdff
