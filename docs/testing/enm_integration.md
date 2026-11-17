@@ -405,17 +405,74 @@ for GNU 9.2.0 + OpenMPI 4.0.3 are in `machines/hali/xios/`. Copy them into
 `machines/hali/README.md` gives the full build order.
 :::
 
-Then compile, passing the arch name (the part after `arch-`) and enabling OASIS:
+Then compile, passing the arch name (the part after `arch-`) and enabling OASIS.
+On HALI, `arch-HALI.path` takes the OASIS location from `OASIS_HOME`, so export
+it first. Use the same `oasis3-mct` directory you built above:
 
 ```bash
-./make_xios --full --prod --arch CSD3 --use_oasis oasis3_mct
+cd /path/to/XIOS_OASIS
+cp /path/to/PlankTOM-NEMO-V5/machines/hali/xios/arch-HALI.* arch/
+export OASIS_HOME=/your/path/to/oasis3-mct   # the directory containing BLD/
+./make_xios --full --prod --arch HALI --use_oasis oasis3_mct
+export set XIOS_HOME="`pwd`/bin"
 ```
 
-When this finishes, `XIOS_OASIS/bin/xios_server.exe` exists. Two settings point at
-this build:
+On CSD3, the OASIS paths are written directly into `arch-CSD3.path`, so build
+with `--arch CSD3` instead.
 
-- `XIOS_HOME` (used by the NEMO arch file) should be the `XIOS_OASIS` directory.
-- `--xios_path` (used by the integration test) should be `XIOS_OASIS/bin`.
+#### Checking the XIOS build
+
+A successful build creates these files under `XIOS_OASIS/`:
+
+| Path | What it is | Used for |
+|------|------------|----------|
+| `bin/xios_server.exe` | standalone XIOS server | copied into the run directory |
+| `lib/libxios.a` | XIOS library | linked into NEMO (`opa`) |
+| `inc/*.mod` | Fortran module files (e.g. `xios.mod`) | compiling NEMO's I/O code |
+
+Check that they exist, and that OASIS was compiled in:
+
+```bash
+cd /path/to/XIOS_OASIS
+ls bin/xios_server.exe lib/libxios.a inc/xios.mod
+nm bin/xios_server.exe | grep -i -m 5 oasis
+```
+
+The `nm` command should list some OASIS symbols. If it prints nothing, XIOS was
+built without `--use_oasis oasis3_mct`. Rebuild it with `--full`.
+
+#### Pointing NEMO and the test at this build
+
+Two settings refer to this XIOS build. Both must point at the **same** build:
+
+| Setting | Value | Read by | Purpose |
+|---------|-------|---------|---------|
+| `XIOS_HOME` environment variable | `/path/to/XIOS_OASIS` | `arch/arch-gcc-hali-oasis.fcm`, `arch/arch-gcc-csd3-oasis.fcm` | adds `-I$XIOS_HOME/inc` and `-L$XIOS_HOME/lib -lxios` when `makenemo` compiles and links NEMO |
+| `--xios_path` argument to `integration_test.sh` | `/path/to/XIOS_OASIS/bin` | `run/create_setup_data.sh` | checks the directory exists, then lists `$XIOS_PATH/xios_server.exe` in the generated `setUpData_integration.dat` so it is copied into the run directory |
+
+`XIOS_HOME` must be exported in the shell that runs `integration_test.sh`,
+because that script calls `makenemo`. `--xios_path` is just a command-line
+argument. For example:
+
+```bash
+export XIOS_HOME=/path/to/XIOS_OASIS
+./integration_test.sh ... --xios_path $XIOS_HOME/bin ...
+```
+
+On HALI, `run_hali.sh --eophis` reads `XIOS_HOME`, exports it for the build, and
+passes `--xios_path $XIOS_HOME/bin` for you.
+
+:::{note}
+The test configuration's `iodef.xml` sets `using_server` to `false`, so XIOS runs
+in "attached" mode inside the NEMO processes. `xios_server.exe` is copied into the
+run directory but is not launched. The XIOS code that actually runs is the
+`libxios.a` linked into `opa` via `XIOS_HOME`. A wrong `XIOS_HOME` therefore
+matters more than a wrong `--xios_path`.
+:::
+
+If you rebuild XIOS, rebuild NEMO as well so that it links the new `libxios.a`.
+The integration test does a clean build by default, unless you pass
+`--no-cleanup`.
 
 (installing-eophis)=
 ### Installing Eophis
@@ -578,21 +635,21 @@ When the flag is given, the script:
 - exports `OASIS_HOME` and sources `$OASIS_HOME/BLD/python/init.sh`
 - passes `--eophis --enm_dir $ENM_DIR` to `integration_test.sh`
 
-Set `OASIS_HOME`, `XIOS_OASIS_HOME` (the root of the XIOS build) and `ENM_DIR`.
+Set `OASIS_HOME`, `XIOS_HOME` (the root of the OASIS-enabled XIOS build) and `ENM_DIR`.
 Either edit the script or export them before submitting. The script header
 requests 48 tasks, so override it on the `sbatch` command line:
 
 ```bash
 cd tests/integration
 export OASIS_HOME=/path/to/oasis3-mct
-export XIOS_OASIS_HOME=/path/to/XIOS_OASIS
+export XIOS_HOME=/path/to/XIOS_OASIS
 export ENM_DIR=/path/to/enm-models   # contains rf_cod_orca2_toy.joblib
 sbatch --ntasks=49 run_hali.sh --eophis
 ```
 
 The script stops before building if fewer than 49 tasks are allocated, if
 `OASIS_HOME` has no `BLD/`, if there is no `xios_server.exe` under
-`XIOS_OASIS_HOME/bin`, or if `ENM_DIR` does not exist. Because the header also
+`XIOS_HOME/bin`, or if `ENM_DIR` does not exist. Because the header also
 sets `--ntasks-per-node=48`, SLURM spreads the 49 tasks over two nodes.
 
 The script activates `venv/` in `tests/integration`. That venv must contain
