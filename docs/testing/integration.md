@@ -70,6 +70,10 @@ There are additional keyword arguments that can change the behaviour of the scri
     restores this file so it isn't left modified once the build finishes.
 - `--container_file`: An apptainer compatible container file for running the test
     run with.
+- `--eophis`: Runs NEMO coupled to a Python Ecological Niche Model through
+    OASIS/Eophis. Requires an OASIS-enabled arch file. See
+    [ENM coupled integration testing](enm_integration.md).
+- `--enm_dir`: Directory containing the trained ENM model, used with `--eophis`.
 
 ## Additional tips
 
