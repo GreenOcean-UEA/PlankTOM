@@ -241,16 +241,17 @@ test_passed=0
 echo ""
 if [ ! -f $RESULT_DIR/ocean.output ]; then
     echo "Integration test failed: No ocean.output file produced to compare against"
+elif [ ! -f $GOLDEN_DIR/ocean.output ]; then
+    echo "Integration test failed: no golden ocean.output at $GOLDEN_DIR"
 else
     echo "Comparing ocean.output against golden reference."
     diff $GOLDEN_DIR/ocean.output $RESULT_DIR/ocean.output
-fi
-
-if [ $? -eq 0 ]; then
-    echo "  - ocean.output matches golden reference."
-    test_passed=1
-else
-    echo "Integration test failed: ocean.output differs from golden reference."
+    if [ $? -eq 0 ]; then
+        echo "  - ocean.output matches golden reference."
+        test_passed=1
+    else
+        echo "Integration test failed: ocean.output differs from golden reference."
+    fi
 fi
 
 cd $BASEDIR/tests/integration
@@ -264,8 +265,9 @@ if [ -z "$ptrc_files" ]; then
 else
     for file in $ptrc_files; do
         python3 test_output.py $(basename "$file") $GOLDEN_DIR $RESULT_DIR -r 1e-14
+        file_status=$?
         echo -en "  - ${file} \t"
-        if [ $? -eq 0 ]; then
+        if [ $file_status -eq 0 ]; then
             echo "matches"
         else
             echo "NOT matching"
