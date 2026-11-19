@@ -74,6 +74,10 @@ There are additional keyword arguments that can change the behaviour of the scri
     OASIS/Eophis. Requires an OASIS-enabled arch file. See
     [ENM coupled integration testing](enm_integration.md).
 - `--enm_dir`: Directory containing the trained ENM model, used with `--eophis`.
+- `--instant-output`: For the short run, write per-time-step output of the fields
+    used by the ENM demo (`file_def_nemo_instant.xml`) instead of the usual daily
+    output (`file_def_nemo_daily.xml`). The resulting files cannot be compared
+    with daily golden outputs.
 
 ## Additional tips
 

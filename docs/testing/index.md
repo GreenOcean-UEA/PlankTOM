@@ -6,5 +6,6 @@
 unit
 integration
 enm_integration
+enm_hali
 machines
 ```
