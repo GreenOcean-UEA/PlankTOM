@@ -607,35 +607,46 @@ so NEMO picks its domain decomposition from the rank count. To keep the same
 48-rank decomposition as the uncoupled test, pass `--ncpus 49` and request 49
 tasks from the scheduler.
 
-### Golden outputs
+### Output files and golden outputs
 
-The uncoupled golden outputs are not directly reusable:
+By default the short run writes daily output (`file_def_nemo_daily.xml`), the same
+as the uncoupled test. Pass `--instant-output` to write the ENM demo fields (`tos`,
+`sos`, `O2`, `EXP`) at every time step instead (`file_def_nemo_instant.xml`). Use
+this to check the ENM against a NetCDF replay, for example.
 
-- `ocean.output` from a coupled run contains extra OASIS/Eophis initialisation
-  output, so the plain `diff` against an uncoupled golden `ocean.output` will fail.
-- If NEMO runs on a different number of ranks from the golden run, the `*_ptrc_T.nc`
-  comparison (relative tolerance `1e-14`) may also fail because of round-off
-  differences.
+Which golden outputs to compare against:
 
-Keep a separate golden directory for coupled runs (for example
-`golden-short-eophis`). Create it as described in
-"Creating new golden outputs" in [Integration testing](integration.md).
+- **Daily output:** compare against the uncoupled golden outputs. The coupling
+  only sends fields from PlankTOM to Python, so the `*_ptrc_T.nc` files should
+  match when NEMO runs on the same number of ranks (`--ncpus 49`). `ocean.output`
+  will still differ because of the extra OASIS/Eophis start-up messages.
+- **Per-time-step output:** the files have different names and contents, so they
+  need their own golden directory (for example `golden-short-eophis`). Create it
+  as described in "Creating new golden outputs" in
+  [Integration testing](integration.md).
 
 ## HALI example
+
+For a command-by-command setup on HALI, see
+[ENM coupled test on HALI: step by step](enm_hali.md).
 
 `tests/integration/run_hali.sh` supports coupled runs through an `--eophis` flag.
 When the flag is given, the script:
 
 - switches the arch to `gcc-hali-oasis`
 - sets `--ncpus 49` (48 NEMO ranks and 1 Python rank)
-- uses the golden directory `golden-short-eophis` (or `golden-long-eophis` with
-  `--long-run`) under `/gpfs/data/greenocean/planktom-golden/`
+- passes `--instant-output` and uses the golden directory `golden-short-eophis`
+  (or `golden-long-eophis` with `--long-run`) under
+  `/gpfs/data/greenocean/planktom-golden/`. With `--daily-output` it keeps the
+  daily output and compares against the uncoupled `golden-short` instead.
 - exports `XIOS_HOME` for the OASIS-enabled XIOS and sets `--xios_path` to its
   `bin` directory
 - exports `OASIS_HOME` and sources `$OASIS_HOME/BLD/python/init.sh`
 - passes `--eophis --enm_dir $ENM_DIR` to `integration_test.sh`
 
-Set `OASIS_HOME`, `XIOS_HOME` (the root of the OASIS-enabled XIOS build) and `ENM_DIR`.
+Set `OASIS_HOME` and `XIOS_HOME` (the root of the OASIS-enabled XIOS build). The
+ENM model is taken from the repository's `inference/` directory unless `ENM_DIR`
+is set.
 Either edit the script or export them before submitting. The script header
 requests 48 tasks, so override it on the `sbatch` command line:
 
@@ -643,13 +654,13 @@ requests 48 tasks, so override it on the `sbatch` command line:
 cd tests/integration
 export OASIS_HOME=/path/to/oasis3-mct
 export XIOS_HOME=/path/to/XIOS_OASIS
-export ENM_DIR=/path/to/enm-models   # contains rf_cod_orca2_toy.joblib
 sbatch --ntasks=49 run_hali.sh --eophis
 ```
 
 The script stops before building if fewer than 49 tasks are allocated, if
 `OASIS_HOME` has no `BLD/`, if there is no `xios_server.exe` under
-`XIOS_HOME/bin`, or if `ENM_DIR` does not exist. Because the header also
+`XIOS_HOME/bin`, or if the ENM directory or its `rf_cod_orca2_toy.joblib` is
+missing. Because the header also
 sets `--ntasks-per-node=48`, SLURM spreads the 49 tasks over two nodes.
 
 The script activates `venv/` in `tests/integration`. That venv must contain
@@ -675,6 +686,48 @@ Common failures:
 - **`ModuleNotFoundError: pyoasis` (or Eophis failing to import OASIS):**
   `$OASIS_HOME/BLD/python/init.sh` was not sourced in the job, or OASIS was built
   without the `pyoasis` target.
+- **`mpi4py was built with MPICH` followed by `PMI_Get_appnum returned -1`, and
+  `mpirun` reports the last rank exiting with code 15:** the Python rank failed
+  in `MPI_Init`. The venv's `mpi4py` uses a different MPI library from the
+  `mpirun` launching the job. This usually happens with a prebuilt `mpi4py`
+  from pip or conda that comes with its own MPICH. Rebuild it against the
+  machine's MPI, with the same modules loaded:
+
+  ```bash
+  pip uninstall -y mpi4py mpich impi_rt
+  MPICC=$(which mpicc) pip install --no-binary=mpi4py --no-cache-dir mpi4py
+  python -c "from mpi4py import MPI; print(MPI.Get_library_version())"
+  ```
+
+  The last command should report the same MPI as `mpirun --version` (for
+  example Open MPI 4.0.3 on HALI).
+
+  **Anaconda Python (all Python modules on HALI):** anaconda ships its own
+  MPICH in its `lib/` directory and puts that directory first on the link line
+  when building extensions. `mpi4py` then links against anaconda's
+  `libmpi.so.12` even when `MPICC` is OpenMPI's, and fails at import with
+  `undefined symbol: ompi_mpi_logical8`. Use a small wrapper so that OpenMPI's
+  library directory is searched first:
+
+  ```bash
+  MPI_PREFIX=$(dirname $(dirname $(which mpicc)))   # e.g. /gpfs/software/hali/openmpi/4.0.3/gcc-ib
+  cat > ~/mpicc-ompi-first <<EOF
+  #!/bin/bash
+  exec $MPI_PREFIX/bin/mpicc -L$MPI_PREFIX/lib "\$@"
+  EOF
+  chmod +x ~/mpicc-ompi-first
+  MPICC=~/mpicc-ompi-first python -m pip install --no-binary=mpi4py --no-cache-dir --force-reinstall mpi4py
+  ```
+
+  Check with `ldd` on `mpi4py`'s `MPI.*.so`. It should list `libmpi.so.40`
+  from the OpenMPI install, not anaconda's `libmpi.so.12`. Also make sure there
+  is no stray copy in `~/.local/lib/python3.*/site-packages/mpi4py`, which can
+  shadow the venv's copy.
+
+  On HALI, the plain `python` command is blocked on login nodes ("Please start
+  an interactive session"). Either activate the venv first, or build from an
+  interactive session, for example
+  `srun -p ib --qos=ib -n 1 -t 1:00:00 --mem=8G --pty bash`.
 - **`init_python_coupling : key_oasis3 disabled`:** the build did not include
   `key_oasis3`.
 - **`send_to_python : unrecognized variable name`:** PlankTOM sends a field that
