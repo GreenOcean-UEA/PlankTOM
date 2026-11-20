@@ -23,6 +23,7 @@ LONG_TIMESTEPS=5840
 TIMESTEPS=$SHORT_TIMESTEPS
 EOPHIS=""
 ENM_DIR=""
+INSTANT_OUTPUT=""
 
 # Scratch is assumed to be accessible from the home directory
 
@@ -88,6 +89,15 @@ if [[ "$1" =~ ^-- ]]; then
                 ENM_DIR="$2"
                 shift 2
                 ;;
+            --instant-output)
+                echo "Short run will write per-time-step output (file_def_nemo_instant.xml)"
+                INSTANT_OUTPUT="yes"
+                shift 1
+                ;;
+            *)
+                echo "ERROR: unknown argument '$1' (arguments are space-separated, e.g. --arch gcc-hali)"
+                exit 1
+                ;;
         esac
     done
 fi
@@ -115,8 +125,15 @@ BASEDIR=`pwd`
 # Default iodef, monthly outputs
 IODEF="file_def_nemo.xml"
 if [ $TIMESTEPS == $SHORT_TIMESTEPS ]; then
-    # If doing a short run, want output daily
-    IODEF="file_def_nemo_instant.xml"
+    if [ -n "$INSTANT_OUTPUT" ]; then
+        # Per-time-step output of the fields used by the ENM demo
+        IODEF="file_def_nemo_instant.xml"
+    else
+        # If doing a short run, want output daily
+        IODEF="file_def_nemo_daily.xml"
+    fi
+elif [ -n "$INSTANT_OUTPUT" ]; then
+    echo "WARNING: --instant-output only applies to the short run; using monthly output"
 fi
 
 if [ -n "$RUN" ]; then
@@ -264,6 +281,11 @@ if [ -z "$ptrc_files" ]; then
     test_passed=0
 else
     for file in $ptrc_files; do
+        if [ ! -f "$GOLDEN_DIR/$(basename "$file")" ]; then
+            echo -e "  - ${file} \tMISSING golden file $GOLDEN_DIR/$(basename "$file")"
+            test_passed=0
+            continue
+        fi
         python3 test_output.py $(basename "$file") $GOLDEN_DIR $RESULT_DIR -r 1e-14
         file_status=$?
         echo -en "  - ${file} \t"
