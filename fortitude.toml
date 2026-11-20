@@ -2,3 +2,10 @@
 select = ["ALL"]
 line-length = 100
 files = ["src/*"]
+# Rules added in fortitude 0.10 that the existing code doesn't follow yet
+ignore = [
+    "S233",  # incorrect-keyword-case (code mixes NEMO-style UPPERCASE and lowercase)
+    "S271",  # unsorted-uses
+    "S901",  # too-complex (cyclomatic complexity > 10)
+    "MOD051",  # superfluous save attribute at module level
+]
