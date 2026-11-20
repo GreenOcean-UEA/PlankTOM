@@ -18,7 +18,7 @@ jobs:
          uses: actions/checkout@v6
 
        - name: Install Fortitude (Linter)
-         run: pip3 install fortitude-lint
+         run: pip3 install fortitude-lint==0.10.1  # pinned: new releases add rules to ALL
 
        - name: Get all PlankTOM files that have changed
          id: changed-files-yaml
