@@ -77,7 +77,6 @@ module bgcatm
     if(lwp) write(numout,*) " Atmospheric xCO2 xN2O xCH4 concentration: ", &
       &  ndastp,zyr,pco2at,pn2oat,pch4at
     !
-    return
     !!======================================================================
   end subroutine interpolate_atmospheric_data
 
