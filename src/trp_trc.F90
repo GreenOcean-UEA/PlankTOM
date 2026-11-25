@@ -27,7 +27,10 @@ MODULE trp_trc
       ctrcnm  =>  ctrcnm  !  value for truncation (NAMELIST)
 
    implicit none(type, external)
-   PUBLIC
+   private
+
+   ! re-exported from trc
+   public :: tr, rtrn, ctrcnm
 !
    !!======================================================================
 END MODULE trp_trc
