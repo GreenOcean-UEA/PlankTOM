@@ -93,7 +93,7 @@ module bgcatm
     real(wp), intent(in) :: year
     real(wp) :: pco2
 
-    pco2 = pco2_init + prefactor * max( year - min_year, 0._wp)**power
+    pco2 = pco2_init + prefactor * max(year - min_year, 0._wp)**power
 
   end function approximate_pco2
 
