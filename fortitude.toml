@@ -8,4 +8,5 @@ ignore = [
     "S271",  # unsorted-uses
     "S901",  # too-complex (cyclomatic complexity > 10)
     "MOD051",  # superfluous save attribute at module level
+    "S291", # literals that end in a bare decimal point (e.g. 1.)
 ]
