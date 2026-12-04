@@ -1,71 +1,174 @@
 # ENM coupled test on HALI: step by step
 
-This page lists the commands needed to build the OASIS/Eophis coupling stack on
-HALI and run the ENM integration test. See [ENM coupled integration
-testing](enm_integration.md) for background and troubleshooting.
+This page lists the commands needed to run the ENM integration test on HALI.
+See [ENM coupled integration testing](enm_integration.md) for background and
+troubleshooting.
 
-Paths under `~/software` are suggestions; any location on `/gpfs` works.
+The coupling stack (OASIS3-MCT, an OASIS-enabled XIOS, Eophis) and a Python
+environment for it are installed once, in a shared directory:
 
-## 1. Environment file (once)
+```
+/gpfs/data/greenocean/software/
+├── source/
+│   ├── oasis3-mct/        # OASIS3-MCT 5.0 with pyoasis      (OASIS_HOME)
+│   ├── XIOS_OASIS/        # XIOS2 built with --use_oasis     (XIOS_HOME)
+│   ├── eophis/            # Eophis source
+│   └── venv-eophis/       # Python venv: mpi4py, eophis, ENM deps (VENV)
+└── enm-models/            # trained ENM models, e.g. rf_cod_orca2_toy.joblib
+```
 
-Create `~/planktom-eophis.env`:
+`run_hali.sh` uses these by default. Most people only need
+{ref}`enm-hali-running`. {ref}`enm-hali-shared-setup` is for whoever
+maintains it.
+
+(enm-hali-running)=
+## Running the test
+
+### 1. Get PlankTOM
+
+If you haven't already, get PlankTOM:
 
 ```bash
+git clone git@github.com:GreenOcean-UEA/PlankTOM.git
+```
+
+Go to your PlankTOM code base and choose the eophis branch:
+
+```bash
+cd PlankTOM
+git checkout 29-with-eophis
+```
+
+### 2. Copy the run_hali.sh script 
+
+```bash
+cp /gpfs/data/greenocean/software/
+
+and the ENM model
+
+`run_hali.sh` looks for the model in the repository's `inference/` directory:
+
+```bash
+cp /gpfs/data/greenocean/software/enm-models/rf_cod_orca2_toy.joblib inference/
+```
+
+Alternatively, `export ENM_DIR=/gpfs/data/greenocean/software/enm-models`
+before `sbatch`.
+
+### 3. Run
+
+From a login node:
+
+```bash
+cd tests/integration
+sbatch --ntasks=49 run_hali.sh --eophis            # add --long-run for the 1-year run
+squeue -u $USER
+tail -f planktom.log
+```
+
+The job loads the modules, uses the shared OASIS, XIOS and venv, builds NEMO
+with OASIS and runs it coupled to the Python ENM (48 NEMO ranks + 1 Python rank).
+
+### 4. Check against the uncoupled golden outputs
+
+The coupling only sends fields from PlankTOM to Python, so a coupled run should
+give the same tracers as the uncoupled test. `--daily-output` writes the usual
+daily output and compares it against the existing `golden-short`:
+
+```bash
+sbatch --ntasks=49 run_hali.sh --eophis --daily-output
+```
+
+The `*_ptrc_T.nc` comparison should pass. `ocean.output` will differ because of
+the extra OASIS/Eophis start-up messages, so the script still ends with
+"Integration test failed". Check the `diff` it prints shows only those lines.
+
+### 5. ENM demo output and its golden outputs
+
+Without `--daily-output`, `--eophis` writes the ENM demo fields every time step
+and compares against `golden-short-eophis`. If that directory doesn't exist
+yet, the first run fails the comparison. If the run completed, save its outputs
+as the reference:
+
+```bash
+GOLD=/gpfs/data/greenocean/planktom-golden/golden-short-eophis   # golden-long-eophis for --long-run
+mkdir -p $GOLD
+cp ~/scratch/ModelRuns/integration/ORCA2_* ~/scratch/ModelRuns/integration/ocean.output $GOLD/
+```
+
+To re-check an existing run against a different reference without re-running,
+set `GOLDEN_DIR` and pass `--no-run`:
+
+```bash
+GOLDEN_DIR=/path/to/golden sbatch run_hali.sh --eophis --no-run
+```
+
+### Using your own builds
+
+To use your own OASIS, XIOS or venv instead of the shared ones, export any of
+these before `sbatch`:
+
+```bash
+export OASIS_HOME=~/software/oasis3-mct
+export XIOS_HOME=~/software/XIOS_OASIS
+export VENV=$PWD/venv
+```
+
+### If something fails
+
+Look in `~/scratch/ModelRuns/integration`:
+
+| Stage | File |
+|-------|------|
+| Build | `planktom.log` (in `tests/integration`) |
+| Eophis pre-run | `eophis_preprod.err`, `eophis_preprod.out` |
+| Coupled run, Python side | `eophis.err`, `eophis.out` |
+| Coupled run, NEMO side | `ocean.output` |
+
+See [Troubleshooting](enm_integration.md) for common errors.
+
+(enm-hali-shared-setup)=
+## Setting up a shared install
+
+This only needs doing once, by one person.
+Everything below must be readable by the other
+users, so you need access to `/gpfs/data/greenocean/software`.
+
+### 1. Session and environment
+
+HALI blocks `python` on login nodes, so use a compute node:
+
+```bash
+srun -p ib --qos=ib -n 4 -t 3:00:00 --mem=16G --pty bash
+
 module purge
 module add python/anaconda/2023.07/3.11.4 gcc/9.2.0 netcdf/4.7.4/parallel/gcc-openmpi hdf5/1.10.6/gcc-openmpi mpi/openmpi/4.0.3/gcc/ib
 
-export PLANKTOM=~/PlankTOM-NEMO-V5
-export OASIS_HOME=~/software/oasis3-mct
-export XIOS_HOME=~/software/XIOS_OASIS
+export SW=/gpfs/data/greenocean/software
+export PLANKTOM=/path/to/your/PlankTOM-NEMO-V5     # for the machines/hali files
+export OASIS_HOME=$SW/source/oasis3-mct
+export XIOS_HOME=$SW/source/XIOS_OASIS
+umask 0002 # new files group-writable
 ```
 
-Source it in every new shell: `source ~/planktom-eophis.env`.
+These are the same modules `run_hali.sh` loads. The venv in step 4 only works
+with this Python module, so if `run_hali.sh` ever changes to a different
+anaconda module, rebuild the venv.
 
-## 2. Interactive session
+### 2. OASIS3-MCT
 
-HALI blocks `python` on login nodes, so run steps 3–6 on a compute node:
+**If you already have a working build** (e.g. in some other location
+like `~/software/oasis3-mct`), copy it.
+Its `BLD/python/init.sh` hard-codes the directory it was built in, so point it
+at the new location:
 
 ```bash
-srun -p ib --qos=ib -n 4 -t 2:00:00 --mem=16G --pty bash
-source ~/planktom-eophis.env
+cp -a ~/software/oasis3-mct $SW/source/
+sed -i "s|^export PYOASIS_ROOT=.*|export PYOASIS_ROOT=$OASIS_HOME/BLD|" $OASIS_HOME/BLD/python/init.sh
+sed -i "s|^setenv PYOASIS_ROOT .*|setenv PYOASIS_ROOT $OASIS_HOME/BLD|" $OASIS_HOME/BLD/python/init.csh
 ```
 
-## 3. PlankTOM and Python venv
-
-```bash
-git clone git@github.com:GreenOcean-UEA/PlankTOM-NEMO-V5.git $PLANKTOM
-cd $PLANKTOM/tests/integration
-git checkout 29-with-eophis
-
-python -m venv venv
-source venv/bin/activate
-python -m pip install -U pip setuptools wheel cython
-```
-
-Install `mpi4py` against HALI's OpenMPI. Do this **before** Eophis; anaconda's
-own MPICH is otherwise picked up:
-
-```bash
-MPI_PREFIX=$(dirname $(dirname $(which mpicc)))
-cat > ~/mpicc-ompi-first <<EOF
-#!/bin/bash
-exec $MPI_PREFIX/bin/mpicc -L$MPI_PREFIX/lib "\$@"
-EOF
-chmod +x ~/mpicc-ompi-first
-MPICC=~/mpicc-ompi-first python -m pip install --no-binary=mpi4py --no-cache-dir mpi4py
-```
-
-Check (the first should print `Open MPI v4.0.3`, the second `0 2` and `1 2`):
-
-```bash
-mpirun -np 1 python -c "from mpi4py import MPI; print(MPI.Get_library_version())"
-mpirun -np 2 python -c "from mpi4py import MPI; c=MPI.COMM_WORLD; print(c.Get_rank(), c.Get_size())"
-```
-
-Make sure there is no copy in `~/.local/lib/python3.11/site-packages/mpi4py`.
-If there is, delete it.
-
-## 4. OASIS3-MCT
+**Otherwise, build it in place:**
 
 ```bash
 git clone https://gitlab.com/cerfacs/oasis3-mct.git $OASIS_HOME
@@ -76,15 +179,23 @@ echo "include $OASIS_HOME/util/make_dir/make.hali" > make.inc
 make -f TopMakefileOasis3 pyoasis
 ```
 
-Check:
+Check, either way. `init.sh` should name `$SW/source/oasis3-mct/BLD`, not your
+home directory:
 
 ```bash
+cat $OASIS_HOME/BLD/python/init.sh
 ls $OASIS_HOME/BLD/lib $OASIS_HOME/BLD/include/mod_oasis.mod
-source $OASIS_HOME/BLD/python/init.sh
-mpirun -np 1 python -c "import pyoasis; print('pyoasis ok')"
 ```
 
-## 5. XIOS with OASIS
+### 3. XIOS with OASIS
+
+**Copy an existing build** (nothing in it depends on where it lives):
+
+```bash
+cp -a ~/software/XIOS_OASIS $SW/source/
+```
+
+**Or build it in place:**
 
 ```bash
 git clone -b XIOS2 https://gitlab.in2p3.fr/ipsl/projets/xios-projects/xios.git $XIOS_HOME
@@ -99,94 +210,78 @@ Check:
 ls $XIOS_HOME/bin/xios_server.exe $XIOS_HOME/lib/libxios.a $XIOS_HOME/inc/xios.mod
 ```
 
-## 6. Eophis and ENM dependencies
+### 4. Python venv
+
+Create the venv **in its final location**. Don't copy an existing venv, because
+venvs only work at the path where they were created. (This still needs to
+inside the interactive mode `srun` from before).
 
 ```bash
-cd $PLANKTOM/tests/integration
-source venv/bin/activate
-git clone https://github.com/meom-group/eophis.git ~/software/eophis
-python -m pip install ~/software/eophis
-python -m pip install -r $PLANKTOM/inference/requirements_enm_hub.txt
-python -m pip install -r requirements.txt
+python -m venv $SW/venv-eophis
+source $SW/venv-eophis/bin/activate
+python -m pip install -U pip setuptools wheel cython
 ```
 
-Check that `mpi4py` was not replaced. This should still print `Open MPI v4.0.3`:
+Install `mpi4py` against HALI's OpenMPI, **before** Eophis; otherwise anaconda's
+own MPICH is picked up:
+
+```bash
+MPI_PREFIX=$(dirname $(dirname $(which mpicc)))
+cat > ~/mpicc-ompi-first <<EOF
+#!/bin/bash
+exec $MPI_PREFIX/bin/mpicc -L$MPI_PREFIX/lib "\$@"
+EOF
+chmod +x ~/mpicc-ompi-first
+MPICC=~/mpicc-ompi-first python -m pip install --no-binary=mpi4py --no-cache-dir mpi4py
+```
+
+Then install Eophis and the ENM and test dependencies
+(assuming that you have eophis already built at `~/software/eophis`).
+
+```bash
+cp -a ~/software/eophis $SW/source/     # or: git clone https://github.com/meom-group/eophis.git $SW/source/eophis
+python -m pip install $SW/source/eophis
+python -m pip install -r $PLANKTOM/inference/requirements_enm_hub.txt
+python -m pip install -r $PLANKTOM/tests/integration/requirements.txt
+```
+
+Check. The first should print `Open MPI v4.0.3`, the second `0 2` and `1 2`, and
+the third `ok`:
 
 ```bash
 mpirun -np 1 python -c "from mpi4py import MPI; print(MPI.Get_library_version())"
+mpirun -np 2 python -c "from mpi4py import MPI; c=MPI.COMM_WORLD; print(c.Get_rank(), c.Get_size())"
+source $OASIS_HOME/BLD/python/init.sh
+mpirun -np 1 python -c "import pyoasis, eophis, sklearn, xarray; print('ok')"
 ```
 
-Copy the trained model into the repository's `inference/` directory, which is
-where `run_hali.sh` looks by default:
+### 5. ENM model
+
+Put any ENM models in a centralisted place. The above user
+instructions assume they are stored with golden outputs in the parent
+directory to `$SW` therefore:
 
 ```bash
-cp /path/to/rf_cod_orca2_toy.joblib $PLANKTOM/inference/
+cp /path/to/rf_cod_orca2_toy.joblib $SW/../planktom-golden/enm-models/
 ```
 
-To keep models somewhere else, add `export ENM_DIR=/that/directory` to
-`~/planktom-eophis.env`.
+### 6. Permissions
 
-Leave the interactive session (`exit`).
-
-## 7. Run the test
-
-From a login node:
+Give the other users read access (and execute on directories and programs).
+Replace `greenocean` with the Unix group the users share (`ls -ld
+/gpfs/data/greenocean` shows it):
 
 ```bash
-source ~/planktom-eophis.env
-cd $PLANKTOM/tests/integration
-sbatch --ntasks=49 run_hali.sh --eophis            # add --long-run for the 1-year run
-squeue -u $USER
-tail -f planktom.log
+chgrp -R greenocean $SW/venv-eophis
+chgrp -R greenocean $SW/source/oasis3-mct
+chgrp -R greenocean $SW/source/XIOS_OASIS
+chgrp -R greenocean $SW/source/eophis
+chmod -R g+rX $SW/venv-eophis
+chmod -R g+rX $SW/source/oasis3-mct
+chmod -R g+rX $SW/source/XIOS_OASIS
+chmod -R g+rX $SW/source/eophis
 ```
 
-`run_hali.sh` picks up `OASIS_HOME` and `XIOS_HOME` from the environment, looks
-for the model in `inference/` (or `$ENM_DIR` if set), and sources `$OASIS_HOME/BLD/python/init.sh` itself.
-
-## 8. Check against the uncoupled golden outputs
-
-The coupling only sends fields from PlankTOM to Python, so a coupled run should
-give the same tracers as the uncoupled test. `--daily-output` writes the usual
-daily output and compares it against the existing `golden-short`:
-
-```bash
-sbatch --ntasks=49 run_hali.sh --eophis --daily-output
-```
-
-The `*_ptrc_T.nc` comparison should pass. `ocean.output` will differ because of
-the extra OASIS/Eophis start-up messages, so the script still ends with
-"Integration test failed". Check the `diff` it prints shows only those lines.
-
-## 9. ENM demo output: create its golden outputs
-
-Without `--daily-output`, `--eophis` writes the ENM demo fields every time step
-and compares against `golden-short-eophis`. The first such run fails the
-comparison because that directory doesn't exist yet. If the run completed, save
-its outputs as the reference:
-
-```bash
-GOLD=/gpfs/data/greenocean/planktom-golden/golden-short-eophis   # golden-long-eophis for --long-run
-mkdir -p $GOLD
-cp ~/scratch/ModelRuns/integration/ORCA2_* ~/scratch/ModelRuns/integration/ocean.output $GOLD/
-```
-
-Later runs are compared against this directory. To re-check an existing run
-against a different reference without re-running, set `GOLDEN_DIR` and pass
-`--no-run`:
-
-```bash
-GOLDEN_DIR=/path/to/golden sbatch run_hali.sh --eophis --no-run
-```
-
-## If something fails
-
-Look in `~/scratch/ModelRuns/integration`:
-
-| Stage | File |
-|-------|------|
-| Build | `planktom.log` |
-| Eophis pre-run | `eophis_preprod.err`, `eophis_preprod.out` |
-| Coupled run, Python side | `eophis.err`, `eophis.out` |
-| Coupled run, NEMO side | `ocean.output` |
-
-See [Troubleshooting](enm_integration.md) for common errors.
+Finally, test it as a user would: in a fresh login shell, follow
+{ref}`enm-hali-running`. Ideally someone else does this, to catch permission
+problems.

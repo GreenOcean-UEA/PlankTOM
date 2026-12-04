@@ -642,18 +642,17 @@ When the flag is given, the script:
 - exports `XIOS_HOME` for the OASIS-enabled XIOS and sets `--xios_path` to its
   `bin` directory
 - exports `OASIS_HOME` and sources `$OASIS_HOME/BLD/python/init.sh`
+- activates the Python venv at `$VENV`
 - passes `--eophis --enm_dir $ENM_DIR` to `integration_test.sh`
 
-Set `OASIS_HOME` and `XIOS_HOME` (the root of the OASIS-enabled XIOS build). The
-ENM model is taken from the repository's `inference/` directory unless `ENM_DIR`
-is set.
-Either edit the script or export them before submitting. The script header
-requests 48 tasks, so override it on the `sbatch` command line:
+`OASIS_HOME`, `XIOS_HOME` and the Python venv (`VENV`) default to the shared
+install under `/gpfs/data/greenocean/software`. Export any of them before
+submitting to use your own builds. The ENM model is taken from the repository's
+`inference/` directory unless `ENM_DIR` is set. The script header requests 48
+tasks, so override it on the `sbatch` command line:
 
 ```bash
 cd tests/integration
-export OASIS_HOME=/path/to/oasis3-mct
-export XIOS_HOME=/path/to/XIOS_OASIS
 sbatch --ntasks=49 run_hali.sh --eophis
 ```
 
