@@ -1,44 +1,15 @@
 # ENM coupled integration testing
 
-## Description
+The integration test can also be run in a coupled mode, where PlankTOM-NEMO
+passes fields at runtime to a Python Ecological Niche Model (ENM) through
+OASIS3-MCT and Eophis. The test uses the Atlantic cod example; see
+[ENM coupling example: Atlantic cod](../enm_cod_example.md) for what is coupled
+and how. This page covers setting the test up on any machine. For HALI, which
+has a shared install, follow [ENM coupled test on HALI](enm_hali.md) instead.
 
-The integration test can also be run in a coupled mode, where PlankTOM-NEMO passes
-fields at runtime to one or more Python Ecological Niche Models (ENMs). The coupling
-stack is:
-
-```
-PlankTOM (bgcbio.F90: send_to_python)
-   └── pycpl.F90 / cpl_oasis3.F90   (Fortran side, needs key_oasis3)
-         └── OASIS3-MCT
-               └── Eophis           (Python side)
-                     └── enm_hub.CouplingHub
-                           └── ENM(s), e.g. random_forest.RandomForest
-```
-
-The test uses the demonstration ENM in `inference/predict_cod.py`, a random forest
-that predicts Atlantic cod presence. PlankTOM sends it:
-
-| Field   | Kind    | Levels | Source in `bgcbio.F90`            |
-|---------|---------|--------|-----------------------------------|
-| `tos`   | dynamic | 1      | surface temperature               |
-| `sos`   | dynamic | 1      | surface salinity                  |
-| `O2`    | dynamic | 31     | oxygen tracer                     |
-| `EXP`   | dynamic | 31     | POC + GOC + HOC sinking flux      |
-| `tmask` | static  | 1      | land/sea mask                     |
-| `gphit` | static  | 1      | latitude                          |
-| `glamt` | static  | 1      | longitude                         |
-
-The dynamic fields are exchanged every 10800 s (3 hours). The ENM writes
-`p_cod_presence` every 21600 s (6 hours) to
-`cod_prediction_CouplingHub.nc` in the run directory.
-
-:::{note}
-The coupling is currently one-way: PlankTOM sends fields to Python but does not
-receive anything back. The ENM therefore should not change PlankTOM's tracer
-output. The pass/fail checks are the same as for the standard integration test
-(see [Integration testing](integration.md)). The ENM output file is **not**
+The pass/fail checks are the same as for the standard integration test (see
+[Integration testing](integration.md)). The ENM's own output file is **not**
 checked against a golden reference yet.
-:::
 
 ## Requirements
 
@@ -387,10 +358,17 @@ sintr -A <your-account> -p icelake -N1 -n1 -t 1:0:0 --qos=INTR
 
 ## Building NEMO with OASIS
 
-The test configuration `ORCA2_ICE_PlankTOM_test` enables `key_oasis3` in
-`cfgs/ORCA2_ICE_PlankTOM_test/cpp_ORCA2_ICE_PlankTOM_test.fcm`, so the build must
-link against OASIS. Use an arch file that defines `%OASIS_INC` and `%OASIS_LIB`
-and adds them to `%USER_INC` / `%USER_LIB`. Two are provided:
+Coupling needs the cpp key `key_oasis3`. It is **not** in the test
+configuration's cpp file
+(`cfgs/ORCA2_ICE_PlankTOM_test/cpp_ORCA2_ICE_PlankTOM_test.fcm`): with
+`--eophis`, `integration_test.sh` adds it at build time with
+`makenemo --add_key key_oasis3`, then restores the cpp file. Without
+`--eophis` the build has no OASIS, the Python coupling calls do nothing, and a
+plain arch file such as `gcc-hali` works.
+
+A build with `key_oasis3` must link against OASIS. Use an arch file that defines
+`%OASIS_INC` and `%OASIS_LIB` and adds them to `%USER_INC` / `%USER_LIB`. Two
+are provided:
 
 | Machine | Arch file                      | `--arch` value    |
 |---------|--------------------------------|-------------------|
@@ -405,19 +383,17 @@ export OASIS_HOME=/your/path/to/oasis3-mct   # contains BLD/
 export XIOS_HOME=/your/path/to/XIOS_OASIS     # XIOS built with --use_oasis
 ```
 
-`makenemo` itself is called as usual (see [Building](../building.md)):
+To build by hand, add the key on the `makenemo` command line (see
+[Building](../building.md)):
 
 ```bash
-makenemo -n 'CONFIG' -m '<arch_my_machine>' -j 8 -e '<PlankTOM_DIR>'
+makenemo -n 'CONFIG' -m '<arch_my_machine>' -j 8 -e '<PlankTOM_DIR>' --add_key key_oasis3
 ```
 
-The integration test script does this for you.
-
-:::{warning}
-Because `key_oasis3` is in the test config's cpp file, a non-OASIS arch file such
-as `gcc-hali` will no longer build the test configuration, even without
-`--eophis`.
-:::
+`--add_key` and `--del_key` rewrite the configuration's cpp file in place, so
+`git checkout` that file afterwards (the integration test script does this for
+you). Do a clean build (`makenemo ... --clean`) when switching between coupled
+and uncoupled builds.
 
 ## Running the ENM integration test
 
@@ -611,8 +587,10 @@ Common failures:
   an interactive session"). Either activate the venv first, or build from an
   interactive session, for example
   `srun -p ib --qos=ib -n 1 -t 1:00:00 --mem=8G --pty bash`.
-- **`init_python_coupling : key_oasis3 disabled`:** the build did not include
-  `key_oasis3`.
+- **No `eophis.out` / Python rank never receives anything:** NEMO was built
+  without `key_oasis3`, so it skips the Python coupling. Check that the
+  "Keys are:" line in `planktom.log` lists `key_oasis3`, i.e. that `--eophis`
+  was passed.
 - **`send_to_python : unrecognized variable name`:** PlankTOM sends a field that
   the ENM does not request. Every `send_to_python` call in `bgcbio.F90` must match
   an input `Variable` in `predict_cod.py`.
