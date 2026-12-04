@@ -45,14 +45,13 @@ cd PlankTOM
 git checkout 29-with-eophis
 ```
 
-### 2. Copy the run_hali.sh script 
+### 2. Copy the run_hali.sh script and the ENM model
 
 ```bash
-cp /gpfs/data/greenocean/software/
+cp /gpfs/data/greenocean/planktom-golden/run_hali.sh tests/integration
+```
 
-and the ENM model
-
-`run_hali.sh` looks for the model in the repository's `inference/` directory:
+Since `run_hali.sh` looks for the model in the repository's `inference/` directory, then do:
 
 ```bash
 cp /gpfs/data/greenocean/software/enm-models/rf_cod_orca2_toy.joblib inference/
