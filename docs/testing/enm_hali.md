@@ -78,7 +78,8 @@ with OASIS and runs it coupled to the Python ENM (48 NEMO ranks + 1 Python rank)
 
 The coupling only sends fields from PlankTOM to Python, so a coupled run should
 give the same tracers as the uncoupled test. `--daily-output` writes the usual
-daily output and compares it against the existing `golden-short`:
+daily output and compares it against non-eophis
+based `golden-short`:
 
 ```bash
 sbatch --ntasks=49 run_hali.sh --eophis --daily-output
@@ -87,26 +88,6 @@ sbatch --ntasks=49 run_hali.sh --eophis --daily-output
 The `*_ptrc_T.nc` comparison should pass. `ocean.output` will differ because of
 the extra OASIS/Eophis start-up messages, so the script still ends with
 "Integration test failed". Check the `diff` it prints shows only those lines.
-
-### 5. ENM demo output and its golden outputs
-
-Without `--daily-output`, `--eophis` writes the ENM demo fields every time step
-and compares against `golden-short-eophis`. If that directory doesn't exist
-yet, the first run fails the comparison. If the run completed, save its outputs
-as the reference:
-
-```bash
-GOLD=/gpfs/data/greenocean/planktom-golden/golden-short-eophis   # golden-long-eophis for --long-run
-mkdir -p $GOLD
-cp ~/scratch/ModelRuns/integration/ORCA2_* ~/scratch/ModelRuns/integration/ocean.output $GOLD/
-```
-
-To re-check an existing run against a different reference without re-running,
-set `GOLDEN_DIR` and pass `--no-run`:
-
-```bash
-GOLDEN_DIR=/path/to/golden sbatch run_hali.sh --eophis --no-run
-```
 
 ### If something fails
 
@@ -131,6 +112,27 @@ export OASIS_HOME=~/software/oasis3-mct
 export XIOS_HOME=~/software/XIOS_OASIS
 export VENV=$PWD/venv
 ```
+
+## Updating the ENM demo golden outputs
+
+Step 3 (`--eophis` without `--daily-output`) writes the ENM demo fields every
+time step and compares them against `golden-short-eophis`. Only update that
+reference when it doesn't exist yet or the demo output is meant to change, and
+only from a run you've checked. To save a run's outputs as the new reference:
+
+```bash
+GOLD=/gpfs/data/greenocean/planktom-golden/golden-short-eophis   # golden-long-eophis for --long-run
+mkdir -p $GOLD
+cp ~/scratch/ModelRuns/integration/ORCA2_* ~/scratch/ModelRuns/integration/ocean.output $GOLD/
+```
+
+To re-check an existing run against a different reference without re-running,
+set `GOLDEN_DIR` and pass `--no-run`:
+
+```bash
+GOLDEN_DIR=/path/to/golden sbatch run_hali.sh --eophis --no-run
+```
+
 
 (enm-hali-shared-setup)=
 ## Setting up a shared install
