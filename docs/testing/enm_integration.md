@@ -2,9 +2,9 @@
 
 The integration test can also be run in a coupled mode, where PlankTOM-NEMO
 passes fields at runtime to a Python Ecological Niche Model (ENM) through
-OASIS3-MCT and Eophis. The test uses the Atlantic cod example; see
-[ENM coupling example: Atlantic cod](../enm_cod_example.md) for what is coupled
-and how. This page covers setting the test up on any machine. For HALI, which
+OASIS3-MCT and Eophis. The test runs the Atlantic cod example described in
+[Writing an ENM](../writing_enms.md); [How the ENM coupling
+works](../developer/enm_coupling.md) explains the machinery. This page covers setting the test up on any machine. For HALI, which
 has a shared install, follow [ENM coupled test on HALI](enm_hali.md) instead.
 
 The pass/fail checks are the same as for the standard integration test (see
@@ -605,15 +605,6 @@ Common failures:
 
 ## Testing an ENM without NEMO
 
-`predict_cod.py` can also replay the same ENM against PlankTOM NetCDF output that
-already exists, using `NetCDFHub`. This needs no OASIS or MPI coupling, so it is a
-quick way to check ENM changes before running a coupled job:
-
-```bash
-cd inference
-python3 predict_cod.py --mode netcdf --model-dir /path/to/enm-models \
-    --data-dir /path/to/planktom/output
-```
-
-This writes `cod_prediction_NetCDFHub.nc` to the data directory. See the
-[enm_hub API reference](../api/enm_hub.rst) for the hub and ENM classes.
+ENMs can be run against existing PlankTOM output with `NetCDFHub`, which needs no
+OASIS, MPI or Eophis. See "Testing without NEMO" in
+[Writing an ENM](../writing_enms.md).
