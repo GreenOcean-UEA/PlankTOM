@@ -24,26 +24,21 @@ maintains it.
 (enm-hali-running)=
 ## Running the test
 
-### 1. Get PlankTOM
+### 1. Get NEMO and PlankTOM
 
-If you haven't already, get PlankTOM:
-
-```bash
-git clone https://github.com/GreenOcean-UEA/PlankTOM
-```
-
-Or you can get just the ENM branch:
-
-```
-git clone --depth 1 --branch 29-with-eophis https://github.com/GreenOcean-UEA/PlankTOM
-```
-
-Go to your PlankTOM code base and choose the eophis branch:
+PlankTOM is built inside NEMO5-PlankTOM, which includes this repository as its
+`PlankTOM-NEMO-V5` submodule. Clone it with the submodule, then put the
+submodule on the ENM branch:
 
 ```bash
-cd PlankTOM
+git clone --recurse-submodules https://github.com/GreenOcean-UEA/NEMO5-PlankTOM
+cd NEMO5-PlankTOM/PlankTOM-NEMO-V5
 git checkout 29-with-eophis
 ```
+
+The remaining steps run inside `NEMO5-PlankTOM/PlankTOM-NEMO-V5`. The test
+finds the NEMO checkout around it automatically. To use a PlankTOM clone kept
+elsewhere, `export NEMO_DIR=/path/to/NEMO5-PlankTOM` before `sbatch`.
 
 ### 2. Copy the run_hali.sh script and the ENM model
 

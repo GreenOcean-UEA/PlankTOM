@@ -57,6 +57,14 @@ The script takes the following command line arguments to perfom the test:
     test run.
 - `--golden_data_dir`: The directory of the golden output files.
 
+PlankTOM is built inside a NEMO checkout (NEMO5-PlankTOM, which has this
+repository as its `PlankTOM-NEMO-V5` submodule). When the script is run from
+that submodule it finds the NEMO checkout itself; otherwise pass it:
+
+- `--nemo_dir`: The NEMO5-PlankTOM checkout to build and set up the run in.
+    `makenemo` is called there with `-e <this repository>/ext/nemo-5`, and
+    `PLANKTOM_DIR` is exported so the test configuration compiles `src/`.
+
 There are additional keyword arguments that can change the behaviour of the script:
 
 - `--no-run`: Skips the run and just performs the numerical comparison on the output

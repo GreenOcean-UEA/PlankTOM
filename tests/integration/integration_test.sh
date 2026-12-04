@@ -1,5 +1,10 @@
-#!/bin/sh
+#!/bin/bash
 # Script for setting up run for the integration test
+#
+# PlankTOM (this repository) is built inside a NEMO checkout, normally
+# NEMO5-PlankTOM with this repository as its PlankTOM-NEMO-V5 submodule.
+# --nemo_dir gives the NEMO checkout; it defaults to the repository this one is
+# a submodule of.
 
 # Fixed Variables
 DAT_FILE=setUpData_integration.dat
@@ -24,6 +29,7 @@ TIMESTEPS=$SHORT_TIMESTEPS
 EOPHIS=""
 ENM_DIR=""
 INSTANT_OUTPUT=""
+NEMO_DIR=""
 
 # Scratch is assumed to be accessible from the home directory
 
@@ -89,6 +95,10 @@ if [[ "$1" =~ ^-- ]]; then
                 ENM_DIR="$2"
                 shift 2
                 ;;
+            --nemo_dir)
+                NEMO_DIR="$2"
+                shift 2
+                ;;
             --instant-output)
                 echo "Short run will write per-time-step output (file_def_nemo_instant.xml)"
                 INSTANT_OUTPUT="yes"
@@ -118,9 +128,25 @@ do
 done
 modelDir="${SCRATCH}/$RUN_NAME"
 
-# Move up and capture core directories
-cd ../../
-BASEDIR=`pwd`
+# PlankTOM: this repository (two levels above this script)
+PLANKTOM_DIR=$(cd "$(dirname "$0")/../.." && pwd)
+export PLANKTOM_DIR   # read by the test config's cpp file (src::PlankTOM::src %PLANKTOM_DIR/src)
+
+# NEMO: given with --nemo_dir, or the repository this one is a submodule of
+if [[ -z "$NEMO_DIR" ]]; then
+    NEMO_DIR=$(git -C "$PLANKTOM_DIR" rev-parse --show-superproject-working-tree 2>/dev/null)
+fi
+if [[ -z "$NEMO_DIR" || ! -x "$NEMO_DIR/makenemo" ]]; then
+    echo "ERROR: no NEMO checkout found (looked for makenemo in '${NEMO_DIR}')."
+    echo "       Run from the PlankTOM-NEMO-V5 submodule of NEMO5-PlankTOM, or pass --nemo_dir /path/to/NEMO5-PlankTOM"
+    exit 1
+fi
+NEMO_DIR=$(cd "$NEMO_DIR" && pwd)
+echo "PlankTOM: $PLANKTOM_DIR"
+echo "NEMO:     $NEMO_DIR"
+
+# Builds and run setup happen in the NEMO checkout
+cd "$NEMO_DIR"
 
 # Default iodef, monthly outputs
 IODEF="file_def_nemo.xml"
@@ -134,6 +160,10 @@ if [ $TIMESTEPS == $SHORT_TIMESTEPS ]; then
     fi
 elif [ -n "$INSTANT_OUTPUT" ]; then
     echo "WARNING: --instant-output only applies to the short run; using monthly output"
+fi
+if [ -n "$RUN" ] && [ ! -f "$NEMO_DIR/cfgs/$CONFIG_NAME/EXP00/$IODEF" ]; then
+    echo "ERROR: $NEMO_DIR/cfgs/$CONFIG_NAME/EXP00/$IODEF not found"
+    exit 1
 fi
 
 if [ -n "$RUN" ]; then
@@ -172,7 +202,7 @@ if [ -n "$RUN" ]; then
         CPP_FILE_BACKUP=$(mktemp)
         cp "$CPP_FILE" "$CPP_FILE_BACKUP"
     fi
-    $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4 -e $(realpath ./PlankTOM) "${BUILD_EXTRA_ARGS[@]}"
+    $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4 -e "$PLANKTOM_DIR/ext/nemo-5" "${BUILD_EXTRA_ARGS[@]}"
     build_status=$?
 
     echo "Keys are: "
@@ -193,9 +223,9 @@ if [ -n "$RUN" ]; then
     echo "Build completed!"
     cd run
     echo "Creating setup data for integration test"
-    echo "integration ${SCRATCH} ${BASEDIR}/run ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME}"
+    echo "integration ${SCRATCH} ${NEMO_DIR}/run ${DATA_PATH} ${NEMO_DIR} $XIOS_PATH ${CONFIG_NAME}"
 
-    $CONTAINER ./create_setup_data.sh integration ${SCRATCH} ${BASEDIR}/run ${DATA_PATH} ${BASEDIR} $XIOS_PATH ${CONFIG_NAME} $IODEF
+    $CONTAINER ./create_setup_data.sh integration ${SCRATCH} ${NEMO_DIR}/run ${DATA_PATH} ${NEMO_DIR} $XIOS_PATH ${CONFIG_NAME} $IODEF
 
     if [ $? -ne 0 ]; then
         echo "ERROR: Failed to create a setUpData file!"
@@ -210,14 +240,14 @@ if [ -n "$RUN" ]; then
 
     cd $modelDir
     # Set up the run directory
-    $BASEDIR/run/setUpTest.sh $BASEDIR/run $DAT_FILE $RUN_NAME
+    $NEMO_DIR/run/setUpTest.sh $NEMO_DIR/run $DAT_FILE $RUN_NAME
 
     if [ -n "$EOPHIS" ]; then
-        if [ ! -f $BASEDIR/inference/enm_hub.py ]; then
-            echo "ERROR: Could not find $BASEDIR/inference/enm_hub.py for eophis coupled mode"
+        if [ ! -f $PLANKTOM_DIR/inference/enm_hub.py ]; then
+            echo "ERROR: Could not find $PLANKTOM_DIR/inference/enm_hub.py for eophis coupled mode"
             exit 1
         fi
-        cp $BASEDIR/inference/*.py ./
+        cp $PLANKTOM_DIR/inference/*.py ./
         if [ $? -ne 0 ]; then
             echo "ERROR: Failed to copy inference Python files to run directory"
             exit 1
@@ -258,7 +288,7 @@ fi
 
 # If the golden data dir is not supplied, use the default
 if [[ $GOLDEN_DIR == "" ]]; then
-	GOLDEN_DIR=$BASEDIR/tests/golden
+	GOLDEN_DIR=$PLANKTOM_DIR/tests/golden
 fi
 RESULT_DIR=$SCRATCH/$RUN_NAME
 
@@ -282,7 +312,7 @@ else
     fi
 fi
 
-cd $BASEDIR/tests/integration
+cd $PLANKTOM_DIR/tests/integration
 
 echo "Comparing *_ptrc_T.nc against golden reference at ${GOLDEN_DIR}"
 ptrc_files=$(find "$RESULT_DIR" -maxdepth 1 -type f -name '*_ptrc_T.nc' -print | sort)
