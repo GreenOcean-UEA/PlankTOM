@@ -155,19 +155,30 @@ if [ -n "$RUN" ]; then
     echo "Building with the config: $CONFIG_NAME"
     CPP_FILE=cfgs/$CONFIG_NAME/cpp_${CONFIG_NAME}.fcm
     BUILD_EXTRA_ARGS=()
+    CPP_FILE_BACKUP=""
+    # key_oasis3 (OASIS coupling, needed for --eophis) is not in the cpp file;
+    # it is added here only for coupled runs, so uncoupled builds need no OASIS.
+    OASIS_KEY=""
+    if [ -n "$EOPHIS" ]; then
+        OASIS_KEY="key_oasis3"
+    fi
     if [ -n "$ALL_KEYS" ]; then
-        # makenemo's --def_key rewrites cpp_<config>.fcm in place, so back it up first
+        BUILD_EXTRA_ARGS=(--def_key "$ALL_KEYS_LIST $OASIS_KEY")
+    elif [ -n "$OASIS_KEY" ]; then
+        BUILD_EXTRA_ARGS=(--add_key "$OASIS_KEY")
+    fi
+    if [ ${#BUILD_EXTRA_ARGS[@]} -gt 0 ]; then
+        # makenemo's --def_key/--add_key rewrite cpp_<config>.fcm in place, so back it up first
         CPP_FILE_BACKUP=$(mktemp)
         cp "$CPP_FILE" "$CPP_FILE_BACKUP"
-        BUILD_EXTRA_ARGS=(--def_key "$ALL_KEYS_LIST")
     fi
     $CONTAINER ./makenemo -n $CONFIG_NAME -m $ARCH -j 4 -e $(realpath ./PlankTOM) "${BUILD_EXTRA_ARGS[@]}"
+    build_status=$?
 
     echo "Keys are: "
     cat $CPP_FILE
     echo ""
-    build_status=$?
-    if [ -n "$ALL_KEYS" ]; then
+    if [ -n "$CPP_FILE_BACKUP" ]; then
         # Restore the tracked cpp file so the working tree isn't left dirty for future runs
         cp "$CPP_FILE_BACKUP" "$CPP_FILE"
         rm -f "$CPP_FILE_BACKUP"
