@@ -108,17 +108,6 @@ set `GOLDEN_DIR` and pass `--no-run`:
 GOLDEN_DIR=/path/to/golden sbatch run_hali.sh --eophis --no-run
 ```
 
-### Using your own builds
-
-To use your own OASIS, XIOS or venv instead of the shared ones, export any of
-these before `sbatch`:
-
-```bash
-export OASIS_HOME=~/software/oasis3-mct
-export XIOS_HOME=~/software/XIOS_OASIS
-export VENV=$PWD/venv
-```
-
 ### If something fails
 
 Look in `~/scratch/ModelRuns/integration`:
@@ -131,6 +120,17 @@ Look in `~/scratch/ModelRuns/integration`:
 | Coupled run, NEMO side | `ocean.output` |
 
 See [Troubleshooting](enm_integration.md) for common errors.
+
+### (Optional) Using your own builds
+
+To use your own OASIS, XIOS or venv instead of the shared ones, export any of
+these before `sbatch`:
+
+```bash
+export OASIS_HOME=~/software/oasis3-mct
+export XIOS_HOME=~/software/XIOS_OASIS
+export VENV=$PWD/venv
+```
 
 (enm-hali-shared-setup)=
 ## Setting up a shared install
