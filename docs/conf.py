@@ -55,8 +55,12 @@ myst_enable_extensions = [
     "colon_fence",
     "deflist",
 ]
+# Only resolve Markdown links against these domains. Without this, an
+# unresolvable link is passed to sphinxfortran, which crashes on newer Sphinx
+# ("'BuildEnvironment' object has no attribute 'warn'") instead of warning.
+myst_ref_domains = ["std", "py"]
 
-fortran_src = ['../PlankTOM/']
+fortran_src = ['../src/']
 
 ## sphinx_fortran_domain setup that we don't use; basically
 # an alternate effort to support Fortran autodoc.

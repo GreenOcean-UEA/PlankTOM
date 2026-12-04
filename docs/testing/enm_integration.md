@@ -384,7 +384,7 @@ export XIOS_HOME=/your/path/to/XIOS_OASIS     # XIOS built with --use_oasis
 ```
 
 To build by hand, add the key on the `makenemo` command line (see
-[Building](../building.md)):
+[Coupling NEMO5 with PlankTOM](../coupling/nemo5.md)):
 
 ```bash
 makenemo -n 'CONFIG' -m '<arch_my_machine>' -j 8 -e '<PlankTOM_DIR>' --add_key key_oasis3
