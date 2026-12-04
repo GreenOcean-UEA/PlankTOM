@@ -175,115 +175,10 @@ F2C_LDFLAGS = $(F2C_LIBS)
 
 #### HALI (GNU + OpenMPI)
 
-On HALI, NEMO is built with GNU Fortran 9.2.0 and OpenMPI 4.0.3 (see
-`arch/arch-gcc-hali-oasis.fcm` and `tests/integration/run_hali.sh`). OASIS must
-use the same toolchain. Load the same modules as `run_hali.sh` before building:
-
-```bash
-module purge
-module add python/anaconda/2023.07/3.11.4 gcc/9.2.0 netcdf/4.7.4/parallel/gcc-openmpi hdf5/1.10.6/gcc-openmpi mpi/openmpi/4.0.3/gcc/ib
-export OASIS_HOME=/your/path/to/oasis3-mct
-```
-
-Then use `make.hali` in place of `make.csd3`. A copy is in the repository at
-`machines/hali/oasis/make.hali`. Copy it into `oasis3-mct/util/make_dir/`:
-
-```make
-#
-# Include file for OASIS3-MCT on HALI (GNU 9.2.0 + OpenMPI 4.0.3 + NetCDF 4.7.4)
-# Matches the toolchain in arch/arch-gcc-hali-oasis.fcm and run_hali.sh.
-#
-###############################################################################
-#
-# CHAN : communication technique used in OASIS3 (MPI1/MPI2)
-CHAN            = MPI1
-#
-# Paths for libraries, object files and binaries
-#
-# COUPLE : path for oasis3-mct main directory (taken from $OASIS_HOME)
-$(if $(OASIS_HOME),,$(error OASIS_HOME is not set; export it before running make))
-COUPLE          := $(OASIS_HOME)
-#
-# ARCHDIR : directory created when compiling
-ARCHDIR         := $(COUPLE)/BLD
-#
-# MPI library: OpenMPI from the mpi/openmpi/4.0.3/gcc/ib module, located via
-# the mpif90 wrapper on PATH
-MPIBIN          := $(shell dirname $$(which mpif90))
-MPIDIR          := $(abspath $(MPIBIN)/..)
-MPI_INCLUDE      = $(MPIDIR)/include
-MPILIB           = -L$(MPIDIR)/lib
-MPIRUN           = $(MPIBIN)/mpirun
-#
-# NETCDF library (same install as arch-gcc-hali*.fcm; C and Fortran share a prefix)
-NETCDF_PREFIX    = /gpfs/software/hali/netcdf/4.7.4/openmpi/gcc
-NETCDFC_INCLUDE  = $(NETCDF_PREFIX)/include
-NETCDFF_INCLUDE  = $(NETCDF_PREFIX)/include
-NETCDF_LIBRARY   = -L$(NETCDF_PREFIX)/lib -lnetcdff -lnetcdf -lm
-#
-# Compiling and other commands
-MAKE        = gmake
-F90         = $(MPIBIN)/mpif90 -I$(MPI_INCLUDE)
-F           = $(F90)
-f90         = $(F90)
-f           = $(F90)
-CC          = $(MPIBIN)/mpicc -I$(MPI_INCLUDE)
-LD          = $(MPIBIN)/mpif90 $(MPILIB)
-# Static libraries compilation options
-STATOPT     =
-# Shared libraries options (needed for the C bindings and pyoasis)
-DYNOPT      = -fPIC
-LDDYNOPT    = -shared
-AR          = ar
-ARFLAGS     = -ruv
-# Fortran libraries for C linking
-F2C_LIBS    = -lgfortran
-#
-# CPP keys and compiler options
-#
-CPPDEF      = -Duse_netCDF -Duse_comm_$(CHAN) -D__VERBOSE -DTREAT_OVERLAY
-#
-# No OpenMP: the NEMO HALI arch file does not link with -fopenmp, so an
-# OpenMP-enabled OASIS would leave unresolved GOMP_* symbols at NEMO link time.
-# Do not add -fdefault-real-8 here: OASIS uses explicit kinds.
-FCBASEFLAGS = -O2 -I. -ffree-line-length-none
-CCBASEFLAGS = -O2
-#
-# INC_DIR : includes all *mod for each library
-INC_DIR     = -I$(ARCHDIR)/include
-# FLIBS : for toys when linking in local Makefile
-FLIBS       = $(NETCDF_LIBRARY)
-###################
-#
-F90FLAGS    = $(FCBASEFLAGS) $(INC_DIR) $(CPPDEF) -I$(NETCDFF_INCLUDE) -I$(NETCDFC_INCLUDE)
-f90FLAGS    = $(FCBASEFLAGS) $(INC_DIR) $(CPPDEF) -I$(NETCDFF_INCLUDE) -I$(NETCDFC_INCLUDE)
-FFLAGS      = $(FCBASEFLAGS) $(INC_DIR) $(CPPDEF) -I$(NETCDFF_INCLUDE) -I$(NETCDFC_INCLUDE)
-fFLAGS      = $(FCBASEFLAGS) $(INC_DIR) $(CPPDEF) -I$(NETCDFF_INCLUDE) -I$(NETCDFC_INCLUDE)
-CCFLAGS     = $(CCBASEFLAGS) $(INC_DIR) $(CPPDEF) -I$(NETCDFC_INCLUDE)
-LDFLAGS     = $(FCBASEFLAGS)
-F2C_LDFLAGS = $(F2C_LIBS)
-#
-#############################################################################
-```
-
-Before building, check that:
-
-- `which mpif90` points at the OpenMPI 4.0.3 module, and `mpif90 --version`
-  reports GNU Fortran 9.2.0.
-- `nf-config --version` reports netCDF-Fortran >= 4.5.2, and
-  `ls /gpfs/software/hali/netcdf/4.7.4/openmpi/gcc/include/netcdf.mod` exists.
-  If the Fortran library is installed under a separate prefix, set
-  `NETCDFF_INCLUDE` and add a `-L` for it to `NETCDF_LIBRARY`.
-
-`mpi4py` must be built against the same OpenMPI. The anaconda Python on HALI may
-otherwise pull in a prebuilt `mpi4py` linked to a different MPI. With the modules
-loaded and the venv active, build it from source:
-
-```bash
-MPICC=mpicc pip install --no-binary=mpi4py --no-cache-dir mpi4py
-```
-
-The `make.hali` file has not been tested on HALI yet.
+HALI has a shared build (see [ENM coupled test on HALI](enm_hali.md)). To
+rebuild it, use `machines/hali/oasis/make.hali` in place of `make.csd3`: it
+matches the GNU 9.2.0 + OpenMPI 4.0.3 toolchain of
+`arch/arch-gcc-hali-oasis.fcm`. The HALI page gives the exact commands.
 
 Point `make.inc` at the header, then build OASIS with its Python interface:
 
@@ -398,27 +293,16 @@ OASIS_LIBDIR="-L/your/path/to/oasis3-mct/BLD/lib"
 OASIS_LIB="-loasis.cbind -lpsmile.MPI1 -lscrip -lmct -lmpeu"
 ```
 
-:::{note}
-**HALI:** ready-made `arch-HALI.env`, `arch-HALI.fcm` and `arch-HALI.path` files
-for GNU 9.2.0 + OpenMPI 4.0.3 are in `machines/hali/xios/`. Copy them into
-`XIOS_OASIS/arch/`, export `OASIS_HOME`, and build with `--arch HALI`.
-`machines/hali/README.md` gives the full build order.
-:::
-
-Then compile, passing the arch name (the part after `arch-`) and enabling OASIS.
-On HALI, `arch-HALI.path` takes the OASIS location from `OASIS_HOME`, so export
-it first. Use the same `oasis3-mct` directory you built above:
+Then compile, passing the arch name (the part after `arch-`) and enabling OASIS:
 
 ```bash
 cd /path/to/XIOS_OASIS
-cp /path/to/PlankTOM-NEMO-V5/machines/hali/xios/arch-HALI.* arch/
-export OASIS_HOME=/your/path/to/oasis3-mct   # the directory containing BLD/
-./make_xios --full --prod --arch HALI --use_oasis oasis3_mct
-export set XIOS_HOME="`pwd`/bin"
+./make_xios --full --prod --arch CSD3 --use_oasis oasis3_mct
+export XIOS_HOME=`pwd`        # the XIOS_OASIS directory, not its bin/
 ```
 
-On CSD3, the OASIS paths are written directly into `arch-CSD3.path`, so build
-with `--arch CSD3` instead.
+On HALI, use the `arch-HALI.*` files in `machines/hali/xios/` and `--arch HALI`;
+see [ENM coupled test on HALI](enm_hali.md).
 
 #### Checking the XIOS build
 
@@ -662,8 +546,8 @@ The script stops before building if fewer than 49 tasks are allocated, if
 missing. Because the header also
 sets `--ntasks-per-node=48`, SLURM spreads the 49 tasks over two nodes.
 
-The script activates `venv/` in `tests/integration`. That venv must contain
-Eophis, `mpi4py` and `inference/requirements_enm_hub.txt`.
+The venv at `$VENV` must contain Eophis, `mpi4py` (built against HALI's
+OpenMPI) and `inference/requirements_enm_hub.txt`; the shared one does.
 
 ## Troubleshooting
 
