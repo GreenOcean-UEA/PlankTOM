@@ -9,7 +9,7 @@ negative.
 Documentation
 ------
 
-.. literalinclude:: ../../PlankTOM/bgcnul.F90
+.. literalinclude:: ../../src/bgcnul.F90
    :language: fortran
    :start-after: begin-doc
    :end-before: end-doc

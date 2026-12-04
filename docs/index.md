@@ -12,5 +12,7 @@ README
 running_simulations
 api/index
 testing/index
-building
+coupling/nemo5
+writing_enms
+developer/index
 ```
