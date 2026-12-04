@@ -132,6 +132,8 @@ CONTAINS
       TYPE(eophis_var), POINTER :: curr_var
       !!----------------------------------------------------------------------
       !
+      IF( .NOT. lk_oasis ) RETURN   ! built without key_oasis3: no Python coupling
+      !
       ! Date of exchange
       isec = ( kt - nit000 ) * NINT( rn_Dt )
       info = OASIS_idle
@@ -179,6 +181,8 @@ CONTAINS
       TYPE(eophis_var), POINTER :: curr_var
       REAL(wp), DIMENSION(A2D(0),1) :: zbuf
       !!----------------------------------------------------------------------
+      !
+      IF( .NOT. lk_oasis ) RETURN   ! built without key_oasis3: no Python coupling
       !
       ! Date of exchange
       isec = ( kt - nit000 ) * NINT( rn_Dt )
@@ -228,6 +232,8 @@ CONTAINS
       TYPE(eophis_var), POINTER :: curr_var
       !!----------------------------------------------------------------------
       !
+      IF( .NOT. lk_oasis ) RETURN   ! built without key_oasis3: no Python coupling
+      !
       ! Date of exchange
       isec = ( kt - nit000 ) * NINT( rn_Dt )
       info = OASIS_idle
@@ -275,6 +281,8 @@ CONTAINS
       TYPE(eophis_var), POINTER :: curr_var
       REAL(wp), DIMENSION(A2D(0),1) :: zbuf
       !!----------------------------------------------------------------------
+      !
+      IF( .NOT. lk_oasis ) RETURN   ! built without key_oasis3: no Python coupling
       !
       ! Date of exchange
       isec = ( kt - nit000 ) * NINT( rn_Dt )
