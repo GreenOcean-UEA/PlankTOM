@@ -54,10 +54,10 @@ cp /gpfs/data/greenocean/planktom-golden/run_hali.sh tests/integration
 Since `run_hali.sh` looks for the model in the repository's `inference/` directory, then do:
 
 ```bash
-cp /gpfs/data/greenocean/software/enm-models/rf_cod_orca2_toy.joblib inference/
+cp /gpfs/data/greenocean/planktom-golden/enm-models/rf_cod_orca2_toy.joblib inference/
 ```
 
-Alternatively, `export ENM_DIR=/gpfs/data/greenocean/software/enm-models`
+Alternatively, `export ENM_DIR=/gpfs/data/greenocean/planktom-golden/enm-models`
 before `sbatch`.
 
 ### 3. Run
