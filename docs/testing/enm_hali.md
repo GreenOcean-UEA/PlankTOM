@@ -29,13 +29,13 @@ maintains it.
 If you haven't already, get PlankTOM:
 
 ```bash
-git clone git@github.com:GreenOcean-UEA/PlankTOM.git
+git clone https://github.com/GreenOcean-UEA/PlankTOM
 ```
 
 Or you can get just the ENM branch:
 
 ```
-git clone --depth 1 --branch 29-with-eophis git@github.com:GreenOcean-UEA/PlankTOM.git
+git clone --depth 1 --branch 29-with-eophis https://github.com/GreenOcean-UEA/PlankTOM
 ```
 
 Go to your PlankTOM code base and choose the eophis branch:
