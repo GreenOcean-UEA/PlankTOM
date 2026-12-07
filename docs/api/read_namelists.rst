@@ -18,7 +18,7 @@ read_namelists
 .. f:autosubroutine:: read_diagnostics_namelist
 .. f:autosubroutine:: read_temperature_diagnostics_namelist
 
-.. literalinclude:: ../../PlankTOM/read_namelists.f90
+.. literalinclude:: ../../src/read_namelists.f90
    :language: fortran
    :start-after: begin-doc
    :end-before: end-doc

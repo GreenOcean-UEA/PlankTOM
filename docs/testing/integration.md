@@ -57,6 +57,14 @@ The script takes the following command line arguments to perfom the test:
     test run.
 - `--golden_data_dir`: The directory of the golden output files.
 
+PlankTOM is built inside a NEMO checkout (NEMO5-PlankTOM, which has this
+repository as its `PlankTOM-NEMO-V5` submodule). When the script is run from
+that submodule it finds the NEMO checkout itself; otherwise pass it:
+
+- `--nemo_dir`: The NEMO5-PlankTOM checkout to build and set up the run in.
+    `makenemo` is called there with `-e <this repository>/ext/nemo-5`, and
+    `PLANKTOM_DIR` is exported so the test configuration compiles `src/`.
+
 There are additional keyword arguments that can change the behaviour of the script:
 
 - `--no-run`: Skips the run and just performs the numerical comparison on the output
@@ -70,6 +78,14 @@ There are additional keyword arguments that can change the behaviour of the scri
     restores this file so it isn't left modified once the build finishes.
 - `--container_file`: An apptainer compatible container file for running the test
     run with.
+- `--eophis`: Runs NEMO coupled to a Python Ecological Niche Model through
+    OASIS/Eophis. Requires an OASIS-enabled arch file. See
+    [ENM coupled integration testing](enm_integration.md).
+- `--enm_dir`: Directory containing the trained ENM model, used with `--eophis`.
+- `--instant-output`: For the short run, write per-time-step output of the fields
+    used by the ENM demo (`file_def_nemo_instant.xml`) instead of the usual daily
+    output (`file_def_nemo_daily.xml`). The resulting files cannot be compared
+    with daily golden outputs.
 
 ## Additional tips
 
