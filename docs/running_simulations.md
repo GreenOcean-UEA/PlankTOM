@@ -1,28 +1,129 @@
 # Running Simulations
 
-## Setup Process
+This page takes you from nothing to a running PlankTOM simulation. PlankTOM is
+not a standalone model: it is built into the NEMO 5 ocean model, so you need
+both codes.
 
-PlankTOM uses a helper script system to set up model runs:
+There are two routes:
 
-### 1. Create Setup Data
+- **GreenOcean members on HALI (recommended if you have access):** use
+  [NEMO5-PlankTOM](https://github.com/GreenOcean-UEA/NEMO5-PlankTOM), a private
+  copy of NEMO 5 that already contains the PlankTOM configurations, a HALI arch
+  file, the run scripts, and this repository as a submodule.
+
+- **Everyone else:** use the public NEMO 5 release with this repository, as
+  described in [Coupling NEMO5 with PlankTOM](coupling/nemo5.md).
+
+If you haven't used GitHub before see: [setting up GitHub](github_setup.md).
+
+## 1. Get the code
+
+### On HALI: NEMO5-PlankTOM
+
+```bash
+git clone --recurse-submodules https://github.com/GreenOcean-UEA/NEMO5-PlankTOM.git
+cd NEMO5-PlankTOM
+export PLANKTOM_DIR=$(realpath PlankTOM-NEMO-V5)
+```
+
+`--recurse-submodules` also clones PlankTOM into `PlankTOM-NEMO-V5/`. If you
+forgot it, run `git submodule update --init` inside `NEMO5-PlankTOM`.
+
+The submodule is pinned to the PlankTOM commit NEMO5-PlankTOM was last updated
+with. To work on the latest PlankTOM instead, or on a branch:
+
+```bash
+cd PlankTOM-NEMO-V5
+git checkout main && git pull     # or: git checkout <branch>
+cd ..
+```
+
+`PLANKTOM_DIR` must be set (to an absolute path) whenever you build: the
+configurations' cpp files read PlankTOM's sources from `%PLANKTOM_DIR/src`. Add
+the `export` line to your `~/.bashrc` to make that permanent.
+
+### Elsewhere: NEMO 5 and PlankTOM separately
+
+```bash
+git clone https://forge.nemo-ocean.eu/nemo/nemo.git -b 5.0.2 NEMO5
+git clone https://github.com/GreenOcean-UEA/PlankTOM.git
+export PLANKTOM_DIR=$(realpath PlankTOM)
+```
+
+Then add a PlankTOM configuration to NEMO: `cfgs/nemo-5/ORCA2_ICE_PlankTOM` in
+this repository is a starting point, and
+[Coupling NEMO5 with PlankTOM](coupling/nemo5.md) lists the lines its cpp file
+needs. You will also need an arch file for your machine (see NEMO's `arch/`
+directory). The run scripts in the rest of this page are only in
+NEMO5-PlankTOM.
+
+## 2. Build
+
+On HALI, build on a compute node with the same modules the runs use:
+
+```bash
+srun -p ib --qos=ib -n 8 -t 1:00:00 --pty bash
+module purge
+module add gcc/9.2.0 netcdf/4.7.4/parallel/gcc-openmpi hdf5/1.10.6/gcc-openmpi mpi/openmpi/4.0.3/gcc/ib
+
+cd NEMO5-PlankTOM
+export PLANKTOM_DIR=$(realpath PlankTOM-NEMO-V5)
+./makenemo -n ORCA2_ICE_PlankTOM -m gcc-hali -j 8 -e "$PLANKTOM_DIR/ext/nemo-5"
+```
+
+`-e` must be an absolute path. It points makenemo at PlankTOM's modified copies
+of NEMO source files, which replace NEMO's own. A successful build ends with
+`cfgs/ORCA2_ICE_PlankTOM/BLD/bin/nemo.exe`. Use
+`-n ORCA2_ICE_PlankTOM_test` for the short test configuration.
+
+To rebuild from scratch, add `clean` to the same command first:
+`./makenemo -n ORCA2_ICE_PlankTOM -m gcc-hali clean`.
+
+## 3. Set up and launch a run
+
+The run scripts are in `NEMO5-PlankTOM/run`. You need the PlankTOM input files
+(forcing, restarts, atmospheric CO2 and so on) in a directory of your own, for
+example `~/scratch/PlankTOM-input-files-V5`.
+
+### Create the setup data
 
 ```bash
 cd run
-./create_setup_data.sh <run_name> <scratch_dir> <setup_dir> <data_files_dir> <base_dir> <config_name>
+./create_setup_data.sh <name> <basedir> <breakdown_parms> <model_data> <model_code> <xios_path> [config_name] [iodef_file]
 ```
 
-Example:
+| Argument | What it is |
+|----------|-----------|
+| `name` | Names the output file, `setUpData_<name>.dat` |
+| `basedir` | Where model runs are saved, e.g. `~/scratch/ModelRuns` |
+| `breakdown_parms` | The breakdown parameters file, e.g. `$PWD/breakdown/breakdown_parms` |
+| `model_data` | Directory of PlankTOM input files |
+| `model_code` | The NEMO5-PlankTOM directory |
+| `xios_path` | Directory containing `xios_server.exe` |
+| `config_name` | Configuration to run (default `ORCA2_LIM_PlankTOM`, so pass it) |
+| `iodef_file` | Output definition file (default `file_def_nemo.xml`) |
+
+`./create_setup_data.sh --help` also lists named versions of these options. For
+example, on HALI:
+
 ```bash
-./create_setup_data.sh myrun ~/scratch/ModelRuns/ $PWD ~/scratch/PlankTOM-input-files $PWD/.. ORCA2_LIM_PlankTOM
+./create_setup_data.sh myrun ~/scratch/ModelRuns $PWD/breakdown/breakdown_parms \
+    /gpfs/data/greenocean/planktom-golden/PlankTOM-input-files-V5 $PWD/.. \
+    /gpfs/software/ada/xios/2.0/gcc-openmpi/trunk/bin ORCA2_ICE_PlankTOM
 ```
 
-This generates a `setUpData_myrun.dat` file with all paths and parameters.
+This writes `setUpData_myrun.dat`. Edit it to set the run years, CO2 scenario
+and so on.
 
-### 2. Launch the Run
+### Launch the run
 
 ```bash
-./setUpRun.sh setUpData_myrun.dat myrun
+./setUpRun.sh setUpData_myrun.dat <version>_<initials>_<simulation>
 ```
+
+The run ID has three parts separated by underscores, for example
+`TOM12_AB_TEST`. `setUpRun.sh` creates the run directory under `basedir`,
+links in the inputs and submits the job with `sbatch`.
 
 ## Integration Testing
 

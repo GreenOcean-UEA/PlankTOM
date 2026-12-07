@@ -16,6 +16,7 @@ designed to be run coupled to the NEMO ocean model version 5.0, a state-of-the-a
 
 README
 running_simulations
+github_setup
 api/index
 testing/index
 coupling/nemo5
