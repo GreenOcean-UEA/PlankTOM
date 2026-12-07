@@ -26,7 +26,7 @@ this, but you need it to clone the private NEMO5-PlankTOM or to push changes.
    ```
 
    The next time you clone or push, enter your GitHub username and paste the
-   token as the password. git saves both in `~/.git-credentials` (in plain
+   token as the password. Git saves both in `~/.git-credentials` (in plain
    text, readable only by you) and uses them from then on. When the token
    expires, generate a new one and delete the `github.com` line from
    `~/.git-credentials` so git asks again.

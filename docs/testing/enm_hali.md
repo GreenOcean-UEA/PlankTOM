@@ -22,10 +22,9 @@ in shared directories:
     └── golden-*/            # reference outputs
 ```
 
-`run_hali.sh` uses these by default, so you don't need to build anything. How
-they were installed is in
-[Shared ENM coupling install on HALI](../admin/hali_enm_install.md), for
-whoever maintains them.
+`run_hali.sh` uses these by default, so you don't need to build anything.
+How they were installed is documented for maintainers in the NEMO5-PlankTOM
+repository (`docs/hali_enm_install.md`).
 
 (enm-hali-running)=
 ## Running the test
