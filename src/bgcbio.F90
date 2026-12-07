@@ -90,7 +90,9 @@ module bgcbio
 # endif
     use oce, only: ts   ! 4D T-S fields
     use dom_oce, only: gdept_1d, tmask, mbkt, e3t_3d, e3t_1d
+    use dom_oce, only: gphit, glamt   ! latitude and longitude, for Python coupling
     use par_oce, only: jpkm1, ntej, ntei, ntsi, ntsj
+    use par_oce, only: jp_tem, jp_sal
     !use oce_trc         !  ocean variables
     !use lbclnk          !  ocean lateral boundary conditions
     use lib_mpp, ONLY : ctl_warn
@@ -102,6 +104,7 @@ module bgcbio
     use bgclos, only: compute_loss_terms
     use bgcnul, only: prevent_negativity
     use bgcsnk, only: compute_vertical_sinking
+    use pycpl, only: send_to_python   ! Python coupling module
 
     ! local variables
     integer, intent(in)  :: kt, Kbb, Kmm, Krhs
@@ -874,6 +877,22 @@ module bgcbio
     if(is_output("PROCH13")) call output_variable("PROCH13", proch13)
     if(is_output("PROCH14")) call output_variable("PROCH14", proch14)
 # endif
+
+    ! -----------------------------------------------------------------------------------------
+    ! Demonstration on how to send fields to Python (here for temperature, salinity, oxygen,
+    ! carbon export)
+    ! -----------------------------------------------------------------------------------------
+    call send_to_python('tos', ts(:,:,1,jp_tem,Kmm), kt)
+    call send_to_python('sos', ts(:,:,1,jp_sal,Kmm), kt)
+    call send_to_python('O2', tr(:,:,:,jpoxy,Kbb), kt)
+    call send_to_python('EXP', (snkpoc+snkgoc+snkhoc)*1e3*rfactr, kt)
+
+    ! -----------------------------------------------------------------------------------------
+    ! Demonstration sending static fields to Python (here tmask, gphit, glamt)
+    ! -----------------------------------------------------------------------------------------
+    call send_to_python('tmask', tmask, kt)
+    call send_to_python('gphit', gphit, kt)
+    call send_to_python('glamt', glamt, kt)
 
   end subroutine calculate_ecosystem
 end module bgcbio
