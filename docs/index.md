@@ -1,4 +1,4 @@
-# PlankTOM Documentation
+# PlankTOM
 
 ```{image} PlankTOM-logo.svg
 :alt: PlankTOM logo
