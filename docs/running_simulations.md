@@ -125,6 +125,88 @@ The run ID has three parts separated by underscores, for example
 `TOM12_AB_TEST`. `setUpRun.sh` creates the run directory under `basedir`,
 links in the inputs and submits the job with `sbatch`.
 
+## 4. Running with ENMs (optional)
+
+PlankTOM can pass fields to one or more Python Ecological Niche Models (ENMs)
+while it runs, through the OASIS3-MCT coupler and Eophis. The coupling is
+one-way: the ENMs write their own output file and do not change PlankTOM's
+tracers. To write an ENM, see [Writing an ENM](writing_enms.md).
+
+:::{note}
+ENM coupling is on the `29-with-eophis` branch of PlankTOM and has not been
+merged yet. The run scripts above (`setUpRun.sh` and the `dgom` job script it
+submits) do not set up coupled runs yet. At the moment the coupled
+[integration test](testing/enm_integration.md) (`--eophis`) is the only thing
+that does it automatically. The steps below are what it does, for adapting to
+your own run.
+:::
+
+A coupled run differs from a normal one in four ways.
+
+### Build with OASIS
+
+Build with the cpp key `key_oasis3`, an arch file that links OASIS, and an XIOS
+built with OASIS (NEMO's usual XIOS will not link). On HALI the shared installs
+are under `/gpfs/data/greenocean/software/source`:
+
+```bash
+export OASIS_HOME=/gpfs/data/greenocean/software/source/oasis3-mct
+export XIOS_HOME=/gpfs/data/greenocean/software/source/XIOS_OASIS
+./makenemo -n ORCA2_ICE_PlankTOM -m gcc-hali-oasis -j 8 -e "$PLANKTOM_DIR/ext/nemo-5" --add_key key_oasis3
+```
+
+`--add_key` writes the key into the configuration's cpp file, so later builds
+keep it. Remove it with `--del_key key_oasis3` to go back to an uncoupled build.
+Without the key the same code builds and runs without OASIS.
+
+When creating the setup data, pass the OASIS-enabled XIOS as `xios_path`
+(`$XIOS_HOME/bin`).
+
+### Python environment
+
+The job needs a Python environment with Eophis, mpi4py and the ENMs'
+dependencies, and OASIS's Python interface. On HALI, before running:
+
+```bash
+source /gpfs/data/greenocean/software/venv-eophis/bin/activate
+source $OASIS_HOME/BLD/python/init.sh
+```
+
+Copy the ENM driver and its modules (for the example, `inference/*.py` from
+PlankTOM) into the run directory, and have the trained model files to hand.
+
+### Preproduction, before each run
+
+In the run directory, run the driver once on its own. It reads the run length
+from `namelist_ref` and writes `namcouple` (the OASIS configuration) and
+`eophis_nml` (the list of fields NEMO sends):
+
+```bash
+rm -f namcouple*
+mpirun -np 1 python3 predict_cod.py --mode coupling --exec preprod --model-dir /path/to/models --config-dir $PWD
+```
+
+Because it depends on the run length, this must be repeated whenever
+`nn_it000` or `nn_itend` change, which is every year when `dgom` resubmits
+itself.
+
+### Launch NEMO and the ENMs together
+
+Replace `mpirun -np 48 ./opa` with one MPI job that runs both programs, with one
+extra rank for Python:
+
+```bash
+mpirun -np 48 ./opa : -np 1 python3 predict_cod.py --mode coupling --exec prod --model-dir /path/to/models --config-dir $PWD
+```
+
+The job needs 49 tasks. `dgom` asks for `--ntasks-per-node=48`, so 49 tasks
+take two nodes; alternatively run NEMO on 47 ranks, if the domain
+decomposition allows it.
+
+The ENM output is written to the run directory, for example
+`cod_prediction_CouplingHub.nc`. Each run overwrites it, so with `dgom`'s
+one-year jobs, move or rename it after each year.
+
 ## Integration Testing
 
 The test suite provides automated testing:
