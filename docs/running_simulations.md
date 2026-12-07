@@ -14,7 +14,7 @@ There are two routes:
 - **Everyone else:** use the public NEMO 5 release with this repository, as
   described in [Coupling NEMO5 with PlankTOM](coupling/nemo5.md).
 
-If you haven't used GitHub before see: [setting up GitHub](github_setup.md).
+If you haven't used GitHub before see: [setting up GitHub](user/github_setup.md).
 
 ## 1. Get the code
 
