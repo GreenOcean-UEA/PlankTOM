@@ -1,4 +1,4 @@
-# Running Simulations
+# Getting started running simulations
 
 This page takes you from nothing to a running PlankTOM simulation. PlankTOM is
 not a standalone model: it is built into the NEMO 5 ocean model, so you need
@@ -154,6 +154,11 @@ export OASIS_HOME=/gpfs/data/greenocean/software/source/oasis3-mct
 export XIOS_HOME=/gpfs/data/greenocean/software/source/XIOS_OASIS
 ./makenemo -n ORCA2_ICE_PlankTOM -m gcc-hali-oasis -j 8 -e "$PLANKTOM_DIR/ext/nemo-5" --add_key key_oasis3
 ```
+
+`makenemo` only looks for arch files in NEMO5-PlankTOM's `arch/` directory, and
+`arch-gcc-hali-oasis.fcm` is currently in PlankTOM's `arch/` on the
+`29-with-eophis` branch, so copy it across first:
+`cp $PLANKTOM_DIR/arch/arch-gcc-hali-oasis.fcm arch/`.
 
 `--add_key` writes the key into the configuration's cpp file, so later builds
 keep it. Remove it with `--del_key key_oasis3` to go back to an uncoupled build.
