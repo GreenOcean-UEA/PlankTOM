@@ -15,4 +15,5 @@ testing/index
 coupling/nemo5
 writing_enms
 developer/index
+admin/index
 ```
