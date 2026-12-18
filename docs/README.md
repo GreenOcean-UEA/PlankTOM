@@ -28,9 +28,3 @@ The built documentation will be in `_build/html/`. Open `_build/html/index.html`
 ```bash
 make clean
 ```
-
-## Documentation Structure
-
-- `index.md` - Main documentation index
-- `build.md` - Build instructions
-- `testing/machines.md` - Machine-specific testing configurations

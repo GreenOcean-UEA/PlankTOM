@@ -24,3 +24,4 @@ PlankTOM module documentation.
    read_namelists
    sms_planktom
    par_planktom
+   enm_hub
